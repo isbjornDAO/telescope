@@ -1046,6 +1046,7 @@ model ToolUse {
   toolId    String   @db.ObjectId
   visitor   String   // wallet address, or a salted hash for signed-out visitors
   day       String   // YYYY-MM-DD, UTC
+  via       String   @default("web") // "web" (a person clicked Open) or "agent" (an agent fetched it over MCP)
   createdAt DateTime @default(now())
 
   @@unique([toolId, visitor, day])

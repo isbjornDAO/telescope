@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNowStrict } from "date-fns";
-import { ArrowUp, CheckCircle2, ExternalLink, Github, MessageSquare, Plus, Search, Telescope, TrendingDown, TrendingUp, AppWindow } from "lucide-react";
+import { ArrowUp, Bot, CheckCircle2, ExternalLink, Github, MessageSquare, Plus, Search, Telescope, TrendingDown, TrendingUp, AppWindow } from "lucide-react";
 import { RetroBox } from "@/components/world/primitives";
 import { useActAsMe } from "@/components/toolkit/use-act";
 import { SHELVES, TOOLKIT, isChecked, trend, type Shelf } from "@/lib/toolkit/core";
@@ -53,6 +53,28 @@ function Trend({ t }: { t: ToolView }) {
       {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
       {Math.abs(pct)}%
     </span>
+  );
+}
+
+/** Plug an agent into the toolkit. Read-only for now. */
+function AgentBox() {
+  const [origin, setOrigin] = useState("https://telescope.wtf");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => setOrigin(window.location.origin), []);
+  const url = `${origin}/api/mcp`;
+  const cmd = `claude mcp add telescope --transport http ${url}`;
+  return (
+    <RetroBox title="Connect your agent" icon={<Bot />}>
+      <div className="flex flex-col md:flex-row md:items-center gap-3 text-sm">
+        <p className="flex-1">Your agent can search this toolkit over MCP and pull up any tool with its comments. When an agent opens a tool, it counts toward that tool&apos;s rank.</p>
+        <div className="flex items-center gap-2 min-w-0">
+          <code className="px-2 py-1.5 rounded bg-zinc-100 dark:bg-zinc-800 text-xs break-all">{cmd}</code>
+          <button onClick={() => navigator.clipboard?.writeText(cmd).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {})} className="h-8 px-3 rounded-md border border-[#C8C8C8] dark:border-zinc-700 text-xs font-semibold shrink-0">
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
+      </div>
+    </RetroBox>
   );
 }
 
@@ -239,6 +261,8 @@ export function ToolkitHome() {
           </ul>
         </RetroBox>
       </div>
+
+      <AgentBox />
 
       <RetroBox title="How points work" icon={<CheckCircle2 />}>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">

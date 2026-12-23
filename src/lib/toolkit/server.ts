@@ -157,3 +157,14 @@ export async function loadToolkit(viewer: Viewer): Promise<ToolkitPayload> {
 export function isUniqueViolation(e: unknown) {
   return typeof e === "object" && e !== null && (e as { code?: string }).code === "P2002";
 }
+
+/** Latest comments on one tool that a signed-out reader may see. Used by the MCP server. */
+export async function loadToolComments(threadId: string | null, take = 10) {
+  if (!threadId) return [];
+  const thread = await prisma.thread.findUnique({ where: { id: threadId }, include: { board: { select: { audience: true } } } });
+  if (!thread || !canReadThread(thread, thread.board.audience, {}).allowed) return [];
+  const posts = await prisma.post.findMany({ where: { threadId }, orderBy: { createdAt: "desc" }, take });
+  return readablePosts(posts, thread.board.audience, thread.audience, {})
+    .filter((p): p is Exclude<typeof p, { withheld: true }> => !("withheld" in p))
+    .map((p) => ({ author: authorOf(p), comment: p.comment, createdAt: p.createdAt.toISOString() }));
+}

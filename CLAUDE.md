@@ -27,6 +27,7 @@ scoring or voting; you do not need it for anything else.
 - `src/app/page.tsx` — toolkit homepage (`src/components/toolkit/`). `/vision` is the old vision page. `/forum` is the conversation (composer first).
 - `src/lib/toolkit/core.ts` — toolkit rules and every tunable number (ranking weights, check threshold, points). Pure, tested in `src/__tests__/toolkit.test.ts`.
 - `src/app/api/tools/**` — dock, vote, check, use. Each tool's comments are a forum thread on the `tools` board, so forum audience rules and sign-in apply. Without `DATABASE_URL` the GET serves labelled sample data and writes are off.
+- `src/app/api/mcp/route.ts` + `src/lib/toolkit/mcp.ts` — read-only MCP server (stateless Streamable HTTP, JSON answers): `search_tools`, `get_tool`, `list_shelves`. Agents see what a signed-out visitor sees; `get_tool` records an agent open (`ToolUse.via = "agent"`). Writes over MCP need an agent key tied to a wallet first.
 - `src/app/research/` — continuous research bounties, paper archive, ACP shelf.
 - `src/app/projects/` — public builder kanban (not the shop/admin Project directory).
 - `src/app/tournaments/` — seasons, brackets, entries (GTM + Local Systems; Research links out).
