@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Home,
+  Telescope,
   MessageSquare,
   Layers,
   Calendar,
@@ -43,13 +43,13 @@ export interface TabItem {
  * - Dropdown submenus on hover
  * - Integrated search bar on the right
  *
- * Tabs: Home, Forum, Build (Research · Projects · Tournaments), Calendar, Shop.
+ * Tabs: Toolkit, Forum, Build (Research · Projects · Tournaments), Calendar, Shop.
  */
 export const TABS: TabItem[] = [
   {
     href: "/",
-    label: "Home",
-    icon: Home,
+    label: "Toolkit",
+    icon: Telescope,
     badgeColor: "bg-[#40586F]",
     textColor: "text-[#40586F] dark:text-[#8cb7df]",
     match: (p: string) => p === "/",

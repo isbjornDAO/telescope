@@ -989,3 +989,65 @@ model BuilderProject {
   @@index([ownerId])
 }
 
+
+// ── Toolkit ──────────────────────────────────────────────────────────
+// Apps and GitHub repos people dock, use, check and talk about. Counts are
+// kept on Tool so the home page ranks without a join; the per-person rows
+// below are the source of truth and the unique indexes stop double counts.
+// Conversation lives in a forum Thread on the "tools" board, so the forum's
+// audience rules and sign-in apply unchanged.
+
+model Tool {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  slug         String   @unique
+  name         String
+  url          String
+  urlKey       String   @unique // normalised url, for duplicate checks
+  kind         String   // "repo" | "app"
+  shelf        String   // "blockchain" | "rwa" | "crypto"
+  tags         String[] @default([])
+  summary      String
+  avalanche    Boolean  @default(false)
+  dockedBy     String   // wallet address, lower case
+  threadId     String?  @db.ObjectId
+  upvotes      Int      @default(0)
+  checks       Int      @default(0)
+  // Set once the docker has been paid for three checks, so it pays once.
+  checkedRewardAt DateTime?
+  hidden       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  lastUsedAt   DateTime?
+
+  @@index([hidden, shelf])
+}
+
+model ToolVote {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  toolId    String   @db.ObjectId
+  address   String
+  createdAt DateTime @default(now())
+
+  @@unique([toolId, address])
+}
+
+model ToolCheck {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  toolId    String   @db.ObjectId
+  address   String
+  createdAt DateTime @default(now())
+
+  @@unique([toolId, address])
+  @@index([address, createdAt])
+}
+
+// One row per person (or anonymous visitor key) per tool per day they opened it.
+model ToolUse {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  toolId    String   @db.ObjectId
+  visitor   String   // wallet address, or a salted hash for signed-out visitors
+  day       String   // YYYY-MM-DD, UTC
+  createdAt DateTime @default(now())
+
+  @@unique([toolId, visitor, day])
+  @@index([toolId, createdAt])
+}

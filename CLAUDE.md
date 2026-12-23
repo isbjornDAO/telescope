@@ -1,11 +1,13 @@
 # Telescope
 
-Tabs: **Home**, **Forum**, **Build**, **Calendar**, **Shop**.
+Tabs: **Toolkit** (home), **Forum**, **Build**, **Calendar**, **Shop**.
 
 Build’s submenu is Research · Projects · Tournaments (routes stay
 `/research`, `/projects`, `/tournaments`).
 
-Home is the strategic vision page. Forum is where you land to talk — no
+The homepage is the toolkit: the apps and GitHub repos people use most this
+week, ranked, with the conversation about each one in place. The old vision
+page lives at `/vision`. Forum is where you go to talk — no
 onboarding, no preamble before posting. If a change adds a step before someone
 can post or enter, it is the wrong change.
 
@@ -22,7 +24,9 @@ scoring or voting; you do not need it for anything else.
 ## Where things are
 
 - `src/components/page-navigation.tsx` — `TABS` is the single source of truth for navigation. The navbar reads it too.
-- `src/app/page.tsx` — vision homepage. `/forum` is the conversation (composer first).
+- `src/app/page.tsx` — toolkit homepage (`src/components/toolkit/`). `/vision` is the old vision page. `/forum` is the conversation (composer first).
+- `src/lib/toolkit/core.ts` — toolkit rules and every tunable number (ranking weights, check threshold, points). Pure, tested in `src/__tests__/toolkit.test.ts`.
+- `src/app/api/tools/**` — dock, vote, check, use. Each tool's comments are a forum thread on the `tools` board, so forum audience rules and sign-in apply. Without `DATABASE_URL` the GET serves labelled sample data and writes are off.
 - `src/app/research/` — continuous research bounties, paper archive, ACP shelf.
 - `src/app/projects/` — public builder kanban (not the shop/admin Project directory).
 - `src/app/tournaments/` — seasons, brackets, entries (GTM + Local Systems; Research links out).

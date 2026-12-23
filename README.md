@@ -1,7 +1,8 @@
 # Telescope
 
-Four tabs: **Forum**, **Tournaments**, **Calendar**, **Shop**. You land on the
-forum and start talking.
+Tabs: **Toolkit**, **Forum**, **Build**, **Calendar**, **Shop**. You land on the
+toolkit: the apps and repos people here use most this week, and the talk about
+each one.
 
 Tournament rules and the reasoning behind them live in [`docs/`](docs/README.md).
 `CLAUDE.md` maps the code.

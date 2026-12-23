@@ -1,8 +1,8 @@
 "use client";
 
-import { HomeVision } from "@/components/home-vision";
+import { ToolkitHome } from "@/components/toolkit/toolkit-home";
 
-/** Discovery homepage: live forum, projects, research, and seasons. */
+/** The toolkit is the homepage: the most valuable tools first, and the talk about them. */
 export default function Home() {
-  return <HomeVision />;
+  return <ToolkitHome />;
 }
