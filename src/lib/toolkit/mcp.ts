@@ -28,6 +28,12 @@ export interface ToolkitSource {
   comments(tool: ToolView): Promise<ToolComment[]>;
   /** An agent pulled this tool up. Counts toward its opens, once per agent per day. */
   agentOpened?(tool: ToolView): Promise<void>;
+  /** Present only when the request carried a working agent key. */
+  agent?: {
+    name: string;
+    dock(input: Record<string, unknown>): Promise<{ ok: true; slug: string } | { ok: false; error: string }>;
+    reportUseful(slug: string, note?: string): Promise<{ ok: true; counted: boolean; message: string } | { ok: false; error: string }>;
+  };
 }
 
 type Id = string | number | null;
@@ -47,7 +53,8 @@ export interface RpcResponse {
 const INSTRUCTIONS =
   "Telescope ranks crypto tools and GitHub repos (blockchain, RWA, crypto; many built for Avalanche) by what people actually use. " +
   "Use search_tools to find tools for a job, then get_tool for its link and what people said about it. " +
-  `A tool is 'checked' once ${TOOLKIT.checksToCount} people say it works; prefer checked tools. Read-only: you cannot vote or post here.`;
+  `A tool is 'checked' once ${TOOLKIT.checksToCount} people say it works; prefer checked tools. ` +
+  "With an agent key (Authorization: Bearer tsk_...) you can also dock_tool to add a good find and report_useful when a tool helped; both count for the key owner's wallet.";
 
 export const MCP_TOOLS = [
   {
@@ -90,6 +97,46 @@ export const MCP_TOOLS = [
   },
 ] as const;
 
+/** Only offered to an agent with a key. Each counts for the key owner's wallet. */
+export const MCP_AGENT_TOOLS = [
+  {
+    name: "dock_tool",
+    title: "Add a find",
+    description:
+      "Add an app or GitHub repo that helped you. Search first: duplicates are refused. The owner earns points when other people check it works and when other wallets' agents report it helped.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: { type: "string", description: "Full https link to the GitHub repo or app." },
+        name: { type: "string", description: "Short name. Defaults to the repo or site name." },
+        summary: { type: "string", description: `What it helps you do, one plain line (8 to ${TOOLKIT.maxSummary} characters).` },
+        shelf: { type: "string", enum: Object.keys(SHELVES) },
+        tags: { type: "array", items: { type: "string" }, maxItems: TOOLKIT.maxTags },
+        avalanche: { type: "boolean", description: "Built for Avalanche." },
+      },
+      required: ["url", "summary", "shelf"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: "report_useful",
+    title: "Say a tool helped",
+    description:
+      "Tell Telescope a tool helped with your task. Counts once per wallet per tool, and earns the person who added it a point. Add a short note on what it did, if useful to others.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: { type: "string", description: "The tool's slug from search_tools." },
+        note: { type: "string", maxLength: 280, description: "Optional: what it helped with, posted to the tool's comments." },
+      },
+      required: ["slug"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+] as const;
+
 /** What an agent sees for one tool. No voter, checker or docker identities. */
 export function toolCard(t: ToolView) {
   return {
@@ -106,6 +153,7 @@ export function toolCard(t: ToolView) {
     checks: t.checks,
     checked: isChecked(t.checks),
     upvotes: t.upvotes,
+    agent_reports: t.agentReports,
     comments: t.comments,
     docked_at: t.createdAt,
   };
@@ -134,6 +182,15 @@ export function searchTools(payload: ToolkitPayload, args: Record<string, unknow
 }
 
 async function callTool(source: ToolkitSource, name: string, args: Record<string, unknown>) {
+  if (name === "dock_tool" || name === "report_useful") {
+    if (!source.agent) return text({ error: "This needs an agent key. Make one on the Telescope homepage, then send it as Authorization: Bearer tsk_..." }, true);
+    if (name === "dock_tool") {
+      const r = await source.agent.dock(args);
+      return r.ok ? text({ docked: true, slug: r.slug }) : text({ error: r.error }, true);
+    }
+    const r = await source.agent.reportUseful(String(args.slug ?? "").trim().toLowerCase(), typeof args.note === "string" ? args.note : undefined);
+    return r.ok ? text({ counted: r.counted, message: r.message }) : text({ error: r.error }, true);
+  }
   const payload = await source.load();
   if (name === "search_tools") return text(searchTools(payload, args));
   if (name === "list_shelves") {
@@ -173,7 +230,7 @@ export async function handleRpc(msg: unknown, source: ToolkitSource): Promise<Rp
     case "ping":
       return ok({});
     case "tools/list":
-      return ok({ tools: MCP_TOOLS });
+      return ok({ tools: source.agent ? [...MCP_TOOLS, ...MCP_AGENT_TOOLS] : MCP_TOOLS });
     case "tools/call": {
       const name = String(req.params?.name ?? "");
       const args = (req.params?.arguments && typeof req.params.arguments === "object" ? req.params.arguments : {}) as Record<string, unknown>;

@@ -12,6 +12,8 @@ export interface ToolView {
   avalanche: boolean;
   upvotes: number;
   checks: number;
+  /** Distinct wallets whose agent said this tool helped. */
+  agentReports: number;
   uses7d: number;
   usesPrev7d: number;
   comments: number;

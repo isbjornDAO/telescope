@@ -17,7 +17,7 @@ export function DockDialog({ open, onOpenChange, sample, existing, onDocked }: {
   const [name, setName] = useState("");
   const [nameTouched, setNameTouched] = useState(false);
   const [summary, setSummary] = useState("");
-  const [shelf, setShelf] = useState<Shelf>("blockchain");
+  const [shelf, setShelf] = useState<Shelf>("agents");
   const [tags, setTags] = useState("");
   const [avalanche, setAvalanche] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,8 +68,8 @@ export function DockDialog({ open, onOpenChange, sample, existing, onDocked }: {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Dock a tool</DialogTitle>
-          <DialogDescription>Paste a GitHub repo or an app link. Others check it works, and you earn {TOOLKIT.pointsDockChecked} points when {TOOLKIT.checksToCount} do.</DialogDescription>
+          <DialogTitle>Add a find</DialogTitle>
+          <DialogDescription>Paste a GitHub repo or an app link. You earn {TOOLKIT.pointsDockChecked} points when {TOOLKIT.checksToCount} people say it works, and a point each time another wallet&apos;s agent says it helped.</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
@@ -108,8 +108,8 @@ export function DockDialog({ open, onOpenChange, sample, existing, onDocked }: {
           {error && <p role="alert" className="text-sm text-[#D9383A]">{error}</p>}
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={() => onOpenChange(false)} className="h-10 px-4 rounded-md border border-[#C8C8C8] dark:border-zinc-700 text-sm">Cancel</button>
-            <button disabled={busy} className="inline-flex items-center gap-1.5 h-10 px-4 rounded-md bg-[#2689BF] text-white text-sm font-semibold">
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />} Dock it
+            <button disabled={busy} className="retro-btn retro-btn-green h-10 px-4 text-sm gap-1.5">
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />} Add it
             </button>
           </div>
         </form>

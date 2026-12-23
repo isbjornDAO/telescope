@@ -7,6 +7,7 @@
  */
 
 export const SHELVES = {
+  agents: "Agents",
   blockchain: "Blockchain",
   rwa: "RWA",
   crypto: "Crypto",
@@ -25,6 +26,11 @@ export const TOOLKIT = {
   weightVote: 1,
   gravity: 1.4, // how fast age pulls a tool down
   boardName: "tools",
+  pointsAgentReport: 1, // to the docker, per distinct wallet whose agent says the tool helped
+  agentReportsPerDay: 50, // per key
+  agentDocksPerDay: 10, // per wallet, through agents
+  maxKeysPerWallet: 5,
+  weightAgentReport: 2,
   maxSummary: 110,
   maxName: 40,
   maxTags: 3,
@@ -108,7 +114,7 @@ export function validateDock(input: Partial<DockInput>): DockResult {
   const summary = String(input.summary ?? "").trim();
   if (summary.length < 8) return { ok: false, error: "Say in one line what it helps people do." };
   if (summary.length > TOOLKIT.maxSummary) return { ok: false, error: `Keep the line under ${TOOLKIT.maxSummary} characters.` };
-  if (!isShelf(input.shelf)) return { ok: false, error: "Pick a shelf: Blockchain, RWA or Crypto." };
+  if (!isShelf(input.shelf)) return { ok: false, error: "Pick a shelf: Agents, Blockchain, RWA or Crypto." };
   return {
     ok: true,
     value: { url, name, summary, shelf: input.shelf, tags: cleanTags(input.tags), avalanche: input.avalanche === true },
@@ -116,6 +122,7 @@ export function validateDock(input: Partial<DockInput>): DockResult {
 }
 
 export interface RankInput {
+  agentReports?: number;
   uses7d: number;
   checks: number;
   upvotes: number;
@@ -125,7 +132,7 @@ export interface RankInput {
 /** Higher is more valuable right now. */
 export function valueScore(t: RankInput, now = Date.now()): number {
   const ageH = Math.max(0, (now - new Date(t.createdAt).getTime()) / 36e5);
-  const raw = t.uses7d * TOOLKIT.weightUse + t.checks * TOOLKIT.weightCheck + t.upvotes * TOOLKIT.weightVote;
+  const raw = t.uses7d * TOOLKIT.weightUse + t.checks * TOOLKIT.weightCheck + t.upvotes * TOOLKIT.weightVote + (t.agentReports ?? 0) * TOOLKIT.weightAgentReport;
   // Age only slows a tool down; it never sinks a well-used one below a new
   // one nobody opened. The +1 keeps a fresh dock visible for a day or two.
   return (raw + 1) / Math.pow(ageH / 24 + 2, TOOLKIT.gravity / 3);
@@ -151,4 +158,23 @@ export function utcDay(d = new Date()): string {
 export function trend(thisWeek: number, lastWeek: number): number | null {
   if (lastWeek <= 0) return thisWeek > 0 ? null : 0;
   return Math.round(((thisWeek - lastWeek) / lastWeek) * 100);
+}
+
+export const AGENT_KEY_PREFIX = "tsk_";
+
+/** Pull a key out of an Authorization header. Anything else is no key. */
+export function bearerKey(header: string | null | undefined): string | null {
+  const m = /^Bearer\s+(tsk_[A-Za-z0-9_-]{20,80})\s*$/.exec(header ?? "");
+  return m ? m[1] : null;
+}
+
+/** Points to the docker when an agent says a tool helped. Never for your own tool. */
+export function pointsForAgentReport(ownerAddress: string, dockedBy: string, firstFromThisWallet: boolean): number {
+  if (!firstFromThisWallet) return 0;
+  if (ownerAddress.toLowerCase() === dockedBy.toLowerCase()) return 0;
+  return TOOLKIT.pointsAgentReport;
+}
+
+export function cleanKeyName(raw: unknown): string {
+  return String(raw ?? "").replace(/[^\w .-]/g, "").trim().slice(0, 32) || "My agent";
 }

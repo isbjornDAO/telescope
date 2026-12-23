@@ -1012,6 +1012,8 @@ model Tool {
   threadId     String?  @db.ObjectId
   upvotes      Int      @default(0)
   checks       Int      @default(0)
+  agentReports Int      @default(0) // distinct wallets whose agent said it helped
+  dockedVia    String   @default("web") // "web" or "agent"
   // Set once the docker has been paid for three checks, so it pays once.
   checkedRewardAt DateTime?
   hidden       Boolean  @default(false)
@@ -1051,4 +1053,32 @@ model ToolUse {
 
   @@unique([toolId, visitor, day])
   @@index([toolId, createdAt])
+}
+
+// A key someone gives their agent so it can act for their wallet over MCP.
+// Only a hash is stored; the key is shown once when it is made.
+model AgentKey {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  address    String    // owner wallet, lower case
+  name       String
+  keyHash    String    @unique
+  prefix     String    // first characters, so the owner can tell keys apart
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+
+  @@index([address, revokedAt])
+}
+
+// "This tool helped" from an agent. One per owner wallet per tool, ever,
+// so one person running many agents still counts once.
+model AgentReport {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  toolId    String   @db.ObjectId
+  address   String   // the agent owner's wallet
+  keyId     String   @db.ObjectId
+  createdAt DateTime @default(now())
+
+  @@unique([toolId, address])
+  @@index([keyId, createdAt])
 }

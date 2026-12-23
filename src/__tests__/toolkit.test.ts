@@ -1,4 +1,4 @@
-import { cleanTags, isChecked, parseToolUrl, pointsForCheck, shouldPayDocker, slugify, trend, validateDock, valueScore, TOOLKIT } from "@/lib/toolkit/core";
+import { bearerKey, cleanKeyName, pointsForAgentReport, cleanTags, isChecked, parseToolUrl, pointsForCheck, shouldPayDocker, slugify, trend, validateDock, valueScore, TOOLKIT } from "@/lib/toolkit/core";
 import { samplePayload } from "@/lib/toolkit/sample";
 
 describe("toolkit links", () => {
@@ -76,5 +76,24 @@ describe("toolkit sample data", () => {
     for (let i = 1; i < p.tools.length; i++) expect(p.tools[i - 1].score).toBeGreaterThanOrEqual(p.tools[i].score);
     const slugs = new Set(p.tools.map((t) => t.slug));
     for (const m of p.talk) expect(slugs.has(m.toolSlug)).toBe(true);
+  });
+});
+
+describe("agent keys", () => {
+  it("reads only a well-formed Bearer key", () => {
+    const k = "tsk_" + "a1".repeat(24);
+    expect(bearerKey(`Bearer ${k}`)).toBe(k);
+    expect(bearerKey(`bearer ${k}`)).toBeNull();
+    expect(bearerKey("Bearer sk-something")).toBeNull();
+    expect(bearerKey(null)).toBeNull();
+  });
+  it("pays the docker once per other wallet, never for their own agent", () => {
+    expect(pointsForAgentReport("0xAA", "0xbb", true)).toBe(TOOLKIT.pointsAgentReport);
+    expect(pointsForAgentReport("0xBB", "0xbb", true)).toBe(0);
+    expect(pointsForAgentReport("0xaa", "0xbb", false)).toBe(0);
+  });
+  it("keeps key names plain", () => {
+    expect(cleanKeyName("<script>bot</script>")).toBe("scriptbotscript");
+    expect(cleanKeyName("")).toBe("My agent");
   });
 });

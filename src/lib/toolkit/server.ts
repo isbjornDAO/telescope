@@ -4,7 +4,7 @@ import { calculateLevel } from "@/lib/xp";
 import { findOrCreateByAddress } from "@/lib/world/session";
 import { canReadThread, readablePosts } from "@/lib/world/forum-access";
 import type { Viewer } from "@/lib/world/audience";
-import { TOOLKIT, isShelf, valueScore, type Shelf, type ToolKind } from "./core";
+import { TOOLKIT, isShelf, slugify, valueScore, type DockResult, type Shelf, type ToolKind } from "./core";
 import type { ToolTalk, ToolView, ToolkitPayload } from "./types";
 
 const DAY = 864e5;
@@ -60,13 +60,14 @@ export function toView(t: ToolRow, extra: { uses7d: number; usesPrev7d: number; 
     avalanche: t.avalanche,
     upvotes: t.upvotes,
     checks: t.checks,
+    agentReports: t.agentReports,
     uses7d: extra.uses7d,
     usesPrev7d: extra.usesPrev7d,
     comments: extra.comments,
     threadId: t.threadId,
     createdAt: t.createdAt.toISOString(),
     lastUsedAt: t.lastUsedAt ? t.lastUsedAt.toISOString() : null,
-    score: valueScore({ uses7d: extra.uses7d, checks: t.checks, upvotes: t.upvotes, createdAt: t.createdAt }, now),
+    score: valueScore({ uses7d: extra.uses7d, checks: t.checks, upvotes: t.upvotes, agentReports: t.agentReports, createdAt: t.createdAt }, now),
     voted: extra.voted,
     checkedByMe: extra.checkedByMe,
     mine: !!extra.me && t.dockedBy === extra.me,
@@ -167,4 +168,64 @@ export async function loadToolComments(threadId: string | null, take = 10) {
   return readablePosts(posts, thread.board.audience, thread.audience, {})
     .filter((p): p is Exclude<typeof p, { withheld: true }> => !("withheld" in p))
     .map((p) => ({ author: authorOf(p), comment: p.comment, createdAt: p.createdAt.toISOString() }));
+}
+
+export class DockError extends Error {
+  status: number;
+  slug?: string;
+  constructor(message: string, status: number, slug?: string) {
+    super(message);
+    this.status = status;
+    this.slug = slug;
+  }
+}
+
+/**
+ * Put a tool in the kit for a wallet, with its conversation thread. Shared
+ * by the web form and by agents, so both follow the same rules.
+ */
+export async function dockTool(me: string, value: Extract<DockResult, { ok: true }>["value"], via: "web" | "agent" = "web") {
+  const { url, name, summary, shelf, tags, avalanche } = value;
+  const existing = await prisma.tool.findUnique({ where: { urlKey: url.key }, select: { slug: true, name: true } });
+  if (existing) throw new DockError(`${existing.name} is already in the toolkit. Upvote it instead.`, 409, existing.slug);
+
+  let slug = slugify(name);
+  if (await prisma.tool.findUnique({ where: { slug }, select: { id: true } })) {
+    slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+  }
+
+  const board = await ensureToolsBoard();
+  const posterId = createHash("md5")
+    .update(me + board.name + (process.env.POSTER_SALT || "telescope-salt"))
+    .digest("hex")
+    .substring(0, 8);
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const thread = await tx.thread.create({ data: { boardId: board.id, subject: name, ownerAddress: me } });
+      await tx.post.create({
+        data: { threadId: thread.id, comment: `${summary}\n${url.href}`, walletAddress: me, posterId, isOp: false, anonymous: true },
+      });
+      await tx.board.update({ where: { id: board.id }, data: { totalThreadsCreated: { increment: 1 } } });
+      return tx.tool.create({
+        data: { slug, name, url: url.href, urlKey: url.key, kind: url.kind, shelf, tags, summary, avalanche, dockedBy: me, dockedVia: via, threadId: thread.id },
+      });
+    });
+  } catch (e) {
+    if (isUniqueViolation(e)) throw new DockError("That tool was just docked by someone else.", 409);
+    throw e;
+  }
+}
+
+/** Post a comment into a tool's thread for a wallet, anonymously, as the forum would. */
+export async function postToolComment(me: string, threadId: string, comment: string) {
+  const board = await ensureToolsBoard();
+  const posterId = createHash("md5")
+    .update(me + board.name + (process.env.POSTER_SALT || "telescope-salt"))
+    .digest("hex")
+    .substring(0, 8);
+  await prisma.$transaction([
+    prisma.post.create({ data: { threadId, comment, walletAddress: me, posterId, isOp: false, anonymous: true } }),
+    prisma.thread.update({ where: { id: threadId }, data: { bumpedAt: new Date(), replyCount: { increment: 1 } } }),
+  ]);
 }
