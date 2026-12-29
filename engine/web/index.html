@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telescope</title>
+<meta name="claude:search" content="Telescope is a climate solutions news engine by Isbjorn. Search and filter 15 real climate projects with a search engine written in Rust (Ember, Open Climate Fix, Electricity Maps, WattTime, PyPSA, Climate TRACE, OpenAQ, CarbonPlan, Global Fishing Watch, Allen Coral Atlas, Moana Project, Global Forest Watch, Rainforest Connection, Restor, SpeciesNet), each with a sourced number, on a feed beside a flat 2D world map with pins.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#0e1c26;--soft:#56707f;--faint:#8aa0ad;--blue:#2453a8;--blue2:#1d4590;--cyan:#2ab3d1;--ice:#eef6fb;--line:#dfe8ee;--bg:#f6f9fb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.w{max-width:1280px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand img{width:30px;height:30px}
+.brand b{font-weight:800;font-size:21px;letter-spacing:-.01em;font-stretch:108%}
+.brand small{font-size:12px;color:var(--faint);margin-left:2px}
+.search{flex:1;max-width:560px;position:relative}
+.search input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px 0 38px;font-size:14.5px}
+.search input:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(36,83,168,.12)}
+.search svg{position:absolute;left:12px;top:11px;width:18px;height:18px;stroke:var(--faint);fill:none;stroke-width:2}
+.cta{margin-left:auto;flex:none;height:40px;padding:0 16px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center}
+.cta:hover{background:var(--blue2)}
+.sub{display:flex;align-items:center;gap:6px;height:46px;overflow-x:auto;scrollbar-width:none}
+.sub button{height:30px;padding:0 12px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--soft);white-space:nowrap}
+.sub button:hover{background:var(--bg);color:var(--ink)}
+.sub button[aria-pressed=true]{background:var(--ice);color:var(--blue)}
+.sub .date{margin-left:auto;font-size:12.5px;color:var(--faint);white-space:nowrap;padding-left:12px}
+@media(max-width:700px){.brand small,.cta span{display:none}.hbar{gap:10px}.cta{padding:0 12px}}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 16px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi:hover{border-color:#b9cbd7}
+.kpi b{display:block;font-weight:800;font-size:26px;line-height:1.05;color:var(--blue);font-variant-numeric:tabular-nums}
+.kpi span{display:block;font-size:12.5px;color:var(--soft);margin-top:4px;line-height:1.3}
+.kpi i{display:block;font-style:normal;font-size:11.5px;color:var(--faint);margin-top:6px}
+
+/* main */
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:16px;align-items:start;padding-bottom:40px}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}.side{order:-1;position:static!important}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--soft)}
+.phead h2{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
+
+/* feed */
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:16px;border-bottom:1px solid var(--line)}
+@media(max-width:600px){.lead{grid-template-columns:minmax(0,1fr)}}
+.thumb{display:block;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--ice);aspect-ratio:16/10}
+.thumb svg{width:100%;height:100%;display:block}
+.meta1{font-size:12px;color:var(--faint)}
+.meta1 em{font-style:normal;font-weight:700;color:var(--blue)}
+.lead h3{margin:6px 0 6px;font-size:23px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+.lead p{margin:0 0 12px;color:var(--soft);font-size:14.5px}
+.stat{display:flex;align-items:baseline;gap:8px}
+.stat b{font-size:30px;font-weight:800;color:var(--blue);line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--soft)}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,120px);gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);width:100%}
+.row:last-child{border-bottom:0}
+.row .thumb{aspect-ratio:16/10;border-radius:8px}
+.row h3{margin:3px 0 0;font-size:15.5px;line-height:1.3;font-weight:700}
+.row .num{text-align:right}
+.row .num b{display:block;font-size:18px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums;line-height:1.1}
+.row .num span{display:block;font-size:11.5px;color:var(--faint);line-height:1.25;margin-top:2px}
+.row:hover,.row.hl,.lead:hover{background:#f9fbfd}
+.row:hover h3,.lead:hover h3{color:var(--blue)}
+@media(max-width:560px){.row{grid-template-columns:72px minmax(0,1fr)}.row .num{grid-column:2;text-align:left;display:flex;gap:6px;align-items:baseline}.row .num b{font-size:15px}}
+.empty{padding:28px 16px;color:var(--soft);font-size:14px}
+.empty button{color:var(--blue);font-weight:700}
+
+/* map */
+.side{position:sticky;top:126px;display:grid;gap:16px}
+.mapbox{position:relative;margin:12px;border-radius:10px;overflow:hidden;background:#2453a8;border:1.5px solid var(--ink)}
+.mapbox svg{display:block;width:100%;height:auto}
+.land{fill:#eef6fb;stroke:#0e1c26;stroke-width:1.4;stroke-linejoin:round}
+.lake{fill:#2453a8;stroke:#0e1c26;stroke-width:1.1;stroke-linejoin:round}
+.pin{cursor:pointer;outline:none}
+.pin circle.dot{fill:#2ab3d1;stroke:#0e1c26;stroke-width:2.5;transition:r .15s}
+.pin circle.ring{fill:none;stroke:none}
+.pin.home circle.dot{fill:#fff}
+.pin.off{opacity:.15;pointer-events:none}
+.pin:hover circle.dot,.pin:focus-visible circle.dot,.pin.hl circle.dot{r:11}
+.pin.hl circle.ring,.pin:focus-visible circle.ring{stroke:#5ef2c2;stroke-width:3}
+.tag{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(14,28,38,.15);border-radius:8px;padding:6px 10px;font-size:12.5px;line-height:1.25;max-width:220px;transform:translate(-50%,calc(-100% - 14px));display:none}
+.tag b{display:block;font-size:13px}
+.world{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 14px;align-items:center}
+.world em{font-style:normal;font-size:12px;color:var(--faint);margin-right:2px}
+.world button{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:600;font-size:12.5px;background:#fff}
+.world button:hover,.world button.hl{border-color:var(--blue);color:var(--blue)}
+.world button.off{opacity:.3;pointer-events:none}
+.ice{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:12px 16px;width:100%}
+.ice img{width:64px;height:auto}
+.ice b{display:block;font-size:14.5px;font-weight:700;line-height:1.25}
+.ice small{display:block;font-size:12.5px;color:var(--soft);margin-top:2px}
+.ice:hover b{color:var(--blue)}
+footer{border-top:1px solid var(--line);background:#fff}
+footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:16px;padding-bottom:24px;font-size:12.5px;color:var(--faint)}
+
+/* reader */
+dialog{border:0;padding:0;width:min(720px,100vw);max-height:100vh;border-radius:14px;box-shadow:0 20px 60px rgba(14,28,38,.3)}
+dialog::backdrop{background:rgba(14,28,38,.45)}
+.read{padding:24px}
+.read .thumb{aspect-ratio:16/7;margin-bottom:16px;border-radius:12px}
+.read h2{font-weight:800;font-size:clamp(24px,3.4vw,32px);line-height:1.12;margin:6px 0 8px;letter-spacing:-.01em}
+.read p{font-size:16px;color:var(--soft);max-width:62ch;margin:0}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
+@media(max-width:560px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.facts div{background:#fff;padding:10px 12px}
+.facts b{display:block;font-size:16px;font-weight:800;line-height:1.2}
+.facts div:first-child b{color:var(--blue)}
+.facts span{font-size:11.5px;color:var(--faint)}
+.src{font-size:12.5px;color:var(--faint)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.links a{border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-weight:700;font-size:13.5px;text-decoration:none}
+.links a:first-child{background:var(--blue);border-color:var(--blue);color:#fff}
+.close{position:sticky;top:0;float:right;margin:12px 12px 0 0;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="w hbar">
+    <div class="brand"><img src="logo.png" alt=""><b>Telescope</b><small>by Isbjorn</small></div>
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search projects, places, numbers" aria-label="Search projects" autocomplete="off"></label>
+    <a href="#" class="cta" id="submit">+<span>&nbsp;Submit project</span></a>
+  </div>
+  <div class="w sub" id="nav" role="toolbar" aria-label="Sections"></div>
+</header>
+
+<main class="w">
+  <section class="kpis" id="kpis" aria-label="Key numbers"></section>
+  <div class="main">
+    <section class="panel" aria-label="Stories">
+      <div class="phead"><h2>Latest</h2><span id="count"></span></div>
+      <div id="feed"></div>
+    </section>
+    <aside class="side">
+      <section class="panel" aria-label="Map">
+        <div class="phead"><h2>Map</h2><span id="mcount"></span></div>
+        <div class="mapbox" id="mapbox"><svg id="map" viewBox="0 0 1000 394" role="img" aria-label="World map with a pin for each project"></svg><div class="tag" id="tag"></div></div>
+        <div class="world" id="world"></div>
+      </section>
+      <section class="panel">
+        <button class="ice" data-id="map"><img src="iggy-telescope.png" alt=""><span><b>The Arctic observation map</b><small>Sea ice and bear seasons on Hudson Bay, from open data.</small></span></button>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer><div class="w"><span>Telescope by Isbjorn · Climate solutions · Issue 1</span><span id="eng">Engine loading</span></div></footer>
+
+<dialog id="dlg"><button class="close" id="x" aria-label="Close">✕</button><div class="read" id="read"></div></dialog>
+
+<script>
+{
+// Telescope's engine is written in Rust (telescope-rs) and runs here as WebAssembly.
+// If WebAssembly can't load, the page reads stories.json, which the same program exports.
+const NUMS=["ember","watttime","fishing","coral"];
+const CATS=["All","Energy","Oceans","Forests","Air","Wildlife"];
+let cat="All",q="",ALL=[],R={items:[]},wasm=null,last=0;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=new TextEncoder(),dec=new TextDecoder();
+
+function put(str){const b=enc.encode(str),p=wasm.alloc(b.length);new Uint8Array(wasm.memory.buffer,p,b.length).set(b);return[p,b.length]}
+function ask(query,section){
+  const t=performance.now();let r;
+  if(wasm){
+    const[qp,ql]=put(query),[cp,cl]=put(section);
+    const n=wasm.query(qp,ql,cp,cl);
+    r=JSON.parse(dec.decode(new Uint8Array(wasm.memory.buffer,wasm.out_ptr(),n)));
+    wasm.dealloc(qp,ql);wasm.dealloc(cp,cl);
+  }else{
+    const ws=query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const items=ALL.filter(s=>(section==="All"||s.cat===section)&&ws.every(w=>[s.by,s.head,s.place,s.cat,s.num,s.unit,s.dek].join(' ').toLowerCase().includes(w)));
+    r={engine:"js",total:ALL.length,count:items.length,items};
+  }
+  last=performance.now()-t;return r;
+}
+
+// Flat drawn scenes: ink outlines, blue fills, one idea each.
+const L='stroke="#0e1c26" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+const sky='<rect width="400" height="250" fill="#eef6fb"/>';
+const ART={
+ grid:`${sky}<path d="M80 230 L120 60 L160 230 M95 160 H145 M88 195 H152" fill="none" ${L}/><path d="M120 60 C200 40 260 70 300 110" fill="none" ${L}/><rect x="250" y="110" width="100" height="120" rx="10" fill="#fff" ${L}/><rect x="270" y="135" width="60" height="70" rx="4" fill="#2453a8" ${L}/><rect x="272" y="170" width="56" height="33" fill="#5ef2c2"/><circle cx="330" cy="50" r="22" fill="#2ab3d1" ${L}/>`,
+ sun:`${sky}<circle cx="90" cy="70" r="30" fill="#2ab3d1" ${L}/><path d="M90 22v-12M90 130v-12M42 70h-12M150 70h-12M56 36l-8-8M124 104l8 8M124 36l8-8M56 104l-8 8" ${L}/><path d="M150 210 L190 140 H340 L300 210 Z" fill="#2453a8" ${L}/><path d="M200 140 L165 210 M250 140 L215 210 M300 140 L265 210 M170 175 H320" fill="none" stroke="#7ad7ff" stroke-width="3"/><path d="M150 210 L190 140 H340 L300 210 Z" fill="none" ${L}/><path d="M230 210 v25 M260 210 v25" ${L}/>`,
+ meter:`${sky}<path d="M60 200 A140 140 0 0 1 340 200" fill="none" stroke="#2453a8" stroke-width="26"/><path d="M60 200 A140 140 0 0 1 150 80" fill="none" stroke="#5ef2c2" stroke-width="26"/><path d="M60 200 A140 140 0 0 1 340 200" fill="none" ${L}/><path d="M200 200 L130 110" ${L} stroke-width="6"/><circle cx="200" cy="200" r="14" fill="#fff" ${L}/>`,
+ plug:`${sky}<rect x="60" y="70" width="110" height="140" rx="14" fill="#fff" ${L}/><circle cx="115" cy="130" r="32" fill="#2ab3d1" ${L}/><path d="M115 112 v18 l12 10" fill="none" ${L}/><path d="M170 160 C230 160 220 100 280 100" fill="none" ${L}/><rect x="280" y="80" width="70" height="44" rx="8" fill="#2453a8" ${L}/><path d="M350 92 h18 M350 112 h18" ${L}/><path d="M300 150 l-12 24 h18 l-12 24" fill="none" stroke="#5ef2c2" stroke-width="6" stroke-linecap="round"/>`,
+ net:`${sky}<path d="M80 70 L200 120 L320 60 M200 120 L150 200 M200 120 L300 190 M80 70 L150 200 M320 60 L300 190" fill="none" ${L}/><circle cx="80" cy="70" r="18" fill="#2ab3d1" ${L}/><circle cx="320" cy="60" r="18" fill="#2453a8" ${L}/><circle cx="200" cy="120" r="24" fill="#fff" ${L}/><circle cx="150" cy="200" r="18" fill="#5ef2c2" ${L}/><circle cx="300" cy="190" r="18" fill="#2ab3d1" ${L}/>`,
+ sat:`${sky}<path d="M0 200 H400 V250 H0Z" fill="#2453a8" ${L}/><rect x="70" y="140" width="80" height="60" fill="#fff" ${L}/><rect x="90" y="100" width="18" height="40" fill="#fff" ${L}/><path d="M99 92 q-10 -14 6 -24 q16 -10 6 -24" fill="none" stroke="#7ad7ff" stroke-width="8" stroke-linecap="round"/><g transform="rotate(-20 290 70)"><rect x="275" y="55" width="30" height="30" fill="#fff" ${L}/><rect x="225" y="62" width="46" height="16" fill="#2ab3d1" ${L}/><rect x="309" y="62" width="46" height="16" fill="#2ab3d1" ${L}/></g><path d="M280 100 L120 140" fill="none" stroke-dasharray="6 9" ${L}/>`,
+ air:`${sky}<path d="M70 110 q0 -36 40 -36 q10 -30 50 -20 q36 -10 46 26 q30 4 26 30 Z" fill="#fff" ${L}/><path d="M220 140 q0 -26 30 -26 q8 -22 38 -14 q28 -6 34 20 q22 4 20 22 Z" fill="#fff" ${L}/><rect x="160" y="150" width="26" height="80" fill="#fff" ${L}/><rect x="140" y="160" width="66" height="40" rx="8" fill="#2453a8" ${L}/><circle cx="160" cy="180" r="6" fill="#5ef2c2"/><circle cx="186" cy="180" r="6" fill="#2ab3d1"/>`,
+ bars:`${sky}<path d="M60 220 H350" ${L}/><rect x="80" y="140" width="40" height="80" fill="#2453a8" ${L}/><rect x="140" y="100" width="40" height="120" fill="#2ab3d1" ${L}/><rect x="200" y="160" width="40" height="60" fill="#2453a8" ${L}/><rect x="260" y="70" width="40" height="150" fill="#5ef2c2" ${L}/><circle cx="300" cy="60" r="34" fill="none" ${L}/><path d="M324 84 L350 110" ${L} stroke-width="6"/>`,
+ boat:`${sky}<path d="M0 160 Q50 145 100 160 T200 160 T300 160 T400 160 V250 H0Z" fill="#2453a8" ${L}/><path d="M120 150 H280 L255 185 H145 Z" fill="#fff" ${L}/><rect x="170" y="115" width="50" height="35" fill="#2ab3d1" ${L}/><path d="M245 150 V90 M245 95 L300 150" fill="none" ${L}/><g transform="rotate(15 320 50)"><rect x="308" y="38" width="24" height="24" fill="#fff" ${L}/><rect x="270" y="44" width="34" height="12" fill="#2ab3d1" ${L}/><rect x="336" y="44" width="34" height="12" fill="#2ab3d1" ${L}/></g><path d="M300 75 L220 110" fill="none" stroke-dasharray="5 8" ${L}/>`,
+ coral:`<rect width="400" height="250" fill="#2453a8"/><path d="M0 220 Q100 200 200 220 T400 215 V250 H0Z" fill="#eef6fb" ${L}/><path d="M110 215 V150 M110 175 L85 145 M110 165 L135 130 M85 145 V120 M135 130 V105" fill="none" stroke="#5ef2c2" stroke-width="12" stroke-linecap="round"/><path d="M110 215 V150 M110 175 L85 145 M110 165 L135 130 M85 145 V120 M135 130 V105" fill="none" ${L}/><circle cx="270" cy="185" r="32" fill="#2ab3d1" ${L}/><path d="M250 175 q20 -14 40 0 M250 195 q20 -14 40 0" fill="none" ${L}/><path d="M310 70 q20 -14 40 0 q-20 14 -40 0 l-12 -10 v20 z" fill="#fff" ${L}/>`,
+ ocean:`${sky}<path d="M0 150 Q50 130 100 150 T200 150 T300 150 T400 150 V250 H0Z" fill="#2453a8" ${L}/><path d="M110 140 H250 L230 170 H130 Z" fill="#fff" ${L}/><path d="M200 140 V80 M200 85 L250 140" fill="none" ${L}/><path d="M160 170 V215" fill="none" stroke-dasharray="4 6" ${L}/><rect x="150" y="212" width="20" height="30" rx="6" fill="#2ab3d1" ${L}/><path d="M285 70 h40 M305 50 v40" ${L}/><circle cx="305" cy="70" r="26" fill="none" ${L}/>`,
+ forest:`${sky}<path d="M0 210 H400 V250 H0Z" fill="#2453a8" ${L}/><path d="M80 210 L110 120 L140 210 Z M150 210 L190 90 L230 210 Z M240 210 L270 140 L300 210 Z" fill="#5ef2c2" ${L}/><path d="M300 210 L330 150 L360 210 Z" fill="#fff" stroke-dasharray="6 6" ${L}/><circle cx="330" cy="70" r="26" fill="#2ab3d1" ${L}/><path d="M320 70 h20 M330 60 v20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+ listen:`${sky}<path d="M0 220 H400 V250 H0Z" fill="#2453a8" ${L}/><path d="M60 220 L95 110 L130 220 Z M270 220 L310 100 L350 220 Z" fill="#5ef2c2" ${L}/><path d="M200 220 V80" ${L}/><rect x="180" y="80" width="40" height="44" rx="6" fill="#fff" ${L}/><rect x="170" y="62" width="60" height="16" fill="#2ab3d1" ${L}/><path d="M232 100 q12 6 0 12 M240 90 q24 16 0 32 M168 100 q-12 6 0 12 M160 90 q-24 16 0 32" fill="none" ${L}/>`,
+ soil:`${sky}<path d="M0 170 H400 V250 H0Z" fill="#2453a8" ${L}/><path d="M60 170 q20 -50 40 0 M140 170 q20 -60 40 0 M300 170 q20 -45 40 0" fill="#5ef2c2" ${L}/><path d="M230 170 V100" ${L}/><path d="M230 120 q-30 -10 -30 -40 q30 0 30 40 M230 110 q30 -10 30 -40 q-30 0 -30 40" fill="#5ef2c2" ${L}/><circle cx="330" cy="60" r="22" fill="#2ab3d1" ${L}/>`,
+ cam:`${sky}<path d="M0 210 H400 V250 H0Z" fill="#2453a8" ${L}/><path d="M70 210 V90" ${L} stroke-width="8"/><rect x="72" y="110" width="56" height="44" rx="8" fill="#fff" ${L}/><circle cx="110" cy="132" r="12" fill="#2ab3d1" ${L}/><path d="M128 132 L250 110 M128 132 L250 190" fill="none" stroke-dasharray="5 8" ${L}/><path d="M250 190 q0 -40 40 -40 h40 q14 0 14 14 v26 Z" fill="#eef6fb" ${L}/><circle cx="335" cy="140" r="14" fill="#eef6fb" ${L}/><path d="M262 190 v20 M320 190 v20" ${L}/>`,
+ ice:`${sky}<path d="M0 130 H400 V250 H0Z" fill="#2453a8"/><path d="M40 140 L120 128 L170 150 L110 165 Z M210 150 L300 132 L360 152 L280 170 Z" fill="#fff" ${L}/><circle cx="320" cy="60" r="26" fill="#2ab3d1" ${L}/><path d="M60 230 q40 -12 80 0 t80 0" fill="none" stroke="#7ad7ff" stroke-width="3" stroke-linecap="round"/>`
+};
+const art=t=>`<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[t]||ART.ice}</svg>`;
+
+// Hand-drawn world, [lon,lat] outlines. The engine projects the pins with the same maths.
+const W=1000,H=394,X=lo=>(lo+170)/360*W,Y=la=>(84-la)/142*H;
+const LAND=[
+ [[-168,66],[-162,70],[-140,70],[-125,70],[-95,72],[-80,73],[-65,62],[-60,55],[-55,50],[-66,45],[-70,42],[-76,35],[-81,31],[-80,25],[-82,28],[-84,30],[-90,30],[-97,27],[-97,22],[-92,18],[-87,21],[-88,16],[-83,10],[-79,8],[-82,8],[-86,12],[-92,14],[-96,16],[-105,20],[-110,24],[-112,30],[-117,32],[-122,37],[-124,42],[-124,48],[-130,54],[-140,60],[-150,60],[-158,57],[-165,60]],
+ [[-55,60],[-43,60],[-35,66],[-22,70],[-18,77],[-20,82],[-40,83],[-60,82],[-70,78],[-58,75],[-52,68]],
+ [[-80,9],[-75,11],[-62,11],[-52,5],[-35,-5],[-35,-9],[-39,-15],[-41,-22],[-48,-26],[-53,-34],[-58,-38],[-62,-40],[-65,-46],[-68,-52],[-72,-54],[-75,-50],[-74,-42],[-72,-30],[-70,-18],[-76,-14],[-81,-5],[-80,1],[-78,7]],
+ [[-10,36],[-9,43],[-2,44],[-4,48],[2,51],[8,54],[8,57],[5,62],[12,66],[18,70],[28,71],[40,68],[60,70],[80,73],[100,77],[115,74],[140,72],[160,70],[180,68],[180,64],[170,60],[162,58],[156,51],[142,46],[140,40],[130,42],[127,38],[126,35],[121,31],[121,28],[117,24],[110,21],[108,17],[109,12],[105,9],[100,13],[100,6],[104,1],[98,8],[98,16],[94,17],[91,22],[86,21],[80,15],[78,8],[73,16],[72,21],[67,24],[57,25],[56,27],[50,30],[48,29],[51,24],[56,26],[59,22],[52,16],[44,12],[42,15],[35,28],[34,31],[36,36],[30,36],[26,38],[22,37],[22,40],[19,42],[14,45],[12,44],[16,40],[18,40],[15,38],[12,42],[8,44],[3,43],[-1,37],[-6,36]],
+ [[-17,21],[-16,28],[-10,30],[-6,36],[10,37],[11,33],[20,31],[30,31],[32,30],[35,24],[38,18],[43,12],[51,12],[48,4],[40,-3],[40,-10],[35,-20],[33,-26],[28,-33],[20,-35],[18,-32],[12,-17],[13,-8],[9,-1],[9,4],[4,6],[-8,4],[-14,10],[-17,15]],
+ [[44,-12],[50,-15],[48,-25],[44,-25],[43,-17]],
+ [[114,-22],[122,-18],[130,-12],[137,-12],[136,-15],[141,-11],[145,-15],[153,-25],[151,-34],[146,-39],[138,-35],[132,-32],[124,-34],[115,-34],[113,-26]],
+ [[172.7,-34.5],[178.5,-37.7],[177,-39.5],[175,-41.6],[173,-39.5],[174.5,-37]],
+ [[174.2,-41],[173,-43.5],[171,-45.9],[166.5,-46],[168,-44],[171.5,-41.5]],
+ [[130,31],[132,33],[135,34],[140,35],[141,38],[142,40],[141,42],[142,45],[144,43],[141,41],[140,40],[139,38],[137,37],[133,35]],
+ [[-5,50],[1,51],[2,53],[-2,56],[-3,58.6],[-6,58],[-5,55],[-3,54],[-5,52]],
+ [[-24,65],[-14,66],[-13,64.5],[-22,63.5]],
+ [[95,5],[106,-6],[104,-5],[96,2]],
+ [[109,1],[117,7],[119,1],[116,-4],[110,-3]],
+ [[131,-1],[141,-2],[150,-10],[141,-9],[137,-5]]
+];
+const LAKES=[[[-95,60],[-88,56],[-80,52],[-78,58],[-82,63],[-90,64]]];
+
+const poly=(pts,cls)=>`<path class="${cls}" d="M${pts.map(([a,b])=>X(a).toFixed(1)+' '+Y(b).toFixed(1)).join('L')}Z"/>`;
+const base=LAND.map(p=>poly(p,'land')).join('')+LAKES.map(p=>poly(p,'lake')).join('');
+const hit=id=>R.items.some(s=>s.id===id);
+
+function drawMap(){
+  $('map').innerHTML=base+ALL.filter(s=>s.x!=null).map(s=>{const on=hit(s.id)||s.home;return `<g class="pin${s.home?' home':''}${on?'':' off'}" data-id="${esc(s.id)}" tabindex="${on?0:-1}" role="button" aria-label="${esc(s.by)}: ${esc(s.head)}" transform="translate(${+s.x} ${+s.y})"><circle class="ring" r="14"/><circle class="dot" r="7"/></g>`}).join('');
+  $('world').innerHTML='<em>Worldwide</em>'+ALL.filter(s=>s.x==null).map(s=>`<button data-id="${esc(s.id)}" class="${hit(s.id)?'':'off'}">${esc(s.by)}</button>`).join('');
+}
+function tag(id){
+  const g=$('map').querySelector(`.pin[data-id="${id}"]`); if(!g) return;
+  const s=ALL.find(x=>x.id===id), box=$('mapbox').getBoundingClientRect(), r=g.getBoundingClientRect();
+  const t=$('tag'); t.innerHTML=`<b>${esc(s.by)}</b>${esc(s.place)}`;
+  t.style.left=(r.left+r.width/2-box.left)+'px'; t.style.top=(r.top-box.top)+'px'; t.style.display='block';
+}
+const untag=()=>{$('tag').style.display='none'};
+function hl(id){
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  if(!id){untag();return}
+  document.querySelectorAll('[data-id]').forEach(e=>{if(e.dataset.id===id&&!e.closest('dialog'))e.classList.add('hl')});
+  tag(id);
+}
+['mouseover','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const g=e.target.closest&&e.target.closest('.pin,.row,.lead,.world button');if(g)hl(g.dataset.id)}));
+['mouseout','focusout'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.pin,.row,.lead,.world button'))hl(null)}));
+$('map').addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(g.dataset.id)}});
+
+const meta=s=>`<div class="meta1"><em>${esc(s.cat)}</em> · ${esc(s.place)} · ${esc(s.when)}</div>`;
+function render(){
+  R=ask(q,cat);
+  const list=R.items.filter(s=>!s.home);
+  $('nav').innerHTML=CATS.map(c=>`<button data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')+`<span class="date" id="today"></span>`;
+  $('today').textContent="Issue 1 · "+new Date().toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric'});
+  $('kpis').innerHTML=NUMS.map(id=>ALL.find(s=>s.id===id)).filter(Boolean).map(s=>`<button class="kpi" data-id="${esc(s.id)}"><b>${esc(s.num)}</b><span>${esc(s.unit)}</span><i>${esc(s.by)}</i></button>`).join('');
+  const lead=list[0];
+  $('feed').innerHTML=!lead?`<div class="empty">No projects match "${esc(q)}". <button id="clear">Clear search</button></div>`:
+    `<button class="lead" data-id="${esc(lead.id)}"><span class="thumb">${art(lead.art)}</span><span>${meta(lead)}<h3>${esc(lead.head)}</h3><p>${esc(lead.dek)}</p><span class="stat"><b>${esc(lead.num)}</b><span>${esc(lead.unit)}</span></span></span></button>`+
+    list.slice(1).map(s=>`<button class="row" data-id="${esc(s.id)}"><span class="thumb">${art(s.art)}</span><span>${meta(s)}<h3>${esc(s.head)}</h3></span><span class="num"><b>${esc(s.num)}</b><span>${esc(s.unit)}</span></span></button>`).join('');
+  const shown=ALL.filter(s=>!s.home).length;
+  $('count').textContent=`${list.length} of ${shown} · ${last.toFixed(2)} ms`;
+  $('mcount').textContent=`${list.filter(s=>s.x!=null).length} pinned · ${list.filter(s=>s.x==null).length} worldwide`;
+  drawMap();
+}
+function open(id){
+  const s=ALL.find(x=>x.id===id); if(!s) return;
+  hl(null);
+  const links=(s.site?`<a href="${esc(s.site)}" target="_blank" rel="noopener">Visit ${esc(s.by)}</a>`:'')+(s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">Read the source</a>`:'');
+  $('read').innerHTML=`<div class="thumb">${art(s.art)}</div>${meta(s)}<h2>${esc(s.head)}</h2><p>${esc(s.dek)}</p>
+  <div class="facts"><div><b>${esc(s.num)}</b><span>${esc(s.unit)}</span></div><div><b>${esc(s.by)}</b><span>Built by</span></div><div><b>${esc(s.place)}</b><span>Where</span></div><div><b>${esc(s.stage)}</b><span>Stage</span></div></div>
+  <div class="src">Source: ${esc(s.src)}, ${esc(s.when)}</div>${links?`<div class="links">${links}</div>`:''}`;
+  $('dlg').showModal();
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-cat]'); if(c){cat=c.dataset.cat;render();return}
+  if(e.target.closest('#x')){$('dlg').close();return}
+  if(e.target.closest('#clear')){q='';$('q').value='';render();return}
+  if(e.target.closest('#submit')){e.preventDefault();return}
+  const s=e.target.closest('[data-id]'); if(s&&!s.closest('dialog')){open(s.dataset.id);return}
+});
+$('q').addEventListener('input',e=>{q=e.target.value.trim();render()});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+
+(async()=>{
+  try{
+    const buf=await (await fetch('telescope.wasm')).arrayBuffer();
+    wasm=(await WebAssembly.instantiate(buf,{})).instance.exports;
+  }catch(err){wasm=null}
+  try{
+    ALL=wasm?ask('','All').items:(await (await fetch('stories.json')).json()).items;
+    $('eng').textContent=wasm?'Search engine: Rust, running in your browser':'Search engine: browser backup';
+  }catch(err){$('feed').innerHTML='<div class="empty">Telescope could not load its stories. Reload the page to try again.</div>';$('eng').textContent='Engine offline';return}
+  render();
+})();
+}
+</script>
+</body>
+</html>
