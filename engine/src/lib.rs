@@ -12,6 +12,8 @@ pub struct Story {
     pub cat: &'static str,
     pub head: &'static str,
     pub dek: &'static str,
+    /// The story itself: short paragraphs, every fact from the source.
+    pub body: &'static [&'static str],
     pub num: &'static str,
     pub unit: &'static str,
     pub place: &'static str,

@@ -50,7 +50,7 @@ pub fn score(s: &Story, q: &[String]) -> Option<u32> {
         (words(s.place), 4),
         (words(s.cat), 3),
         (words(&format!("{} {}", s.num, s.unit)), 2),
-        (words(s.dek), 1),
+        (words(&format!("{} {}", s.dek, s.body.join(" "))), 1),
     ];
     let mut total = 0;
     for w in q {
@@ -111,6 +111,14 @@ pub fn story_json(s: &Story, score: u32, out: &mut String) {
             field(out, k, v);
         }
     }
+    out.push_str("\"body\":[");
+    for (i, p) in s.body.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        esc(p, out);
+    }
+    out.push_str("],");
     if let Some((lon, lat)) = s.pos {
         let (x, y) = project(lon, lat);
         out.push_str(&format!("\"x\":{:.1},\"y\":{:.1},", x, y));
@@ -187,6 +195,18 @@ mod tests {
         assert!(j.starts_with("{\"engine\":\"test\""));
         assert!(j.contains("\"id\":\"pypsa\""));
         assert!(!j.contains('\n'));
+    }
+
+    #[test]
+    fn every_story_has_a_body() {
+        for s in STORIES {
+            assert!(!s.body.is_empty(), "{} has no story text", s.id);
+        }
+    }
+
+    #[test]
+    fn body_text_is_searchable() {
+        assert_eq!(search("zebratech", "All")[0].0.id, "moana");
     }
 
     #[test]

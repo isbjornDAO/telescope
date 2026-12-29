@@ -28,14 +28,12 @@ header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid v
 .search input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px 0 38px;font-size:14.5px}
 .search input:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(36,83,168,.12)}
 .search svg{position:absolute;left:12px;top:11px;width:18px;height:18px;stroke:var(--faint);fill:none;stroke-width:2}
-.cta{margin-left:auto;flex:none;height:40px;padding:0 16px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center}
-.cta:hover{background:var(--blue2)}
 .sub{display:flex;align-items:center;gap:6px;height:46px;overflow-x:auto;scrollbar-width:none}
 .sub button{height:30px;padding:0 12px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--soft);white-space:nowrap}
 .sub button:hover{background:var(--bg);color:var(--ink)}
 .sub button[aria-pressed=true]{background:var(--ice);color:var(--blue)}
 .sub .date{margin-left:auto;font-size:12.5px;color:var(--faint);white-space:nowrap;padding-left:12px}
-@media(max-width:700px){.brand small,.cta span{display:none}.hbar{gap:10px}.cta{padding:0 12px}}
+@media(max-width:700px){.brand small{display:none}.hbar{gap:10px}}
 
 /* kpis */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 16px}
@@ -112,7 +110,8 @@ dialog::backdrop{background:rgba(14,28,38,.45)}
 .read{padding:24px}
 .read .thumb{aspect-ratio:16/7;margin-bottom:16px;border-radius:12px}
 .read h2{font-weight:800;font-size:clamp(24px,3.4vw,32px);line-height:1.12;margin:6px 0 8px;letter-spacing:-.01em}
-.read p{font-size:16px;color:var(--soft);max-width:62ch;margin:0}
+.read p{font-size:16.5px;line-height:1.6;max-width:62ch;margin:0 0 12px}
+.read p.dekr{font-size:18px;color:var(--soft);font-weight:500}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
 @media(max-width:560px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .facts div{background:#fff;padding:10px 12px}
@@ -132,7 +131,6 @@ dialog::backdrop{background:rgba(14,28,38,.45)}
   <div class="w hbar">
     <div class="brand"><img src="logo.png" alt=""><b>Telescope</b><small>by Isbjorn</small></div>
     <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search projects, places, numbers" aria-label="Search projects" autocomplete="off"></label>
-    <a href="#" class="cta" id="submit">+<span>&nbsp;Submit project</span></a>
   </div>
   <div class="w sub" id="nav" role="toolbar" aria-label="Sections"></div>
 </header>
@@ -141,7 +139,7 @@ dialog::backdrop{background:rgba(14,28,38,.45)}
   <section class="kpis" id="kpis" aria-label="Key numbers"></section>
   <div class="main">
     <section class="panel" aria-label="Stories">
-      <div class="phead"><h2>Latest</h2><span id="count"></span></div>
+      <div class="phead"><h2>This issue</h2><span id="count"></span></div>
       <div id="feed"></div>
     </section>
     <aside class="side">
@@ -181,7 +179,7 @@ function ask(query,section){
     wasm.dealloc(qp,ql);wasm.dealloc(cp,cl);
   }else{
     const ws=query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-    const items=ALL.filter(s=>(section==="All"||s.cat===section)&&ws.every(w=>[s.by,s.head,s.place,s.cat,s.num,s.unit,s.dek].join(' ').toLowerCase().includes(w)));
+    const items=ALL.filter(s=>(section==="All"||s.cat===section)&&ws.every(w=>[s.by,s.head,s.place,s.cat,s.num,s.unit,s.dek,...(s.body||[])].join(' ').toLowerCase().includes(w)));
     r={engine:"js",total:ALL.length,count:items.length,items};
   }
   last=performance.now()-t;return r;
@@ -276,7 +274,7 @@ function open(id){
   const s=ALL.find(x=>x.id===id); if(!s) return;
   hl(null);
   const links=(s.site?`<a href="${esc(s.site)}" target="_blank" rel="noopener">Visit ${esc(s.by)}</a>`:'')+(s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">Read the source</a>`:'');
-  $('read').innerHTML=`<div class="thumb">${art(s.art)}</div>${meta(s)}<h2>${esc(s.head)}</h2><p>${esc(s.dek)}</p>
+  $('read').innerHTML=`<div class="thumb">${art(s.art)}</div>${meta(s)}<h2>${esc(s.head)}</h2><p class="dekr">${esc(s.dek)}</p>${(s.body||[]).map(p=>`<p>${esc(p)}</p>`).join('')}
   <div class="facts"><div><b>${esc(s.num)}</b><span>${esc(s.unit)}</span></div><div><b>${esc(s.by)}</b><span>Built by</span></div><div><b>${esc(s.place)}</b><span>Where</span></div><div><b>${esc(s.stage)}</b><span>Stage</span></div></div>
   <div class="src">Source: ${esc(s.src)}, ${esc(s.when)}</div>${links?`<div class="links">${links}</div>`:''}`;
   $('dlg').showModal();
@@ -285,7 +283,6 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('[data-cat]'); if(c){cat=c.dataset.cat;render();return}
   if(e.target.closest('#x')){$('dlg').close();return}
   if(e.target.closest('#clear')){q='';$('q').value='';render();return}
-  if(e.target.closest('#submit')){e.preventDefault();return}
   const s=e.target.closest('[data-id]'); if(s&&!s.closest('dialog')){open(s.dataset.id);return}
 });
 $('q').addEventListener('input',e=>{q=e.target.value.trim();render()});
