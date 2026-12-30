@@ -41,3 +41,13 @@ export function sunTime(when: number, lon: number): string {
 }
 
 export const sunWords = (height: number): string => (height > 0.35 ? "daylight" : height > 0.02 ? "low sun" : height > -0.14 ? "twilight" : "night");
+
+const mix = (a: number[], b: number[], t: number) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+const part = (lo: number, hi: number, x: number) => Math.min(1, Math.max(0, (x - lo) / (hi - lo)));
+const SKY = { night: [[11, 18, 51], [36, 59, 106]], low: [[44, 48, 112], [214, 118, 70]], day: [[37, 96, 163], [72, 150, 196]] };
+
+/** The sky behind a place, top to bottom, for how high the sun stands there. */
+export function skyBehind(height: number): string {
+  const [top, low] = [0, 1].map((i) => `rgb(${mix(mix(SKY.night[i], SKY.low[i], part(-0.2, 0, height)), SKY.day[i], part(0.04, 0.32, height)).join(" ")})`);
+  return `linear-gradient(${top}, ${low})`;
+}

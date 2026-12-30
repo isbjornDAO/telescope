@@ -82,14 +82,14 @@ pub fn shadows(up: [f32], n: u64, cell: f32, sun: Vec3, mut line: [f32]) {
 
 const SUN_HIGH: Vec3 = Vec3 { x: 1.0, y: 0.95, z: 0.86 }
 const SUN_LOW: Vec3 = Vec3 { x: 1.0, y: 0.5, z: 0.2 }
-const SKY_DAY: Vec3 = Vec3 { x: 0.5, y: 0.62, z: 0.82 }
-const SKY_NIGHT: Vec3 = Vec3 { x: 0.13, y: 0.19, z: 0.38 }
+const SKY_DAY: Vec3 = Vec3 { x: 0.68, y: 0.79, z: 1.0 }
+const SKY_NIGHT: Vec3 = Vec3 { x: 0.18, y: 0.25, z: 0.5 }
 
 /// The colour of the light at every point, three numbers each, to multiply the photo with.
 pub fn light(up: [f32], n: u64, cell: f32, sun: Vec3, mut line: [f32], mut rgb: [f32]) {
     shadows(up, n, cell, sun, mut line)
     let day: f32 = smooth(-0.14, 0.2, sun.y)
-    let strength: f32 = 2.3 * smooth(-0.02, 0.16, sun.y)
+    let strength: f32 = 2.9 * smooth(-0.02, 0.16, sun.y)
     let colour: Vec3 = mix(SUN_LOW, SUN_HIGH, smooth(0.0, 0.42, sun.y))
     let sky: Vec3 = mix(SKY_NIGHT, SKY_DAY, day)
     let soft: f32 = cell * 0.4

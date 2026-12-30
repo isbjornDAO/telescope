@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { LAND_WASM, landLight, sunTime, sunWords, type Light } from "@/lib/land-light";
+import { LAND_WASM, landLight, skyBehind, sunTime, sunWords, type Light } from "@/lib/land-light";
 import { LANDSCAPE_KM, reliefOf } from "@/lib/places";
 
 const SIDE = 4;
 const DAY = 86_400_000;
-/** One day passes in this many milliseconds. */
-const DAY_LASTS = 14_000;
+/** While a day plays, a second here is this long there. Nights go by faster. */
+const PACE = { day: 6000, night: 24_000 };
 
 const load = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -31,11 +31,11 @@ export default function Land({ id, stretch, point, label }: { id: string; stretc
   const [ready, setReady] = useState(false);
   const [lit, setLit] = useState(false);
   const [playing, setPlaying] = useState(false);
-  /** When the day on show began, or null while the land shows this moment. */
-  const began = useRef<number | null>(null);
+  /** How far into the day on show we are, or null while the land shows this moment. */
+  const passed = useRef<number | null>(null);
   const [lat, lon] = point;
   const play = () => {
-    began.current = playing ? null : performance.now();
+    passed.current = playing ? null : 0;
     setPlaying(!playing);
   };
 
@@ -50,6 +50,8 @@ export default function Land({ id, stretch, point, label }: { id: string; stretc
     let gone = false;
     let shine: ((when: number) => void) | null = null;
     let moved = false;
+    let last = 0;
+    let height = 1;
     renderer.setPixelRatio(Math.min(2, devicePixelRatio));
     el.append(renderer.domElement);
     const scene = new THREE.Scene();
@@ -148,6 +150,8 @@ export default function Land({ id, stretch, point, label }: { id: string; stretc
               for (let c = 0; c < 3; c++) edgeLight.array[i * 3 + c] = rgb[point * 3 + c] * 0.8;
             });
             topLight.needsUpdate = edgeLight.needsUpdate = true;
+            height = sunHeight;
+            el.closest<HTMLElement>(".org-top")?.style.setProperty("background", skyBehind(sunHeight));
             if (clock.current) clock.current.textContent = `${sunTime(when, lon)}, ${sunWords(sunHeight)}`;
           };
           shine(Date.now());
@@ -158,29 +162,36 @@ export default function Land({ id, stretch, point, label }: { id: string; stretc
           .then((wasm) => landLight(wasm, up, n, SIDE / (n - 1), [lat, lon]))
           .then((at) => !gone && light(at))
           .catch(() => {});
-        turn.target.set(0, tall * 0.25, 0);
+        rest = tall * 0.25;
+        fit();
         setReady(true);
       })
       .catch(() => {});
 
+    let rest = 0;
     const fit = () => {
       const { width, height } = el.getBoundingClientRect();
       renderer.setSize(width, height);
       camera.aspect = width / height;
       camera.fov = camera.aspect < 1.1 ? 50 : 32;
       camera.updateProjectionMatrix();
+      // Aim a little low, so the line about the sun has room under the land.
+      turn.target.set(0, rest - (camera.aspect < 1.1 ? 0.42 : 0.2), 0);
     };
     const sized = new ResizeObserver(fit);
     sized.observe(el);
     // Rest when nobody can see it.
-    const draw = () => {
-      if (shine && began.current !== null) {
-        const part = (performance.now() - began.current) / DAY_LASTS;
-        if (part >= 1) {
-          began.current = null;
-          setPlaying(false);
-        } else shine(Date.now() + part * DAY);
+    const draw = (now: number) => {
+      const since = Math.min(100, now - last);
+      last = now;
+      if (shine && passed.current !== null) {
+        passed.current += since * (height < -0.14 ? PACE.night : PACE.day);
         moved = true;
+        if (passed.current < DAY) shine(Date.now() + passed.current);
+        else {
+          passed.current = null;
+          setPlaying(false);
+        }
       } else if (shine && moved) {
         // The day is over: back to this moment.
         moved = false;

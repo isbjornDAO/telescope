@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { CalendarPlus, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { AddDiscordServerDialog } from "@/components/add-discord-server-dialog";
@@ -79,11 +80,11 @@ export default function CalendarPage() {
           <h2 id="next">Coming up</h2>
           {next.length ? (
             <ul>
-              {next.slice(0, 7).map((h) => (
+              {next.slice(0, 7).map((h, i) => (
                 <li key={h.id} data-kind={h.kind}>
                   <button type="button" onClick={() => setOpen(h)}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {h.picture ? <img src={h.picture} alt="" /> : <i aria-hidden><b>{new Date(h.starts).getDate()}</b>{MONTH.format(new Date(h.starts))}</i>}
+                    {h.kind === "trip" && h.picture ? <Image src={h.picture} alt="" width={800} height={500} sizes={i ? "64px" : "(min-width: 960px) 420px, 100vw"} priority={!i} /> : /* eslint-disable-next-line @next/next/no-img-element */
+                    h.picture ? <img src={h.picture} alt="" /> : <i aria-hidden><b>{new Date(h.starts).getDate()}</b>{MONTH.format(new Date(h.starts))}</i>}
                     <span>
                       <span>{timeOf(h)}</span>
                       <b>{h.title}</b>
