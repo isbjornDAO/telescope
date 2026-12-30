@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageFlip } from "page-flip";
 import "./explore.css";
-import { artUrl } from "@/lib/explore/stories";
+import { satUrl } from "@/lib/sightings";
 import { STORIES, type Story } from "@/lib/stories";
 
 const element = (tag: string, text = "", className = "") => {
@@ -14,18 +14,18 @@ const element = (tag: string, text = "", className = "") => {
   return el;
 };
 
-const picture = (art: string) => {
+const picture = (id: string) => {
   const img = new Image();
-  img.src = artUrl(art);
+  img.src = satUrl(id);
   img.alt = "";
   img.draggable = false;
   return img;
 };
 
-function cover(title: string, line: string, art: string) {
+function cover(title: string, line: string, id: string) {
   const page = element("div", "", "explore-page explore-cover");
   page.dataset.density = "hard";
-  page.append(element("h2", title), element("p", line), picture(art));
+  page.append(element("h2", title), element("p", line), picture(id));
   return page;
 }
 
@@ -35,8 +35,8 @@ function storyPage(story: Story) {
   link.href = `/stories/${story.id}`;
   link.dataset.story = story.id;
   page.append(
-    picture(story.art),
-    element("small", `${story.cat} · ${story.place}`),
+    picture(story.id),
+    element("small", `${story.cat}, ${story.place}`),
     element("h3", story.head),
     element("p", story.dek),
     element("strong", `${story.num} ${story.unit}`),
@@ -60,9 +60,9 @@ export default function MagazineView({ stories }: { stories: Story[] }) {
     const wide = el.clientWidth > 720;
     const width = Math.min(400, wide ? el.clientWidth / 2 - 8 : el.clientWidth - 4);
     const pages = [
-      cover("Climate solutions that work", "Telescope", stories[0]?.art ?? STORIES[0].art),
+      cover("Climate solutions that work", "Telescope", stories[0]?.id ?? STORIES[0].id),
       ...stories.map(storyPage),
-      cover("What are you building?", "Tell the forum", "ice"),
+      cover("What are you building?", "Tell the forum", "disko"),
     ];
     book.append(...pages);
     const magazine = new PageFlip(book, {
@@ -96,7 +96,7 @@ export default function MagazineView({ stories }: { stories: Story[] }) {
   }, [stories, router]);
 
   return (
-    <div className="bg-[#2453a8] p-4 space-y-3 overflow-hidden">
+    <div className="explore-night p-4 space-y-3 overflow-hidden">
       <div ref={box} className="mx-auto flex max-w-[820px] justify-center" />
       <div className="flex items-center justify-center gap-3 text-white">
         <button type="button" className="retro-btn retro-btn-gray px-4 min-h-10 text-xs" disabled={page === 0} onClick={() => flip.current?.flipPrev()}>

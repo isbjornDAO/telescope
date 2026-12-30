@@ -87,7 +87,6 @@ export default function TournamentsPage() {
 
   return (
     <BuildPageShell
-      eyebrow="Seasonal competitive circuit"
       title="Tournaments"
       description={
         live?.theme ||

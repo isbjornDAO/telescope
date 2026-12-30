@@ -1,8 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Newspaper } from "lucide-react";
-import { RetroBox } from "@/components/world/primitives";
 import { StoryLead, StoryRow } from "@/components/stories/story-row";
 import { SoundToggle } from "@/components/explore/sound";
 import { TourButton } from "@/components/explore/tour-button";
@@ -28,7 +26,8 @@ export function StoriesBrowser({ initialQuery, initialView }: { initialQuery: st
   };
 
   return (
-    <div className="w-full mb-8 space-y-4">
+    <div className="w-full mb-4 space-y-4">
+      <h1 className="page-title">Stories</h1>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ViewSwitcher view={view} onChange={changeView} />
         <div className="flex flex-wrap gap-1.5">
@@ -57,7 +56,7 @@ export function StoriesBrowser({ initialQuery, initialView }: { initialQuery: st
           placeholder="Search stories"
           aria-label="Search stories"
           data-tour="search"
-          className="h-10 w-full sm:w-56 px-3 text-base sm:text-sm rounded bg-white dark:bg-[#1c212a] border border-zinc-300 dark:border-zinc-700 outline-none focus:border-[#4f8aae]"
+          className="h-10 w-full sm:w-56 px-3 text-base sm:text-sm field"
         />
       </div>
       {guessed && (
@@ -67,13 +66,13 @@ export function StoriesBrowser({ initialQuery, initialView }: { initialQuery: st
       )}
 
       <div data-tour="stories">
-        <RetroBox title="Stories" icon={<Newspaper />} contentClassName="!p-0">
+        <div className="stories-panel">
           {!lead ? (
             <p className="px-4 py-10 text-center text-sm text-muted-foreground">
               No stories match. Try another word or topic.
             </p>
           ) : view === "list" ? (
-            <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
+            <div className="stories-list">
               <StoryLead story={lead} />
               {rest.map((s) => (
                 <StoryRow key={s.id} story={s} />
@@ -82,7 +81,7 @@ export function StoriesBrowser({ initialQuery, initialView }: { initialQuery: st
           ) : (
             <StoryViewPanel view={view} stories={stories} />
           )}
-        </RetroBox>
+        </div>
       </div>
     </div>
   );

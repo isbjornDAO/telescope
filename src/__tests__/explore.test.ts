@@ -1,4 +1,4 @@
-import { artUrl, findStories, storyDate, storyPoint } from "@/lib/explore/stories";
+import { findStories, storyDate } from "@/lib/explore/stories";
 import { toStoryView } from "@/lib/explore/views";
 import { STORIES } from "@/lib/stories";
 
@@ -26,24 +26,12 @@ describe("story search", () => {
 });
 
 describe("story views", () => {
-  it("pins every story that has a place, and no worldwide one", () => {
-    for (const s of STORIES) expect([s.id, Boolean(storyPoint(s))]).toEqual([s.id, s.place !== "Worldwide"]);
-  });
-
   it("dates only stories that name a month", () => {
     for (const s of STORIES) expect([s.id, Boolean(storyDate(s))]).toEqual([s.id, /^[A-Z][a-z]{2} \d{4}$/.test(s.when)]);
     expect(storyDate(STORIES.find((s) => s.id === "coral")!)?.getMonth()).toBe(8);
   });
 
-  it("draws art as a picture and ignores unknown views", () => {
-    expect(artUrl("grid")).toMatch(/^data:image\/svg\+xml,/);
-    for (const s of STORIES) {
-      const tags = decodeURIComponent(artUrl(s.art)).match(/<[a-z][^>]*>/gi) ?? [];
-      for (const tag of tags) {
-        const names = (tag.match(/\s[\w:-]+(?==")/g) ?? []).map((n) => n.trim());
-        expect([s.art, new Set(names).size]).toEqual([s.art, names.length]);
-      }
-    }
+  it("ignores unknown views", () => {
     expect(toStoryView("globe")).toBe("globe");
     expect(toStoryView("nope")).toBe("list");
     expect(toStoryView(undefined)).toBe("list");

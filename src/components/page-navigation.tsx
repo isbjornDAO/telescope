@@ -35,15 +35,8 @@ export interface TabItem {
 }
 
 /**
- * Retro subnav navigation bar:
- * - 44px height, continuous container attached to the top of the main card
- * - 3px top cyan accent bar (#12BDE7) on hover and active states
- * - Vertical border dividers between items
- * - Clean icons with opacity transition
- * - Dropdown submenus on hover
- * - Integrated search bar on the right
- *
  * Tabs: Home (Stories), Forum, Build (Research · Projects · Tournaments), Calendar, Shop.
+ * Submenus open on hover and on keyboard focus.
  */
 export const TABS: TabItem[] = [
   {
@@ -143,9 +136,9 @@ export function PageNavigation() {
   };
 
   return (
-    <nav className="retro-subnav relative z-30 flex items-center justify-between w-full">
-      <ul className="retro-subnav-list flex items-center h-full overflow-x-auto sm:overflow-visible scrollbar-none flex-1">
-        {tabs.map(({ href, label, icon: Icon, match, submenu }, index) => {
+    <nav className="top-nav" aria-label="Main">
+      <ul className="top-nav-list">
+        {tabs.map(({ href, label, match, submenu }, index) => {
           const active = match(pathname);
           const hasSubmenu = Boolean(submenu && submenu.length > 0);
           const isLast = index === tabs.length - 1;
@@ -163,7 +156,6 @@ export function PageNavigation() {
                   active && "active"
                 )}
               >
-                <Icon className="retro-subnav-icon h-4 w-4" />
                 <span>{label}</span>
                 {hasSubmenu && (
                   <ChevronDown className="retro-subnav-chevron h-3 w-3" />
@@ -199,19 +191,19 @@ export function PageNavigation() {
       {/* Integrated Search Bar */}
       <form
         onSubmit={handleSearch}
-        className="flex items-center px-2.5 sm:px-4 shrink-0"
+        className="top-search"
       >
         <div className="relative flex items-center">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search stories..."
-            className="w-28 sm:w-44 md:w-52 h-7 pl-2.5 pr-7 text-[11px] sm:text-[12px] rounded bg-white dark:bg-[#1c212a] border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 outline-none focus:border-[#4f8aae] focus:ring-1 focus:ring-[#4f8aae]/40 transition-all shadow-sm"
+            placeholder="Search stories"
+            aria-label="Search stories"
           />
           <button
             type="submit"
-            className="absolute right-1 w-5 h-5 flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
+            className="absolute right-0 h-9 w-9 flex items-center justify-center"
             aria-label="Search"
           >
             <Search className="w-3.5 h-3.5" />

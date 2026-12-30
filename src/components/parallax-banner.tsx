@@ -193,9 +193,11 @@ function DynamicStarTile() {
 
 export interface ParallaxBannerProps {
   mountainVariant?: MountainMode;
+  /** Something that hangs in the sky, behind the mountains. Takes the moon's place. */
+  children?: React.ReactNode;
 }
 
-export function ParallaxBanner({ mountainVariant = "seamless" }: ParallaxBannerProps) {
+export function ParallaxBanner({ mountainVariant = "seamless", children }: ParallaxBannerProps) {
   // Randomly determines if the fox appears on the lake during each loop cycle
   const [foxActive, setFoxActive] = useState(true);
 
@@ -323,7 +325,7 @@ export function ParallaxBanner({ mountainVariant = "seamless" }: ParallaxBannerP
   const renderLayer = (layer: ParallaxLayerConfig) => (
     <div
       key={layer.name}
-      className={`parallax-layer absolute inset-0 w-full h-full overflow-hidden will-change-transform ${layer.className ?? ""}`}
+      className={`parallax-layer pointer-events-none absolute inset-0 w-full h-full overflow-hidden will-change-transform parallax-${layer.name} ${layer.className ?? ""}`}
     >
       <div
         className="parallax-track flex h-full w-max will-change-transform animate-parallax-scroll-left"
@@ -365,10 +367,10 @@ export function ParallaxBanner({ mountainVariant = "seamless" }: ParallaxBannerP
   return (
     <div
       className="parallax-banner-wrapper absolute inset-0 w-full h-full overflow-hidden select-none pointer-events-none"
-      aria-hidden="true"
+      aria-hidden={children ? undefined : true}
     >
       {/* Base sky color */}
-      <div className="absolute inset-0 bg-[#365488] dark:bg-[#142030]" />
+      <div className="absolute inset-0 bg-[#365488] dark:bg-[#1b2c55]" />
 
       {/* Parallax Layers Container */}
       <div className="absolute inset-0 overflow-hidden">
@@ -376,15 +378,21 @@ export function ParallaxBanner({ mountainVariant = "seamless" }: ParallaxBannerP
         {LAYERS.slice(0, 2).map(renderLayer)}
 
         {/* 2. Moon (Ultra-slow celestial parallax far behind in deep space) */}
-        <SingleMoon />
+        {children ?? <SingleMoon />}
 
-        {/* 3. Clouds, Mountains, Trees Back, Floor, Lake (with Fox on lake), Trees */}
-        {LAYERS.slice(2).map(renderLayer)}
+        {/* 3. Clouds, Mountains, Trees Back, Floor, Lake (with Fox on lake), Trees.
+            With something in the sky, the clouds stay away and the land sits lower. */}
+        {children ? (
+          <div className="parallax-land pointer-events-none absolute inset-x-0 bottom-0">
+            {LAYERS.slice(3).map(renderLayer)}
+          </div>
+        ) : (
+          LAYERS.slice(2).map(renderLayer)
+        )}
       </div>
 
       {/* Atmospheric depth vignetting & dark mode polar night tint */}
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/15 via-transparent to-black/25 dark:from-black/45 dark:via-black/15 dark:to-[#12151a]/65" />
-      <div className="absolute inset-0 pointer-events-none shadow-[inset_0_-4px_14px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_-4px_18px_rgba(0,0,0,0.55)]" />
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#0b1a3d]/35 via-transparent to-transparent dark:from-[#050c20]/70 dark:via-[#050c20]/35 dark:to-[#050c20]/30" />
     </div>
   );
 }

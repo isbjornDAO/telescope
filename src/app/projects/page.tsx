@@ -73,7 +73,6 @@ export default function ProjectsPage() {
 
   return (
     <BuildPageShell
-      eyebrow="Public builder board"
       title="Projects"
       description="What everyone is working on, at once. Not a hackathon application form — a giant board organised by category. Pin a card when you connect your wallet."
       actions={

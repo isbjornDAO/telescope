@@ -83,7 +83,6 @@ export default function ResearchPage() {
 
   return (
     <BuildPageShell
-      eyebrow="Continuous bounties · paper archive"
       title="Research"
       description="Essay-style bounties with deadlines, word counts, and prizes. When one event closes, the next starts. Papers become briefs for tournaments and a citable library of climate work."
       actions={

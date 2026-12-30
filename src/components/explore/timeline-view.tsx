@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { Timeline } from "vis-timeline/standalone";
 import "vis-timeline/styles/vis-timeline-graph2d.min.css";
 import "./explore.css";
-import { artUrl, storyDate } from "@/lib/explore/stories";
+import { storyDate } from "@/lib/explore/stories";
+import { satThumb } from "@/lib/sightings";
 import type { Story } from "@/lib/stories";
 
 const DAY = 864e5;
@@ -28,7 +29,7 @@ export default function TimelineView({ stories }: { stories: Story[] }) {
       dated.map(({ story, date }) => {
         const content = document.createElement("span");
         const picture = new Image(112, 70);
-        picture.src = artUrl(story.art);
+        picture.src = satThumb(story.id);
         picture.alt = "";
         const name = document.createElement("b");
         name.textContent = story.by;

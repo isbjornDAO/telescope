@@ -289,7 +289,7 @@ export function Composer({
         {error && <p className="px-3 pb-2 text-xs text-red-600 dark:text-red-400">{error}</p>}
 
         {/* Compact Single Footer Action Row */}
-        <div className="flex items-center gap-2 border-t border-zinc-200 dark:border-zinc-800 p-2 bg-zinc-50/50 dark:bg-zinc-900/30">
+        <div className="flex flex-wrap items-center gap-2 border-t border-zinc-200 dark:border-zinc-800 p-2 bg-zinc-50/50 dark:bg-zinc-900/30">
           {/* Board Selector */}
           {boards && boards.length > 0 && (
             <Select value={boardName} onValueChange={(val) => onBoardChange?.(val)}>

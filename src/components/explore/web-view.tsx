@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import ForceGraph, { type NodeObject } from "force-graph";
-import { artUrl, TOPIC_COLOR } from "@/lib/explore/stories";
+import { satThumb } from "@/lib/sightings";
+import { TOPIC_COLOR } from "@/lib/topic-color";
 import type { Story } from "@/lib/stories";
 
 interface Dot extends NodeObject {
@@ -24,11 +25,11 @@ export default function WebView({ stories }: { stories: Story[] }) {
     if (!el) return;
     const topics = Array.from(new Set(stories.map((s) => s.cat)));
     const nodes: Dot[] = [
-      { id: "telescope", label: "Telescope", radius: 25, color: "#2453a8" },
+      { id: "telescope", label: "Telescope", radius: 25, color: "#ffd36b" },
       ...topics.map((t) => ({ id: `topic:${t}`, label: t, radius: 17, color: TOPIC_COLOR[t] ?? "#fff" })),
       ...stories.map((story) => {
         const picture = new Image();
-        picture.src = artUrl(story.art);
+        picture.src = satThumb(story.id);
         return { id: story.id, story, picture, radius: 19, color: "#fff" };
       }),
     ];
@@ -43,7 +44,7 @@ export default function WebView({ stories }: { stories: Story[] }) {
       .height(el.clientHeight)
       .backgroundColor("rgba(0,0,0,0)")
       .graphData({ nodes, links })
-      .linkColor(() => "#5d87a1")
+      .linkColor(() => "#7fb2d6")
       .linkWidth(1.5)
       .enableZoomInteraction((e) => e.ctrlKey || e.metaKey || e.type !== "wheel")
       .nodeLabel((n) => {
@@ -65,15 +66,15 @@ export default function WebView({ stories }: { stories: Story[] }) {
         ctx.beginPath();
         ctx.arc(x, y, r, 0, 7);
         ctx.lineWidth = 2;
-        ctx.strokeStyle = "#0e1c26";
+        ctx.strokeStyle = "#0f1f45";
         ctx.stroke();
         if (n.label) {
-          ctx.font = "800 8.5px sans-serif";
+          ctx.font = "800 8.5px Archivo, sans-serif";
           const fits = Math.min(8.5, (8.5 * r * 1.7) / ctx.measureText(n.label).width);
           ctx.font = `800 ${fits}px sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillStyle = n.id === "telescope" ? "#fff" : "#0e1c26";
+          ctx.fillStyle = "#0f1f45";
           ctx.fillText(n.label, x, y);
         }
       })
@@ -111,9 +112,9 @@ export default function WebView({ stories }: { stories: Story[] }) {
   }, [stories, router]);
 
   return (
-    <div className="bg-[#e4f2fa] dark:bg-[#16222c]">
+    <div className="explore-night">
       <div ref={box} className="h-[min(620px,70vh)] w-full overflow-hidden" role="img" aria-label="Stories joined by topic. The list view has the same stories as links." />
-      <p className="mx-auto px-4 pb-3 text-center text-xs text-muted-foreground">Drag a story to move it. Tap it to open.</p>
+      <p className="mx-auto px-4 pb-3 text-center text-xs text-sky-100">Drag a story to move it. Tap it to open.</p>
     </div>
   );
 }

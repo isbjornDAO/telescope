@@ -1,56 +1,51 @@
 import Link from "next/link";
 import { Tilt } from "@/components/explore/tilt";
-import { StoryArt } from "@/components/stories/story-art";
+import { StoryPhoto } from "@/components/stories/story-photo";
+import { TOPIC_COLOR } from "@/lib/topic-color";
 import type { Story } from "@/lib/stories";
 
 export function StoryMeta({ story }: { story: Story }) {
   return (
-    <span className="block text-[11px] text-muted-foreground">
-      <b className="text-[#2689BF] dark:text-[#52aae0]">{story.cat}</b> · {story.place} · {story.when}
+    <span className="story-meta">
+      <i style={{ background: TOPIC_COLOR[story.cat] }} aria-hidden="true" />
+      <b>{story.cat}</b> {story.place}, {story.when}
+    </span>
+  );
+}
+
+export function StoryNumber({ story }: { story: Story }) {
+  return (
+    <span className={story.num.length > 6 ? "story-number long" : "story-number"}>
+      <b>{story.num}</b>
+      <span>{story.unit}</span>
     </span>
   );
 }
 
 export function StoryRow({ story }: { story: Story }) {
   return (
-    <Link
-      href={`/stories/${story.id}`}
-      className="group flex items-center gap-3 px-3.5 sm:px-4 py-3 hover:bg-sky-50/60 dark:hover:bg-zinc-800/50 transition-colors"
-    >
-      <StoryArt art={story.art} className="h-14 w-20 sm:h-16 sm:w-24 shrink-0" />
-      <span className="min-w-0 flex-1 space-y-0.5">
+    <Link href={`/stories/${story.id}`} className="story-row">
+      <StoryPhoto story={story} sizes="(min-width: 640px) 220px, 112px" />
+      <span className="min-w-0">
         <StoryMeta story={story} />
-        <span className="block text-sm font-semibold leading-snug text-zinc-900 dark:text-zinc-100 group-hover:text-sky-600 dark:group-hover:text-sky-400">
-          {story.head}
-        </span>
+        <span className="story-title">{story.head}</span>
       </span>
-      <span className="hidden sm:block w-28 shrink-0 text-right">
-        <b className="block text-base text-[#2689BF] dark:text-[#52aae0] tabular-nums">{story.num}</b>
-        <span className="block text-[11px] leading-tight text-muted-foreground">{story.unit}</span>
-      </span>
+      <StoryNumber story={story} />
     </Link>
   );
 }
 
 export function StoryLead({ story }: { story: Story }) {
   return (
-    <Link
-      href={`/stories/${story.id}`}
-      className="group grid sm:grid-cols-2 gap-4 p-3.5 sm:p-4 hover:bg-sky-50/60 dark:hover:bg-zinc-800/50 transition-colors"
-    >
+    <Link href={`/stories/${story.id}`} className="story-lead">
       <Tilt>
-        <StoryArt art={story.art} className="aspect-[16/10] w-full" />
+        <StoryPhoto story={story} sizes="(min-width: 1024px) 640px, 100vw" priority />
       </Tilt>
-      <span className="flex flex-col justify-center gap-2">
+      <span className="story-lead-text">
         <StoryMeta story={story} />
-        <span className="block text-xl font-black leading-tight text-zinc-900 dark:text-zinc-100 group-hover:text-sky-600 dark:group-hover:text-sky-400">
-          {story.head}
-        </span>
-        <span className="block text-sm text-muted-foreground">{story.dek}</span>
-        <span className="flex items-baseline gap-2">
-          <b className="text-2xl text-[#2689BF] dark:text-[#52aae0] tabular-nums">{story.num}</b>
-          <span className="text-xs text-muted-foreground">{story.unit}</span>
-        </span>
+        <span className="story-title">{story.head}</span>
+        <span className="text-muted-foreground">{story.dek}</span>
+        <StoryNumber story={story} />
       </span>
     </Link>
   );

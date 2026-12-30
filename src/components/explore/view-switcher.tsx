@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { AppWindow, BookOpen, CalendarRange, Globe2, List, Waypoints } from "lucide-react";
-import type { StoryView } from "@/lib/explore/views";
+import { VIEW_NAMES, type StoryView } from "@/lib/explore/views";
 import type { Story } from "@/lib/stories";
 
 const loading = () => <p className="p-16 text-center text-sm text-muted-foreground">Loading…</p>;
@@ -16,19 +16,15 @@ const VIEWS = {
   desktop: dynamic(() => import("./desktop-view"), { ssr: false, loading }),
 };
 
-const BUTTONS = [
-  { id: "list", label: "List", icon: List },
-  { id: "globe", label: "Globe", icon: Globe2 },
-  { id: "web", label: "Web", icon: Waypoints },
-  { id: "timeline", label: "Timeline", icon: CalendarRange },
-  { id: "magazine", label: "Magazine", icon: BookOpen },
-  { id: "desktop", label: "Desktop", icon: AppWindow },
-] satisfies { id: StoryView; label: string; icon: typeof List }[];
+const ICONS = { list: List, globe: Globe2, web: Waypoints, timeline: CalendarRange, magazine: BookOpen, desktop: AppWindow };
+const BUTTONS: { id: StoryView; label: string }[] = [{ id: "list", label: "List" }, ...VIEW_NAMES];
 
 export function ViewSwitcher({ view, onChange }: { view: StoryView; onChange: (view: StoryView) => void }) {
   return (
     <div className="min-w-0 max-w-full -mb-1 pb-1 flex gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible [scrollbar-width:none] [&>*]:shrink-0" role="group" aria-label="View" data-tour="views">
-      {BUTTONS.map(({ id, label, icon: Icon }) => (
+      {BUTTONS.map(({ id, label }) => {
+        const Icon = ICONS[id];
+        return (
         <button
           key={id}
           type="button"
@@ -38,7 +34,8 @@ export function ViewSwitcher({ view, onChange }: { view: StoryView; onChange: (v
         >
           <Icon className="h-4 w-4" /> {label}
         </button>
-      ))}
+        );
+      })}
     </div>
   );
 }

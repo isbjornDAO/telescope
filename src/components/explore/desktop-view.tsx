@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import WinBox from "winbox/src/js/winbox.js";
 import "winbox/dist/css/winbox.min.css";
 import "./explore.css";
-import { StoryArt } from "@/components/stories/story-art";
-import { artUrl } from "@/lib/explore/stories";
+import { satThumb } from "@/lib/sightings";
 import type { Story } from "@/lib/stories";
 
 export default function DesktopView({ stories }: { stories: Story[] }) {
@@ -28,7 +27,7 @@ export default function DesktopView({ stories }: { stories: Story[] }) {
     const body = document.createElement("div");
     body.className = "explore-window";
     const picture = new Image();
-    picture.src = artUrl(story.art);
+    picture.src = satThumb(story.id);
     picture.alt = "";
     const title = document.createElement("h3");
     title.textContent = story.head;
@@ -67,12 +66,13 @@ export default function DesktopView({ stories }: { stories: Story[] }) {
   };
 
   return (
-    <div className="bg-[#2453a8] p-3 sm:p-5">
+    <div className="explore-night p-3 sm:p-5">
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-x-2 gap-y-4 min-h-[360px] content-start">
         {stories.map((s) => (
           <li key={s.id}>
             <button type="button" onClick={() => show(s)} className="w-full rounded p-1.5 text-center text-xs font-bold leading-tight text-white hover:bg-white/15">
-              <StoryArt art={s.art} className="mx-auto mb-1.5 h-14 w-[74px]" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={satThumb(s.id)} alt="" className="mx-auto mb-1.5 h-14 w-[86px] rounded-md object-cover ring-2 ring-white/80" />
               {s.by}
             </button>
           </li>

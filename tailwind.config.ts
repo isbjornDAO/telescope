@@ -9,7 +9,12 @@ const config: Config = {
   ],
   theme: {
   	extend: {
+  		// "zinc" is the site's grey. Tinted with the night sky, so nothing reads as plain grey.
   		colors: {
+  			zinc: {
+  				50: '#f3f8fd', 100: '#e7f0f9', 200: '#d2e1f0', 300: '#b2c8de', 400: '#8aa3be',
+  				500: '#597290', 600: '#435b7a', 700: '#2d4468', 800: '#1b2f55', 900: '#13224a', 950: '#0c1737'
+  			},
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
@@ -51,6 +56,7 @@ const config: Config = {
   				'5': 'hsl(var(--chart-5))'
   			}
   		},
+  		fontFamily: { sans: ['var(--font-archivo)', 'system-ui', 'sans-serif'] },
   		borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',

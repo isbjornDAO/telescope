@@ -46,13 +46,11 @@ function BuildBreadcrumb() {
  * Forum-style breadcrumb + shared cover marquee.
  */
 export function BuildPageShell({
-  eyebrow,
   title,
   description,
   actions,
   children,
 }: {
-  eyebrow: string;
   title: string;
   description: string;
   actions?: ReactNode;
@@ -67,9 +65,6 @@ export function BuildPageShell({
           <div className="retro-profile-cover flex flex-col justify-end p-5 sm:p-6 text-white min-h-[140px] sm:min-h-[160px]">
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2 max-w-3xl">
-                <span className="bg-white/20 backdrop-blur-sm border border-white/30 text-white font-mono text-[11px] px-2.5 py-0.5 rounded uppercase font-bold tracking-wider inline-flex items-center gap-1.5">
-                  {eyebrow}
-                </span>
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight drop-shadow-md">
                   {title}
                 </h1>

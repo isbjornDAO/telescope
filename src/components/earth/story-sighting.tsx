@@ -1,0 +1,31 @@
+"use client";
+
+import Link from "next/link";
+import { PhotoCredit } from "@/components/stories/story-photo";
+import type { Story } from "@/lib/stories";
+
+/** What you read while the telescope is zoomed in on a story. */
+export function StorySighting({ story, stories, onPick }: { story: Story; stories: Story[]; onPick: (story: Story | null) => void }) {
+  const next = stories[(stories.indexOf(story) + 1) % stories.length];
+  return (
+    <div className="sighting" key={story.id} role="status">
+      <span className={story.num.length > 6 ? "sighting-number long" : "sighting-number"}>{story.num}</span>
+      <span className="sighting-unit">{story.unit}</span>
+      <h2>{story.head}</h2>
+      <div className="sighting-actions">
+        <Link href={`/stories/${story.id}`} className="sun-button">
+          Read the story
+        </Link>
+        {stories.length > 1 && (
+          <button type="button" className="sky-button" onClick={() => onPick(next)}>
+            Next place
+          </button>
+        )}
+        <button type="button" className="sky-button" onClick={() => onPick(null)}>
+          Zoom out
+        </button>
+      </div>
+      <PhotoCredit story={story} />
+    </div>
+  );
+}

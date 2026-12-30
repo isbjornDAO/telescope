@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { FORUM_BOARDS, missingBoards, presentBoards } from "@/lib/forum-boards";
 import { STORIES, searchStories, storyBoard } from "@/lib/stories";
-import { STORY_ART } from "@/components/stories/story-art-data";
+import { SIGHTINGS } from "@/lib/sightings";
 
 describe("stories", () => {
   it("each has a source, body text, its own art and a real board", () => {
@@ -9,7 +9,7 @@ describe("stories", () => {
     for (const s of STORIES) {
       expect(s.src).toBeTruthy();
       expect(s.body.length).toBeGreaterThan(0);
-      expect(STORY_ART[s.art]).toBeTruthy();
+      expect(SIGHTINGS[s.id]).toBeTruthy();
       expect(boards).toContain(storyBoard(s));
     }
   });
