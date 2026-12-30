@@ -27,11 +27,11 @@ function ConnectButtonSkeleton({ isReconnecting = false }: { isReconnecting?: bo
   if (isReconnecting) {
     return (
       <div
-        className="retro-btn-blue select-none pointer-events-none opacity-85 animate-pulse min-w-[150px] justify-between gap-2"
+        className="retro-btn-blue select-none pointer-events-none opacity-85 animate-pulse sm:min-w-[150px] justify-between gap-2"
         aria-hidden="true"
       >
         <div className="h-5 w-5 rounded-[3px] bg-white/30 shrink-0" />
-        <div className="w-20 h-3 rounded bg-white/25" />
+        <div className="hidden h-3 w-20 rounded bg-white/25 sm:block" />
         <div className="w-8 h-4 rounded bg-black/15 shrink-0" />
         <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-40" />
       </div>

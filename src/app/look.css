@@ -156,7 +156,8 @@ html { scrollbar-gutter: auto; }
 @media (min-width: 1024px) { .top-bar .top-bar-menu { display: none; } }
 @media (min-width: 1024px) and (max-width: 1199px) { .top-nav .retro-subnav-item > svg:first-child, .top-nav .retro-subnav-item > span > svg:first-child { display: none; } }
 @media (max-width: 460px) { .wordmark img { width: 42px; height: 28px; object-fit: cover; object-position: left; } }
-@media (max-width: 540px) { .top-bar { gap: 8px; } .top-bar-tools { gap: 5px; } .top-bar-tools .retro-btn-blue { padding: 0 12px; font-size: 13px; } .top-bar-tools .retro-btn-blue svg { display: none; } }
+@media (max-width: 540px) { .top-bar { gap: 8px; } .top-bar-tools { gap: 5px; } .top-bar-tools .retro-btn-blue { padding: 0 12px; font-size: 13px; } .top-bar-tools .retro-btn-blue > svg { display: none; } }
+@media (max-width: 350px) { .top-bar { padding-inline: 14px; } .top-bar-tools .retro-btn-blue:has(> :nth-child(3)) > :nth-child(3) { display: none; } }
 
 .menu-sheet { background: var(--panel); border: 0; color: var(--ink); overflow-y: auto; }
 .menu-group { padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -304,7 +305,7 @@ html { scrollbar-gutter: auto; }
 .story-head h1 { margin-top: 10px; font-size: clamp(2.2rem, 5.6vw, 4.4rem); line-height: .97; font-weight: 900; letter-spacing: -.04em; }
 .story-head p { margin-top: 18px; font-size: clamp(1.15rem, 1.8vw, 1.45rem); line-height: 1.4; color: var(--quiet); max-width: 52ch; }
 .story-main { display: grid; gap: 28px; margin-top: 40px; }
-.story-main .story-number b { font-size: clamp(3.4rem, 7vw, 5.4rem); }
+.story-main .story-number b { font-size: max(min(14vw, 3.4rem), min(7vw, 5.4rem)); }
 .story-main .story-number span { font-size: 15.5px; }
 .story-main aside > p { margin-top: 18px; font-size: 13.5px; color: var(--quiet); }
 .story-body { font-size: 1.16rem; line-height: 1.65; }
@@ -447,6 +448,7 @@ html { scrollbar-gutter: auto; }
 .page-tabs a:hover { background: color-mix(in srgb, var(--panel) 65%, transparent); }
 .page-tabs a[aria-current], .page-tabs button[data-state="active"] { background: var(--ink); color: var(--ice); }
 @media (max-width: 420px) { .page-tabs { gap: 2px; } .page-tabs a { padding: 0 14px; } }
+@media (max-width: 350px) { .page-tabs a { padding: 0 10px; font-size: .94rem; } }
 
 .plain-page, .titled-page, .community-page { min-height: 100vh; }
 
