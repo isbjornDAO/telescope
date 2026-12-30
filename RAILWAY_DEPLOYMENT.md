@@ -25,6 +25,8 @@ railway up
 
 ### B. Set Bot Service Environment Variables
 
+Generate a webhook secret with `openssl rand -hex 32`. Use the same value in both services and never commit it.
+
 Run these commands to set environment variables for the bot:
 
 ```bash
@@ -35,7 +37,7 @@ railway service
 # Set the environment variables
 railway variables set DISCORD_BOT_TOKEN="YOUR_DISCORD_BOT_TOKEN_HERE"
 railway variables set DISCORD_GENERAL_CHANNEL_ID="881074608537763904"
-railway variables set WEBHOOK_SECRET="e64b619ba92a7ab15081ec4a0f63c23c0bc39c7d187262b12858581afe7723a8"
+railway variables set WEBHOOK_SECRET="<YOUR-WEBHOOK-SECRET>"
 railway variables set BOT_PORT="3001"
 ```
 
@@ -64,7 +66,7 @@ railway service
 
 ```bash
 railway variables set BOT_WEBHOOK_URL="https://YOUR-BOT-URL.up.railway.app"
-railway variables set WEBHOOK_SECRET="e64b619ba92a7ab15081ec4a0f63c23c0bc39c7d187262b12858581afe7723a8"
+railway variables set WEBHOOK_SECRET="<YOUR-WEBHOOK-SECRET>"
 ```
 
 Replace `YOUR-BOT-URL` with the actual URL from Step 1C.
