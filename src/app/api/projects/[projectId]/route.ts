@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { handle } from "@/lib/world/api";
+import { requirePlatformAdmin } from "@/lib/world/session";
 
 // Never executed at build time: this route touches the database.
 export const dynamic = "force-dynamic";
@@ -37,10 +39,12 @@ export async function GET(
   }
 }
 
-export async function PUT(
-  request: Request,
+export const PUT = handle(async (
+  request,
   { params }: { params: { projectId: string } }
-) {
+) => {
+  await requirePlatformAdmin(request);
+
   try {
     const projectId = params.projectId;
     const data = await request.json();
@@ -66,12 +70,14 @@ export async function PUT(
       { status: 500 }
     );
   }
-}
+});
 
-export async function DELETE(
-  request: Request,
+export const DELETE = handle(async (
+  request,
   { params }: { params: { projectId: string } }
-) {
+) => {
+  await requirePlatformAdmin(request);
+
   try {
     const projectId = params.projectId;
 
@@ -108,4 +114,4 @@ export async function DELETE(
       { status: 500 }
     );
   }
-} 
+});

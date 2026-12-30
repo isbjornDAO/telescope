@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { handle } from "@/lib/world/api";
+import { requirePlatformAdmin } from "@/lib/world/session";
 
 export async function GET(request: Request) {
   try {
@@ -32,7 +34,9 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+export const POST = handle(async (request) => {
+  await requirePlatformAdmin(request);
+
   try {
     const body = await request.json();
     const { name, description, avatar, tags, social } = body;
@@ -91,6 +95,6 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
-}
+});
 
 export const revalidate = 0;

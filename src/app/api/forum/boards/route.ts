@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { handle } from "@/lib/world/api";
+import { requirePlatformAdmin } from "@/lib/world/session";
 
 // Never executed at build time: this route touches the database.
 export const dynamic = "force-dynamic";
@@ -62,7 +64,9 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+export const POST = handle(async (request) => {
+  await requirePlatformAdmin(request);
+
   try {
     const { name, title, description } = await request.json();
 
@@ -89,4 +93,4 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
-}
+});

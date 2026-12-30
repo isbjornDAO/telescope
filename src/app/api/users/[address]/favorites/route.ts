@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { handle, fail } from "@/lib/world/api";
+import { requireWorldUser } from "@/lib/world/session";
 
 // Never executed at build time: this route touches the database.
 export const dynamic = "force-dynamic";
@@ -40,28 +42,25 @@ export async function GET(
   }
 }
 
-// POST/PUT to update user's favorite games and movies
-export async function POST(
-  request: NextRequest,
+// POST updates the signed-in user's favorite games and movies
+export const POST = handle(async (
+  request,
   { params }: { params: { address: string } }
-) {
-  const { address } = params;
+) => {
+  const owner = await requireWorldUser(request);
+  if (owner.address.toLowerCase() !== params.address.toLowerCase()) {
+    return fail("You can only edit your own favorites.", 403);
+  }
 
   try {
     const body = await request.json();
     const { favoriteGames, favoriteMovies } = body;
 
-    // Find or create user
-    const user = await prisma.user.upsert({
-      where: { address },
-      update: {
+    const user = await prisma.user.update({
+      where: { id: owner.id },
+      data: {
         ...(favoriteGames !== undefined && { favoriteGames }),
         ...(favoriteMovies !== undefined && { favoriteMovies }),
-      },
-      create: {
-        address,
-        favoriteGames: favoriteGames || [],
-        favoriteMovies: favoriteMovies || [],
       },
     });
 
@@ -77,4 +76,4 @@ export async function POST(
       { status: 500 }
     );
   }
-}
+});
