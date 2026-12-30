@@ -2,7 +2,7 @@ import { existsSync } from "fs";
 import { join } from "path";
 import { reliefOf, sceneUrl, seriesOf, stretchOf } from "@/lib/places";
 import { SIGHTINGS } from "@/lib/sightings";
-import { skyAt } from "@/lib/sky-time";
+import { FIRST_LOOK, TIME_KEY, skyAt, themeOf, timeOfDay } from "@/lib/sky-time";
 import { STORIES } from "@/lib/stories";
 
 const file = (path: string) => existsSync(join(process.cwd(), "public", path));
@@ -31,6 +31,22 @@ describe("the sky", () => {
   it("keeps white words readable on the top of the sky all day", () => {
     for (let h = 0; h < 24; h += 0.25)
       expect(1.05 / (brightness(skyAt(h)["--sky-top"]) + 0.05)).toBeGreaterThan(4.5);
+  });
+});
+
+describe("the page follows the clock", () => {
+  it("knows the parts of the day", () => {
+    expect([3, 6, 7.9, 8, 12, 17, 19.4, 19.5, 23.9].map(timeOfDay)).toEqual(["night", "dawn", "dawn", "day", "day", "dusk", "dusk", "night", "night"]);
+  });
+  it("paints the same look first as it settles on", () => {
+    for (let h = 0; h < 24; h += 0.5) {
+      const root = { dataset: {} as Record<string, string> };
+      const saved: Record<string, string> = {};
+      const Clock = function () { return { getHours: () => Math.floor(h), getMinutes: () => (h % 1) * 60 }; };
+      new Function("document", "localStorage", "Date", FIRST_LOOK)({ documentElement: root }, { setItem: (k: string, v: string) => (saved[k] = v) }, Clock);
+      expect(root.dataset.time).toBe(timeOfDay(h));
+      expect(saved[TIME_KEY]).toBe(themeOf(timeOfDay(h)));
+    }
   });
 });
 

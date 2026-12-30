@@ -710,6 +710,10 @@ export default function ProfilePage() {
               </div>
             </div>
           </div>
+          <details className="fine profile-facts">
+            <summary>What this page shows</summary>
+            <p>Anyone can see the account address, name, bio, badges, and posts made under this name. Anonymous posts, votes and who vouched for whom are never shown.</p>
+          </details>
         </div>
       )}
     </WorldPage>

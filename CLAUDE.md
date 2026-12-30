@@ -4,12 +4,16 @@ One product, called Telescope: climate solutions to read about, talk about and
 build. The site in this folder now carries the magazine's stories. `engine/` is
 the original standalone magazine (Rust), kept as the source of its map and art.
 
-Tabs: **Home**, **Forum**, **Build**, **Calendar**, **Shop**.
+Tabs: **Home**, **Community**, **Build**, **Vote**, **Calendar**, **Shop**.
+
+Community has two halves: People (`/community`, the forum; boards stay at
+`/forum/<board>`) and Organisations (`/community/organisations`). `/vote` holds
+the open question and the treasury’s books.
 
 Build’s submenu is Research · Projects · Tournaments (routes stay
 `/research`, `/projects`, `/tournaments`).
 
-Home leads with the magazine stories (`/stories` has them all), then the forum. Forum is where you land to talk — no
+Home leads with the magazine stories (`/stories` has them all), then the forum. Community is where you land to talk — no
 onboarding, no preamble before posting. If a change adds a step before someone
 can post or enter, it is the wrong change.
 
@@ -26,15 +30,18 @@ scoring or voting; you do not need it for anything else.
 ## Where things are
 
 - `src/components/page-navigation.tsx` — `TABS` is the single source of truth for navigation. The navbar reads it too.
-- `src/app/page.tsx` — homepage: stories, then live forum and projects. `/forum` is the conversation (composer first).
+- `src/app/page.tsx` — homepage: stories, then live forum and projects. `/community` is the conversation (composer first).
 - `src/lib/stories.json` — the stories. Every number needs a source. `src/app/stories/` shows them.
 - `src/components/explore/`, `src/lib/explore/` — other ways to see the stories (globe, web, timeline, magazine, desktop), search, tour, sounds, stickers, faces and the category board. Each library loads only when its view opens.
-- `src/app/look.css` — the look: colours, type, panels, homepage, stories. Loaded after `globals.css` and overrides the older `retro-*` classes. Change the look here.
+- `src/app/look.css` — the look: colours, type, panels, homepage, stories. Loaded after `globals.css` and overrides the older `retro-*` classes. Change the look here. Fraunces (serif) is only for headlines you read: stories and the homepage title. Everything else is Archivo.
 - `src/components/earth/`, `src/lib/earth.ts` — the Earth the bear looks at (plain WebGL, no library). `src/components/site-frame.tsx` puts every page under the same sky.
 - `src/lib/sightings.ts`, `public/sat/` — a real satellite photo for each story, with what it shows and the date. A new story needs one: `scripts/satellite.py`.
 - `src/lib/places.{ts,json}`, `scripts/places.py` — the archive photo behind each story, its land heights and its timelapse frames. `src/components/stories/story-lens.tsx` swipes through time, `closer-look.tsx` zooms.
 - `src/app/organisations/[id]/` — an organisation and its landscape in 3D. The 3D land is only for these pages.
-- `src/lib/sky-time.ts`, `src/components/sky-clock.tsx` — sky, hills and stars follow the visitor's clock. No control for it, on purpose.
+- `src/lib/organisations.{json,ts}` — what each team says on its own pages: plans, trips, news, numbers, each with its link. Update `checked` when you re-read them. Nobody is called verified or a partner until they confirm.
+- `src/lib/vote.ts` — the open question. `src/lib/ranked.ts` counts it. While it is open only the number of votes is shown. `src/lib/treasury.json` — money in and out, one line each with a receipt.
+- `src/lib/follow.ts` — teams you follow, kept on the visitor's own device.
+- `src/lib/sky-time.ts`, `src/components/sky-clock.tsx` — sky, hills, stars and the page itself follow the visitor's clock: dark at night, warm at dawn and dusk. The time sits in the top bar. There is no light or dark switch, on purpose.
 - `public/sw.js`, `src/app/manifest.ts` — the installable web app. It never stores the forum, profiles or API answers.
 - `src/lib/forum-boards.ts` — the forum boards, and the retired ones that are hidden but not deleted.
 - `src/app/research/` — continuous research bounties, paper archive.

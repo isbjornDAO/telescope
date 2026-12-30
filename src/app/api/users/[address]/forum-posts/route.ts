@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { isRestricted, parseAudience } from "@/lib/world/audience";
 
 // Never executed at build time: this route touches the database.
 export const dynamic = "force-dynamic";
@@ -13,7 +14,8 @@ export async function GET(
 
     // Fetch user's forum posts with thread and board information
     const posts = await prisma.post.findMany({
-      where: { walletAddress: address },
+      // A profile is public: only posts signed with a name and open to everyone belong on it.
+      where: { walletAddress: address, anonymous: false },
       include: {
         thread: {
           include: {
@@ -21,6 +23,7 @@ export async function GET(
               select: {
                 name: true,
                 title: true,
+                audience: true,
               }
             }
           }
@@ -30,7 +33,8 @@ export async function GET(
       take: 50, // Limit to most recent 50 posts
     });
 
-    const formattedPosts = posts.map(post => ({
+    const open = posts.filter((p) => ![p.audience, p.thread.audience, p.thread.board.audience].some((a) => isRestricted(parseAudience(a))));
+    const formattedPosts = open.map(post => ({
       id: post.id,
       comment: post.comment,
       threadId: post.threadId,

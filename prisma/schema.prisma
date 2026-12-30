@@ -989,3 +989,14 @@ model BuilderProject {
   @@index([ownerId])
 }
 
+
+/// One ranked vote per account per question. The choices are encrypted, and only totals ever leave the server.
+model RankedBallot {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  questionId String
+  voterKey   String
+  ciphertext String
+  createdAt  DateTime @default(now())
+
+  @@unique([questionId, voterKey])
+}

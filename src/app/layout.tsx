@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { FIRST_LOOK, TIME_KEY } from "@/lib/sky-time";
 
 import "./globals.css";
 import "./look.css";
@@ -15,6 +16,12 @@ import { SiteFrame } from "@/components/site-frame";
 import { ViewTransitions } from "next-view-transitions";
 import { Analytics } from "@vercel/analytics/react"
 
+// Only for headlines you read: story titles, story numbers and the homepage title.
+const fraunces = localFont({
+  src: "./fonts/fraunces.woff2",
+  variable: "--font-fraunces",
+  weight: "100 900",
+});
 const archivo = localFont({
   src: "./fonts/archivo.woff2",
   variable: "--font-archivo",
@@ -79,16 +86,17 @@ export default function RootLayout({
     <ViewTransitions>
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${archivo.variable} antialiased`}
+        className={`${archivo.variable} ${fraunces.variable} antialiased`}
       >
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <script dangerouslySetInnerHTML={{ __html: FIRST_LOOK }} />
+        <ThemeProvider attribute="class" storageKey={TIME_KEY} defaultTheme="light" enableSystem={false}>
+          <SkyClock />
           <Web3Provider>
             <SiteFrame>{children}</SiteFrame>
             <Toaster />
           </Web3Provider>
         </ThemeProvider>
         <SiteSounds />
-        <SkyClock />
         <OfflineReady />
         <Analytics />
       </body>

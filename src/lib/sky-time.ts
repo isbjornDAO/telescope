@@ -49,3 +49,14 @@ export function skyAt(hour: number): Record<`--sky-${string}`, string> {
     "--sky-warm": number("warm"),
   };
 }
+
+export type TimeOfDay = "dawn" | "day" | "dusk" | "night";
+/** When each part of the day starts. The page turns dark at night and warm at dawn and dusk. */
+const STARTS: [number, TimeOfDay][] = [[0, "night"], [6, "dawn"], [8, "day"], [17, "dusk"], [19.5, "night"]];
+export const TIME_KEY = "telescope-time";
+
+export const timeOfDay = (hour: number): TimeOfDay => [...STARTS].reverse().find(([from]) => hour >= from)![1];
+export const themeOf = (time: TimeOfDay) => (time === "night" ? "dark" : "light");
+
+/** Runs before the first paint, so a night visitor never sees a white flash. Same rule as timeOfDay. */
+export const FIRST_LOOK = `try{var d=new Date(),h=d.getHours()+d.getMinutes()/60,t="night";${JSON.stringify(STARTS)}.forEach(function(s){if(h>=s[0])t=s[1]});document.documentElement.dataset.time=t;localStorage.setItem("${TIME_KEY}",t==="night"?"dark":"light")}catch(e){}`;

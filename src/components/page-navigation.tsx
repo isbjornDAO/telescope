@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Home,
-  MessageSquare,
+  Users,
+  Vote,
   Layers,
   Calendar,
   Gift,
@@ -35,7 +36,7 @@ export interface TabItem {
 }
 
 /**
- * Tabs: Home (Stories), Forum, Build (Research · Projects · Tournaments), Calendar, Shop.
+ * Tabs: Home (Stories), Community (People · Organisations), Build (Research · Projects · Tournaments), Vote, Calendar, Shop.
  * Submenus open on hover and on keyboard focus.
  */
 export const TABS: TabItem[] = [
@@ -52,14 +53,15 @@ export const TABS: TabItem[] = [
     ],
   },
   {
-    href: "/forum",
-    label: "Forum",
-    icon: MessageSquare,
+    href: "/community",
+    label: "Community",
+    icon: Users,
     badgeColor: "bg-[#40586F]",
     textColor: "text-[#40586F] dark:text-[#8cb7df]",
-    match: (p: string) => p.startsWith("/forum"),
+    match: (p: string) => p.startsWith("/community") || p.startsWith("/forum") || p.startsWith("/organisations"),
     submenu: [
-      { href: "/forum", label: "All Topics" },
+      { href: "/community", label: "People" },
+      { href: "/community/organisations", label: "Organisations" },
       { href: "/forum/gen", label: "General" },
       { href: "/forum/energy", label: "Energy" },
       { href: "/forum/oceans", label: "Oceans" },
@@ -86,6 +88,14 @@ export const TABS: TabItem[] = [
       { href: "/projects", label: "Projects" },
       { href: "/tournaments", label: "Tournaments" },
     ],
+  },
+  {
+    href: "/vote",
+    label: "Vote",
+    icon: Vote,
+    badgeColor: "bg-[#2689BF]",
+    textColor: "text-[#2689BF] dark:text-[#52aae0]",
+    match: (p: string) => p.startsWith("/vote"),
   },
   {
     href: "/calendar",

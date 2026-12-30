@@ -8,12 +8,12 @@ import { useAccount } from "wagmi";
 import type { Address } from "viem";
 
 import { ConnectButton } from "@/components/connect-button";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { TopClock } from "@/components/sky-clock";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ADMIN_TAB, PageNavigation, TABS } from "@/components/page-navigation";
 import { useAdminStatus } from "@/hooks/use-admin-status";
 
-/** One bar on every page, over the sky: name, tabs, search, theme, sign-in. */
+/** One bar on every page, over the sky: name, tabs, search, time, sign-in. */
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname() ?? "/";
@@ -28,11 +28,11 @@ export function Navbar() {
       </Link>
       <PageNavigation />
       <div className="top-bar-tools">
-        <ThemeToggle />
+        <TopClock />
         <ConnectButton />
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetTrigger asChild>
-            <button className="top-bar-menu md:hidden" aria-label="Menu">
+            <button className="top-bar-menu" aria-label="Menu">
               <Menu className="h-5 w-5" />
             </button>
           </SheetTrigger>

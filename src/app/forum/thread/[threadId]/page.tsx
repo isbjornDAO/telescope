@@ -802,7 +802,7 @@ export default function ThreadPage() {
             removed.
           </p>
           <Link
-            href="/forum"
+            href="/community"
             className="retro-btn retro-btn-blue inline-flex items-center gap-1.5 px-4 py-2 text-xs">
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Forum
@@ -819,7 +819,7 @@ export default function ThreadPage() {
         {/* Left: Cohesive Forum Breadcrumb Hierarchy */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Link
-            href="/forum"
+            href="/community"
             className="font-medium text-zinc-600 dark:text-zinc-400 hover:text-primary transition-colors">
             Forum
           </Link>

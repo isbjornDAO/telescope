@@ -5,17 +5,17 @@ export default function NotFound() {
   return (
     <>
       <div className="flex min-h-[55vh] flex-col items-center justify-center px-4 text-center">
-        <h1 className="text-6xl sm:text-8xl md:text-9xl font-black tracking-tighter text-zinc-900 dark:text-zinc-100">
-          404
+        <h1 className="max-w-[12ch] text-5xl font-black leading-none tracking-tighter sm:text-7xl">
+          Lost? So is the bear.
         </h1>
-        <p className="mt-2 text-base sm:text-xl font-semibold tracking-wide text-zinc-500 dark:text-zinc-400 uppercase">
-          Page not found
+        <p className="mt-4 text-lg text-muted-foreground">
+          This page is not here any more.
         </p>
         <Link
           href="/"
-          className="retro-btn retro-btn-blue mt-8 px-5 py-2.5 text-sm font-bold"
+          className="sun-button mt-8"
         >
-          Home
+          Take me home
         </Link>
       </div>
 

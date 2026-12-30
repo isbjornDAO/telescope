@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Link } from "next-view-transitions";
 import { notFound } from "next/navigation";
+import { FollowButton } from "@/components/community/follow-button";
 import { StorySticker } from "@/components/explore/story-sticker";
+import { ReadAloud } from "@/components/stories/read-aloud";
 import { StoryLens } from "@/components/stories/story-lens";
 import { StoryPhoto } from "@/components/stories/story-photo";
 import { StoryMeta, StoryNumber } from "@/components/stories/story-row";
@@ -38,6 +40,7 @@ export default function StoryPage({ params }: Props) {
         <StoryMeta story={story} />
         <h1>{story.head}</h1>
         <p>{story.dek}</p>
+        <ReadAloud text={[story.head, story.dek, ...story.body]} />
       </header>
       <div className="story-main">
         <aside>
@@ -49,6 +52,7 @@ export default function StoryPage({ params }: Props) {
             </Link>
             . Status: {story.stage.toLowerCase()}.
           </p>
+          <FollowButton id={story.id} name={story.by} />
         </aside>
         <div className="story-body">
           {story.body.map((p) => (
@@ -56,7 +60,7 @@ export default function StoryPage({ params }: Props) {
           ))}
           <div className="story-actions">
             <Link href={`/forum/${storyBoard(story)}`} className="sun-button">
-              Discuss in the forum
+              Talk about it
             </Link>
             {story.url && (
               <a href={story.url} target="_blank" rel="noopener noreferrer" className="retro-btn retro-btn-gray px-4 min-h-11 text-sm">

@@ -9,6 +9,7 @@ import { useWorldQuery } from "@/hooks/use-world";
 import { useForumBoards } from "@/hooks/use-forum";
 import { Composer } from "@/components/forum/composer";
 import { ForumFeed } from "@/components/forum/forum-feed";
+import { CommunitySide } from "@/components/community/community-side";
 import { SidebarWidgets } from "@/components/forum/sidebar-widgets";
 import { BoardListSkeleton } from "@/components/ui/retro-skeletons";
 import { useQueryClient } from "@tanstack/react-query";
@@ -117,7 +118,8 @@ export function ForumOverview({ showBoards = false }: ForumOverviewProps = {}) {
       </div>
 
       {/* Right Column: Sidebar Widgets (~30% / 4 columns) */}
-      <div className="lg:col-span-4">
+      <div className="space-y-6 lg:col-span-4">
+        <CommunitySide />
         <SidebarWidgets />
       </div>
     </div>

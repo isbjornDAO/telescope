@@ -16,6 +16,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      { source: '/forum', destination: '/community', permanent: false },
       {
         source: '/claim',
         destination: '/shop',

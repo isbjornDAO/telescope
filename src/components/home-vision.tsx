@@ -8,7 +8,8 @@ import { useTrendingThreads } from "@/hooks/use-forum";
 import { HomeHero } from "@/components/home/hero";
 import { PhotoCredit, StoryPhoto } from "@/components/stories/story-photo";
 import { StoryMeta, StoryNumber } from "@/components/stories/story-row";
-import { VIEW_NAMES } from "@/lib/explore/views";
+import { latestNews, shortDate, upcomingVisits } from "@/lib/organisations";
+import { QUESTION } from "@/lib/vote";
 import { STORIES, findStory, type Story } from "@/lib/stories";
 
 const pick = (ids: string[]) => ids.map(findStory).filter((s): s is Story => Boolean(s));
@@ -75,11 +76,38 @@ export function HomeVision() {
 
   const season = seasons?.find((s) => s.phase === "building" || s.phase === "voting");
   const threads = trending.slice(0, 5);
+  const [news] = latestNews();
+  const today = new Date().toISOString();
+  const [visit] = upcomingVisits(today.slice(0, 10));
+  const voting = today < QUESTION.closes;
   const projects = (board?.projects ?? []).slice(0, 4);
 
   return (
     <div className="home">
       <HomeHero />
+
+      <section className="home-wrap home-now" aria-label="Happening now">
+        {voting && (
+          <Link href="/vote">
+            <span>Vote</span>
+            <b>{QUESTION.ask}</b>
+          </Link>
+        )}
+        {visit && (
+          <Link href={`/organisations/${visit.story.id}`}>
+            <span>Join a team, {shortDate(visit.from)}</span>
+            <b>{visit.title}</b>
+          </Link>
+        )}
+        {news && (
+          <a href={news.url} target="_blank" rel="noopener noreferrer">
+            <span>
+              {news.story.by}, {shortDate(news.date)}
+            </span>
+            <b>{news.title}</b>
+          </a>
+        )}
+      </section>
 
       <section className="home-lead">
         <Link href={`/stories/${LEAD.id}`} className="home-lead-photo" tabIndex={-1} aria-hidden="true">
@@ -103,13 +131,8 @@ export function HomeVision() {
             </Link>
           ))}
         </div>
-        <nav className="home-ways" aria-label="Ways to see the stories">
+        <nav className="home-ways" aria-label="More stories">
           <Link href="/stories">All {STORIES.length} stories</Link>
-          {VIEW_NAMES.map(({ id, label }) => (
-            <Link key={id} href={`/stories?view=${id}`}>
-              {label}
-            </Link>
-          ))}
         </nav>
       </section>
 
@@ -117,8 +140,8 @@ export function HomeVision() {
         <div className="home-wrap home-talk-in">
           <div className="home-talk-ask">
             <h2>What do you make of it?</h2>
-            <Link href="/forum" className="home-composer">
-              <span>Say something to the forum</span>
+            <Link href="/community" className="home-composer">
+              <span>Say something to the community</span>
               <b className="sun-button">Post</b>
             </Link>
             <a href="https://discord.gg/K4z7xxFVGc" target="_blank" rel="noreferrer">

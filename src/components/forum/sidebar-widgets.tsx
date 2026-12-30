@@ -17,7 +17,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ClimateLinksWidget } from "@/components/forum/climate-links-widget";
 import { CommunityServersWidget } from "@/components/community-servers-widget";
 
 interface DiscordEvent {
@@ -238,7 +237,6 @@ export function SidebarWidgets() {
       {/* Widget: Community Discord Servers */}
       <CommunityServersWidget />
 
-      <ClimateLinksWidget />
 
       {/* Event Details Dialog Modal */}
       <Dialog

@@ -24,7 +24,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       </div>
     );
 
-  const forum = pathname.startsWith("/forum");
+  const forum = pathname.startsWith("/forum") || pathname === "/community";
   return (
     <div className="flex min-h-screen flex-col">
       <div className={forum ? "sky-strip sky-strip-tall" : "sky-strip"}>
