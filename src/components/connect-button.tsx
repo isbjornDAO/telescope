@@ -139,14 +139,13 @@ export const ConnectButton = () => {
           />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="account-menu">
         <DropdownMenuItem className="flex flex-col items-start">
           <span className="font-medium">
             Level {account.level}
           </span>
-          <div className="w-full mt-1 h-2 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
+          <div className="level-line">
             <div
-              className="h-full bg-sky-600 transition-all duration-300"
               style={{
                 width: `${
                   ((account.progress?.currentProgress || 0) /
@@ -156,26 +155,15 @@ export const ConnectButton = () => {
               }}
             />
           </div>
-          <span className="text-xs text-zinc-500 mt-1">
-            {account.xp} XP / {account.xpForNextLevel} XP to next
-            level
-          </span>
+          <span className="fine">{account.xp} of {account.xpForNextLevel} points to the next</span>
         </DropdownMenuItem>
-        <Link href={`/profile`}>
-          <DropdownMenuItem className="w-full cursor-pointer hover:bg-zinc-100">
-            Profile
-          </DropdownMenuItem>
-        </Link>
-        <a href="https://discord.gg/K4z7xxFVGc" target="_blank">
-          <DropdownMenuItem className="w-full cursor-pointer hover:bg-zinc-100">
-            Collect Rewards
-          </DropdownMenuItem>
-        </a>
+        <DropdownMenuItem asChild><Link href="/profile">Your profile</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/shop">Spend your coins</Link></DropdownMenuItem>
 
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={() => signOut()}
-          className="flex items-center gap-2 text-zinc-500 hover:text-zinc-900 cursor-pointer hover:bg-zinc-100"
+          className="gap-2"
         >
           <LogOut className="w-4 h-4" />
           <span>Sign out</span>

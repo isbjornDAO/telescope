@@ -27,7 +27,7 @@ export function Community() {
   return (
     <Frame board={board} team={team?.id}>
       {team ? <TeamHead team={team} /> : <h1 className={board ? "talk-title" : "sr-only"}>{title ?? "Community"}</h1>}
-      <Write pick={team ? `org:${team.id}` : board ?? "gen"} placeholder={title && title !== "General" ? `Say something about ${title}` : "What are you working on, or wondering about?"} />
+      <Write pick={team ? `org:${team.id}` : board ?? "gen"} placeholder={title && title !== "General" ? `Say something about ${title}` : "What are you working on?"} />
       <Stream board={board} team={team?.id} between={<InBetween />} />
     </Frame>
   );

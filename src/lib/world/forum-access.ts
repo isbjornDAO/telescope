@@ -31,7 +31,7 @@ import {
 export interface WithheldPost {
   id: string;
   withheld: true;
-  /** "Open to Anchors and above." Names an attribute, never a person. */
+  /** "Open to people verified in person." Names an attribute, never a person. */
   requirement: string;
 }
 

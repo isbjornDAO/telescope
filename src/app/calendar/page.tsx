@@ -13,6 +13,7 @@ import { shortDate } from "@/lib/organisations";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const monthName = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
+const MONTH = new Intl.DateTimeFormat("en-GB", { month: "short" });
 const clock = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const wholeDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
@@ -82,11 +83,12 @@ export default function CalendarPage() {
                 <li key={h.id} data-kind={h.kind}>
                   <button type="button" onClick={() => setOpen(h)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {h.picture ? <img src={h.picture} alt="" /> : <i />}
+                    {h.picture ? <img src={h.picture} alt="" /> : <i aria-hidden><b>{new Date(h.starts).getDate()}</b>{MONTH.format(new Date(h.starts))}</i>}
                     <span>
                       <span>{timeOf(h)}</span>
                       <b>{h.title}</b>
                       <span>{h.kind === "trip" ? `Run by ${h.by}` : h.by}</span>
+                      {h.kind === "trip" && <em className="sun-button">See the trip</em>}
                     </span>
                   </button>
                 </li>

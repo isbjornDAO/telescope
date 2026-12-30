@@ -69,8 +69,8 @@ export default function OrganisationPage({ params }: Props) {
           <div className="story-actions">
             <FollowButton id={story.id} name={story.by} />
             {site && (
-              <a href={site} target="_blank" rel="noopener noreferrer" className="sun-button">
-                Visit {story.by}
+              <a href={site} target="_blank" rel="noopener noreferrer" className="retro-btn retro-btn-gray">
+                Their website
               </a>
             )}
             {team.help && (

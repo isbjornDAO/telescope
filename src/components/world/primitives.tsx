@@ -105,18 +105,17 @@ export function NodeBadge({ nodeType, band, className }: { nodeType?: "NODE" | "
   );
 }
 
+export const KIND: Record<string, string> = { GTM: "Tool", LOCAL_SYSTEMS: "Plan", RESEARCH_PAPERS: "Paper" };
+
 export function TournamentBadge({ tournament }: { tournament: string }) {
-  const map: Record<string, string> = { GTM: "Tool", LOCAL_SYSTEMS: "Plan", RESEARCH_PAPERS: "Paper" };
+  const map = KIND;
   return <span className="inline-flex rounded-md bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-100 px-2 py-0.5 text-xs font-semibold">{map[tournament] ?? tournament}</span>;
 }
 
+const STATUS: Record<string, string> = { DRAFT: "Draft", SUBMITTED: "Entered", ACTIVE: "In the running", FINALIST: "In the final", WINNER: "Winner", ELIMINATED: "Out", WITHDRAWN: "Withdrawn" };
+
 export function StatusBadge({ status }: { status: string }) {
-  const tone =
-    status === "WINNER" ? "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100" :
-    status === "FINALIST" ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100" :
-    status === "ELIMINATED" || status === "WITHDRAWN" ? "bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300" :
-    "bg-sky-50 text-sky-800 dark:bg-sky-900/30 dark:text-sky-100";
-  return <span className={cn("inline-flex rounded-md px-2 py-0.5 text-xs font-semibold", tone)}>{status.toLowerCase()}</span>;
+  return <span className="mark" data-status={status}>{STATUS[status] ?? status.toLowerCase()}</span>;
 }
 
 export function Weight({ value, word = "weight" }: { value: number; word?: string }) {
@@ -166,8 +165,14 @@ export function LoadingBlock({ lines = 3 }: { lines?: number }) {
 }
 
 export function ErrorBlock({ error }: { error: unknown }) {
-  const message = error instanceof Error ? error.message : "That did not load. Try again.";
-  return <div className="rounded-xl border border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-900 p-4 text-sm text-red-800 dark:text-red-200">{message}</div>;
+  const message = error instanceof Error ? error.message : "Check your connection.";
+  return (
+    <div className="nothing" role="alert">
+      <h1>That did not load</h1>
+      <p>{message}</p>
+      <button type="button" className="sun-button" onClick={() => window.location.reload()}>Try again</button>
+    </div>
+  );
 }
 
 export function NameLink({ handle, name, className }: { handle?: string | null; name: string; className?: string }) {

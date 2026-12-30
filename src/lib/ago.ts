@@ -4,9 +4,9 @@ const STEPS = [
   [24, "hour"],
   [7, "day"],
 ] as const;
-const words = new Intl.RelativeTimeFormat("en", { style: "short", numeric: "auto" });
+const words = new Intl.RelativeTimeFormat("en", { style: "narrow", numeric: "auto" });
 
-/** "now", "5 min. ago", "yesterday". After a week, the date. */
+/** "now", "5min ago", "yesterday". After a week, the date. */
 export function ago(when: string, now = Date.now()): string {
   let n = Math.max(0, now - Date.parse(when)) / 1000;
   for (const [size, unit] of STEPS) {

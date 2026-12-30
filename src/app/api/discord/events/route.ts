@@ -66,11 +66,9 @@ export async function GET() {
     });
 
     if (!botGuildsResponse.ok) {
-      console.error("❌ Failed to fetch bot guilds:", botGuildsResponse.status);
-      return NextResponse.json(
-        { error: "Failed to fetch bot guilds" },
-        { status: botGuildsResponse.status }
-      );
+      // No Discord is not a broken calendar: the trips still show. The log says why.
+      console.error("Discord did not list the bot's servers:", botGuildsResponse.status);
+      return NextResponse.json({ events: [], guildsCount: 0 });
     }
 
     const botGuilds: DiscordGuild[] = await botGuildsResponse.json();

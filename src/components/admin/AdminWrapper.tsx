@@ -28,8 +28,8 @@ export function AdminWrapper({ children }: { children: React.ReactNode }) {
     return (
       <div className="w-full py-16 flex flex-col items-center justify-center space-y-3">
         <RefreshCw className="h-6 w-6 text-sky-500 animate-spin" />
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-          Verifying Admin Credentials...
+        <span className="text-xs font-semibold text-muted-foreground">
+          Checking your account
         </span>
       </div>
     );
@@ -43,15 +43,15 @@ export function AdminWrapper({ children }: { children: React.ReactNode }) {
           <div className="retro-box-title px-3.5 sm:px-4 gap-2">
             <ShieldAlert className="h-4 w-4 text-[#2689BF] dark:text-[#52aae0] shrink-0" />
             <span className="font-bold text-sm text-zinc-800 dark:text-zinc-100">
-              Admin Access Required
+              For admins
             </span>
           </div>
           <div className="p-6 text-center space-y-4">
             <p className="text-sm text-muted-foreground">
-              Please connect an authorized admin wallet to access the control room.
+              Connect with an admin account to open this page.
             </p>
             <Link href="/" className="snow-button-secondary inline-flex">
-              Return to Home
+              Take me home
             </Link>
           </div>
         </div>
@@ -67,19 +67,19 @@ export function AdminWrapper({ children }: { children: React.ReactNode }) {
           <div className="retro-box-title px-3.5 sm:px-4 gap-2">
             <ShieldAlert className="h-4 w-4 text-[#2689BF] dark:text-[#52aae0] shrink-0" />
             <span className="font-bold text-sm text-zinc-800 dark:text-zinc-100">
-              Access Denied
+              For admins
             </span>
           </div>
           <div className="p-6 text-center space-y-4">
             <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-              Wallet {address.slice(0, 6)}...{address.slice(-4)} is not registered as an administrator.
+              {address.slice(0, 6)}…{address.slice(-4)} is not an admin account.
             </p>
             <p className="text-xs text-muted-foreground">
-              Access to this console is restricted to authorized platform maintainers.
+              Connect with a different account to open this page.
             </p>
             <div>
               <Link href="/" className="snow-button-secondary inline-flex">
-                Return to Home
+                Take me home
               </Link>
             </div>
           </div>

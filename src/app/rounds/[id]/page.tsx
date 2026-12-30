@@ -3,17 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Vote, Lock, ShieldCheck, ArrowLeft, Trophy } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useWorldQuery, useWorldMutation, worldFetch } from "@/hooks/use-world";
-import {
-  WorldPage,
-  RetroBox,
-  Empty,
-  ErrorBlock,
-  StatusBadge,
-  fmtDateTime,
-} from "@/components/world/primitives";
-import { MatchupRoundSkeleton } from "@/components/ui/retro-skeletons";
+import { ErrorBlock, fmtDateTime } from "@/components/world/primitives";
 import { WorldGate } from "@/components/world/world-gate";
 
 interface RoundView {
@@ -47,206 +39,84 @@ interface RoundView {
 export default function RoundPage() {
   const { id } = useParams();
   const { data, isLoading, error } = useWorldQuery<RoundView>(["round", id], `/api/world/rounds/${id}`);
-  const { data: tally } = useWorldQuery<{ verifies: boolean; tallyHash: string | null }>(
-    ["tally", id],
-    data?.status === "CLOSED" ? `/api/world/rounds/${id}/tally` : null
-  );
+  const { data: tally } = useWorldQuery<{ verifies: boolean; tallyHash: string | null }>(["tally", id], data?.status === "CLOSED" ? `/api/world/rounds/${id}/tally` : null);
+
+  if (isLoading) return <i className="waiting" aria-label="Loading the round" />;
+  if (error || !data) return <ErrorBlock error={error} />;
+  const closed = data.status === "CLOSED";
 
   return (
-    <WorldPage wide>
-      {isLoading && <MatchupRoundSkeleton />}
-      {error && <ErrorBlock error={error} />}
+    <div className="grid gap-6">
+      <Link href={`/tournaments/${data.season.number}`} className="talk-back"><ArrowLeft aria-hidden /> {data.season.name}</Link>
+      <section className="feature">
+        <p>{closed ? "Closed" : data.status === "OPEN" ? `Open until ${fmtDateTime(data.closesAt)}` : `Opens ${fmtDateTime(data.opensAt)}`}</p>
+        <h1>{data.name}</h1>
+        <dl>
+          <div><dt>Goes through with</dt><dd>{Math.round(data.threshold * 100)}%</dd></div>
+          <div><dt>Voted</dt><dd>{data.ballotCount}</dd></div>
+        </dl>
+      </section>
 
-      {data && (
-        <div className="space-y-6">
-          {/* Round Header */}
-          <RetroBox
-            title={`Round ${data.index + 1}`}
-            icon={<Trophy className="h-5 w-5 drop-shadow-sm" />}
-            iconColor="blue"
-            actions={
-              <Link
-                href={`/tournaments/${data.season.number}`}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                {data.season.name}
-              </Link>
-            }
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h1 className="text-2xl font-black tracking-tight text-zinc-900 dark:text-zinc-100">
-                  {data.name}
-                </h1>
-                <StatusBadge status={data.status} />
-              </div>
-
-              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300">
-                Anything with <b>{Math.round(data.threshold * 100)}%</b> of the vote goes through. Open {fmtDateTime(data.opensAt)} to{" "}
-                {fmtDateTime(data.closesAt)}. <b>{data.ballotCount}</b> {data.ballotCount === 1 ? "person has" : "people have"} voted.
-              </p>
-
-              {data.status === "CLOSED" && (
-                <div className="retro-subtitle p-2.5 text-xs text-muted-foreground flex items-center gap-1.5 mt-2">
-                  <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" />
-                  <span>
-                    The count is sealed with{" "}
-                    <code className="font-mono bg-zinc-200 dark:bg-zinc-800 px-1 py-0.5 rounded">
-                      {data.tallyHash?.slice(0, 16)}…
-                    </code>
-                    {tally ? (tally.verifies ? " and checks out." : " but does not match. Tell us.") : ""}
-                  </span>
-                </div>
-              )}
-            </div>
-          </RetroBox>
-
-          {/* Voting Box (If Open) */}
-          {data.tournament === "GTM" && data.status === "OPEN" && (
-            <WorldGate message="Sign in to vote.">
-              {data.viewer.canVote ? (
-                <BallotForm round={data} />
-              ) : (
-                <RetroBox title="You can't vote here" iconColor="slate">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Lock className="h-4 w-4" />
-                    <span>{data.viewer.reason ?? "You cannot vote in this round."}</span>
-                  </div>
-                </RetroBox>
-              )}
-            </WorldGate>
-          )}
-
-          {/* Contestants List */}
-          <RetroBox
-            title="In this round"
-            icon={<Vote className="h-5 w-5 drop-shadow-sm" />}
-            iconColor="blue"
-          >
-            {data.entries.length === 0 ? (
-              <Empty>Nothing in this round yet.</Empty>
-            ) : (
-              <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                {data.entries.map((e) => (
-                  <div key={e.id} className="retro-topic-row py-3 relative overflow-hidden">
-                    {e.share !== null && (
-                      <div
-                        className="absolute inset-y-0 left-0 bg-sky-100/60 dark:bg-sky-900/20 rounded"
-                        style={{ width: `${Math.min(100, e.share * 100)}%` }}
-                      />
-                    )}
-                    <div className="relative z-10 flex items-start justify-between gap-3 w-full">
-                      <div className="min-w-0">
-                        <Link
-                          href={`/entries/${e.id}`}
-                          className="font-bold text-sm text-zinc-900 dark:text-zinc-100 hover:text-sky-600 transition-colors"
-                        >
-                          {e.title}
-                        </Link>
-                        <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
-                          {e.summary}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground mt-1">
-                          {[e.crew?.name, e.faction?.name].filter(Boolean).join(", ")}
-                        </p>
-                      </div>
-                      <div className="text-right shrink-0 text-sm">
-                        {e.share !== null ? (
-                          <div className="tabular-nums font-mono font-bold text-sky-600 dark:text-sky-400">
-                            {Math.round(e.share * 100)}%
-                          </div>
-                        ) : (
-                          <div className="text-xs text-muted-foreground font-mono">Counted at the end</div>
-                        )}
-                        {data.status === "CLOSED" &&
-                          (e.advanced ? (
-                            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                              Through
-                            </span>
-                          ) : (
-                            <StatusBadge status={e.status} />
-                          ))}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </RetroBox>
-        </div>
+      {data.tournament === "GTM" && data.status === "OPEN" && (
+        <WorldGate message="Sign in to vote.">
+          {data.viewer.canVote ? <Ballot round={data} /> : <p className="nothing">{data.viewer.reason ?? "You cannot vote in this round."}</p>}
+        </WorldGate>
       )}
-    </WorldPage>
+
+      <section className="lines">
+        <h2>In this round</h2>
+        {data.entries.length === 0 && <p>Nothing here yet.</p>}
+        <ul>
+          {data.entries.map((e) => (
+            <li key={e.id} className="contender" style={{ ["--share" as string]: `${Math.min(100, (e.share ?? 0) * 100)}%` }}>
+              <Link href={`/entries/${e.id}`}><b>{e.title}</b></Link>
+              <span>{e.summary}</span>
+              <span>
+                {[e.crew?.name, e.faction?.name].filter(Boolean).join(", ")}
+                {e.share !== null && <b> {Math.round(e.share * 100)}%{closed && (e.advanced ? ", through" : ", out")}</b>}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {closed && data.tallyHash && (
+          <p className="fine">
+            The count is sealed{tally ? (tally.verifies ? " and it checks out" : ", but it does not match. Tell us") : ""}. Seal: {data.tallyHash.slice(0, 16)}
+          </p>
+        )}
+      </section>
+    </div>
   );
 }
 
-function BallotForm({ round }: { round: RoundView }) {
-  const [alloc, setAlloc] = useState<Record<string, number>>({});
-  const chosen = Object.entries(alloc).filter(([, v]) => v > 0);
-  const total = chosen.reduce((s, [, v]) => s + v, 0);
+const MOST = 3;
+
+function Ballot({ round }: { round: RoundView }) {
+  const [given, setGiven] = useState<Record<string, number>>({});
+  const chosen = Object.entries(given).filter(([, v]) => v > 0);
+  const total = chosen.reduce((sum, [, v]) => sum + v, 0);
   const cast = useWorldMutation(async () =>
-    worldFetch(`/api/world/rounds/${round.id}/ballot`, {
-      method: "POST",
-      body: { allocations: chosen.map(([entryId, share]) => ({ entryId, share })) },
-    })
+    worldFetch(`/api/world/rounds/${round.id}/ballot`, { method: "POST", body: { allocations: chosen.map(([entryId, share]) => ({ entryId, share })) } })
   );
-
-  const set = (id: string, v: number) => {
-    setAlloc((a) => {
-      const next = { ...a, [id]: v };
-      const active = Object.entries(next).filter(([, x]) => x > 0);
-      if (active.length > 3) delete next[id];
-      return next;
-    });
-  };
-
   return (
-    <RetroBox
-      title="Your vote"
-      icon={<Vote className="h-5 w-5 drop-shadow-sm" />}
-      iconColor="blue"
-    >
-      <div className="space-y-3">
-        <p className="text-xs text-muted-foreground">
-          Share it between up to three. Nobody sees how you voted, and you can change it until the round closes.
-          {round.viewer.voted ? " You have voted; this replaces it." : ""}
-        </p>
-
-        <div className="space-y-2 pt-1">
-          {round.entries.map((e) => (
-            <div key={e.id} className="flex items-center gap-3 text-xs p-2 rounded bg-zinc-50 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-800">
-              <input
-                type="range"
-                min={0}
-                max={10}
-                value={alloc[e.id] ?? 0}
-                onChange={(ev) => set(e.id, Number(ev.target.value))}
-                className="w-32 accent-sky-500 cursor-pointer"
-              />
-              <span className="w-12 tabular-nums font-mono font-bold text-sky-600 dark:text-sky-400">
-                {total > 0 && (alloc[e.id] ?? 0) > 0
-                  ? `${Math.round(((alloc[e.id] ?? 0) / total) * 100)}%`
-                  : "0%"}
-              </span>
-              <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate flex-1">
-                {e.title}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {cast.error && <p className="text-xs text-red-600">{(cast.error as Error).message}</p>}
-        {cast.isSuccess && <p className="text-xs text-emerald-600 font-bold">Your vote is in.</p>}
-
-        <button
-          className="retro-btn-blue text-xs px-4 py-2 font-bold flex items-center gap-1.5 mt-2"
-          onClick={() => cast.mutate(undefined)}
-          disabled={cast.isPending || chosen.length === 0}
-        >
-          <Vote className="h-3.5 w-3.5" />
-          {cast.isPending ? "One moment…" : "Vote"}
-        </button>
-      </div>
-    </RetroBox>
+    <section className="form">
+      <h2 className="form-wide">Your vote</h2>
+      <p className="form-wide">
+        Share it between up to {MOST}. Nobody sees how you voted, and you can change it until the round closes.
+        {round.viewer.voted && " You have voted. This replaces it."}
+      </p>
+      {round.entries.map((e) => {
+        const mine = given[e.id] ?? 0;
+        return (
+          <label key={e.id} className="form-wide share">
+            <b>{e.title}</b>
+            <span>{total ? Math.round((mine / total) * 100) : 0}%</span>
+            <input type="range" min={0} max={10} value={mine} disabled={!mine && chosen.length >= MOST} onChange={(ev) => setGiven({ ...given, [e.id]: Number(ev.target.value) })} />
+          </label>
+        );
+      })}
+      {cast.error && <p role="alert" className="said-error form-wide">{(cast.error as Error).message}</p>}
+      {cast.isSuccess && <p role="status" className="form-wide"><b>Your vote is in.</b></p>}
+      <button type="button" className="sun-button" onClick={() => cast.mutate(undefined)} disabled={cast.isPending || !chosen.length}>{cast.isPending ? "Sending…" : "Vote"}</button>
+    </section>
   );
 }

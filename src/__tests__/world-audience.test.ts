@@ -136,7 +136,7 @@ describe("parseAudience", () => {
 describe("wording", () => {
   it("names the attribute and never a person", () => {
     expect(describeAudience(EVERYONE)).toBe("Anyone");
-    expect(describeAudience(anchorsOnly)).toBe("Anchors and above");
+    expect(describeAudience(anchorsOnly)).toBe("people verified in person");
     expect(describeAudience(nordOnly)).toBe("the nord faction");
     expect(describeMissing(null)).toBe("This is not open to you.");
   });

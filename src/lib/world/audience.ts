@@ -186,13 +186,13 @@ export function isOwner(viewer: Viewer, ownerAddress?: string | null): boolean {
 
 /* ─────────────────────────── wording ─────────────────────────── */
 
-const NODE_WORD: Record<NodeType, string> = { NODE: "Nodes", ANCHOR: "Anchors", ELDER: "Elders" };
+const NODE_WORD: Record<NodeType, string> = { NODE: "anyone signed in", ANCHOR: "people verified in person", ELDER: "Elders" };
 
 /** How one requirement reads to a person. Slugs are shown as written; they name groups, not people. */
 export function describeRequirement(req: Requirement): string {
   switch (req.attr) {
     case "nodeType":
-      return req.atLeast === "NODE" ? "anyone signed in" : `${NODE_WORD[req.atLeast]} and above`;
+      return NODE_WORD[req.atLeast];
     case "faction":
       return `the ${req.slug} faction`;
     case "region":
@@ -205,7 +205,7 @@ export function describeRequirement(req: Requirement): string {
 /** A short label for the audience, for the line under a thread. */
 export function describeAudience(a: Audience): string {
   if (a.kind === "everyone") return "Anyone";
-  return a.require.map(describeRequirement).join(" · ");
+  return a.require.map(describeRequirement).join(", ");
 }
 
 /**
