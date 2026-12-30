@@ -1,11 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { LAND_WASM, landLight, sunTime, sunWords, type Light } from "@/lib/land-light";
 import { LANDSCAPE_KM, reliefOf } from "@/lib/places";
 
 const SIDE = 4;
+const DAY = 86_400_000;
+/** One day passes in this many milliseconds. */
+const DAY_LASTS = 14_000;
 
 const load = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -15,10 +20,24 @@ const load = (src: string) =>
     img.src = src;
   });
 
-/** A square block of land, cut out of the Earth. Turns slowly until someone takes hold of it. */
-export default function Land({ id, stretch }: { id: string; stretch: number }) {
+/**
+ * A square block of land, cut out of the Earth. Turns slowly until someone takes hold of it.
+ * The sun over it is the real one, now, and its shadows are worked out in Blood (`blood/land`).
+ * If that does not load, the land keeps one fixed light.
+ */
+export default function Land({ id, stretch, point, label }: { id: string; stretch: number; point: readonly [number, number]; label: string }) {
   const box = useRef<HTMLDivElement>(null);
+  const clock = useRef<HTMLElement>(null);
   const [ready, setReady] = useState(false);
+  const [lit, setLit] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  /** When the day on show began, or null while the land shows this moment. */
+  const began = useRef<number | null>(null);
+  const [lat, lon] = point;
+  const play = () => {
+    began.current = playing ? null : performance.now();
+    setPlaying(!playing);
+  };
 
   useEffect(() => {
     const el = box.current!;
@@ -29,6 +48,8 @@ export default function Land({ id, stretch }: { id: string; stretch: number }) {
       return; // No 3D here: the flat photo behind stays.
     }
     let gone = false;
+    let shine: ((when: number) => void) | null = null;
+    let moved = false;
     renderer.setPixelRatio(Math.min(2, devicePixelRatio));
     el.append(renderer.domElement);
     const scene = new THREE.Scene();
@@ -52,42 +73,53 @@ export default function Land({ id, stretch }: { id: string; stretch: number }) {
     Promise.all([load(`/sat/land/${id}.png`), load(`/sat/land/${id}.webp`)])
       .then(([heights, photo]) => {
         if (gone) return;
-        const n = heights.naturalWidth;
+        const small = heights.naturalWidth;
         const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = n;
+        canvas.width = canvas.height = small;
         const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
         ctx.drawImage(heights, 0, 0);
-        const px = ctx.getImageData(0, 0, n, n).data;
+        const px = ctx.getImageData(0, 0, small, small).data;
         const tall = ((reliefOf(id) / 1000) * stretch * SIDE) / LANDSCAPE_KM;
         // The picture has 256 steps of height, so neighbours are averaged to keep slopes smooth.
-        const up = (x: number, y: number) => {
-          let sum = 0;
-          let count = 0;
-          for (let j = -1; j <= 1; j++)
-            for (let i = -1; i <= 1; i++) {
-              const [a, b] = [x + i, y + j];
-              if (a < 0 || b < 0 || a >= n || b >= n) continue;
-              sum += px[(b * n + a) * 4];
-              count++;
-            }
-          return (sum / count / 255) * tall;
-        };
+        const soft = new Float32Array(small * small);
+        for (let y = 0; y < small; y++)
+          for (let x = 0; x < small; x++) {
+            let sum = 0;
+            let count = 0;
+            for (let b = Math.max(0, y - 1); b <= Math.min(small - 1, y + 1); b++)
+              for (let a = Math.max(0, x - 1); a <= Math.min(small - 1, x + 1); a++) {
+                sum += px[(b * small + a) * 4];
+                count++;
+              }
+            soft[y * small + x] = (sum / count / 255) * tall;
+          }
+        // One point between every two, so shadows have finer edges.
+        const n = small * 2 - 1;
+        const up = Float32Array.from({ length: n * n }, (_, i) => {
+          const [x, y] = [(i % n) / 2, Math.floor(i / n) / 2];
+          const [a, b, c, d] = [Math.floor(x), Math.ceil(x), Math.floor(y) * small, Math.ceil(y) * small];
+          return (soft[c + a] + soft[c + b] + soft[d + a] + soft[d + b]) / 4;
+        });
         const top = new THREE.PlaneGeometry(SIDE, SIDE, n - 1, n - 1).rotateX(-Math.PI / 2);
         const p = top.attributes.position;
-        for (let i = 0; i < p.count; i++) p.setY(i, up(i % n, Math.floor(i / n)));
+        for (let i = 0; i < p.count; i++) p.setY(i, up[i]);
         top.computeVertexNormals();
         const map = new THREE.Texture(photo);
         map.colorSpace = THREE.SRGBColorSpace;
         map.anisotropy = renderer.capabilities.getMaxAnisotropy();
         map.needsUpdate = true;
-        scene.add(new THREE.Mesh(top, new THREE.MeshStandardMaterial({ map, roughness: 1 })));
+        const ground = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(top, new THREE.MeshStandardMaterial({ map, roughness: 1 }));
+        scene.add(ground);
 
         const wall: number[] = [];
+        /** The point on the rim above each corner of the walls. They take its light. */
+        const rim: number[] = [];
         const side = (at: (i: number) => number) => {
           for (let i = 0; i < n - 1; i++) {
             const [a, b] = [at(i), at(i + 1)];
             const [ax, ay, az, bx, by, bz] = [p.getX(a), p.getY(a), p.getZ(a), p.getX(b), p.getY(b), p.getZ(b)];
             wall.push(ax, ay, az, ax, -0.32, az, bx, by, bz, bx, by, bz, ax, -0.32, az, bx, -0.32, bz);
+            rim.push(a, a, b, b, a, b);
           }
         };
         side((i) => i);
@@ -97,7 +129,35 @@ export default function Land({ id, stretch }: { id: string; stretch: number }) {
         const edge = new THREE.BufferGeometry();
         edge.setAttribute("position", new THREE.Float32BufferAttribute(wall, 3));
         edge.computeVertexNormals();
-        scene.add(new THREE.Mesh(edge, new THREE.MeshStandardMaterial({ color: "#6a5547", side: THREE.DoubleSide, roughness: 1 })));
+        const walls = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(edge, new THREE.MeshStandardMaterial({ color: "#6a5547", side: THREE.DoubleSide, roughness: 1 }));
+        scene.add(walls);
+
+        const light = (at: (when: number) => Light) => {
+          const topLight = new THREE.Float32BufferAttribute(new Float32Array(n * n * 3), 3).setUsage(THREE.DynamicDrawUsage);
+          const edgeLight = new THREE.Float32BufferAttribute(new Float32Array(rim.length * 3), 3).setUsage(THREE.DynamicDrawUsage);
+          top.setAttribute("color", topLight);
+          edge.setAttribute("color", edgeLight);
+          ground.material.dispose();
+          walls.material.dispose();
+          ground.material = new THREE.MeshBasicMaterial({ map, vertexColors: true });
+          walls.material = new THREE.MeshBasicMaterial({ color: "#6a5547", vertexColors: true, side: THREE.DoubleSide });
+          shine = (when) => {
+            const { rgb, sunHeight } = at(when);
+            topLight.array.set(rgb);
+            rim.forEach((point, i) => {
+              for (let c = 0; c < 3; c++) edgeLight.array[i * 3 + c] = rgb[point * 3 + c] * 0.8;
+            });
+            topLight.needsUpdate = edgeLight.needsUpdate = true;
+            if (clock.current) clock.current.textContent = `${sunTime(when, lon)}, ${sunWords(sunHeight)}`;
+          };
+          shine(Date.now());
+          setLit(true);
+        };
+        fetch(LAND_WASM)
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status}`))))
+          .then((wasm) => landLight(wasm, up, n, SIDE / (n - 1), [lat, lon]))
+          .then((at) => !gone && light(at))
+          .catch(() => {});
         turn.target.set(0, tall * 0.25, 0);
         setReady(true);
       })
@@ -113,9 +173,23 @@ export default function Land({ id, stretch }: { id: string; stretch: number }) {
     const sized = new ResizeObserver(fit);
     sized.observe(el);
     // Rest when nobody can see it.
-    const seen = new IntersectionObserver(([e]) =>
-      renderer.setAnimationLoop(e.isIntersecting ? () => (turn.update(), renderer.render(scene, camera)) : null)
-    );
+    const draw = () => {
+      if (shine && began.current !== null) {
+        const part = (performance.now() - began.current) / DAY_LASTS;
+        if (part >= 1) {
+          began.current = null;
+          setPlaying(false);
+        } else shine(Date.now() + part * DAY);
+        moved = true;
+      } else if (shine && moved) {
+        // The day is over: back to this moment.
+        moved = false;
+        shine(Date.now());
+      }
+      turn.update();
+      renderer.render(scene, camera);
+    };
+    const seen = new IntersectionObserver(([e]) => renderer.setAnimationLoop(e.isIntersecting ? draw : null));
     seen.observe(el);
 
     return () => {
@@ -133,7 +207,18 @@ export default function Land({ id, stretch }: { id: string; stretch: number }) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [id, stretch]);
+  }, [id, stretch, lat, lon]);
 
-  return <div ref={box} className="org-land-3d" data-ready={ready || undefined} />;
+  return (
+    <>
+      <div ref={box} className="org-land-3d" role="img" aria-label={label} data-ready={ready || undefined} />
+      <p className="land-sun" hidden={!lit}>
+        <button type="button" onClick={play}>
+          {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+          {playing ? "Back to now" : "Watch a day"}
+        </button>
+        <span>By the sun there: <b ref={clock} /></span>
+      </p>
+    </>
+  );
 }

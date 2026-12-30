@@ -51,7 +51,7 @@ export default function OrganisationPage({ params }: Props) {
         </header>
       </div>
       <p className="org-note">
-        {place}, {LANDSCAPE_KM} km across. Drag to turn it.{" "}
+        {place}, {LANDSCAPE_KM} km across, in the light it has right now. Drag to turn it.{" "}
         {relief > 0 && `Real heights, ${relief.toLocaleString("en-GB")} m from lowest to highest${stretch > 1 ? `, drawn ${stretch} times taller` : ""}. `}
         Photo {sightingDate({ ...SIGHTINGS[story.id], date: landDay(story.id) })}. Contains modified Copernicus Sentinel data.
       </p>

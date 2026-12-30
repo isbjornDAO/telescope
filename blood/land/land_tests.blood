@@ -1,0 +1,63 @@
+namespace telescope.land
+
+fn near(got: f32, want: f32, within: f32) -> bool { std.f32.abs(got - want) <= within }
+
+test "the sun is overhead at the equator at noon on the equinox" {
+    // 20 March 2026, 12:07 UTC, longitude 0
+    let s: Vec3 = sun_at(0.0, 0.0, 1774008420.0)
+    assert near(s.y, 1.0, 0.001)
+}
+
+test "London at midsummer noon: 62 degrees up, due south" {
+    // 21 June 2026, 12:02 UTC
+    let s: Vec3 = sun_at(51.5, 0.0, 1782043320.0)
+    assert near(s.y, 0.8823, 0.002)
+    assert near(s.x, 0.0, 0.01)
+    assert s.z > 0.0
+}
+
+test "the sun rises in the east, and Churchill's midwinter night is dark" {
+    // 20 March 2026, 07:00 UTC on the equator at longitude 0: an hour after sunrise
+    let morning: Vec3 = sun_at(0.0, 0.0, 1773990000.0)
+    assert morning.x > 0.9
+    assert morning.y > 0.0
+    // 21 December 2026, midnight at 94 degrees west
+    assert sun_at(58.8, -94.0, 1797833760.0).y < -0.5
+}
+
+test "a peak throws its shadow away from the sun, and only there" {
+    let up: [f32; 25] = [0.0; 25]
+    up[12] = 2.0
+    let line: [f32; 25] = [0.0; 25]
+    // Low in the east
+    shadows(up, 5, 1.0, Vec3 { x: 0.8944272, y: 0.4472136, z: 0.0 }, mut line)
+    assert near(line[11], 1.5, 0.001)
+    assert near(line[10], 1.0, 0.001)
+    assert line[13] < 0.0
+    assert line[7] < 0.0 && line[17] < 0.0
+}
+
+test "flat land has no shadows, whatever the hour" (seed: u64, mut t: std.Tape) {
+    let up: [f32; 64] = [0.25; 64]
+    let line: [f32; 64] = [0.0; 64]
+    let rgb: [f32; 192] = [0.0; 192]
+    let lat: f64 = t.pick(171).to_f64() - 85.0
+    let lon: f64 = t.pick(360).to_f64() - 180.0
+    let unix: f64 = 1767225600.0 + t.pick(31536000).to_f64()
+    let _ = land_light(up, 8u32, 0.1, lat, lon, unix, mut line, mut rgb)
+    for i in 0..64 {
+        // Every point gets the same light as the first
+        assert near(rgb[i * 3], rgb[0], 0.0005)
+        assert rgb[i * 3] > 0.0
+    }
+}
+
+test "any land, any hour: no trap, and no broken numbers" (seed: u64, mut t: std.Tape) {
+    let up: [f32; 49] = [0.0; 49]
+    for i in 0..49 { up[i] = t.pick(1000).to_f32() / 500.0 }
+    let line: [f32; 49] = [0.0; 49]
+    let rgb: [f32; 147] = [0.0; 147]
+    let y: f32 = land_light(up, 7u32, 0.031, t.pick(181).to_f64() - 90.0, t.pick(361).to_f64() - 180.0, 1767225600.0 + t.pick(31536000).to_f64(), mut line, mut rgb)
+    assert y >= -1.001 && y <= 1.001
+    for i in 0..147 { assert rgb[i] >= 0.0 && rgb[i] < 6.0 }
+}

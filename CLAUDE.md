@@ -45,6 +45,7 @@ scoring or voting; you do not need it for anything else.
 - `src/components/earth/`, `src/lib/earth.ts` — the Earth the bear looks at (plain WebGL, no library). `src/components/site-frame.tsx` puts every page under the same sky.
 - `src/lib/sightings.ts`, `public/sat/` — a real satellite photo for each story, with what it shows and the date. A new story needs one: `scripts/satellite.py`.
 - `src/lib/places.{ts,json}`, `scripts/places.py` — the archive photo behind each story, its land heights and its timelapse frames. `src/components/stories/story-lens.tsx` swipes through time, `closer-look.tsx` zooms.
+- `blood/` — small pieces in the Blood language, built to `public/blood/*.wasm` and committed. `land/` works out the real sun and shadows on the 3D land (`src/lib/land-light.ts`). Blood is pre-alpha: browser sums only, never anything private, and the page must work without it. See `blood/README.md`.
 - `src/app/organisations/[id]/` — an organisation and its landscape in 3D. The 3D land is only for these pages.
 - `src/lib/organisations.{json,ts}` — what each team says on its own pages: plans, trips, news, numbers, each with its link. Update `checked` when you re-read them. Nobody is called verified or a partner until they confirm.
 - `src/lib/vote.ts` — the open question; each option points at news people can talk about. `src/lib/ranked.ts` counts it. While it is open only the number of votes is shown. `src/lib/treasury.json` — money in and out, one line each with a receipt.

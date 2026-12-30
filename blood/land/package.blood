@@ -1,0 +1,9 @@
+/// The light on an organisation's land. No host access of any kind.
+Package {
+    name: "telescope-land"
+    src: "."
+    entry: "telescope.land.land_light"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["land_*"] }
+}
