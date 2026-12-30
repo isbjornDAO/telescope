@@ -4,7 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { handle, ok, parseBody } from "@/lib/world/api";
 import { WorldError } from "@/lib/world/errors";
 import { requireWorldUser, isWorldAdmin } from "@/lib/world/session";
-import { ACP_SHELF } from "@/lib/world/acp-shelf";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +59,6 @@ export const GET = handle(async (_req: NextRequest) => {
       journey: e.journey,
       entries: e._count.entries,
     })),
-    acps: ACP_SHELF,
   });
 });
 

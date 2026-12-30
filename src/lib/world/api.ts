@@ -23,7 +23,7 @@ export function handle<T extends unknown[]>(
         return fail(err.errors.map((e) => `${e.path.join(".")}: ${e.message}`).join("; "), 422);
       }
       console.error("world api error", err);
-      return fail("Something broke in the world. Try again.", 500);
+      return fail("That did not work. Try again.", 500);
     }
   };
 }

@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { webAddress } from "@/lib/world/web-address";
 import { prisma } from "@/lib/prisma";
 import { handle, ok, parseBody, noStore } from "@/lib/world/api";
 import { WorldError } from "@/lib/world/errors";
@@ -64,8 +65,8 @@ export const GET = handle(async (req: NextRequest, { params }: { params: { id: s
 const patch = z.object({
   summary: z.string().min(10).max(600).optional(),
   body: z.string().max(60000).optional(),
-  url: z.string().url().optional(),
-  repoUrl: z.string().url().optional(),
+  url: webAddress.optional(),
+  repoUrl: webAddress.optional(),
   roadmap: z.array(z.object({ milestone: z.string().max(120), due: z.string().optional(), done: z.boolean().optional() })).max(30).optional(),
   metricsAppend: z.array(z.object({ label: z.string().max(60), value: z.union([z.number(), z.string().max(60)]) })).max(10).optional(),
   ethicsStatement: z.string().max(4000).optional(),

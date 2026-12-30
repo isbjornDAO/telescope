@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import type { Address } from "viem";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "wagmi";
-import { useWorldSession } from "@/hooks/use-world";
-import { Address } from "viem";
-import { Card } from "@/components/ui/card";
+import { PageHead } from "@/components/page-head";
+import { PhotoPanel } from "@/components/photo-panel";
+import { useSignIn } from "@/components/sign-in/context";
 import { useToast } from "@/hooks/use-toast";
 import { useUserStats } from "@/hooks/use-user-stats";
-import { ShopCardSkeleton } from "@/components/ui/retro-skeletons";
-import { Gift } from "lucide-react";
-import Image from "next/image";
+import { useWorldSession } from "@/hooks/use-world";
 
 interface Reward {
   id: string;
@@ -17,247 +19,107 @@ interface Reward {
   description: string;
   imageUrl: string;
   nftCollectionUrl: string;
-  tokenId: string | null;
   xpRequired: number;
   totalAvailable: number;
-  claimed: number;
   available: number;
-  claimCount: number;
   hasClaimed: boolean;
 }
 
+const count = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
 
-export default function ClaimPage() {
+export default function ShopPage() {
   const { address, isConnected } = useAccount();
   const world = useWorldSession();
+  const { open: connect } = useSignIn();
   const { toast } = useToast();
-  const { data: userStats, isLoading: isUserStatsLoading, refetch: refetchUserStats } = useUserStats(
-    address as Address,
-    isConnected
-  );
+  const queries = useQueryClient();
+  const { data: stats, refetch: refetchStats } = useUserStats(address as Address, isConnected);
+  const [buying, setBuying] = useState<string | null>(null);
 
-  const [rewards, setRewards] = useState<Reward[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [claiming, setClaiming] = useState<string | null>(null);
-  const lastFetchRef = useRef<{ address: string | undefined; data: Reward[] } | null>(null);
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: ["rewards", address ?? null],
+    queryFn: async (): Promise<Reward[]> => {
+      const res = await fetch(address ? `/api/rewards?address=${address}` : "/api/rewards");
+      if (!res.ok) throw new Error("The shop did not load.");
+      return res.json();
+    },
+  });
+  const coins = stats?.coins ?? 0;
+  const things = (data ?? []).filter((r) => r.available > 0 || r.hasClaimed);
 
-  const fetchData = useCallback(async () => {
-    try {
-      setLoading(true);
-      const url = address && isConnected
-        ? `/api/rewards?address=${address}`
-        : "/api/rewards";
-      console.log("Fetching rewards from:", url);
-      const rewardsRes = await fetch(url);
-      const rewardsData = await rewardsRes.json();
-      console.log("Rewards data with hasClaimed:", rewardsData.map((r: Reward) => ({ name: r.name, hasClaimed: r.hasClaimed })));
-
-      // Only update state if we're fetching with an address, OR if we don't have cached data with an address
-      if (address && isConnected) {
-        // Always update if we have an address (this is the authoritative state)
-        setRewards(rewardsData);
-        lastFetchRef.current = { address, data: rewardsData };
-      } else if (!lastFetchRef.current?.address) {
-        // Only update if we don't have address-based data cached
-        setRewards(rewardsData);
-      } else {
-        // We have address-based data cached, keep using it
-        console.log("Ignoring fetch without address, keeping cached data with address:", lastFetchRef.current.address);
-      }
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      toast({
-        title: "Error",
-        description: "Failed to load rewards",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, [address, isConnected, toast]);
-
-  useEffect(() => {
-    const fetchKey = `${isConnected}-${address || 'none'}`;
-    console.log("useEffect triggered. isConnected:", isConnected, "address:", address, "key:", fetchKey);
-
-    // Only fetch when component mounts or when wallet connection state changes
-    if (isConnected && address) {
-      console.log("Fetching with address");
-      fetchData();
-    } else if (!isConnected && !lastFetchRef.current) {
-      console.log("Fetching without address (first load)");
-      fetchData();
-    }
-  }, [address, isConnected, fetchData]);
-
-  const handleClaim = async (rewardId: string) => {
-    if (!address) {
-      toast({
-        title: "Connect Wallet",
-        description: "Please connect your wallet to claim rewards",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setClaiming(rewardId);
+  const buy = async (reward: Reward) => {
+    if (!address) return connect();
+    setBuying(reward.id);
     try {
       if (!world.isLoading && !world.isSignedIn) await world.signIn.mutateAsync();
-      const response = await fetch("/api/rewards/claim", {
+      const res = await fetch("/api/rewards/claim", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          walletAddress: address,
-          rewardId,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ walletAddress: address, rewardId: reward.id }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to claim reward");
-      }
-
-      toast({
-        title: "Success!",
-        description: "Reward claimed successfully!",
-      });
-
-      // Refresh data
-      await fetchData();
-      await refetchUserStats();
+      const answer = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(answer.error || "That did not go through. Try again.");
+      toast({ title: `${reward.name} is yours.` });
+      await Promise.all([queries.invalidateQueries({ queryKey: ["rewards"] }), refetchStats()]);
     } catch (error) {
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to claim reward",
-        variant: "destructive",
-      });
+      toast({ title: "Not bought", description: error instanceof Error ? error.message : "Try again.", variant: "destructive" });
     } finally {
-      setClaiming(null);
+      setBuying(null);
     }
   };
 
   return (
-    <div className="w-full">
-      <div className="w-full relative z-10 mb-8">
-        <div className="space-y-6">
-          {/* Available Rewards */}
-          <div>
-            <div className="retro-box-title bg-gradient-to-r from-[#54C301] to-[#3B8F00] text-white flex items-center justify-between gap-2 mb-4 rounded-md">
-              <div className="flex items-center gap-2">
-                <Gift className="h-4 w-4 text-white" />
-                <h2 className="text-xs uppercase tracking-wider font-bold text-white drop-shadow-sm">
-                  Shop & Protocol Rewards
-                </h2>
-              </div>
-              <span className="text-[10px] text-white/80 font-mono">
-                {isUserStatsLoading && !userStats ? (
-                  <span className="inline-block w-14 h-3 bg-white/30 animate-pulse rounded" />
-                ) : (
-                  `${userStats?.coins ?? 0} Coins Available`
-                )}
-              </span>
-            </div>
-            <div className="space-y-4">
-              {loading ? (
-                <ShopCardSkeleton count={2} />
-              ) : rewards.length > 0 ? (
-                rewards.filter(reward => reward.available > 0).map((reward) => {
-                  const isMysteriousKey = reward.name === 'Mysterious Key';
-                  return (
-                  <div key={reward.id} className="relative">
-                    <div className={`rounded-lg shadow-lg hover:shadow-xl transition-all overflow-hidden ${
-                      isMysteriousKey 
-                        ? 'bg-gradient-to-br from-blue-50 via-white to-blue-50 dark:from-blue-950 dark:via-zinc-900 dark:to-blue-950 border-2 border-blue-300 dark:border-blue-700 animate-shimmer bg-[length:200%_100%]' 
-                        : 'bg-zinc-100 dark:bg-zinc-800'
-                    }`}>
-                      <div className="flex flex-col md:flex-row gap-6 p-6">
-                        {/* Image Section */}
-                        <div className="flex-shrink-0 w-full md:w-48 h-48 rounded-lg overflow-hidden">
-                          {reward.imageUrl && (
-                            <Image
-                              src={reward.imageUrl}
-                              alt={reward.name}
-                              width={192}
-                              height={192}
-                              className="object-cover w-full h-full"
-                            />
-                          )}
-                        </div>
+    <div>
+      <PageHead title="Shop" line="Posting and answering in Community earns you coins. Spend them here.">
+        {stats && <p className="coins"><b>{coins.toLocaleString("en-GB")}</b> {coins === 1 ? "coin" : "coins"}</p>}
+      </PageHead>
 
-                        {/* Content Section */}
-                        <div className="flex-1 flex flex-col justify-between">
-                          <div>
-                            <h3 className={`font-bold text-2xl mb-2 ${isMysteriousKey ? 'text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-cyan-500 to-blue-600 dark:from-blue-400 dark:via-cyan-300 dark:to-blue-400 animate-shimmer-text bg-[length:200%_100%]' : ''}`}>{reward.name}</h3>
-                            <p className={`mb-4 ${isMysteriousKey ? 'text-blue-700 dark:text-blue-300 font-medium text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-cyan-500 to-blue-600 dark:from-blue-400 dark:via-cyan-300 dark:to-blue-400 animate-shimmer-text bg-[length:200%_100%]' : 'text-muted-foreground'}`}>
-                              {reward.description}
-                            </p>
-                            {reward.nftCollectionUrl !== '#' && (
-                              <a
-                                href={reward.nftCollectionUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-sm text-primary hover:underline inline-flex items-center gap-1"
-                              >
-                                View Collection on Salvor →
-                              </a>
-                            )}
-                          </div>
+      {isPending && <div className="shelf" aria-busy="true" aria-label="Opening the shop"><i className="waiting" /><i className="waiting" /><i className="waiting" /></div>}
 
-                          {/* Stats and Button */}
-                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mt-4">
-                            <div className="flex gap-6">
-                              <div>
-                                <p className={`text-sm ${isMysteriousKey ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>Price</p>
-                                <p className={`text-2xl font-bold ${isMysteriousKey ? 'text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-cyan-500 to-blue-600 dark:from-blue-400 dark:via-cyan-300 dark:to-blue-400 animate-shimmer-text bg-[length:200%_100%]' : ''}`}>{reward.xpRequired} <span className={`text-sm ${isMysteriousKey ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>Coins</span></p>
-                              </div>
-                              <div className="border-l pl-6">
-                                <p className={`text-sm ${isMysteriousKey ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>Available</p>
-                                <p className={`text-2xl font-bold ${isMysteriousKey ? 'text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-cyan-500 to-blue-600 dark:from-blue-400 dark:via-cyan-300 dark:to-blue-400 animate-shimmer-text bg-[length:200%_100%]' : ''}`}>{reward.available}<span className={`text-sm ${isMysteriousKey ? 'text-blue-600 dark:text-blue-400' : 'text-muted-foreground'}`}>/{reward.totalAvailable}</span></p>
-                              </div>
-                            </div>
-                            <button
-                              onClick={() => handleClaim(reward.id)}
-                              disabled={
-                                !isConnected ||
-                                claiming === reward.id ||
-                                (userStats?.coins || 0) < reward.xpRequired ||
-                                reward.available <= 0 ||
-                                reward.hasClaimed
-                              }
-                              className="retro-btn-blue sm:ml-auto disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                              {claiming === reward.id ? (
-                                "Claiming..."
-                              ) : reward.hasClaimed ? (
-                                "Claimed"
-                              ) : reward.available <= 0 ? (
-                                "Sold Out"
-                              ) : (userStats?.coins || 0) < reward.xpRequired ? (
-                                `Need ${reward.xpRequired - (userStats?.coins || 0)} more`
-                              ) : (
-                                `Buy Now`
-                              )}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  );
-                })
-              ) : (
-                <Card className="p-8 text-center">
-                  <p className="text-muted-foreground">No rewards available at the moment</p>
-                </Card>
-              )}
-            </div>
-          </div>
-
+      {isError && (
+        <div className="nothing">
+          <p>The shop did not load.</p>
+          <button type="button" className="retro-btn retro-btn-gray" onClick={() => refetch()}>Try again</button>
         </div>
-      </div>
+      )}
+
+      {data && !things.length && (
+        <PhotoPanel photo="moana">
+          <h2>The shelves are empty</h2>
+          <p>Nothing to buy right now. Your coins keep, and you can earn more in Community.</p>
+          <Link href="/community" className="sun-button">Go to Community</Link>
+        </PhotoPanel>
+      )}
+
+      {things.length > 0 && (
+        <ul className="shelf">
+          {things.map((r) => {
+            const short = r.xpRequired - coins;
+            return (
+              <li key={r.id}>
+                {r.imageUrl && <Image src={r.imageUrl} alt="" width={480} height={480} />}
+                <h2>{r.name}</h2>
+                <p>{r.description}</p>
+                {r.nftCollectionUrl && r.nftCollectionUrl !== "#" && <a href={r.nftCollectionUrl} target="_blank" rel="noreferrer" className="more-link">See the collection</a>}
+                <footer>
+                  <span>
+                    <b>{count(r.xpRequired, "coin")}</b>
+                    <small>{r.available} of {r.totalAvailable} left</small>
+                  </span>
+                  <button
+                    type="button"
+                    className="sun-button"
+                    onClick={() => buy(r)}
+                    disabled={buying === r.id || r.hasClaimed || (isConnected && short > 0)}
+                  >
+                    {buying === r.id ? "One moment…" : r.hasClaimed ? "Yours" : !isConnected ? "Connect to buy" : short > 0 ? `${short.toLocaleString("en-GB")} more to go` : "Buy"}
+                  </button>
+                </footer>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

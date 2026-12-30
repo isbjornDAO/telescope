@@ -2,87 +2,35 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode } from "react";
-import { WorldPage } from "@/components/world/primitives";
+import type { ReactNode } from "react";
+import { PageHead } from "@/components/page-head";
 
-const BUILD_SECTIONS = [
-  { href: "/research", label: "Research", match: (p: string) => p.startsWith("/research") },
-  { href: "/projects", label: "Projects", match: (p: string) => p.startsWith("/projects") },
-  {
-    href: "/tournaments",
-    label: "Tournaments",
-    match: (p: string) =>
-      p.startsWith("/tournaments") ||
-      p.startsWith("/entries") ||
-      p.startsWith("/rounds"),
-  },
-] as const;
+const SECTIONS = [
+  { href: "/projects", label: "Projects", also: [] },
+  { href: "/research", label: "Research", also: [] },
+  { href: "/tournaments", label: "Tournaments", also: ["/entries", "/rounds"] },
+];
 
-function BuildBreadcrumb() {
+/** The three Build pages share one row of tabs, so any of them is one tap away. */
+export function BuildTabs() {
   const pathname = usePathname() ?? "";
-  const current =
-    BUILD_SECTIONS.find((s) => s.match(pathname)) ?? BUILD_SECTIONS[0];
-
   return (
-    <div className="retro-topic-header flex items-center gap-3 text-xs">
-      <div className="flex items-center gap-2 flex-wrap min-w-0">
-        <Link
-          href="/research"
-          className="font-medium text-zinc-600 dark:text-zinc-400 hover:text-primary transition-colors"
-        >
-          Build
+    <nav className="page-tabs" aria-label="Build">
+      {SECTIONS.map(({ href, label, also }) => (
+        <Link key={href} href={href} aria-current={[href, ...also].some((p) => pathname.startsWith(p)) ? "page" : undefined}>
+          {label}
         </Link>
-        <span className="text-zinc-400 dark:text-zinc-600 select-none">/</span>
-        <span className="font-bold text-sm text-zinc-900 dark:text-zinc-100 truncate">
-          {current.label}
-        </span>
-      </div>
-    </div>
+      ))}
+    </nav>
   );
 }
 
-/**
- * Shared chrome for Build sub-pages (Research, Projects, Tournaments).
- * Forum-style breadcrumb + shared cover marquee.
- */
-export function BuildPageShell({
-  title,
-  description,
-  actions,
-  children,
-}: {
-  title: string;
-  description: string;
-  actions?: ReactNode;
-  children: ReactNode;
-}) {
+export function BuildPageShell({ title, description, actions, children }: { title: string; description: ReactNode; actions?: ReactNode; children: ReactNode }) {
   return (
-    <WorldPage wide>
-      <div className="space-y-6">
-        <BuildBreadcrumb />
-
-        <div className="retro-box overflow-hidden shadow-sm">
-          <div className="retro-profile-cover flex flex-col justify-end p-5 sm:p-6 text-white min-h-[140px] sm:min-h-[160px]">
-            <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="space-y-2 max-w-3xl">
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight drop-shadow-md">
-                  {title}
-                </h1>
-                <p className="text-sm text-sky-100/90 drop-shadow-sm max-w-2xl leading-relaxed">
-                  {description}
-                </p>
-              </div>
-              {actions ? (
-                <div className="shrink-0 flex flex-wrap items-center gap-2">
-                  {actions}
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        {children}
-      </div>
-    </WorldPage>
+    <div className="build">
+      <PageHead title={title} line={description}>{actions}</PageHead>
+      <BuildTabs />
+      {children}
+    </div>
   );
 }

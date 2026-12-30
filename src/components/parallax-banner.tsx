@@ -213,9 +213,11 @@ export interface ParallaxBannerProps {
   mountainVariant?: MountainMode;
   /** Something that hangs in the sky, behind the mountains. Takes the moon's place. */
   children?: React.ReactNode;
+  /** Keeps the hills low, so words can stand in the sky. */
+  lowLand?: boolean;
 }
 
-export function ParallaxBanner({ mountainVariant = "seamless", children }: ParallaxBannerProps) {
+export function ParallaxBanner({ mountainVariant = "seamless", children, lowLand }: ParallaxBannerProps) {
   // Randomly determines if the fox appears on the lake during each loop cycle
   const [foxActive, setFoxActive] = useState(true);
 
@@ -405,7 +407,7 @@ export function ParallaxBanner({ mountainVariant = "seamless", children }: Paral
 
         {/* 3. Clouds, Mountains, Trees Back, Floor, Lake (with Fox on lake), Trees.
             With something in the sky, the clouds stay away and the land sits lower. */}
-        {children ? (
+        {children || lowLand ? (
           <div className="parallax-land pointer-events-none absolute inset-x-0 bottom-0">
             {LAYERS.slice(3).map(renderLayer)}
           </div>

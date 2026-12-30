@@ -4,11 +4,8 @@ import {
   nextLiveAfterClose,
   wordCount,
 } from "@/lib/world/research";
-import {
-  groupByCategory,
-  isBuilderCategory,
-  isBuilderColumn,
-} from "@/lib/world/builder-board";
+import { groupByTopic, isBuilderColumn, isBuilderTopic, topicOf } from "@/lib/world/builder-board";
+import { webAddress } from "@/lib/world/web-address";
 
 describe("research event succession", () => {
   const events = [
@@ -76,22 +73,35 @@ describe("research word count", () => {
   });
 });
 
-describe("builder board", () => {
-  it("validates category and column enums", () => {
-    expect(isBuilderCategory("GOVERNANCE")).toBe(true);
-    expect(isBuilderCategory("nope")).toBe(false);
+describe("projects board", () => {
+  it("knows its topics and stages", () => {
+    expect(isBuilderTopic("oceans")).toBe(true);
+    expect(isBuilderTopic("GOVERNANCE")).toBe(false);
     expect(isBuilderColumn("BUILDING")).toBe(true);
     expect(isBuilderColumn("DONE")).toBe(false);
   });
 
-  it("groups cards by category and keeps every category", () => {
-    const groups = groupByCategory([
-      { id: "1", category: "GOVERNANCE" as const },
-      { id: "2", category: "FINANCE" as const },
-      { id: "3", category: "GOVERNANCE" as const },
+  it("opens cards from the older site under the nearest topic", () => {
+    expect(topicOf({ category: "GOVERNANCE" })).toBe("gov");
+    expect(topicOf({ category: "CONSERVATION", topic: null })).toBe("wildlife");
+    expect(topicOf({ category: "OTHER" })).toBe("other");
+    expect(topicOf({ category: "OTHER", topic: "energy" })).toBe("energy");
+  });
+
+  it("groups cards by topic and keeps every topic", () => {
+    const groups = groupByTopic([
+      { id: "1", topic: "gov" as const },
+      { id: "2", topic: "energy" as const },
+      { id: "3", topic: "gov" as const },
     ]);
-    expect(groups.GOVERNANCE.map((c) => c.id)).toEqual(["1", "3"]);
-    expect(groups.FINANCE).toHaveLength(1);
-    expect(groups.CONSERVATION).toEqual([]);
+    expect(groups.gov.map((c) => c.id)).toEqual(["1", "3"]);
+    expect(groups.energy).toHaveLength(1);
+    expect(groups.wildlife).toEqual([]);
+  });
+
+  it("only links to web pages", () => {
+    expect(webAddress.safeParse("https://example.org/a").success).toBe(true);
+    expect(webAddress.safeParse("javascript:alert(1)").success).toBe(false);
+    expect(webAddress.safeParse("data:text/html,hi").success).toBe(false);
   });
 });

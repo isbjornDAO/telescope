@@ -37,15 +37,15 @@ export async function GET(request: NextRequest) {
     }
 
     // Transform to include available count and claimed status
-    const rewardsWithAvailability = rewards.map((reward) => {
+    const rewardsWithAvailability = rewards.map(({ claims, ...reward }) => {
       const hasClaimed = user
-        ? reward.claims.some(claim => claim.userId === user.id)
+        ? claims.some(claim => claim.userId === user.id)
         : false;
 
       return {
         ...reward,
         available: reward.totalAvailable - reward.claimed,
-        claimCount: reward.claims.length,
+        claimCount: claims.length,
         hasClaimed,
       };
     });

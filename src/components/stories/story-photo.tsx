@@ -17,7 +17,7 @@ export function StoryPhoto({ story, className, sizes, priority, grow }: { story:
 }
 
 /** Says what the photo shows, when it was taken and who took it. */
-export function PhotoCredit({ story, className, date }: { story: Story; className?: string; date?: string }) {
+export function PhotoCredit({ story, className, date }: { story: Pick<Story, "id">; className?: string; date?: string }) {
   const sighting = { ...SIGHTINGS[story.id], ...(date && { date }) };
   return (
     <span className={cn("photo-credit", className)}>

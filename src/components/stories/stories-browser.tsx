@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { PageHead } from "@/components/page-head";
 import { StoryLead, StoryRow } from "@/components/stories/story-row";
 import { TourButton } from "@/components/explore/tour-button";
 import { StoryViewPanel, ViewSwitcher } from "@/components/explore/view-switcher";
@@ -25,37 +26,20 @@ export function StoriesBrowser({ initialQuery, initialView }: { initialQuery: st
   };
 
   return (
-    <div className="w-full mb-4 space-y-4">
-      <h1 className="page-title">Stories</h1>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="stories">
+      <PageHead title="Stories" line="Climate solutions that are working. Every number has its source.">
+        <TourButton />
+      </PageHead>
+      <div className="stories-tools">
         <ViewSwitcher view={view} onChange={changeView} />
-        <div className="flex flex-wrap gap-1.5">
-          <TourButton />
-        </div>
-      </div>
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <div className="min-w-0 -mb-1 pb-1 flex-1 flex gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible [scrollbar-width:none] [&>*]:shrink-0" role="group" aria-label="Topic" data-tour="topics">
+        <div className="stories-topics" role="group" aria-label="Topic" data-tour="topics">
           {STORY_TOPICS.map((t) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={topic === t}
-              onClick={() => setTopic(t)}
-              className={`retro-btn px-3 min-h-10 text-xs font-bold ${topic === t ? "retro-btn-blue" : "retro-btn-gray"}`}
-            >
+            <button key={t} type="button" aria-pressed={topic === t} onClick={() => setTopic(t)} className={`retro-btn ${topic === t ? "retro-btn-blue" : "retro-btn-gray"}`}>
               {t}
             </button>
           ))}
         </div>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search stories"
-          aria-label="Search stories"
-          data-tour="search"
-          className="h-10 w-full sm:w-56 px-3 text-base sm:text-sm field"
-        />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search stories" aria-label="Search stories" data-tour="search" className="field" />
       </div>
       {guessed && (
         <p className="text-sm text-muted-foreground" role="status">

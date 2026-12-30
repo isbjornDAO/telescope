@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import type { Address } from "viem";
-import { useQuery } from "@tanstack/react-query";
 import { useAccount } from "wagmi";
 import { RankedVote } from "@/components/vote/ballot";
+import { useHappenings } from "@/hooks/use-happenings";
 import { useUserStats } from "@/hooks/use-user-stats";
-import { shortDate, upcomingVisits } from "@/lib/organisations";
+import { comingUp, when } from "@/lib/happenings";
+import { shortDate } from "@/lib/organisations";
 import { getRankInfo } from "@/lib/xp";
 
 /** Beside the conversation: how far you are, the vote, and the events and trips coming up. */
@@ -52,47 +53,20 @@ function Standing() {
   );
 }
 
-interface Happening { id: string; name: string; scheduledStartTime: string; scheduledEndTime: string | null; status?: number }
-
-const day = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-const HOURS = 2 * 60 * 60 * 1000;
+const time = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 function ComingUp() {
-  const { data = [] } = useQuery({
-    queryKey: ["discord", "events"],
-    queryFn: async (): Promise<Happening[]> => {
-      const res = await fetch("/api/discord/events");
-      const { events } = res.ok ? await res.json() : { events: [] };
-      return Array.isArray(events) ? events : [];
-    },
-    staleTime: 5 * 60_000,
-  });
-  const now = Date.now();
-  const events = data
-    .filter((e) => e.status === 2 || (e.scheduledEndTime ? Date.parse(e.scheduledEndTime) : Date.parse(e.scheduledStartTime) + HOURS) >= now)
-    .map((e) => ({
-      at: e.scheduledStartTime,
-      title: e.name,
-      note: Date.parse(e.scheduledStartTime) <= now ? "On now" : day.format(new Date(e.scheduledStartTime)),
-      href: "/calendar",
-    }));
-  const trips = upcomingVisits(new Date(now).toISOString().slice(0, 10)).map((v) => ({
-    at: v.from,
-    title: v.title,
-    note: `${shortDate(v.from)}, with ${v.host ?? v.story.by}`,
-    href: `/community?about=${encodeURIComponent(`trip:${v.story.id}:${v.from}`)}`,
-  }));
-  const next = [...events, ...trips].sort((a, b) => a.at.localeCompare(b.at)).slice(0, 4);
+  const next = comingUp(useHappenings()).slice(0, 4);
   if (!next.length) return null;
   return (
     <section className="coming-up">
       <h2>Coming up</h2>
       <ul>
-        {next.map((x) => (
-          <li key={x.at + x.title}>
-            <Link href={x.href}>
-              <b>{x.title}</b>
-              <span>{x.note}</span>
+        {next.map((h) => (
+          <li key={h.id}>
+            <Link href={h.talk ?? "/calendar"}>
+              <b>{h.title}</b>
+              <span>{h.onNow ? "On now" : h.kind === "trip" ? `${shortDate(h.starts)}, with ${h.by}` : time.format(when(h.starts))}</span>
             </Link>
           </li>
         ))}

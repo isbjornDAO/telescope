@@ -1004,6 +1004,8 @@ model BuilderProject {
   owner              User                   @relation(fields: [ownerId], references: [id])
   title              String
   summary            String
+  /// A Community topic (energy, oceans...). Older cards only have `category`.
+  topic              String?
   category           BuilderProjectCategory @default(OTHER)
   column             BuilderProjectColumn   @default(EXPLORING)
   repoUrl            String?

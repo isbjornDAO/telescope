@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { webAddress } from "@/lib/world/web-address";
 import { prisma } from "@/lib/prisma";
 import { Tournament } from "@prisma/client";
 import { handle, ok, parseBody } from "@/lib/world/api";
@@ -18,8 +19,8 @@ const schema = z.object({
   title: z.string().min(3).max(120),
   summary: z.string().min(10).max(600),
   body: z.string().max(60000).optional(),
-  url: z.string().url().optional(),
-  repoUrl: z.string().url().optional(),
+  url: webAddress.optional(),
+  repoUrl: webAddress.optional(),
   deployedOn: z.enum(["Web", "Mobile", "Hardware", "Blockchain", "Avalanche", "C-Chain", "L1", "Iggy", "Chainlink", "Midnight", "Other"]).optional(),
   researchEventId: z.string().optional(),
   crewSlug: z.string().optional(),

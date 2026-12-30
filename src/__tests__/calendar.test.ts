@@ -1,0 +1,51 @@
+import { comingUp, fromDiscord, onDay, trips, type DiscordEvent } from "@/lib/happenings";
+import { ics } from "@/lib/ics";
+
+const event = (over: Partial<DiscordEvent> = {}): DiscordEvent => ({
+  id: "1", name: "Reef call", description: null, scheduledStartTime: "2027-02-01T18:00:00.000Z", scheduledEndTime: null, guildName: "Reef folk", guildIcon: null, ...over,
+});
+const now = Date.parse("2027-02-01T12:00:00Z");
+
+describe("calendar files", () => {
+  const read = (s: string) => s.split("\r\n");
+
+  it("gives an event without an end one hour", () => {
+    const lines = read(ics({ id: "1", name: "Reef call", starts: "2027-02-01T18:00:00.000Z" }, new Date(now)));
+    expect(lines).toContain("DTSTART:20270201T180000Z");
+    expect(lines).toContain("DTEND:20270201T190000Z");
+  });
+
+  it("makes a trip an all-day event that includes its last day", () => {
+    const lines = read(ics({ id: "t", name: "Trip", starts: "2027-01-31", ends: "2027-02-08" }));
+    expect(lines).toContain("DTSTART;VALUE=DATE:20270131");
+    expect(lines).toContain("DTEND;VALUE=DATE:20270209");
+  });
+
+  it("keeps a title from adding lines of its own", () => {
+    const text = ics({ id: "1", name: "One, two\nATTENDEE:mailto:x", starts: "2027-02-01" });
+    expect(text).toContain("SUMMARY:One\\, two\\nATTENDEE:mailto:x");
+    expect(read(text).some((l) => l.startsWith("ATTENDEE"))).toBe(false);
+  });
+});
+
+describe("what is coming up", () => {
+  it("knows an event is on now, with or without an end time", () => {
+    const at = Date.parse("2027-02-01T19:00:00Z");
+    expect(fromDiscord(event(), at).onNow).toBe(true);
+    expect(fromDiscord(event({ scheduledEndTime: "2027-02-01T18:30:00Z" }), at).onNow).toBe(false);
+    expect(fromDiscord(event({ status: 2 }), now).onNow).toBe(true);
+  });
+
+  it("puts the soonest first and drops what has passed", () => {
+    const all = [event({ id: "later", scheduledStartTime: "2027-03-01T10:00:00Z" }), event({ id: "gone", scheduledStartTime: "2027-01-01T10:00:00Z" }), event({ id: "soon" })].map((e) => fromDiscord(e, now));
+    expect(comingUp(all, now).map((h) => h.id)).toEqual(["soon", "later"]);
+  });
+
+  it("shows a trip on every day it runs, and links it to the talk about it", () => {
+    const [trip] = trips();
+    expect(onDay([trip], trip.starts)).toHaveLength(1);
+    expect(onDay([trip], trip.ends!)).toHaveLength(1);
+    expect(onDay([trip], "2020-01-01")).toHaveLength(0);
+    expect(trip.talk).toMatch(/^\/community\?about=trip%3A/);
+  });
+});
