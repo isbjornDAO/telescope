@@ -19,6 +19,9 @@ Home is one screen: the bear, the Earth and two buttons. Nothing goes below it. 
 onboarding, no preamble before posting. If a change adds a step before someone
 can post or enter, it is the wrong change.
 
+Read `docs/design-brief.md` before you change how anything looks or reads, and
+check against it before you finish.
+
 Background on the tournament rules lives in `docs/`. Read it when you touch
 scoring or voting; you do not need it for anything else.
 
@@ -49,10 +52,14 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/sky-time.ts`, `src/components/sky-clock.tsx` — sky, hills, stars and the page itself follow the visitor's clock: dark at night, warm at dawn and dusk. The time sits in the top bar. There is no light or dark switch, on purpose.
 - `public/sw.js`, `src/app/manifest.ts` — the installable web app. It never stores the forum, profiles or API answers.
 - `src/lib/forum-boards.ts` — the forum boards, and the retired ones that are hidden but not deleted.
+- `src/components/site-frame.tsx` puts pages in one of four places: Home, Community, pages with a big title in the sky (`TITLED`: they start with `PageHead`), and pages that open with a picture (one story, team or person). No page sits on a white sheet.
+- `src/components/photo-panel.tsx` — what an empty page shows: a real, dated satellite photo and one button.
+- `src/components/profile/`, `src/app/profile/[address]/` — a person. Notes on a profile are signed with the session's own name.
 - `src/app/research/` — continuous research bounties, paper archive.
-- `src/app/projects/` — public builder kanban (not the shop/admin Project directory).
+- `src/app/projects/` — what people are building, in columns by topic (`src/lib/world/builder-board.ts`). Not the shop/admin Project directory.
 - `src/app/tournaments/` — seasons, brackets, entries (GTM + Local Systems; Research links out).
-- `src/app/calendar/`, `src/app/shop/` — unchanged legacy surfaces.
+- `src/app/calendar/`, `src/lib/happenings.ts`, `src/lib/ics.ts` — Discord events and team trips on one calendar. It still shows the trips when Discord does not answer.
+- `src/app/shop/` — things to buy with coins earned in Community.
 - `src/lib/world/config.ts` — every tunable number for tournaments. Change numbers here only.
 - `src/lib/world/{trust,voting,retention,scout,research}.ts` — scoring / succession engines, pure functions with tests.
 - `src/lib/world/{audience,forum-access}.ts` — who can read a post. Pure, tested.

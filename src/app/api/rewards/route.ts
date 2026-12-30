@@ -37,6 +37,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Transform to include available count and claimed status
+    // Who claimed what stays here; only the count leaves.
     const rewardsWithAvailability = rewards.map(({ claims, ...reward }) => {
       const hasClaimed = user
         ? claims.some(claim => claim.userId === user.id)

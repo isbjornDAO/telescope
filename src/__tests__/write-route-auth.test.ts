@@ -15,10 +15,11 @@ const project = {
   update: jest.fn<any>(async () => ({ id: "p1" })),
   create: jest.fn<any>(async () => ({ id: "p1" })),
 };
+const wallMessage = { create: jest.fn<any>(async ({ data }: any) => ({ id: "w1", ...data })) };
 const board = { create: jest.fn<any>(async () => ({ id: "b1" })) };
 
 jest.mock("@/env", () => ({ env: {}, serverFeatures: () => ({ discordLogin: false }) }));
-jest.mock("@/lib/prisma", () => ({ prisma: { user, project, board } }));
+jest.mock("@/lib/prisma", () => ({ prisma: { user: { ...user, findFirst: jest.fn<any>(async () => ({ handle: "ana" })) }, project, board, wallMessage } }));
 
 process.env.WORLD_ENCRYPTION_KEY = "test-key-for-route-auth-tests-only";
 process.env.WORLD_ADMIN_ADDRESSES = ADMIN;
@@ -27,6 +28,7 @@ import { setSession } from "@/lib/world/session";
 import { POST as createProject } from "@/app/api/projects/route";
 import { PUT as editProject, DELETE as deleteProject } from "@/app/api/projects/[projectId]/route";
 import { POST as createBoard } from "@/app/api/forum/boards/route";
+import { POST as leaveNote } from "@/app/api/users/[address]/wall/route";
 import { POST as saveFavorites } from "@/app/api/users/[address]/favorites/route";
 
 function request(address?: string) {
@@ -39,7 +41,7 @@ function request(address?: string) {
   return new NextRequest("http://localhost/api", {
     method: "POST",
     headers,
-    body: JSON.stringify({ name: "n", title: "t", description: "d", favoriteGames: ["chess"] }),
+    body: JSON.stringify({ name: "n", title: "t", description: "d", favoriteGames: ["chess"], content: "hello", authorName: "someone else", authorAddress: OTHER }),
   });
 }
 
@@ -81,5 +83,19 @@ describe("favorites", () => {
   it("allows the owner, whatever the address case", async () => {
     expect((await saveFavorites(request(OWNER), params)).status).toBe(200);
     expect(user.update).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a note on somebody's profile", () => {
+  const params = { params: { address: OWNER } };
+
+  it("needs a signed-in writer", async () => {
+    expect((await leaveNote(request(), params)).status).toBe(401);
+    expect(wallMessage.create).not.toHaveBeenCalled();
+  });
+
+  it("carries the writer's own name, whatever the request says", async () => {
+    expect((await leaveNote(request(ADMIN), params)).status).toBe(201);
+    expect(wallMessage.create.mock.calls[0][0].data).toMatchObject({ authorAddress: ADMIN, authorName: "@ana", profileAddress: OWNER });
   });
 });

@@ -2,7 +2,7 @@
 
 Climate solutions to read about, talk about and build. By Isbjorn.
 
-Tabs: **Home** (with Stories), **Forum**, **Build**, **Calendar**, **Shop**. The
+Tabs: **Home**, **Stories**, **Community**, **Build**, **Calendar**, **Shop**. The
 original standalone magazine is in [`engine/`](engine/README.md).
 
 Tournament rules and the reasoning behind them live in [`docs/`](docs/README.md).

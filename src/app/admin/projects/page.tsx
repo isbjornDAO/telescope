@@ -1,4 +1,7 @@
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { hasPlatformAdminSession } from "@/lib/world/session";
+import { AdminDenied } from "@/components/admin/AdminDenied";
 import { ArrowLeftIcon, PlusIcon, FolderGit2 } from "lucide-react";
 import Link from "next/link";
 import { AdminWrapper } from "@/components/admin/AdminWrapper";
@@ -46,6 +49,10 @@ async function getProjects(): Promise<Project[]> {
 }
 
 export default async function ProjectsPage() {
+  // The data must not be loaded for anyone else: whatever this component
+  // passes down is in the response, even if AdminWrapper hides it.
+  if (!(await hasPlatformAdminSession({ cookies: cookies() }))) return <AdminDenied />;
+
   const projects = await getProjects();
 
   return (
