@@ -281,7 +281,7 @@ export function RetroPixelAvatar({
           height: size,
           imageRendering: "pixelated",
         }}
-        aria-label="Avatar placeholder"
+        aria-hidden="true"
       >
         {renderAvatarHead(avatarIndex)}
       </div>
@@ -294,7 +294,7 @@ export function RetroPixelAvatar({
     <div
       className={`retro-avatar relative flex items-center justify-center rounded-[4px] bg-gradient-to-b from-zinc-100 to-zinc-200 dark:from-zinc-800 dark:to-zinc-900 border border-zinc-300/80 dark:border-zinc-700/80 overflow-hidden shrink-0 shadow-[0_1px_1px_rgba(0,0,0,0.06)] ${className}`}
       style={{ width: size, height: size }}
-      aria-label="Avatar placeholder"
+      aria-hidden="true"
     >
       <User
         className="text-zinc-400 dark:text-zinc-500 stroke-[2]"

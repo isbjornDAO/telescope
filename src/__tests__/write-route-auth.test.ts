@@ -96,6 +96,6 @@ describe("a note on somebody's profile", () => {
 
   it("carries the writer's own name, whatever the request says", async () => {
     expect((await leaveNote(request(ADMIN), params)).status).toBe(201);
-    expect(wallMessage.create.mock.calls[0][0].data).toMatchObject({ authorAddress: ADMIN, authorName: "@ana", profileAddress: OWNER });
+    expect((wallMessage.create.mock.calls[0] as any)[0].data).toMatchObject({ authorAddress: ADMIN, authorName: "@ana", profileAddress: OWNER });
   });
 });

@@ -185,11 +185,11 @@ export function NameLink({ handle, name, className }: { handle?: string | null; 
 }
 
 export function fmtDate(d: string | Date | null | undefined) {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  if (!d) return "not set";
+  return new Date(d).toLocaleDateString("en-GB", { month: "short", day: "numeric", year: "numeric" });
 }
 
 export function fmtDateTime(d: string | Date | null | undefined) {
-  if (!d) return "—";
-  return new Date(d).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  if (!d) return "not set";
+  return new Date(d).toLocaleString("en-GB", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }

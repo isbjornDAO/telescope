@@ -436,9 +436,9 @@ html { scrollbar-gutter: auto; }
   .sky-tall .sky-strip-bear a { width: 92px; }
 }
 .page-tabs { display: flex; gap: 6px; margin: 0 0 22px; }
-.page-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 700; }
+.page-tabs a, .page-tabs button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 1rem; font-weight: 700; color: var(--ink); }
 .page-tabs a:hover { background: color-mix(in srgb, var(--panel) 65%, transparent); }
-.page-tabs a[aria-current] { background: var(--ink); color: var(--ice); }
+.page-tabs a[aria-current], .page-tabs button[data-state="active"] { background: var(--ink); color: var(--ice); }
 @media (max-width: 420px) { .page-tabs { gap: 2px; } .page-tabs a { padding: 0 14px; } }
 
 /* Everything else: straight onto the ice. A page that opens with a picture reaches up into the sky. */
@@ -465,6 +465,7 @@ html { scrollbar-gutter: auto; }
 .contender { background: linear-gradient(90deg, color-mix(in srgb, var(--lagoon) 26%, transparent) var(--share, 0%), transparent 0), var(--panel); }
 .contender[data-out] { opacity: .62; }
 .lines li.contender { margin-bottom: 10px; padding: 16px 18px; border: 0; border-radius: 20px; }
+.lines ul:has(> .contender) { margin-top: 14px; }
 .paper p { max-width: 68ch; white-space: pre-wrap; }
 .form .share { grid-template-columns: 1fr auto; align-items: baseline; }
 .form input[type="range"] { grid-column: 1 / -1; min-height: 30px; padding: 0; border: 0; background: none; accent-color: var(--sun); }
@@ -474,6 +475,9 @@ html { scrollbar-gutter: auto; }
 .account-menu [role="menuitem"] { min-height: 42px; padding: 8px 12px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
 .level-line { width: 100%; height: 8px; margin: 6px 0; border-radius: 9px; overflow: hidden; background: var(--sunk); }
 .level-line div { height: 100%; border-radius: 9px; background: var(--sun); }
+
+.skip { position: fixed; top: 10px; left: 10px; z-index: 100; padding: 12px 18px; border-radius: 99px; background: var(--sun); color: #13224a; font-weight: 700; transform: translateY(-80px); }
+.skip:focus { transform: none; }
 
 .waiting { display: block; min-height: 220px; border-radius: 26px; background: color-mix(in srgb, var(--lagoon) 13%, var(--panel)); animation: waiting 1.6s ease-in-out infinite alternate; }
 @keyframes waiting { to { opacity: .45; } }
