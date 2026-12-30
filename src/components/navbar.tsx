@@ -30,7 +30,7 @@ export function Navbar() {
         <Link href="/" className="contents">
           <Image
             src="/logo.png"
-            alt="Telescope"
+            alt="Telescope Community"
             className="flex items-end absolute left-4 md:left-8 bottom-3 sm:bottom-7 md:bottom-7 w-36 sm:w-44 md:w-56 h-auto drop-shadow-md transition-transform hover:scale-[1.02]"
             width={384}
             height={346}
