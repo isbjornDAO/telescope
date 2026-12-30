@@ -6,8 +6,8 @@ label in titles, headers and footers; plain "Telescope" is fine in running text.
 
 Tabs: **Home**, **Forum**, **Build**, **Calendar**, **Shop**.
 
-Build’s submenu is Research · Projects · Tournaments (routes stay
-`/research`, `/projects`, `/tournaments`).
+Build’s submenu is Research · Projects · Tournaments · Hackathon (routes stay
+`/research`, `/projects`, `/tournaments`, `/hackathon`).
 
 Home is the strategic vision page. Forum is where you land to talk — no
 onboarding, no preamble before posting. If a change adds a step before someone
@@ -30,6 +30,7 @@ scoring or voting; you do not need it for anything else.
 - `src/app/research/` — continuous research bounties, paper archive, ACP shelf.
 - `src/app/projects/` — public builder kanban (not the shop/admin Project directory).
 - `src/app/tournaments/` — seasons, brackets, entries (GTM + Local Systems; Research links out).
+- `src/app/hackathon/` — the hackathon page. Dates, prizes and sponsors are edited in `src/lib/hackathon.ts`; sign-ups need no wallet and are listed for admins at `/hackathon/signups`.
 - `src/app/calendar/`, `src/app/shop/` — unchanged legacy surfaces.
 - `src/lib/world/config.ts` — every tunable number for tournaments. Change numbers here only.
 - `src/lib/world/{trust,voting,retention,scout,research}.ts` — scoring / succession engines, pure functions with tests.

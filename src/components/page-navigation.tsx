@@ -80,12 +80,14 @@ export const TABS: TabItem[] = [
       p.startsWith("/research") ||
       p.startsWith("/projects") ||
       p.startsWith("/tournaments") ||
+      p.startsWith("/hackathon") ||
       p.startsWith("/entries") ||
       p.startsWith("/rounds"),
     submenu: [
       { href: "/research", label: "Research" },
       { href: "/projects", label: "Projects" },
       { href: "/tournaments", label: "Tournaments" },
+      { href: "/hackathon", label: "Hackathon" },
     ],
   },
   {
