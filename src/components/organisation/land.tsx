@@ -173,10 +173,12 @@ export default function Land({ id, stretch, point, label }: { id: string; stretc
       const { width, height } = el.getBoundingClientRect();
       renderer.setSize(width, height);
       camera.aspect = width / height;
-      camera.fov = camera.aspect < 1.1 ? 50 : 32;
+      // Narrow frames open the view until the whole land fits across, whatever the phone.
+      const open = Math.max(0.287, 0.485 / camera.aspect);
+      camera.fov = (Math.atan(open) * 360) / Math.PI;
       camera.updateProjectionMatrix();
       // Aim a little low, so the line about the sun has room under the land.
-      turn.target.set(0, rest - (camera.aspect < 1.1 ? 0.42 : 0.2), 0);
+      turn.target.set(0, rest - (0.2 + Math.min(0.24, (open - 0.287) * 1.25)), 0);
     };
     const sized = new ResizeObserver(fit);
     sized.observe(el);
