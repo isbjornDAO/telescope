@@ -22,7 +22,7 @@ describe("the sky", () => {
 
   it("dims the hills at night and warms them at dusk", () => {
     expect(Number(skyAt(23)["--sky-light"])).toBeLessThan(Number(skyAt(12)["--sky-light"]));
-    expect(Number(skyAt(18.5)["--sky-warm"])).toBeGreaterThan(0.4);
+    for (const h of [6.25, 7, 17.5, 18.5]) expect(Number(skyAt(h)["--sky-warm"])).toBeGreaterThan(0.8);
     expect(Number(skyAt(12)["--sky-warm"])).toBe(0);
   });
 
@@ -31,6 +31,8 @@ describe("the sky", () => {
   it("keeps white words readable on the top of the sky all day", () => {
     for (let h = 0; h < 24; h += 0.25)
       expect(1.05 / (brightness(skyAt(h)["--sky-top"]) + 0.05)).toBeGreaterThan(4.5);
+    for (const h of [6.25, 7.25, 17.5, 18.75])
+      expect(1.05 / (brightness(skyAt(h)["--sky-low"]) + 0.05)).toBeGreaterThan(4.3);
   });
 });
 

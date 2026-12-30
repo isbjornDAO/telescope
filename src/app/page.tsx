@@ -1,8 +1,12 @@
-"use client";
+import { HomeHero } from "@/components/home/hero";
+import { StraightToCommunity } from "@/components/home/straight-to-community";
 
-import { HomeVision } from "@/components/home-vision";
-
-/** Discovery homepage: live forum, projects, research, and seasons. */
+/** One screen: what Telescope is, and the Earth to explore. Signed-in people go straight to the conversation. */
 export default function Home() {
-  return <HomeVision />;
+  return (
+    <>
+      <StraightToCommunity />
+      <HomeHero />
+    </>
+  );
 }

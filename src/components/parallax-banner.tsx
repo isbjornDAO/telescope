@@ -397,6 +397,9 @@ export function ParallaxBanner({ mountainVariant = "seamless", children }: Paral
         {/* 1. Deep Sky & Stars */}
         {LAYERS.slice(0, 2).map(renderLayer)}
 
+        {/* The glow of a low sun, behind the hills and whatever hangs in the sky */}
+        <div className="sky-sun absolute inset-0 pointer-events-none" />
+
         {/* 2. Moon (Ultra-slow celestial parallax far behind in deep space) */}
         {children ?? <SingleMoon />}
 

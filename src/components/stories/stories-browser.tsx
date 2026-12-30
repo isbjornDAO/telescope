@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { StoryLead, StoryRow } from "@/components/stories/story-row";
-import { SoundToggle } from "@/components/explore/sound";
 import { TourButton } from "@/components/explore/tour-button";
 import { StoryViewPanel, ViewSwitcher } from "@/components/explore/view-switcher";
 import { findStories } from "@/lib/explore/stories";
@@ -32,7 +31,6 @@ export function StoriesBrowser({ initialQuery, initialView }: { initialQuery: st
         <ViewSwitcher view={view} onChange={changeView} />
         <div className="flex flex-wrap gap-1.5">
           <TourButton />
-          <SoundToggle />
         </div>
       </div>
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">

@@ -9,7 +9,6 @@ import { siteConfig } from "@/lib/site";
 import { ThemeProvider } from "next-themes";
 import { Web3Provider } from "@/components/providers/web3";
 import { Toaster } from "@/components/ui/toaster";
-import { SiteSounds } from "@/components/explore/sound";
 import { SkyClock } from "@/components/sky-clock";
 import { OfflineReady } from "@/components/offline-ready";
 import { SiteFrame } from "@/components/site-frame";
@@ -17,11 +16,6 @@ import { ViewTransitions } from "next-view-transitions";
 import { Analytics } from "@vercel/analytics/react"
 
 // Only for headlines you read: story titles, story numbers and the homepage title.
-const fraunces = localFont({
-  src: "./fonts/fraunces.woff2",
-  variable: "--font-fraunces",
-  weight: "100 900",
-});
 const archivo = localFont({
   src: "./fonts/archivo.woff2",
   variable: "--font-archivo",
@@ -86,7 +80,7 @@ export default function RootLayout({
     <ViewTransitions>
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${archivo.variable} ${fraunces.variable} antialiased`}
+        className={`${archivo.variable} antialiased`}
       >
         <script dangerouslySetInnerHTML={{ __html: FIRST_LOOK }} />
         <ThemeProvider attribute="class" storageKey={TIME_KEY} defaultTheme="light" enableSystem={false}>
@@ -96,7 +90,6 @@ export default function RootLayout({
             <Toaster />
           </Web3Provider>
         </ThemeProvider>
-        <SiteSounds />
         <OfflineReady />
         <Analytics />
       </body>

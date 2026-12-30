@@ -33,7 +33,7 @@ scoring or voting; you do not need it for anything else.
 - `src/app/page.tsx` — homepage: stories, then live forum and projects. `/community` is the conversation (composer first).
 - `src/lib/stories.json` — the stories. Every number needs a source. `src/app/stories/` shows them.
 - `src/components/explore/`, `src/lib/explore/` — other ways to see the stories (globe, web, timeline, magazine, desktop), search, tour, sounds, stickers, faces and the category board. Each library loads only when its view opens.
-- `src/app/look.css` — the look: colours, type, panels, homepage, stories. Loaded after `globals.css` and overrides the older `retro-*` classes. Change the look here. Fraunces (serif) is only for headlines you read: stories and the homepage title. Everything else is Archivo.
+- `src/app/look.css` — the look: colours, type, panels, homepage, stories. Loaded after `globals.css` and overrides the older `retro-*` classes. Change the look here. Archivo is the only typeface, no serif. The logos are drawn files in `public/logos/`: Telescope in the bars, Isbjorn (Iggy) beside "Made by Isbjorn".
 - `src/components/earth/`, `src/lib/earth.ts` — the Earth the bear looks at (plain WebGL, no library). `src/components/site-frame.tsx` puts every page under the same sky.
 - `src/lib/sightings.ts`, `public/sat/` — a real satellite photo for each story, with what it shows and the date. A new story needs one: `scripts/satellite.py`.
 - `src/lib/places.{ts,json}`, `scripts/places.py` — the archive photo behind each story, its land heights and its timelapse frames. `src/components/stories/story-lens.tsx` swipes through time, `closer-look.tsx` zooms.

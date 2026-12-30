@@ -10,7 +10,8 @@ import type { Address } from "viem";
 import { ConnectButton } from "@/components/connect-button";
 import { TopClock } from "@/components/sky-clock";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { ADMIN_TAB, PageNavigation, TABS } from "@/components/page-navigation";
+import { PageNavigation, tabsFor } from "@/components/page-navigation";
+import { SearchEverything } from "@/components/search/search-everything";
 import { useAdminStatus } from "@/hooks/use-admin-status";
 
 /** One bar on every page, over the sky: name, tabs, search, time, sign-in. */
@@ -19,15 +20,17 @@ export function Navbar() {
   const pathname = usePathname() ?? "/";
   const { address, isConnected } = useAccount();
   const { data: adminData } = useAdminStatus(address as Address, isConnected);
-  const tabs = adminData?.isAdmin ? [...TABS, ADMIN_TAB] : TABS;
+  const tabs = tabsFor(isConnected, adminData?.isAdmin);
 
   return (
     <header className="top-bar">
       <Link href="/" className="wordmark">
-        Telescope
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logos/telescope-logo-dark.svg" alt="Telescope" width={156} height={30} />
       </Link>
       <PageNavigation />
       <div className="top-bar-tools">
+        <SearchEverything />
         <TopClock />
         <ConnectButton />
         <Sheet open={isOpen} onOpenChange={setIsOpen}>

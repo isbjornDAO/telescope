@@ -6,7 +6,7 @@ interface Moment {
   /** Top, middle and bottom of the sky. White words sit on it, so it never gets pale. */
   sky: [string, string, string];
   stars: number;
-  /** Light on the hills and trees: brightness, colour strength, and a warm wash from the sun. */
+  /** Light on the drawn world: brightness, colour strength, and how golden a low sun turns it (0 to 1). */
   light: number;
   colour: number;
   warm: number;
@@ -18,10 +18,12 @@ const DAY = { sky: ["#24609f", "#3178b0", "#3f88b5"] as Moment["sky"], stars: 0,
 const MOMENTS: Moment[] = [
   { hour: 0, ...NIGHT },
   { hour: 5, ...NIGHT },
-  { hour: 6.5, sky: ["#2c3a72", "#6d5487", "#ae5c62"], stars: 0.35, light: 0.76, colour: 1.45, warm: 0.45 },
+  { hour: 6.25, sky: ["#2c3a72", "#75507d", "#b4583f"], stars: 0.3, light: 0.84, colour: 1.4, warm: 0.85 },
+  { hour: 7.25, sky: ["#34508a", "#87617d", "#ab6530"], stars: 0, light: 1, colour: 1.25, warm: 1 },
   { hour: 8.5, ...DAY },
   { hour: 16.5, ...DAY },
-  { hour: 18.5, sky: ["#2b3673", "#7a4d80", "#b9584f"], stars: 0.25, light: 0.72, colour: 1.45, warm: 0.5 },
+  { hour: 17.5, sky: ["#34508a", "#8a5f74", "#ae6229"], stars: 0, light: 1, colour: 1.25, warm: 1 },
+  { hour: 18.75, sky: ["#2b3673", "#7d4a72", "#b8532f"], stars: 0.25, light: 0.82, colour: 1.4, warm: 0.9 },
   { hour: 20.5, ...NIGHT },
   { hour: 24, ...NIGHT },
 ];

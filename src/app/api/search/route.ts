@@ -1,0 +1,67 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { canReadThread } from "@/lib/world/forum-access";
+import { isRestricted, parseAudience } from "@/lib/world/audience";
+import { viewerFromRequest } from "@/lib/world/viewer";
+import type { Found } from "@/lib/search";
+
+// Never executed at build time: this route touches the database.
+export const dynamic = "force-dynamic";
+
+const MOST = 6;
+const short = (text: string) => (text.length > 110 ? `${text.slice(0, 107)}...` : text);
+
+/** Topics, people and projects that match. A topic you may not read is never named, not even as a count. */
+export async function GET(req: NextRequest) {
+  const q = (req.nextUrl.searchParams.get("q") ?? "").trim().slice(0, 80);
+  if (q.length < 2) return NextResponse.json({ found: [] });
+  const like = { contains: q, mode: "insensitive" as const };
+  try {
+    const viewer = await viewerFromRequest(req);
+    const [threads, people, projects] = await Promise.all([
+      prisma.thread.findMany({
+        where: { NOT: { deleted: true }, OR: [{ subject: like }, { posts: { some: { comment: like } } }] },
+        orderBy: { bumpedAt: "desc" },
+        take: MOST * 5,
+        include: {
+          board: { select: { name: true, title: true, audience: true } },
+          posts: { orderBy: { createdAt: "asc" }, select: { comment: true, audience: true, walletAddress: true } },
+        },
+      }),
+      prisma.user.findMany({
+        where: { OR: [{ handle: like }, { username: like }] },
+        take: MOST,
+        select: { address: true, handle: true, username: true, level: true },
+      }),
+      prisma.builderProject.findMany({
+        where: { OR: [{ title: like }, { summary: like }] },
+        orderBy: { updatedAt: "desc" },
+        take: MOST,
+        select: { title: true, summary: true },
+      }),
+    ]);
+
+    const wanted = q.toLowerCase();
+    const topics = threads
+      .filter((t) => canReadThread(t, t.board.audience, viewer).allowed)
+      .flatMap((t): Found[] => {
+        // Only a post open to everyone can put this topic in the list, or be quoted in it.
+        const open = t.posts.filter((p) => !isRestricted(parseAudience(p.audience)));
+        const said = open.find((p) => p.comment.toLowerCase().includes(wanted));
+        if (!said && !t.subject?.toLowerCase().includes(wanted)) return [];
+        const title = t.subject || open[0]?.comment || "Untitled";
+        return [{ kind: "Topics", title: short(title), note: said && said.comment !== title ? short(said.comment) : t.board.title, href: `/forum/thread/${t.id}` }];
+      })
+      .slice(0, MOST);
+
+    const found: Found[] = [
+      ...topics,
+      ...people.map((p): Found => ({ kind: "People", title: p.handle ? `@${p.handle}` : p.username ?? "", note: `Level ${p.level}`, href: `/profile/${p.address}` })),
+      ...projects.map((p): Found => ({ kind: "Projects", title: p.title, note: short(p.summary), href: "/projects" })),
+    ];
+    return NextResponse.json({ found }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (error) {
+    console.error("Search failed:", error);
+    return NextResponse.json({ error: "Search did not answer." }, { status: 500 });
+  }
+}

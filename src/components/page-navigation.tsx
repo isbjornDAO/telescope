@@ -1,17 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
+  BookOpen,
   Home,
   Users,
-  Vote,
   Layers,
   Calendar,
   Gift,
   ChevronDown,
-  Search,
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
@@ -36,7 +34,8 @@ export interface TabItem {
 }
 
 /**
- * Tabs: Home (Stories), Community (People · Organisations), Build (Research · Projects · Tournaments), Vote, Calendar, Shop.
+ * Tabs: Home, Stories, Community, Build (Research · Projects · Tournaments), Calendar, Shop.
+ * Signed-in people have no Home tab: they land in Community.
  * Submenus open on hover and on keyboard focus.
  */
 export const TABS: TabItem[] = [
@@ -46,11 +45,15 @@ export const TABS: TabItem[] = [
     icon: Home,
     badgeColor: "bg-[#40586F]",
     textColor: "text-[#40586F] dark:text-[#8cb7df]",
-    match: (p: string) => p === "/" || p.startsWith("/stories"),
-    submenu: [
-      { href: "/", label: "Home" },
-      { href: "/stories", label: "Stories" },
-    ],
+    match: (p: string) => p === "/",
+  },
+  {
+    href: "/stories",
+    label: "Stories",
+    icon: BookOpen,
+    badgeColor: "bg-[#40586F]",
+    textColor: "text-[#40586F] dark:text-[#8cb7df]",
+    match: (p: string) => p.startsWith("/stories"),
   },
   {
     href: "/community",
@@ -60,7 +63,7 @@ export const TABS: TabItem[] = [
     textColor: "text-[#40586F] dark:text-[#8cb7df]",
     match: (p: string) => p.startsWith("/community") || p.startsWith("/forum") || p.startsWith("/organisations"),
     submenu: [
-      { href: "/community", label: "People" },
+      { href: "/community", label: "Everything" },
       { href: "/community/organisations", label: "Organisations" },
       { href: "/forum/gen", label: "General" },
       { href: "/forum/energy", label: "Energy" },
@@ -88,14 +91,6 @@ export const TABS: TabItem[] = [
       { href: "/projects", label: "Projects" },
       { href: "/tournaments", label: "Tournaments" },
     ],
-  },
-  {
-    href: "/vote",
-    label: "Vote",
-    icon: Vote,
-    badgeColor: "bg-[#2689BF]",
-    textColor: "text-[#2689BF] dark:text-[#52aae0]",
-    match: (p: string) => p.startsWith("/vote"),
   },
   {
     href: "/calendar",
@@ -129,21 +124,15 @@ export const ADMIN_TAB: TabItem = {
   ],
 };
 
+/** The tabs this person sees. */
+export const tabsFor = (signedIn: boolean, isAdmin?: boolean) => [...TABS.filter((t) => !signedIn || t.href !== "/"), ...(isAdmin ? [ADMIN_TAB] : [])];
+
 export function PageNavigation() {
   const pathname = usePathname() ?? "/";
-  const router = useRouter();
-  const [searchQuery, setSearchQuery] = useState("");
   const { address, isConnected } = useAccount();
   const { data: adminData } = useAdminStatus(address as Address, isConnected);
 
-  const tabs = adminData?.isAdmin ? [...TABS, ADMIN_TAB] : TABS;
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/stories?q=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  };
+  const tabs = tabsFor(isConnected, adminData?.isAdmin);
 
   return (
     <nav className="top-nav" aria-label="Main">
@@ -198,29 +187,6 @@ export function PageNavigation() {
           );
         })}
       </ul>
-
-      {/* Integrated Search Bar */}
-      <form
-        onSubmit={handleSearch}
-        className="top-search"
-      >
-        <div className="relative flex items-center">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search stories"
-            aria-label="Search stories"
-          />
-          <button
-            type="submit"
-            className="absolute right-0 h-9 w-9 flex items-center justify-center"
-            aria-label="Search"
-          >
-            <Search className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </form>
     </nav>
   );
 }

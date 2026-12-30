@@ -3,7 +3,6 @@ import { Link } from "next-view-transitions";
 import { notFound } from "next/navigation";
 import { FollowButton } from "@/components/community/follow-button";
 import { StorySticker } from "@/components/explore/story-sticker";
-import { ReadAloud } from "@/components/stories/read-aloud";
 import { StoryLens } from "@/components/stories/story-lens";
 import { StoryPhoto } from "@/components/stories/story-photo";
 import { StoryMeta, StoryNumber } from "@/components/stories/story-row";
@@ -40,7 +39,6 @@ export default function StoryPage({ params }: Props) {
         <StoryMeta story={story} />
         <h1>{story.head}</h1>
         <p>{story.dek}</p>
-        <ReadAloud text={[story.head, story.dek, ...story.body]} />
       </header>
       <div className="story-main">
         <aside>

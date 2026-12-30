@@ -44,7 +44,7 @@ export function HomeHero() {
         )}
       </div>
       <Image src="/logo.png" alt="A polar bear looking through a telescope" width={384} height={346} priority className="hero-bear" />
-      <svg className="hero-snow" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <svg className="snow-edge" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 58C150 20 330 22 520 52s330 44 520 18 300-34 400-14v64H0Z" />
       </svg>
     </section>

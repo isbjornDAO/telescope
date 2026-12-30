@@ -2,7 +2,7 @@
 // Forum, profiles, sign-in and every API are left alone: they are personal, or must be live.
 const KEEP = "telescope-1";
 const PAGES = [/^\/$/, /^\/stories(\/|$)/, /^\/organisations\//];
-const FILES = [/^\/_next\/static\//, /^\/sat\//, /^\/bg\//, /^\/earth\//, /^\/logo\.png$/];
+const FILES = [/^\/_next\/static\//, /^\/sat\//, /^\/bg\//, /^\/earth\//, /^\/logo\.png$/, /^\/logos\//];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(KEEP).then((c) => c.addAll(["/", "/stories"])).catch(() => {}));
