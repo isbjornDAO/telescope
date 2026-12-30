@@ -11,6 +11,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Navbar } from "@/components/navbar";
 import { PageNavigation } from "@/components/page-navigation";
 import { ParallaxBanner } from "@/components/parallax-banner";
+import { SiteSounds } from "@/components/explore/sound";
 import { Footer } from "@/components/footer";
 import { Analytics } from "@vercel/analytics/react"
 
@@ -106,6 +107,7 @@ export default function RootLayout({
             <Toaster />
           </Web3Provider>
         </ThemeProvider>
+        <SiteSounds />
         <Analytics />
       </body>
     </html>

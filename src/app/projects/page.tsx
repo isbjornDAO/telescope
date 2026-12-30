@@ -1,38 +1,24 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { Plus, ExternalLink } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useAccount } from "wagmi";
 import { useWorldMutation, useWorldQuery, worldFetch } from "@/hooks/use-world";
 import { RetroBox } from "@/components/world/primitives";
 import { BuildPageShell } from "@/components/build/build-page-shell";
+import { CategoryBoard, type BoardChange, type BoardProject } from "@/components/explore/category-board";
 import { WorldGate } from "@/components/world/world-gate";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
+  BUILDER_CATEGORIES,
   BUILDER_COLUMNS,
   COLUMN_LABELS,
   type BuilderCategory,
   type BuilderColumn,
-  groupByColumn,
 } from "@/lib/world/builder-board";
-
-interface BoardProject {
-  id: string;
-  title: string;
-  summary: string;
-  category: BuilderCategory;
-  categoryLabel: string;
-  column: BuilderColumn;
-  columnLabel: string;
-  repoUrl: string | null;
-  liveUrl: string | null;
-  owner: { handle: string | null; address: string };
-  crew: { name: string; slug: string } | null;
-  updatedAt: string;
-}
 
 interface BoardPayload {
   projects: BoardProject[];
@@ -75,30 +61,15 @@ export default function ProjectsPage() {
     refetch();
   });
 
-  const move = useWorldMutation(
-    async (vars: { id: string; column: BuilderColumn }) => {
-      await worldFetch(`/api/world/builder-projects/${vars.id}`, {
+  const update = useWorldMutation(
+    async ({ id, ...change }: { id: string } & BoardChange) => {
+      await worldFetch(`/api/world/builder-projects/${id}`, {
         method: "PATCH",
-        body: { column: vars.column },
+        body: change,
       });
       refetch();
     }
   );
-
-  const columns = useMemo(() => {
-    const cards = (data?.projects ?? []).map((p) => ({
-      id: p.id,
-      category: p.category,
-      column: p.column,
-    }));
-    return groupByColumn(cards, category);
-  }, [data?.projects, category]);
-
-  const byId = useMemo(() => {
-    const m = new Map<string, BoardProject>();
-    for (const p of data?.projects ?? []) m.set(p.id, p);
-    return m;
-  }, [data?.projects]);
 
   return (
     <BuildPageShell
@@ -164,7 +135,7 @@ export default function ProjectsPage() {
                   </select>
                 </div>
                 <div>
-                  <Label>Column</Label>
+                  <Label>Stage</Label>
                   <select
                     className="w-full h-9 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm px-2"
                     value={formColumn}
@@ -245,10 +216,9 @@ export default function ProjectsPage() {
           ))}
         </div>
 
-        {/* Kanban */}
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {BUILDER_COLUMNS.map((c) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {BUILDER_CATEGORIES.map((c) => (
               <div
                 key={c}
                 className="h-48 rounded bg-zinc-100 dark:bg-zinc-800 animate-pulse"
@@ -256,102 +226,17 @@ export default function ProjectsPage() {
             ))}
           </div>
         ) : (
-          <div className="overflow-x-auto -mx-2 px-2 pb-2">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 min-w-0 lg:min-w-[900px]">
-              {BUILDER_COLUMNS.map((col) => (
-                <div
-                  key={col}
-                  className="retro-box flex flex-col min-h-[200px]"
-                >
-                  <div className="retro-box-title px-3 py-2 justify-between">
-                    <span className="font-bold text-xs uppercase tracking-wider">
-                      {COLUMN_LABELS[col]}
-                    </span>
-                    <span className="text-[10px] font-mono text-muted-foreground tabular-nums">
-                      {columns[col].length}
-                    </span>
-                  </div>
-                  <div className="p-2 space-y-2 flex-1">
-                    {columns[col].length === 0 && (
-                      <p className="text-[11px] text-muted-foreground px-1 py-4 text-center">
-                        Empty
-                      </p>
-                    )}
-                    {columns[col].map((card) => {
-                      const p = byId.get(card.id);
-                      if (!p) return null;
-                      const isOwner =
-                        address &&
-                        p.owner.address.toLowerCase() === address.toLowerCase();
-                      return (
-                        <div
-                          key={p.id}
-                          className="rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900/80 p-2.5 space-y-1.5 shadow-sm"
-                        >
-                          <div className="text-sm font-bold leading-snug">
-                            {p.title}
-                          </div>
-                          <p className="text-[11px] text-muted-foreground line-clamp-3">
-                            {p.summary}
-                          </p>
-                          <div className="flex flex-wrap gap-1">
-                            <span className="retro-profile-tag text-[10px]">
-                              {p.categoryLabel}
-                            </span>
-                          </div>
-                          <div className="text-[10px] text-muted-foreground truncate">
-                            {p.owner.handle ||
-                              `${p.owner.address.slice(0, 6)}…${p.owner.address.slice(-4)}`}
-                            {p.crew ? ` · ${p.crew.name}` : ""}
-                          </div>
-                          <div className="flex flex-wrap gap-1.5 pt-0.5">
-                            {p.repoUrl && (
-                              <a
-                                href={p.repoUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-[10px] font-bold text-sky-600 dark:text-sky-400 inline-flex items-center gap-0.5"
-                              >
-                                Repo <ExternalLink className="h-2.5 w-2.5" />
-                              </a>
-                            )}
-                            {p.liveUrl && (
-                              <a
-                                href={p.liveUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-[10px] font-bold text-sky-600 dark:text-sky-400 inline-flex items-center gap-0.5"
-                              >
-                                Live <ExternalLink className="h-2.5 w-2.5" />
-                              </a>
-                            )}
-                          </div>
-                          {isOwner && (
-                            <select
-                              className="w-full mt-1 h-7 text-[10px] rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800"
-                              value={p.column}
-                              onChange={(e) =>
-                                move.mutate({
-                                  id: p.id,
-                                  column: e.target.value as BuilderColumn,
-                                })
-                              }
-                            >
-                              {BUILDER_COLUMNS.map((c) => (
-                                <option key={c} value={c}>
-                                  Move to {COLUMN_LABELS[c]}
-                                </option>
-                              ))}
-                            </select>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <CategoryBoard
+            projects={data?.projects ?? []}
+            only={category === "ALL" ? undefined : category}
+            address={address}
+            onChange={(id, change) => update.mutate({ id, ...change })}
+          />
+        )}
+        {update.isError && (
+          <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+            {(update.error as Error)?.message || "That did not save. Try again."}
+          </p>
         )}
 
         <p className="text-xs text-muted-foreground">

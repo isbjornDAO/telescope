@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink, MessageSquare } from "lucide-react";
+import { StorySticker } from "@/components/explore/story-sticker";
 import { StoryArt } from "@/components/stories/story-art";
 import { StoryMeta } from "@/components/stories/story-row";
 import { STORIES, findStory, storyBoard } from "@/lib/stories";
@@ -61,6 +62,7 @@ export default function StoryPage({ params }: Props) {
             Read the source <ExternalLink className="h-3.5 w-3.5" />
           </a>
         )}
+        <StorySticker storyId={story.id} />
       </div>
     </article>
   );

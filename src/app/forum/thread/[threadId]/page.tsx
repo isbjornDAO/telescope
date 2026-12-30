@@ -1051,6 +1051,7 @@ export default function ThreadPage() {
                         />
                       ) : (
                         <RetroPixelAvatar
+                          face
                           seed={post.walletAddress || post.posterId}
                           size={98}
                           alt={authorName}
@@ -1195,6 +1196,7 @@ export default function ThreadPage() {
                                         <img src={targetPost.user.discordAvatar} alt="" className="w-full h-full object-cover" />
                                       ) : (
                                         <RetroPixelAvatar
+                                          face
                                           seed={targetPost?.walletAddress || targetPost?.posterId || targetAuthor || String(targetNum)}
                                           size={14}
                                         />
@@ -1497,6 +1499,7 @@ export default function ThreadPage() {
                         <img src={quotingPost.avatarUrl} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <RetroPixelAvatar
+                          face
                           seed={quotingPost.walletAddress || quotingPost.posterId || quotingPost.authorName}
                           size={16}
                         />

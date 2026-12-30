@@ -28,6 +28,7 @@ scoring or voting; you do not need it for anything else.
 - `src/components/page-navigation.tsx` — `TABS` is the single source of truth for navigation. The navbar reads it too.
 - `src/app/page.tsx` — homepage: stories, then live forum and projects. `/forum` is the conversation (composer first).
 - `src/lib/stories.json` — the stories. Every number needs a source. `src/app/stories/` shows them.
+- `src/components/explore/`, `src/lib/explore/` — other ways to see the stories (globe, web, timeline, magazine, desktop), search, tour, sounds, stickers, faces and the category board. Each library loads only when its view opens.
 - `src/lib/forum-boards.ts` — the forum boards, and the retired ones that are hidden but not deleted.
 - `src/app/research/` — continuous research bounties, paper archive.
 - `src/app/projects/` — public builder kanban (not the shop/admin Project directory).

@@ -51,26 +51,13 @@ export function isBuilderColumn(v: string): v is BuilderColumn {
   return (BUILDER_COLUMNS as readonly string[]).includes(v);
 }
 
-export interface BoardCard {
-  id: string;
-  category: BuilderCategory;
-  column: BuilderColumn;
-}
-
-/** Group cards into column → cards, optionally filtered by category. */
-export function groupByColumn(
-  cards: BoardCard[],
-  categoryFilter?: BuilderCategory | "ALL"
-): Record<BuilderColumn, BoardCard[]> {
-  const filtered =
-    !categoryFilter || categoryFilter === "ALL"
-      ? cards
-      : cards.filter((c) => c.category === categoryFilter);
+/** Group cards into category → cards. Bear's call: categories are the columns, stage is a tag. */
+export function groupByCategory<T extends { category: BuilderCategory }>(
+  cards: T[]
+): Record<BuilderCategory, T[]> {
   const out = Object.fromEntries(
-    BUILDER_COLUMNS.map((col) => [col, [] as BoardCard[]])
-  ) as Record<BuilderColumn, BoardCard[]>;
-  for (const card of filtered) {
-    out[card.column].push(card);
-  }
+    BUILDER_CATEGORIES.map((category) => [category, [] as T[]])
+  ) as Record<BuilderCategory, T[]>;
+  for (const card of cards) out[card.category].push(card);
   return out;
 }

@@ -5,7 +5,7 @@ import {
   wordCount,
 } from "@/lib/world/research";
 import {
-  groupByColumn,
+  groupByCategory,
   isBuilderCategory,
   isBuilderColumn,
 } from "@/lib/world/builder-board";
@@ -84,20 +84,14 @@ describe("builder board", () => {
     expect(isBuilderColumn("DONE")).toBe(false);
   });
 
-  it("groups cards by column with category filter", () => {
-    const cards = [
-      { id: "1", category: "GOVERNANCE" as const, column: "BUILDING" as const },
-      { id: "2", category: "FINANCE" as const, column: "BUILDING" as const },
-      { id: "3", category: "GOVERNANCE" as const, column: "LIVE" as const },
-    ];
-    const all = groupByColumn(cards);
-    expect(all.BUILDING).toHaveLength(2);
-    expect(all.LIVE).toHaveLength(1);
-    expect(all.EXPLORING).toHaveLength(0);
-
-    const gov = groupByColumn(cards, "GOVERNANCE");
-    expect(gov.BUILDING).toHaveLength(1);
-    expect(gov.BUILDING[0].id).toBe("1");
-    expect(gov.LIVE).toHaveLength(1);
+  it("groups cards by category and keeps every category", () => {
+    const groups = groupByCategory([
+      { id: "1", category: "GOVERNANCE" as const },
+      { id: "2", category: "FINANCE" as const },
+      { id: "3", category: "GOVERNANCE" as const },
+    ]);
+    expect(groups.GOVERNANCE.map((c) => c.id)).toEqual(["1", "3"]);
+    expect(groups.FINANCE).toHaveLength(1);
+    expect(groups.CONSERVATION).toEqual([]);
   });
 });

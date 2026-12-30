@@ -118,6 +118,7 @@ export function TopTicker() {
                       >
                         <div className="msg-avatar">
                           <RetroPixelAvatar
+                            face={firstPost?.anonymous === false}
                             avatarUrl={firstPost?.user?.discordAvatar || firstPost?.authorAvatar || null}
                             seed={firstPost?.walletAddress || firstPost?.posterId || t.id}
                             size={24}
