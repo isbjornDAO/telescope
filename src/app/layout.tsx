@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 
 import "./globals.css";
 import "./look.css";
-import "@rainbow-me/rainbowkit/styles.css";
 
 import { siteConfig } from "@/lib/site";
 import { ThemeProvider } from "next-themes";

@@ -4,7 +4,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useAccount } from "wagmi";
 import { useWorldSession } from "@/hooks/use-world";
-import { useConnectModal } from "@rainbow-me/rainbowkit";
+import { useSignIn } from "@/components/sign-in/context";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Loader2,
@@ -63,7 +63,7 @@ export function Composer({
 }) {
   const { address, isConnected } = useAccount();
   const world = useWorldSession();
-  const { openConnectModal } = useConnectModal();
+  const { open: openSignIn } = useSignIn();
   const [comment, setComment] = useState("");
   const [subject, setSubject] = useState("");
   const [showTitle, setShowTitle] = useState(false);
@@ -347,7 +347,7 @@ export function Composer({
             </button>
           )}
 
-          {/* Right: Submit Button or Connect Wallet */}
+          {/* Right: Submit Button or Connect */}
           <div className="ml-auto flex items-center shrink-0">
             {isConnected ? (
               <button
@@ -366,7 +366,7 @@ export function Composer({
             ) : (
               <button
                 type="button"
-                onClick={() => openConnectModal?.()}
+                onClick={openSignIn}
                 className="retro-btn retro-btn-gray px-3 h-8 text-xs font-semibold"
               >
                 Connect
@@ -596,7 +596,7 @@ export function Composer({
                       {isTitleOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                     </button>
 
-                    {/* Submit Button or Connect Wallet */}
+                    {/* Submit Button or Connect */}
                     {isConnected ? (
                       <button
                         type="button"
@@ -614,7 +614,7 @@ export function Composer({
                     ) : (
                       <button
                         type="button"
-                        onClick={() => openConnectModal?.()}
+                        onClick={openSignIn}
                         className="retro-btn retro-btn-gray px-2.5 sm:px-3 h-8 sm:h-9 text-xs font-semibold shrink-0"
                       >
                         Connect

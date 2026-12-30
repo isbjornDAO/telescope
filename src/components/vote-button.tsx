@@ -82,7 +82,7 @@ export function VoteButton({
     if (!isConnected || !address) {
       toast({
         title: "Not Connected",
-        description: "Please connect your wallet to vote.",
+        description: "Connect to vote.",
         variant: "destructive",
       });
       return;

@@ -13,7 +13,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { ADMIN_TAB, PageNavigation, TABS } from "@/components/page-navigation";
 import { useAdminStatus } from "@/hooks/use-admin-status";
 
-/** One bar on every page, over the sky: name, tabs, search, theme, wallet. */
+/** One bar on every page, over the sky: name, tabs, search, theme, sign-in. */
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname() ?? "/";
@@ -39,9 +39,10 @@ export function Navbar() {
           <SheetContent side="right" className="menu-sheet">
             <SheetTitle className="sr-only">Menu</SheetTitle>
             <nav>
-              {tabs.map(({ href, label, match, submenu }) => (
+              {tabs.map(({ href, label, icon: Icon, match, submenu }) => (
                 <div key={href} className="menu-group">
                   <Link href={href} onClick={() => setIsOpen(false)} aria-current={match(pathname) ? "page" : undefined}>
+                    <Icon className="mr-3 inline h-6 w-6" aria-hidden="true" />
                     {label}
                   </Link>
                   {submenu && (

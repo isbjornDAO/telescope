@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  webpack(config) {
+    // Optional extras of the sign-in library that this site does not use.
+    config.resolve.alias["@farcaster/mini-app-solana"] = false;
+    return config;
+  },
   experimental: {
     serverComponentsExternalPackages: ["@aws-sdk/client-s3", "@aws-sdk/s3-request-presigner"],
   },

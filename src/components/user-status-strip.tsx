@@ -70,7 +70,7 @@ export function UserStatusStrip() {
                 Visitor
               </span>
               <span className="text-[10px] text-muted-foreground">
-                Connect wallet to vote & post
+                Connect to vote and post
               </span>
             </div>
           </div>

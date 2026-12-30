@@ -16,8 +16,8 @@ export function WorldGate({ children, message, compact }: { children: ReactNode;
         <div className="flex items-start gap-3">
           <ShieldCheck className="h-5 w-5 text-sky-500 mt-0.5" />
           <div>
-            <p className="font-semibold">Connect a wallet to act in the world.</p>
-            <p className="text-muted-foreground">Use the button in the top right. A profile is a name you chose, not a legal identity.</p>
+            <p className="font-semibold">Connect to take part.</p>
+            <p className="text-muted-foreground">Use the button in the top right. Your profile is a name you choose, not a legal identity.</p>
           </div>
         </div>
       </Frost>
@@ -32,7 +32,7 @@ export function WorldGate({ children, message, compact }: { children: ReactNode;
             <div>
               <p className="font-semibold">{message ?? "Sign in to the world."}</p>
               <p className="text-muted-foreground">
-                {s.mismatch ? "Your wallet changed. Sign in again with this one." : "One signature. It proves you control the wallet and reveals nothing else."}
+                {s.mismatch ? "Your account changed. Sign in again with this one." : "One tap to confirm it is you. It reveals nothing else."}
               </p>
               {s.signIn.error && <p className="text-red-600 mt-1">{(s.signIn.error as Error).message}</p>}
             </div>

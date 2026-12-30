@@ -138,7 +138,7 @@ export function PageNavigation() {
   return (
     <nav className="top-nav" aria-label="Main">
       <ul className="top-nav-list">
-        {tabs.map(({ href, label, match, submenu }, index) => {
+        {tabs.map(({ href, label, icon: Icon, match, submenu }, index) => {
           const active = match(pathname);
           const hasSubmenu = Boolean(submenu && submenu.length > 0);
           const isLast = index === tabs.length - 1;
@@ -156,6 +156,7 @@ export function PageNavigation() {
                   active && "active"
                 )}
               >
+                <Icon className="tab-icon" aria-hidden="true" />
                 <span>{label}</span>
                 {hasSubmenu && (
                   <ChevronDown className="retro-subnav-chevron h-3 w-3" />

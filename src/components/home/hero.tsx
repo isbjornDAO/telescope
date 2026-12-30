@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { CalendarDays } from "lucide-react";
 import { Earth } from "@/components/earth/earth";
 import { StorySighting } from "@/components/earth/story-sighting";
 import { ParallaxBanner } from "@/components/parallax-banner";
@@ -20,7 +21,7 @@ export function HomeHero() {
   }, [picked]);
 
   return (
-    <section className="hero" aria-label="Stories on the Earth">
+    <section className="hero" data-zoomed={picked ? "" : undefined} aria-label="Stories on the Earth">
       <ParallaxBanner>
         <Earth stories={STORIES} picked={picked} onPick={setPicked} className="hero-earth" />
       </ParallaxBanner>
@@ -29,14 +30,14 @@ export function HomeHero() {
           <StorySighting story={picked} stories={STORIES} onPick={setPicked} />
         ) : (
           <>
-            <h1>Climate solutions, up close</h1>
-            <p>{STORIES.length} climate stories. Turn the Earth and pick a light.</p>
+            <h1>Discover Climate Solutions</h1>
+            <p>Open global community supporting climate scientists &amp; people in the field.</p>
             <div className="sighting-actions">
               <button type="button" className="sun-button" onClick={() => setPicked(STORIES[Math.floor(Math.random() * STORIES.length)])}>
-                Take me somewhere
+                Explore
               </button>
-              <Link href="/forum" className="sky-button">
-                Join the forum
+              <Link href="/calendar" className="sky-button">
+                <CalendarDays className="mr-2 h-5 w-5" aria-hidden="true" /> Live events
               </Link>
             </div>
           </>

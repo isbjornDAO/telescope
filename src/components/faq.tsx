@@ -27,7 +27,7 @@ const faqItems = [
   {
     question: "How can I redeem points?",
     answer:
-      "Connect your wallet, click 'Collect rewards' and open the #collect channel on our Discord.",
+      "Connect, click 'Collect rewards' and open the #collect channel on our Discord.",
   },
   {
     question: "Can I use multiple wallets to vote?",

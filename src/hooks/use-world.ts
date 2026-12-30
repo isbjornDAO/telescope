@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
-import { useAccount, useSignMessage } from "wagmi";
+import { useAccount } from "wagmi";
+import { useSignIn } from "@/components/sign-in/context";
 
 export class WorldApiError extends Error {
   status: number;
@@ -58,7 +59,7 @@ export interface WorldMe {
 /** One signature proves the wallet and nothing else. Session lives in an httpOnly cookie. */
 export function useWorldSession() {
   const { address, isConnected } = useAccount();
-  const { signMessageAsync } = useSignMessage();
+  const { signMessage } = useSignIn();
   const qc = useQueryClient();
 
   const me = useQuery<WorldMe>({
@@ -72,9 +73,9 @@ export function useWorldSession() {
 
   const signIn = useMutation({
     mutationFn: async () => {
-      if (!address) throw new WorldApiError("Connect a wallet first.", 400);
+      if (!address) throw new WorldApiError("Connect first.", 400);
       const { message } = await worldFetch<{ message: string }>(`/api/world/auth/nonce?address=${address}`);
-      const signature = await signMessageAsync({ message });
+      const signature = await signMessage(message);
       await worldFetch("/api/world/auth/verify", { method: "POST", body: { address, message, signature } });
       await qc.invalidateQueries({ queryKey: ["world"] });
     },
