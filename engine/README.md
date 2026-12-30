@@ -1,6 +1,6 @@
-# Telescope
+# Telescope Magazine
 
-Telescope by Isbjorn: a news engine for climate solutions. Rust core, web front end.
+Telescope Magazine by Isbjorn: a news engine for climate solutions. Rust core, web front end.
 
 - `src/data.rs`: the issue's stories. Every number has a source link and date.
 - `src/engine.rs`: search ranking, section filter, map projection, JSON.

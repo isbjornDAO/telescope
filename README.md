@@ -1,4 +1,7 @@
-# Telescope
+# Telescope Community
+
+The community site (this folder). **Telescope Magazine** is a separate product in
+[`engine/`](engine/README.md).
 
 Four tabs: **Forum**, **Tournaments**, **Calendar**, **Shop**. You land on the
 forum and start talking.
