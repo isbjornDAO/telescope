@@ -155,7 +155,8 @@ html { scrollbar-gutter: auto; }
 @media (min-width: 1024px) and (max-width: 1359px) { .top-bar { gap: 10px; } .top-nav .retro-subnav-item { padding: 0 10px; } }
 @media (min-width: 1024px) { .top-bar .top-bar-menu { display: none; } }
 @media (min-width: 1024px) and (max-width: 1199px) { .top-nav .retro-subnav-item > svg:first-child, .top-nav .retro-subnav-item > span > svg:first-child { display: none; } }
-@media (max-width: 420px) { .wordmark img { width: 42px; height: 28px; object-fit: cover; object-position: left; } .top-bar { gap: 8px; } .top-bar-tools { gap: 5px; } .top-bar-tools .retro-btn-blue { padding: 0 12px; font-size: 13px; } .top-bar-tools .retro-btn-blue svg { display: none; } }
+@media (max-width: 460px) { .wordmark img { width: 42px; height: 28px; object-fit: cover; object-position: left; } }
+@media (max-width: 540px) { .top-bar { gap: 8px; } .top-bar-tools { gap: 5px; } .top-bar-tools .retro-btn-blue { padding: 0 12px; font-size: 13px; } .top-bar-tools .retro-btn-blue svg { display: none; } }
 
 .menu-sheet { background: var(--panel); border: 0; color: var(--ink); overflow-y: auto; }
 .menu-group { padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -437,6 +438,7 @@ html { scrollbar-gutter: auto; }
   .sky-tall { min-height: 282px; }
   .titled-page { margin-top: -204px; }
   .page-head { min-height: 216px; gap: 12px; padding: 0 0 22px; }
+  .page-head h1 { font-size: clamp(2.2rem, 11.8vw, 2.9rem); }
   .page-head p { margin-top: 8px; max-width: 32ch; font-size: 1rem; }
   .sky-tall .sky-strip-bear a { width: 92px; }
 }
@@ -896,5 +898,5 @@ html { scrollbar-gutter: auto; }
 [data-time="dusk"]:not(.dark) { --ice: #fad6a9; --snow: #fff2dd; --panel: #fffaf0; --sunk: #fce6c6; --line: #ebc48c; --background: 33 88% 82%; --border: 35 70% 74%; --muted: 35 85% 90%; --accent: 35 85% 85%; --secondary: 35 85% 85%; --quiet: #5c4c5c; --golden: #ffe6b8; }
 [data-time="dawn"] .top-nav .retro-subnav-item.active, [data-time="dusk"] .top-nav .retro-subnav-item.active { background: var(--golden); }
 body, .retro-shell, .retro-box { transition: background-color 1.2s; }
-@media (max-width: 420px) { .top-clock { min-width: 0; font-size: 13.5px; } .top-clock svg { display: none; } }
+@media (max-width: 540px) { .top-clock { min-width: 0; font-size: 13.5px; } .top-clock svg { display: none; } }
 @media (prefers-reduced-motion: reduce) { body, .retro-shell, .retro-box { transition: none; } }
