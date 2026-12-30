@@ -20,7 +20,7 @@ scoring or voting; you do not need it for anything else.
 
 - Next.js 14 app router, TypeScript, Tailwind, shadcn/ui (`src/components/ui`).
 - Prisma + MongoDB (`prisma/schema.prisma`). Schema changes: `npx prisma db push`, then `npx prisma generate`.
-- wagmi + RainbowKit for wallets (Avalanche C-Chain). next-auth for Discord.
+- Sign-in is `src/components/sign-in/`: Privy (Google, email, wallet) when `NEXT_PUBLIC_PRIVY_APP_ID` is set, RainbowKit wallets when it is not. Use `useSignIn()`, never either library directly. next-auth for Discord.
 - Tests: Jest (`npm test`), files under `src/__tests__/*.test.ts`.
 
 ## Where things are
