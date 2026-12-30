@@ -110,7 +110,7 @@ export const ConnectButton = () => {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="retro-btn-blue w-full justify-between gap-2"
+          className="retro-btn-blue gap-2"
         >
           {/* Face and level ride on the button itself */}
           <Avatar className="h-5 w-5 flex-shrink-0 rounded-[3px] ring-1 ring-black/10">
@@ -125,7 +125,7 @@ export const ConnectButton = () => {
           <span className="hidden sm:inline max-w-[9rem] truncate">
             {discordUser?.username || userStats?.username || userStats?.discordId || label || shortAddress}
           </span>
-          <span className="flex-shrink-0 rounded bg-black/10 px-1.5 py-0.5 text-[10px] font-bold tabular-nums">
+          <span className="flex-shrink-0 self-center rounded-full bg-black/20 px-1.5 py-0.5 text-[10px] font-bold tabular-nums">
             {isUserStatsLoading && !userStats ? (
               <span className="inline-block w-6 h-2.5 bg-white/30 animate-pulse rounded" />
             ) : (
