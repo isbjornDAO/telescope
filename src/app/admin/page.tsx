@@ -1,4 +1,7 @@
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { hasPlatformAdminSession } from "@/lib/world/session";
+import { AdminDenied } from "@/components/admin/AdminDenied";
 import { AdminWrapper } from "@/components/admin/AdminWrapper";
 import { AdminDashboard, type AdminDashboardProps } from "@/components/admin/admin-dashboard";
 
@@ -271,6 +274,10 @@ async function getAdminData(): Promise<AdminDashboardProps> {
 }
 
 export default async function AdminPage() {
+  // The data must not be loaded for anyone else: whatever this component
+  // passes down is in the response, even if AdminWrapper hides it.
+  if (!(await hasPlatformAdminSession({ cookies: cookies() }))) return <AdminDenied />;
+
   const data = await getAdminData();
 
   return (

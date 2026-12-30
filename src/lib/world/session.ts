@@ -114,7 +114,12 @@ export function clearSession(res: NextResponse) {
   res.cookies.set(WORLD_SESSION_COOKIE, "", { path: "/", maxAge: 0 });
 }
 
-export function getWorldSession(req: NextRequest): WorldSession | null {
+/** Anything that can read a cookie: a route's request, or `{ cookies: cookies() }` in a server component. */
+export interface CookieSource {
+  cookies: { get(name: string): { value: string } | undefined };
+}
+
+export function getWorldSession(req: CookieSource): WorldSession | null {
   const raw = req.cookies.get(WORLD_SESSION_COOKIE)?.value;
   if (!raw) return null;
   const [payload, sig] = raw.split(".");
@@ -166,6 +171,17 @@ export async function requireWorldAdmin(req: NextRequest) {
 /** Signed session plus an admin wallet, world-admin address, or admin Discord id. */
 export function isPlatformAdmin(user: { address: string; discordId?: string | null }): boolean {
   return isWorldAdmin(user) || isAdminWallet(user.address) || isAdmin(user.discordId ?? undefined);
+}
+
+/** Read-only yes/no for pages: never creates a user, never throws for a visitor. */
+export async function hasPlatformAdminSession(req: CookieSource): Promise<boolean> {
+  const session = getWorldSession(req);
+  if (!session) return false;
+  const user = await prisma.user.findFirst({
+    where: { address: { equals: session.address, mode: "insensitive" } },
+    select: { address: true, discordId: true },
+  });
+  return isPlatformAdmin(user ?? { address: session.address });
 }
 
 export async function requirePlatformAdmin(req: NextRequest) {

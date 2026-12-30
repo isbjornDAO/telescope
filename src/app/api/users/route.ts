@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
-import { findOrCreateUser } from "@/lib/user";
+import { NextResponse } from "next/server";
+import { handle, fail } from "@/lib/world/api";
+import { requireWorldUser } from "@/lib/world/session";
 import { z } from "zod";
 import { getXpForNextLevel } from "@/lib/xp";
 
@@ -10,7 +11,10 @@ const userQuerySchema = z.object({
     .regex(/^0x[a-fA-F0-9]{40}$/, "Invalid wallet address"),
 });
 
-export async function GET(req: NextRequest) {
+// The full user row, so only for the wallet it belongs to.
+export const GET = handle(async (req) => {
+  const user = await requireWorldUser(req);
+
   try {
     const { searchParams } = new URL(req.url);
     const query = {
@@ -20,8 +24,10 @@ export async function GET(req: NextRequest) {
     // Validate query parameters
     const { walletAddress } = userQuerySchema.parse(query);
 
-    // Fetch or create the user
-    const user = await findOrCreateUser(walletAddress);
+    if (user.address.toLowerCase() !== walletAddress.toLowerCase()) {
+      return fail("You can only read your own account.", 403);
+    }
+
     const xpForNextLevel = getXpForNextLevel(user.xp);
 
     return NextResponse.json(
@@ -43,6 +49,6 @@ export async function GET(req: NextRequest) {
       { status: 500 }
     );
   }
-}
+});
 
 export const revalidate = 0;
