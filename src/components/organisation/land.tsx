@@ -95,9 +95,9 @@ export default function Land({ id, stretch, point, label }: { id: string; stretc
               }
             soft[y * small + x] = (sum / count / 255) * tall;
           }
-        // One point between every two, so shadows have finer edges.
-        const n = small * 2 - 1;
-        const up = Float32Array.from({ length: n * n }, (_, i) => {
+        // On a bigger screen, one more point between every two gives shadows finer edges.
+        const n = innerWidth < 760 ? small : small * 2 - 1;
+        const up = n === small ? soft : Float32Array.from({ length: n * n }, (_, i) => {
           const [x, y] = [(i % n) / 2, Math.floor(i / n) / 2];
           const [a, b, c, d] = [Math.floor(x), Math.ceil(x), Math.floor(y) * small, Math.ceil(y) * small];
           return (soft[c + a] + soft[c + b] + soft[d + a] + soft[d + b]) / 4;
