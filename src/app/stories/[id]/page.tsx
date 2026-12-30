@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { Link } from "next-view-transitions";
 import { notFound } from "next/navigation";
 import { FollowButton } from "@/components/community/follow-button";
+import { Talk } from "@/components/community/stream-item";
 import { StorySticker } from "@/components/explore/story-sticker";
 import { StoryLens } from "@/components/stories/story-lens";
 import { StoryPhoto } from "@/components/stories/story-photo";
 import { StoryMeta, StoryNumber } from "@/components/stories/story-row";
 import { satUrl } from "@/lib/sightings";
-import { STORIES, findStory, storyBoard } from "@/lib/stories";
+import { STORIES, findStory } from "@/lib/stories";
 
 interface Props {
   params: { id: string };
@@ -57,9 +58,6 @@ export default function StoryPage({ params }: Props) {
             <p key={p}>{p}</p>
           ))}
           <div className="story-actions">
-            <Link href={`/forum/${storyBoard(story)}`} className="sun-button">
-              Talk about it
-            </Link>
             {story.url && (
               <a href={story.url} target="_blank" rel="noopener noreferrer" className="retro-btn retro-btn-gray px-4 min-h-11 text-sm">
                 Read the source
@@ -67,6 +65,7 @@ export default function StoryPage({ params }: Props) {
             )}
             <StorySticker storyId={story.id} />
           </div>
+          <Talk about={`story:${story.id}`} />
         </div>
       </div>
       <section className="story-more">

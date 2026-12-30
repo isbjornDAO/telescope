@@ -3,13 +3,14 @@ import { Link } from "next-view-transitions";
 import { notFound } from "next/navigation";
 import { Landscape } from "@/components/organisation/landscape";
 import { FollowButton } from "@/components/community/follow-button";
+import { TeamTalk } from "@/components/community/community";
 import { VisitCard } from "@/components/community/visit-card";
 import { StoryPhoto } from "@/components/stories/story-photo";
 import { StoryMeta, StoryNumber } from "@/components/stories/story-row";
 import { CHECKED, shortDate, teamOf } from "@/lib/organisations";
 import { LANDSCAPE_KM, landDay, reliefOf, stretchOf } from "@/lib/places";
 import { SIGHTINGS, sightingDate } from "@/lib/sightings";
-import { STORIES, findStory, storyBoard } from "@/lib/stories";
+import { STORIES, findStory } from "@/lib/stories";
 
 interface Props {
   params: { id: string };
@@ -37,7 +38,7 @@ export default function OrganisationPage({ params }: Props) {
   const stretch = stretchOf(relief);
   const site = story.site ?? story.url;
   const team = teamOf(story.id);
-  const { visit, plan, news = [], stats = [] } = team;
+  const { visit, plan, stats = [] } = team;
   const tripOpen = visit && visit.from > new Date().toISOString().slice(0, 10);
 
   return (
@@ -72,9 +73,6 @@ export default function OrganisationPage({ params }: Props) {
                 Visit {story.by}
               </a>
             )}
-            <Link href={`/forum/${storyBoard(story)}`} className="retro-btn retro-btn-gray">
-              Talk about their work
-            </Link>
             {team.help && (
               <a href={team.help} target="_blank" rel="noopener noreferrer" className="retro-btn retro-btn-gray">
                 Help them
@@ -100,9 +98,8 @@ export default function OrganisationPage({ params }: Props) {
           <VisitCard visit={{ ...visit, story }} />
         </div>
       )}
-      {(plan || news.length > 0) && (
+      {plan && (
         <div className="orgs-main">
-          {plan && (
             <section>
               <h2>Where they are heading</h2>
               {plan.items.length > 0 && (
@@ -118,24 +115,9 @@ export default function OrganisationPage({ params }: Props) {
                 Read their own plan
               </a>
             </section>
-          )}
-          {news.length > 0 && (
-            <section>
-              <h2>What they did lately</h2>
-              <ul className="team-news">
-                {news.map((n) => (
-                  <li key={n.url}>
-                    <a href={n.url} target="_blank" rel="noopener noreferrer">
-                      {n.title}
-                    </a>
-                    <span>{shortDate(n.date)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </div>
       )}
+      <TeamTalk team={story} />
       <Link href={`/stories/${story.id}`} className="org-story">
         <StoryPhoto story={story} sizes="(min-width: 760px) 520px, 100vw" grow />
         <span>

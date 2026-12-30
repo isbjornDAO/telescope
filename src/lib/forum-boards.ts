@@ -14,7 +14,7 @@ export const FORUM_BOARDS = [
 ];
 
 /** Boards from the blockchain era. Not offered any more; their threads stay readable. */
-const RETIRED = new Set([
+export const RETIRED = new Set([
   "defi", "nft", "game", "rwa", "inst", "price", "meme",
   "drama", "sec", "adopt", "dev", "eco", "reg",
 ]);

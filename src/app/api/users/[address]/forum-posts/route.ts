@@ -15,7 +15,7 @@ export async function GET(
     // Fetch user's forum posts with thread and board information
     const posts = await prisma.post.findMany({
       // A profile is public: only posts signed with a name and open to everyone belong on it.
-      where: { walletAddress: address, anonymous: false },
+      where: { walletAddress: address, anonymous: false, NOT: { removed: { in: ["author", "moderator"] } } },
       include: {
         thread: {
           include: {

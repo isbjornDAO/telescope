@@ -1,9 +1,10 @@
 import Fuse from "fuse.js";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
-import { shortDate, upcomingVisits } from "@/lib/organisations";
+import { teamUpdates } from "@/lib/forum/about";
+import { shortDate } from "@/lib/organisations";
 import { STORIES } from "@/lib/stories";
 
-export type Kind = "Topics" | "People" | "Organisations" | "Stories" | "Trips" | "Projects" | "Events" | "Boards" | "Pages";
+export type Kind = "Topics" | "People" | "Organisations" | "Stories" | "Trips" | "News" | "Projects" | "Events" | "Boards" | "Pages";
 export interface Found {
   kind: Kind;
   title: string;
@@ -29,8 +30,13 @@ export function siteEntries(today: string): Found[] {
   return [
     ...STORIES.map((s): Found => ({ kind: "Organisations", title: s.by, note: s.place, href: `/organisations/${s.id}` })),
     ...STORIES.map((s): Found => ({ kind: "Stories", title: s.head, note: `${s.cat}, ${s.place}`, href: `/stories/${s.id}` })),
-    ...upcomingVisits(today).map((v): Found => ({ kind: "Trips", title: v.title, note: `${v.story.by}, ${shortDate(v.from)}`, href: `/organisations/${v.story.id}` })),
-    ...FORUM_BOARDS.map((b): Found => ({ kind: "Boards", title: b.title, note: b.description, href: `/forum/${b.name}` })),
+    ...teamUpdates({ today }).map((u): Found => ({
+      kind: u.kind === "trip" ? "Trips" : "News",
+      title: u.title,
+      note: `${u.team.by}, ${shortDate(u.kind === "trip" ? u.key.slice(-10) : u.date)}`,
+      href: `/community?about=${encodeURIComponent(u.key)}`,
+    })),
+    ...FORUM_BOARDS.map((b): Found => ({ kind: "Boards", title: b.title, note: b.description, href: `/community?board=${b.name}` })),
     ...PAGES.map(([title, note, href]): Found => ({ kind: "Pages", title, note, href })),
   ];
 }

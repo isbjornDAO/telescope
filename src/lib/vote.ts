@@ -1,6 +1,6 @@
 import { countRanked } from "./ranked";
 
-export interface VoteOption { id: string; title: string; by: string; url: string }
+export interface VoteOption { id: string; title: string; by: string; /** Where it is talked about: a key from lib/forum/about.ts. */ about: string }
 export interface Question { id: string; ask: string; closes: string; options: VoteOption[] }
 
 /** The question that is open now. Swap it for the next one here. */
@@ -9,9 +9,9 @@ export const QUESTION: Question = {
   ask: "Which story should we write next?",
   closes: "2027-01-31T00:00:00Z",
   options: [
-    { id: "panama", title: "How data is changing fishing in Panama", by: "Global Fishing Watch", url: "https://globalfishingwatch.org/news-story/a-new-course-for-panama-how-data-is-transforming-fisheries-management/" },
-    { id: "steel", title: "A century-old Canadian steel mill goes electric", by: "Climate TRACE", url: "https://climatetrace.org/news/green-steel-in-the-great-white-north-after-a-century-canada-s-algoma-steel-bets-on-eaf" },
-    { id: "copper", title: "Cleaning up the air around Zambia's copper mines", by: "Climate TRACE", url: "https://climatetrace.org/news/cleaning-up-the-copperbelt-tracking-and-reducing-emissions-and-air-pollution-from-zambia-s-mining-sector" },
+    { id: "panama", title: "How data is changing fishing in Panama", by: "Global Fishing Watch", about: "news:fishing:a-new-course-for-panama-how-data-is-transforming-fisheries-management" },
+    { id: "steel", title: "A century-old Canadian steel mill goes electric", by: "Climate TRACE", about: "news:trace:green-steel-in-the-great-white-north-after-a-century-canada-s-algoma-steel-bets-on-eaf" },
+    { id: "copper", title: "Cleaning up the air around Zambia's copper mines", by: "Climate TRACE", about: "news:trace:cleaning-up-the-copperbelt-tracking-and-reducing-emissions-and-air-pollution-from-zambia-s-mining-sector" },
   ],
 };
 

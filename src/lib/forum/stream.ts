@@ -1,0 +1,174 @@
+import type { Post, Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { RETIRED } from "@/lib/forum-boards";
+import type { Viewer } from "@/lib/world/audience";
+import { WorldError } from "@/lib/world/errors";
+import { canReadThread, readablePosts } from "@/lib/world/forum-access";
+import { describeAudience, describeMissing, isRestricted, parseAudience } from "@/lib/world/audience";
+import { aboutTeam, findSubject, isShared, subjectTime, teamUpdates, type Subject } from "./about";
+import { authorsOf } from "./authors";
+import { reactionsOn } from "./reactions";
+import type { Conversation, PostView, StreamItem, StreamPage, ThreadView, WithheldView } from "./types";
+
+const withBoard = { board: { select: { name: true, title: true, audience: true } }, _count: { select: { posts: true } } } satisfies Prisma.ThreadInclude;
+type Row = Prisma.ThreadGetPayload<{ include: typeof withBoard }>;
+
+const BATCH = 40;
+const LATEST = 2;
+
+/**
+ * Threads this reader may open, most recently talked in first. It keeps reading past the ones they may
+ * not, so a gap in the page never gives a private conversation away.
+ */
+async function threadsBefore(where: Prisma.ThreadWhereInput, before: Date | null, need: number, viewer: Viewer): Promise<Row[]> {
+  const found: Row[] = [];
+  let cut = before;
+  while (found.length < need) {
+    const rows: Row[] = await prisma.thread.findMany({
+      where: { ...where, NOT: { deleted: true }, ...(cut && { bumpedAt: { lt: cut } }) },
+      orderBy: { bumpedAt: "desc" },
+      take: BATCH,
+      include: withBoard,
+    });
+    found.push(...rows.filter((t) => canReadThread(t, t.board.audience, viewer).allowed));
+    if (rows.length < BATCH) break;
+    cut = rows[rows.length - 1].bumpedAt;
+  }
+  return found.slice(0, need);
+}
+
+/** Team news nobody has talked about yet. Items from one day are set a second apart, so a page never cuts between them. */
+async function quietUpdates(filter: { board?: string | null; team?: string | null }, before: Date | null) {
+  const updates = teamUpdates({ ...filter, today: new Date().toISOString().slice(0, 10) });
+  const talkedAbout = await prisma.thread.findMany({
+    where: { about: { in: updates.map((u) => u.key) }, NOT: { deleted: true } },
+    select: { about: true },
+  });
+  const taken = new Set(talkedAbout.map((t) => t.about));
+  let last = Infinity;
+  return updates
+    .map((subject) => ({ subject, at: (last = Math.min(subjectTime(subject), last - 1000)) }))
+    .filter(({ subject, at }) => !taken.has(subject.key) && (!before || at < before.getTime()));
+}
+
+/** What people say and what teams do, in one stream, newest first. */
+export async function streamPage({
+  viewer,
+  board,
+  team,
+  before = null,
+  limit = 10,
+}: {
+  viewer: Viewer;
+  board?: string | null;
+  team?: string | null;
+  before?: Date | null;
+  limit?: number;
+}): Promise<StreamPage> {
+  const where: Prisma.ThreadWhereInput = {
+    board: board ? { name: board } : { name: { notIn: Array.from(RETIRED) } },
+    ...(team && aboutTeam(team)),
+  };
+  const [threads, updates] = await Promise.all([threadsBefore(where, before, limit + 1, viewer), quietUpdates({ board, team }, before)]);
+  const all: ({ at: number } & ({ row: Row } | { subject: Subject }))[] = [
+    ...threads.map((row) => ({ at: row.bumpedAt.getTime(), row })),
+    ...updates,
+  ].sort((a, b) => b.at - a.at);
+  const page = all.slice(0, limit);
+
+  const [views, reactions] = await Promise.all([
+    viewThreads(page.flatMap((i) => ("row" in i ? [i.row] : [])), viewer),
+    reactionsOn(page.flatMap((i) => ("subject" in i ? [i.subject.key] : [])), viewer.address),
+  ]);
+  const items = page
+    .map(
+      (i): StreamItem =>
+        "row" in i
+          ? views.get(i.row.id)!
+          : { type: "update", key: i.subject.key, at: new Date(i.at).toISOString(), reactions: reactions.get(i.subject.key) ?? [] }
+    )
+    // A post that was taken down leaves the stream. Its replies stay at their own link.
+    .filter((i) => i.type === "update" || i.first || (findSubject(i.about)?.kind ?? "org") !== "org");
+  return { items, next: all.length > limit ? new Date(page[page.length - 1].at).toISOString() : null };
+}
+
+/** One conversation, whole. A quiet one that its board has hidden still opens from its own link. */
+export async function wholeThread(id: string, viewer: Viewer): Promise<Conversation> {
+  const row = await prisma.thread.findUnique({ where: { id }, include: { ...withBoard, posts: { orderBy: { createdAt: "asc" } } } });
+  if (!row) throw new WorldError("This conversation is not here.", 404);
+  const verdict = canReadThread(row, row.board.audience, viewer);
+  if (!verdict.allowed) throw new WorldError(`This conversation is not here. ${describeMissing(verdict.missing)}`, 404);
+  const [views, posts] = await Promise.all([viewThreads([row], viewer), viewPosts(row, row.posts, viewer)]);
+  return { thread: views.get(row.id)!, posts };
+}
+
+const labelOf = (audience: unknown) => {
+  const parsed = parseAudience(audience);
+  return isRestricted(parsed) ? describeAudience(parsed) : null;
+};
+
+async function viewThreads(rows: Row[], viewer: Viewer): Promise<Map<string, ThreadView>> {
+  const subjects = rows.flatMap((t) => (t.about ? [t.about] : []));
+  const [reactions, posts] = await Promise.all([
+    reactionsOn(subjects, viewer.address),
+    Promise.all(
+      rows.map(async (t) => {
+        const [first, latest] = await Promise.all([
+          prisma.post.findMany({ where: { threadId: t.id }, orderBy: { createdAt: "asc" }, take: 1 }),
+          prisma.post.findMany({ where: { threadId: t.id }, orderBy: { createdAt: "desc" }, take: LATEST + 3 }),
+        ]);
+        const rest = latest.filter((p) => p.id !== first[0]?.id).reverse();
+        const [open, ...others] = await viewPosts(t, [...first, ...rest], viewer);
+        return { open: open && !("withheld" in open) ? open : null, latest: others.filter((p): p is PostView => !("withheld" in p)).slice(-LATEST) };
+      })
+    ),
+  ]);
+  return new Map(
+    rows.map((t, i) => [
+      t.id,
+      {
+        type: "thread",
+        id: t.id,
+        at: t.bumpedAt.toISOString(),
+        subject: t.subject?.trim() || null,
+        about: t.about ?? null,
+        board: { name: t.board.name, title: t.board.title },
+        posts: t._count.posts,
+        first: posts[i].open,
+        latest: posts[i].latest,
+        audienceLabel: labelOf(t.audience),
+        reactions: (t.about && reactions.get(t.about)) || [],
+      },
+    ])
+  );
+}
+
+async function viewPosts(thread: Row, posts: Post[], viewer: Viewer): Promise<(PostView | WithheldView)[]> {
+  // Decide who may read each post first. Only those go on to be looked up.
+  const readable = readablePosts(posts, thread.board.audience, thread.audience, viewer);
+  const open = readable.flatMap((p) => ("withheld" in p ? [] : [p]));
+  const [authorOf, reactions] = await Promise.all([authorsOf(open), reactionsOn(open.map((p) => p.id), viewer.address)]);
+  return readable.map((p) => {
+    if ("withheld" in p) return p;
+    const author = authorOf(p);
+    return {
+      id: p.id,
+      comment: p.comment,
+      imageHash: p.imageHash,
+      createdAt: p.createdAt.toISOString(),
+      author,
+      seed: author.address ?? p.posterId,
+      starter: p.isOp && p.anonymous === false,
+      mine: p.mine,
+      audienceLabel: labelOf(p.audience),
+      reactions: reactions.get(p.id) ?? [],
+    };
+  });
+}
+
+/** The conversation about something a team did, if it has started. */
+export async function threadAbout(about: string) {
+  const subject = findSubject(about);
+  if (!subject || !isShared(subject)) return null;
+  return prisma.thread.findFirst({ where: { about, NOT: { deleted: true } }, orderBy: { createdAt: "asc" }, select: { id: true } });
+}

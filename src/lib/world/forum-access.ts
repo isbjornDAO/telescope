@@ -60,6 +60,7 @@ interface PostRow {
   audience?: unknown;
   walletAddress: string;
   anonymous?: boolean;
+  removed?: string | null;
 }
 
 /**
@@ -139,6 +140,7 @@ export function readablePosts<T extends PostRow>(
   const thread = parseAudience(threadAudience);
   return posts.map((post) => {
     const audience = parseAudience(post.audience);
+    if (post.removed) return { id: post.id, withheld: true as const, requirement: post.removed === "author" ? "Deleted by its author." : "Taken down by a moderator." };
     const owned = isOwner(viewer, post.walletAddress);
     const verdict = evaluate([board, thread, audience], viewer, owned);
     if (!verdict.allowed) {

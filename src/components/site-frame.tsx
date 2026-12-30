@@ -34,11 +34,15 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           </Link>
         </div>
       </div>
-      <main className="relative z-20 -mt-5 flex-1 pb-12 sm:-mt-7">
-        <div className="mx-auto w-full max-w-[1120px] px-2.5 sm:px-5">
-          <div className="retro-shell min-h-[650px] p-3 sm:p-6">{children}</div>
-        </div>
-      </main>
+      {pathname.startsWith("/community") || pathname.startsWith("/forum") ? (
+        <main className="community-page">{children}</main>
+      ) : (
+        <main className="relative z-20 -mt-5 flex-1 pb-12 sm:-mt-7">
+          <div className="mx-auto w-full max-w-[1120px] px-2.5 sm:px-5">
+            <div className="retro-shell min-h-[650px] p-3 sm:p-6">{children}</div>
+          </div>
+        </main>
+      )}
       <Footer />
     </div>
   );

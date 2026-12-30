@@ -65,13 +65,13 @@ export const TABS: TabItem[] = [
     submenu: [
       { href: "/community", label: "Everything" },
       { href: "/community/organisations", label: "Organisations" },
-      { href: "/forum/gen", label: "General" },
-      { href: "/forum/energy", label: "Energy" },
-      { href: "/forum/oceans", label: "Oceans" },
-      { href: "/forum/forests", label: "Forests & Land" },
-      { href: "/forum/air", label: "Air & Carbon" },
-      { href: "/forum/wildlife", label: "Wildlife" },
-      { href: "/forum/tech", label: "Tech & Data" },
+      { href: "/community?board=gen", label: "General" },
+      { href: "/community?board=energy", label: "Energy" },
+      { href: "/community?board=oceans", label: "Oceans" },
+      { href: "/community?board=forests", label: "Forests & Land" },
+      { href: "/community?board=air", label: "Air & Carbon" },
+      { href: "/community?board=wildlife", label: "Wildlife" },
+      { href: "/community?board=tech", label: "Tech & Data" },
     ],
   },
   {
@@ -121,6 +121,7 @@ export const ADMIN_TAB: TabItem = {
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/projects", label: "Projects" },
     { href: "/admin/claims", label: "Claims" },
+    { href: "/admin/flags", label: "Flagged posts" },
   ],
 };
 

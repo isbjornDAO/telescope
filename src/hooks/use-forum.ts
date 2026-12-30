@@ -1,139 +1,108 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { useSignIn } from "@/components/sign-in/context";
+import { useWorldSession, worldFetch } from "@/hooks/use-world";
+import type { Reaction } from "@/lib/forum/reactions";
+import type { AboutView, Conversation, StreamPage } from "@/lib/forum/types";
 
-export interface Board {
-  id: string;
-  name: string;
-  title: string;
-  description: string;
-  totalThreadsCreated: number;
-  _count: { threads: number };
-}
+export interface Filter { board?: string; team?: string }
 
-export interface TrendingThread {
-  id: string;
-  subject: string | null;
-  bumpedAt: string;
-  createdAt: string;
-  replyCount: number;
-  boardName: string;
-  posts: {
-    id: string;
-    comment: string;
-    imageHash?: string | null;
-    walletAddress?: string | null;
-    posterId?: string | null;
-    anonymous?: boolean;
-    authorName?: string;
-    authorAvatar?: string | null;
-    user?: {
-      username?: string | null;
-      handle?: string | null;
-      discordAvatar?: string | null;
-    };
-  }[];
-  audienceLabel?: string;
-  restricted?: boolean;
-}
+const LIVE = 20_000;
+const streamUrl = ({ board, team }: Filter, before: string | null) =>
+  `/api/forum/feed?${new URLSearchParams({ ...(board && { board }), ...(team && { team }), ...(before && { before }) })}`;
 
-export function useTrendingThreads() {
-  return useQuery<TrendingThread[]>({
-    queryKey: ["forum", "trending"],
-    queryFn: async () => {
-      const res = await fetch("/api/forum/trending");
-      if (!res.ok) throw new Error("Failed to fetch trending discussions");
-      const data = await res.json();
-      return Array.isArray(data) ? data : [];
-    },
-    staleTime: 30_000,
+/** The stream, page by page, and how many conversations moved since it was loaded. */
+export function useStream(filter: Filter) {
+  const qc = useQueryClient();
+  const key = ["forum", "stream", filter.board ?? "", filter.team ?? ""];
+  const stream = useInfiniteQuery({
+    queryKey: key,
+    queryFn: ({ pageParam }) => worldFetch<StreamPage>(streamUrl(filter, pageParam)),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.next,
+    staleTime: LIVE,
     refetchOnWindowFocus: false,
   });
-}
-
-export function useForumBoards() {
-  return useQuery<Board[]>({
-    queryKey: ["forum", "boards"],
-    queryFn: async () => {
-      const res = await fetch("/api/forum/boards");
-      if (!res.ok) throw new Error("Failed to fetch boards");
-      const data = await res.json();
-      return Array.isArray(data) ? data : [];
-    },
-    staleTime: 5 * 60_000, // 5 min cache: boards rarely change
-    refetchOnWindowFocus: false,
+  // Looks again while the tab is open. What it finds waits behind a button, so nothing moves while you read.
+  const { data: latest } = useQuery({
+    queryKey: ["forum", "latest", ...key.slice(2)],
+    queryFn: () => worldFetch<StreamPage>(streamUrl(filter, null)),
+    enabled: stream.isSuccess,
+    initialData: () => stream.data?.pages[0],
+    refetchInterval: LIVE,
+    staleTime: LIVE,
   });
+  const seen = newestTalk(stream.data?.pages[0]);
+  const waiting = latest?.items.filter((i) => i.type === "thread" && i.at > seen).length ?? 0;
+  const showLatest = () => qc.setQueryData<InfiniteData<StreamPage, string | null>>(key, { pages: [latest!], pageParams: [null] });
+  return { ...stream, items: stream.data?.pages.flatMap((p) => p.items) ?? [], waiting, showLatest };
 }
 
-export interface FeedPost {
-  id: string;
-  comment: string;
-  imageHash: string | null;
-  walletAddress: string | null;
-  posterId: string;
-  anonymous: boolean;
-  createdAt: string;
-  isOp: boolean;
-  authorName: string;
-  authorAvatar: string | null;
-  user?: {
-    username?: string | null;
-    handle?: string | null;
-    discordAvatar?: string | null;
+const newestTalk = (page?: StreamPage) => page?.items.reduce((at, i) => (i.type === "thread" && i.at > at ? i.at : at), "") ?? "";
+
+/** One whole conversation, kept fresh while it is open. */
+export const useConversation = (id: string | undefined) =>
+  useQuery({
+    queryKey: ["forum", "thread", id],
+    queryFn: () => worldFetch<Conversation>(`/api/forum/threads/${id}`),
+    enabled: Boolean(id),
+    refetchInterval: LIVE / 2,
+    retry: false,
+  });
+
+export const useAbout = (about: string | null) =>
+  useQuery({
+    queryKey: ["forum", "about", about],
+    queryFn: () => worldFetch<AboutView>(`/api/forum/about?about=${encodeURIComponent(about!)}`),
+    enabled: Boolean(about),
+    refetchInterval: LIVE,
+    retry: false,
+  });
+
+/** Who is here, and a way to make sure somebody is before they post, react or vote. */
+export function useActor() {
+  const { open } = useSignIn();
+  const { isConnected, isSignedIn, signIn, me, address } = useWorldSession();
+  /** False when the Connect window had to open first. */
+  const ready = async () => {
+    if (!isConnected) {
+      open();
+      return false;
+    }
+    if (!isSignedIn) await signIn.mutateAsync();
+    return true;
   };
+  const name = me?.handle || me?.name || (address ? `${address.slice(0, 6)}...${address.slice(-4)}` : null);
+  return { isConnected, me, address, name, ready };
 }
 
-export interface FeedThread {
-  id: string;
-  subject: string | null;
-  bumpedAt: string;
-  createdAt: string;
-  replyCount: number;
-  board: {
-    id: string;
-    name: string;
-    title: string;
+/** Emoji on one post or one piece of news. Shows at once, then settles on what the server says. */
+export function useReactions(target: string, from: Reaction[]) {
+  const [list, setList] = useState(from);
+  const [error, setError] = useState<string | null>(null);
+  const { ready } = useActor();
+  useEffect(() => setList(from), [from]);
+
+  const toggle = async (emoji: string) => {
+    setError(null);
+    const had = list;
+    try {
+      if (!(await ready())) return;
+      const on = !had.find((r) => r.emoji === emoji)?.mine;
+      setList(flip(had, emoji, on));
+      const { reactions } = await worldFetch<{ reactions: Reaction[] }>("/api/forum/reactions", { method: "POST", body: { target, emoji, on } });
+      setList(reactions);
+    } catch (e) {
+      setList(had);
+      setError(e instanceof Error ? e.message : "That did not go through.");
+    }
   };
-  opPost: FeedPost | null;
-  previewReplies: FeedPost[];
-  audienceLabel?: string;
-  restricted?: boolean;
+  return { list, toggle, error };
 }
 
-export interface FeedPagination {
-  page: number;
-  limit: number;
-  totalThreads: number;
-  totalPages: number;
+function flip(list: Reaction[], emoji: string, on: boolean): Reaction[] {
+  if (!list.some((r) => r.emoji === emoji)) return [...list, { emoji, count: 1, mine: true }];
+  return list.map((r) => (r.emoji === emoji ? { emoji, count: r.count + (on ? 1 : -1), mine: on } : r)).filter((r) => r.count > 0);
 }
-
-export interface FeedResponse {
-  threads: FeedThread[];
-  pagination: FeedPagination;
-}
-
-export interface UseForumFeedOptions {
-  page?: number;
-  limit?: number;
-  board?: string | null;
-}
-
-export function useForumFeed({ page = 1, limit = 8, board = null }: UseForumFeedOptions = {}) {
-  return useQuery<FeedResponse>({
-    queryKey: ["forum", "feed", { page, limit, board }],
-    queryFn: async () => {
-      const params = new URLSearchParams();
-      params.set("page", page.toString());
-      params.set("limit", limit.toString());
-      if (board && board !== "all") {
-        params.set("board", board);
-      }
-      const res = await fetch(`/api/forum/feed?${params.toString()}`);
-      if (!res.ok) throw new Error("Failed to fetch forum feed");
-      return res.json();
-    },
-    staleTime: 15_000,
-    refetchOnWindowFocus: false,
-  });
-}
-

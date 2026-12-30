@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Command } from "cmdk";
-import { BookOpen, Building2, CalendarDays, Compass, FileText, Hammer, MessageCircle, Search, User, Hash, type LucideIcon } from "lucide-react";
+import { BookOpen, Building2, CalendarDays, Compass, FileText, Hammer, Hash, MessageCircle, Newspaper, Search, User, type LucideIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { searchEntries, siteEntries, type Found, type Kind } from "@/lib/search";
 
@@ -13,6 +13,7 @@ const ICONS: Record<Kind, LucideIcon> = {
   People: User,
   Organisations: Building2,
   Stories: BookOpen,
+  News: Newspaper,
   Trips: Compass,
   Projects: Hammer,
   Events: CalendarDays,

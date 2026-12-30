@@ -17,34 +17,31 @@ export async function GET(
       select: { createdAt: true },
     });
 
+    // This is public. Only posts signed with a name count, or the numbers would give anonymous ones away.
+    const signed = { walletAddress: address, anonymous: false };
+
     // Get total posts count
     const totalPosts = await prisma.post.count({
-      where: { walletAddress: address },
+      where: signed,
     });
 
     // Get total threads created
     const totalThreads = await prisma.thread.count({
       where: {
         posts: {
-          some: {
-            walletAddress: address,
-            isOp: true,
-          }
+          some: { ...signed, isOp: true }
         }
       },
     });
 
     // Get total replies (posts that are not OP)
     const totalReplies = await prisma.post.count({
-      where: {
-        walletAddress: address,
-        isOp: false,
-      },
+      where: { ...signed, isOp: false },
     });
 
     // Get boards posted in with post counts
     const boardsPostedIn = await prisma.post.findMany({
-      where: { walletAddress: address },
+      where: signed,
       select: {
         thread: {
           select: {
@@ -87,7 +84,7 @@ export async function GET(
     if (totalPosts > 0) {
       // Get the user's first post
       const firstPost = await prisma.post.findFirst({
-        where: { walletAddress: address },
+        where: signed,
         orderBy: { createdAt: 'asc' },
         select: { createdAt: true }
       });
@@ -115,7 +112,7 @@ export async function GET(
 
     // Calculate forum posting streak
     const posts = await prisma.post.findMany({
-      where: { walletAddress: address },
+      where: signed,
       orderBy: { createdAt: 'desc' },
       select: { createdAt: true },
     });

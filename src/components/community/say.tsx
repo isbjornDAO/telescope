@@ -1,0 +1,211 @@
+/* eslint-disable @next/next/no-img-element */
+"use client";
+
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { useAccount } from "wagmi";
+import { useQueryClient } from "@tanstack/react-query";
+import TextareaAutosize from "react-textarea-autosize";
+import { ImagePlus, Loader2, X } from "lucide-react";
+import { AudienceDropdown } from "@/components/forum/audience-picker";
+import { EmojiButton } from "@/components/community/emoji";
+import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useActor } from "@/hooks/use-forum";
+import { useAnonymous, useDraft } from "@/hooks/use-draft";
+import { toast } from "@/hooks/use-toast";
+import { worldFetch } from "@/hooks/use-world";
+import { findSubject } from "@/lib/forum/about";
+import { FORUM_BOARDS } from "@/lib/forum-boards";
+import { STORIES } from "@/lib/stories";
+import { inspectMedia, MEDIA_ACCEPT } from "@/lib/storage/media";
+import { uploadMedia } from "@/lib/storage/upload-media";
+import { EVERYONE, serializeAudience, type Audience } from "@/lib/world/audience";
+
+/** Where the words go: into a conversation, onto something a team did, or somewhere the writer picks. */
+export type Place = { thread: string } | { about: string } | { pick: string };
+
+interface SayProps {
+  place: Place;
+  placeholder: string;
+  button?: string;
+  autoFocus?: boolean;
+  onSaid?: (threadId: string) => void;
+}
+
+/** The box you type in. You can write before you connect, and what you wrote is kept. */
+export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ place, placeholder, button = "Post", autoFocus, onSaid }, ref) {
+  const picks = "pick" in place;
+  const { isConnected } = useAccount();
+  const { me, address, name, ready } = useActor();
+  const qc = useQueryClient();
+  const [text, setText] = useDraft(picks ? "new" : JSON.stringify(place));
+  const [anonymous, setAnonymous] = useAnonymous();
+  const [spot, setSpot] = useState(picks ? place.pick : "");
+  const [audience, setAudience] = useState<Audience>(EVERYONE);
+  const [file, setFile] = useState<{ file: File; url: string } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const pickFile = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => box.current!);
+
+  const picked = picks ? place.pick : "";
+  useEffect(() => setSpot(picked), [picked]);
+  useEffect(() => () => void (file && URL.revokeObjectURL(file.url)), [file]);
+
+  const attach = (chosen: File | null | undefined) => {
+    if (!chosen) return;
+    const checked = inspectMedia(chosen.type, chosen.size);
+    setError(checked.ok ? null : checked.error);
+    if (checked.ok) setFile({ file: chosen, url: URL.createObjectURL(chosen) });
+  };
+
+  const addEmoji = (emoji: string) => {
+    const at = box.current?.selectionStart ?? text.length;
+    setText(text.slice(0, at) + emoji + text.slice(at));
+    box.current?.focus();
+  };
+
+  async function send() {
+    if (!text.trim() || sending) return;
+    setError(null);
+    setSending(true);
+    try {
+      if (!(await ready())) return;
+      const said = {
+        comment: text,
+        anonymous,
+        audience: serializeAudience(audience),
+        imageHash: file ? await uploadMedia(file.file) : null,
+      };
+      const { threadId, xpAwarded } = await worldFetch<{ threadId: string; xpAwarded: boolean }>(...request(place, spot, said));
+      setText("");
+      setFile(null);
+      setAudience(EVERYONE);
+      if (xpAwarded) toast({ title: "+1 XP and a coin for joining in today" });
+      await Promise.all([qc.invalidateQueries({ queryKey: ["forum"] }), qc.invalidateQueries({ queryKey: ["userStats", address] })]);
+      onSaid?.(threadId);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "That did not go through. Your words are still here.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <form
+      className="say"
+      data-writing={text || file ? "" : undefined}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void send();
+      }}
+    >
+      <RetroPixelAvatar face={!anonymous && isConnected} seed={(!anonymous && address) || "you"} size={42} alt="" />
+      <div className="say-box">
+        <TextareaAutosize
+          ref={box}
+          value={text}
+          autoFocus={autoFocus}
+          minRows={1}
+          maxRows={14}
+          maxLength={10_000}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          onChange={(e) => setText(e.target.value)}
+          onPaste={(e) => attach(Array.from(e.clipboardData.files)[0])}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              void send();
+            }
+          }}
+        />
+        {file && (
+          <p className="say-file">
+            {file.file.type.startsWith("video/") ? <video src={file.url} muted /> : <img src={file.url} alt="Your picture" />}
+            <button type="button" className="tool" aria-label="Remove picture" onClick={() => setFile(null)}>
+              <X aria-hidden="true" />
+            </button>
+          </p>
+        )}
+        <div className="say-tools">
+          <button type="button" className="tool" aria-label="Add a picture or video" title="Add a picture or video" onClick={() => pickFile.current?.click()}>
+            <ImagePlus aria-hidden="true" />
+          </button>
+          <input
+            ref={pickFile}
+            type="file"
+            hidden
+            accept={MEDIA_ACCEPT}
+            onChange={(e) => {
+              attach(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <EmojiButton label="Add an emoji" onPick={addEmoji} />
+          {picks && (
+            <>
+              <SpotPicker value={spot} onChange={setSpot} />
+              <AudienceDropdown
+                value={audience}
+                onChange={setAudience}
+                options={{ factionSlug: me?.faction?.slug, factionName: me?.faction?.name, regionSlug: me?.region?.slug, regionName: me?.region?.name }}
+                className="say-pick say-who"
+              />
+            </>
+          )}
+          {isConnected && (
+            <button type="button" className="say-pick" aria-pressed={!anonymous} onClick={() => setAnonymous(!anonymous)} title="Tap to change">
+              {anonymous ? "As Anonymous" : `As ${name}`}
+            </button>
+          )}
+          <button type="submit" className="sun-button" disabled={!text.trim() || sending}>
+            {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {button}
+          </button>
+        </div>
+        {error && (
+          <p role="alert" className="said-error">
+            {error}
+          </p>
+        )}
+      </div>
+    </form>
+  );
+});
+
+function request(place: Place, spot: string, said: object): [string, { method: string; body: object }] {
+  if ("thread" in place) return [`/api/forum/threads/${place.thread}`, { method: "POST", body: said }];
+  const about = findSubject("about" in place ? place.about : spot);
+  return [`/api/forum/boards/${about?.board ?? spot}/threads`, { method: "POST", body: { ...said, about: about?.key } }];
+}
+
+/** A topic, or a team. One list, because it answers one question: what is this about? */
+function SpotPicker({ value, onChange }: { value: string; onChange: (spot: string) => void }) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger className="say-pick" aria-label="What is it about?">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent className="say-list">
+        <SelectGroup>
+          <SelectLabel>Topics</SelectLabel>
+          {FORUM_BOARDS.map((b) => (
+            <SelectItem key={b.name} value={b.name}>
+              {b.title}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+        <SelectGroup>
+          <SelectLabel>Teams</SelectLabel>
+          {STORIES.map((s) => (
+            <SelectItem key={s.id} value={`org:${s.id}`}>
+              {s.by}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+}

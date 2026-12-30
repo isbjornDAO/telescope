@@ -812,7 +812,10 @@ model Thread {
   // The author, so they can always read and narrow their own thread. Never
   // sent to a client that has not proven it owns it.
   ownerAddress String?
+  // The team, news, trip or story it is about. See lib/forum/about.ts.
+  about      String?
 
+  @@index([about])
   @@index([deleted, bumpedAt])
   @@index([boardId, deleted, bumpedAt])
 }
@@ -831,8 +834,35 @@ model Post {
   // Who may read this post, set by its author. Narrows the thread above it
   // and can never widen it. Null is open.
   audience      Json?
+  // Set when its author deleted it ("author") or a moderator took it down ("moderator").
+  removed       String?
 
   @@index([threadId, createdAt])
+}
+
+/// One person asking the moderators to look at a post. `who` is a keyed hash: moderators see how many, not who.
+model PostFlag {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  postId    String   @db.ObjectId
+  who       String
+  /// Looked at and left up.
+  settled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([postId, who])
+  @@index([settled])
+}
+
+/// One emoji from one person on a post, or on something a team published.
+/// `who` is a keyed hash, so the row does not say which account it was.
+model Reaction {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  target    String // Post id, or a subject key from lib/forum/about.ts
+  emoji     String
+  who       String
+  createdAt DateTime @default(now())
+
+  @@unique([target, emoji, who])
 }
 
 model Reward {

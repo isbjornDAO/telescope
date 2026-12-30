@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
         take: MOST * 5,
         include: {
           board: { select: { name: true, title: true, audience: true } },
-          posts: { orderBy: { createdAt: "asc" }, select: { comment: true, audience: true, walletAddress: true } },
+          posts: { orderBy: { createdAt: "asc" }, select: { comment: true, audience: true, walletAddress: true, removed: true } },
         },
       }),
       prisma.user.findMany({
@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
       .filter((t) => canReadThread(t, t.board.audience, viewer).allowed)
       .flatMap((t): Found[] => {
         // Only a post open to everyone can put this topic in the list, or be quoted in it.
-        const open = t.posts.filter((p) => !isRestricted(parseAudience(p.audience)));
+        const open = t.posts.filter((p) => !p.removed && !isRestricted(parseAudience(p.audience)));
         const said = open.find((p) => p.comment.toLowerCase().includes(wanted));
         if (!said && !t.subject?.toLowerCase().includes(wanted)) return [];
         const title = t.subject || open[0]?.comment || "Untitled";

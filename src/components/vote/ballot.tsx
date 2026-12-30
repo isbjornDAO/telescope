@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "wagmi";
 import { useSignIn } from "@/components/sign-in/context";
@@ -10,8 +11,9 @@ import { MIN_VOTES, QUESTION, type Result } from "@/lib/vote";
 const PLACES = ["First", "Second", "Third"];
 const closes = new Date(QUESTION.closes);
 
-/** Tap your favourite, then the next. Tap again to take one back. */
-export function RankedVote() {
+/** Tap your favourite, then the next. Tap again to take one back. `small` sits beside the conversation. */
+export function RankedVote({ small }: { small?: boolean }) {
+  const Title = small ? "h2" : "h1";
   const [ranked, setRanked] = useState<string[]>([]);
   const { isConnected } = useAccount();
   const { open: connect } = useSignIn();
@@ -33,9 +35,9 @@ export function RankedVote() {
   };
 
   return (
-    <section className="ballot">
-      <h1>{QUESTION.ask}</h1>
-      <p>{shut ? "This vote has closed." : "Tap them in the order you want them. If your first choice goes out, your vote moves to the next."}</p>
+    <section className={small ? "ballot ballot-small" : "ballot"}>
+      <Title>{QUESTION.ask}</Title>
+      <p>{shut ? "This vote has closed." : small ? "Tap them in the order you want them." : "Tap them in the order you want them. If your first choice goes out, your vote moves to the next."}</p>
       <ul>
         {QUESTION.options.map((o) => {
           const at = ranked.indexOf(o.id);
@@ -49,9 +51,7 @@ export function RankedVote() {
                   {result?.firstChoices && <small>{result.firstChoices[o.id]} first choices</small>}
                 </span>
               </button>
-              <a href={o.url} target="_blank" rel="noopener noreferrer">
-                Read about it at {o.by}
-              </a>
+              <Link href={`/community?about=${encodeURIComponent(o.about)}`}>Talk about it</Link>
             </li>
           );
         })}
@@ -71,7 +71,9 @@ export function RankedVote() {
           ? winner
             ? `The winner is "${winner.title}".`
             : `No result: fewer than ${MIN_VOTES} votes, or a tie.`
-          : `Closes ${closes.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. Totals show then, once at least ${MIN_VOTES} people have voted. Nobody sees how you voted.`}
+          : `Closes ${closes.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. ${small ? "" : `Totals show then, once at least ${MIN_VOTES} people have voted. `}Nobody sees how you voted.`}
+        {small && " "}
+        {small && <Link href="/community/vote">How it works, and the treasury</Link>}
       </p>
     </section>
   );
