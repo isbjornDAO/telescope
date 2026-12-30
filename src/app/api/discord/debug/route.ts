@@ -18,7 +18,6 @@ export async function GET(request: NextRequest) {
     throw error;
   }
 
-  console.log("\n=== DISCORD DEBUG API ROUTE ===");
 
   const debugInfo: any = {
     timestamp: new Date().toISOString(),
@@ -30,7 +29,6 @@ export async function GET(request: NextRequest) {
 
   try {
     // First, get bot user info
-    console.log("🤖 Fetching bot user info...");
     const botUserResponse = await fetch(`${DISCORD_API_URL}/users/@me`, {
       headers: {
         Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
@@ -47,7 +45,6 @@ export async function GET(request: NextRequest) {
     }
 
     // Fetch bot's guilds
-    console.log("🤖 Fetching bot guilds...");
     const botGuildsResponse = await fetch(`${DISCORD_API_URL}/users/@me/guilds`, {
       headers: {
         Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,

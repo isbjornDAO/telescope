@@ -61,7 +61,7 @@ export default function RoundPage() {
         <div className="space-y-6">
           {/* Round Header */}
           <RetroBox
-            title={`${data.tournament} · Round ${data.index}`}
+            title={`Round ${data.index + 1}`}
             icon={<Trophy className="h-5 w-5 drop-shadow-sm" />}
             iconColor="blue"
             actions={
@@ -70,7 +70,7 @@ export default function RoundPage() {
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                {data.season.name} Bracket
+                {data.season.name}
               </Link>
             }
           >
@@ -83,21 +83,19 @@ export default function RoundPage() {
               </div>
 
               <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300">
-                Advance threshold: <b>≥ {Math.round(data.threshold * 100)}%</b> of weighted votes cast
-                {data.threshold >= 0.5 ? " (majority)" : ""} · {fmtDateTime(data.opensAt)} →{" "}
-                {fmtDateTime(data.closesAt)} · <b>{data.ballotCount}</b> ballots cast
+                Anything with <b>{Math.round(data.threshold * 100)}%</b> of the vote goes through. Open {fmtDateTime(data.opensAt)} to{" "}
+                {fmtDateTime(data.closesAt)}. <b>{data.ballotCount}</b> {data.ballotCount === 1 ? "person has" : "people have"} voted.
               </p>
 
               {data.status === "CLOSED" && (
                 <div className="retro-subtitle p-2.5 text-xs text-muted-foreground flex items-center gap-1.5 mt-2">
                   <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" />
                   <span>
-                    Tally published with commitment{" "}
+                    The count is sealed with{" "}
                     <code className="font-mono bg-zinc-200 dark:bg-zinc-800 px-1 py-0.5 rounded">
                       {data.tallyHash?.slice(0, 16)}…
                     </code>
-                    {tally ? (tally.verifies ? " · verifies" : " · MISMATCH") : ""} · Total weight:{" "}
-                    {data.totalWeight}
+                    {tally ? (tally.verifies ? " and checks out." : " but does not match. Tell us.") : ""}
                   </span>
                 </div>
               )}
@@ -106,11 +104,11 @@ export default function RoundPage() {
 
           {/* Voting Box (If Open) */}
           {data.tournament === "GTM" && data.status === "OPEN" && (
-            <WorldGate message="Sign in with your wallet to vote in this bracket round.">
+            <WorldGate message="Sign in to vote.">
               {data.viewer.canVote ? (
                 <BallotForm round={data} />
               ) : (
-                <RetroBox title="Ballot Sealed" iconColor="slate">
+                <RetroBox title="You can't vote here" iconColor="slate">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Lock className="h-4 w-4" />
                     <span>{data.viewer.reason ?? "You cannot vote in this round."}</span>
@@ -122,12 +120,12 @@ export default function RoundPage() {
 
           {/* Contestants List */}
           <RetroBox
-            title="Contestants in this Round"
+            title="In this round"
             icon={<Vote className="h-5 w-5 drop-shadow-sm" />}
             iconColor="blue"
           >
             {data.entries.length === 0 ? (
-              <Empty>No entries currently in this round.</Empty>
+              <Empty>Nothing in this round yet.</Empty>
             ) : (
               <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
                 {data.entries.map((e) => (
@@ -150,7 +148,7 @@ export default function RoundPage() {
                           {e.summary}
                         </p>
                         <p className="text-[11px] text-muted-foreground mt-1">
-                          {[e.crew?.name, e.faction?.name].filter(Boolean).join(" · ")}
+                          {[e.crew?.name, e.faction?.name].filter(Boolean).join(", ")}
                         </p>
                       </div>
                       <div className="text-right shrink-0 text-sm">
@@ -159,12 +157,12 @@ export default function RoundPage() {
                             {Math.round(e.share * 100)}%
                           </div>
                         ) : (
-                          <div className="text-xs text-muted-foreground font-mono">Tally at close</div>
+                          <div className="text-xs text-muted-foreground font-mono">Counted at the end</div>
                         )}
                         {data.status === "CLOSED" &&
                           (e.advanced ? (
                             <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                              Advanced
+                              Through
                             </span>
                           ) : (
                             <StatusBadge status={e.status} />
@@ -204,14 +202,14 @@ function BallotForm({ round }: { round: RoundView }) {
 
   return (
     <RetroBox
-      title="Cast Your Trust Ballot"
+      title="Your vote"
       icon={<Vote className="h-5 w-5 drop-shadow-sm" />}
       iconColor="blue"
     >
       <div className="space-y-3">
         <p className="text-xs text-muted-foreground">
-          Your voting power this round: <b>{round.viewer.weight}</b>. Spread it across up to three entries. Stored encrypted on-chain, never revealed to entrants, and replaceable until the round closes.
-          {round.viewer.voted ? " (You currently have a ballot in; submitting will update it)." : ""}
+          Share it between up to three. Nobody sees how you voted, and you can change it until the round closes.
+          {round.viewer.voted ? " You have voted; this replaces it." : ""}
         </p>
 
         <div className="space-y-2 pt-1">
@@ -238,7 +236,7 @@ function BallotForm({ round }: { round: RoundView }) {
         </div>
 
         {cast.error && <p className="text-xs text-red-600">{(cast.error as Error).message}</p>}
-        {cast.isSuccess && <p className="text-xs text-emerald-600 font-bold">✓ Ballot sealed and encrypted successfully.</p>}
+        {cast.isSuccess && <p className="text-xs text-emerald-600 font-bold">Your vote is in.</p>}
 
         <button
           className="retro-btn-blue text-xs px-4 py-2 font-bold flex items-center gap-1.5 mt-2"
@@ -246,7 +244,7 @@ function BallotForm({ round }: { round: RoundView }) {
           disabled={cast.isPending || chosen.length === 0}
         >
           <Vote className="h-3.5 w-3.5" />
-          {cast.isPending ? "Sealing Ballot…" : "Seal Encrypted Ballot"}
+          {cast.isPending ? "One moment…" : "Vote"}
         </button>
       </div>
     </RetroBox>

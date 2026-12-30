@@ -106,7 +106,7 @@ export function NodeBadge({ nodeType, band, className }: { nodeType?: "NODE" | "
 }
 
 export function TournamentBadge({ tournament }: { tournament: string }) {
-  const map: Record<string, string> = { GTM: "GTM", LOCAL_SYSTEMS: "Local Systems", RESEARCH_PAPERS: "Research Papers" };
+  const map: Record<string, string> = { GTM: "Tool", LOCAL_SYSTEMS: "Plan", RESEARCH_PAPERS: "Paper" };
   return <span className="inline-flex rounded-md bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-100 px-2 py-0.5 text-xs font-semibold">{map[tournament] ?? tournament}</span>;
 }
 
@@ -166,7 +166,7 @@ export function LoadingBlock({ lines = 3 }: { lines?: number }) {
 }
 
 export function ErrorBlock({ error }: { error: unknown }) {
-  const message = error instanceof Error ? error.message : "Something broke in the world.";
+  const message = error instanceof Error ? error.message : "That did not load. Try again.";
   return <div className="rounded-xl border border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-900 p-4 text-sm text-red-800 dark:text-red-200">{message}</div>;
 }
 

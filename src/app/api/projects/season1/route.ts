@@ -9,7 +9,6 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const tag = searchParams.get("tag");
 
-    console.log("Fetching Season 1 projects...");
 
     const projects = await prisma.projectS1.findMany({
       where: {
@@ -20,7 +19,6 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    console.log(`Found ${projects.length} Season 1 projects`);
 
     // Transform projects to include metadata and rank
     const projectsWithMetadata = await Promise.all(
@@ -60,7 +58,6 @@ export async function GET(request: NextRequest) {
       rank: index + 1,
     }));
 
-    console.log("Returning Season 1 projects:", finalProjects.length);
     return NextResponse.json(finalProjects);
   } catch (error) {
     console.error("Error fetching season 1 projects:", error);

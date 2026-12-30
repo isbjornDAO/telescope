@@ -1,0 +1,109 @@
+"use client";
+
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useWorldMutation, useWorldQuery, worldFetch } from "@/hooks/use-world";
+import { FORUM_BOARDS } from "@/lib/forum-boards";
+
+/** One small form in a window: opens from its button, saves, closes. */
+function FormWindow({ button, title, note, save, done, fields }: { button: string; title: string; note?: string; save: (form: FormData) => Promise<unknown>; done: () => void; fields: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const send = useWorldMutation(async (form: FormData) => {
+    await save(form);
+    setOpen(false);
+    done();
+  });
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    send.mutate(new FormData(e.currentTarget));
+  };
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger className="retro-btn retro-btn-gray">{button}</DialogTrigger>
+      <DialogContent className="happening">
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription className="happening-text">{note}</DialogDescription>
+        <form className="form form-bare" onSubmit={submit}>
+          {fields}
+          {send.isError && <p role="alert" className="said-error form-wide">{(send.error as Error).message || "That did not save. Try again."}</p>}
+          <button type="submit" disabled={send.isPending} className="sun-button">{send.isPending ? "Saving…" : "Save"}</button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
+const TOPICS = FORUM_BOARDS.filter((b) => !["gen", "b", "bridge"].includes(b.name)).map((b) => b.title);
+
+export function EditProfile({ profile, onSaved }: { profile: { handle: string | null; bio: string | null; tags?: string[] }; onSaved: () => void }) {
+  const mine = profile.tags ?? [];
+  const topics = Array.from(new Set([...TOPICS, ...mine]));
+  return (
+    <FormWindow
+      button="Edit profile"
+      title="Your profile"
+      done={onSaved}
+      save={(form) =>
+        worldFetch("/api/world/me", {
+          method: "PATCH",
+          body: { handle: text(form, "handle").toLowerCase() || undefined, bio: text(form, "bio"), tags: form.getAll("tags").map(String).slice(0, 12) },
+        })
+      }
+      fields={
+        <>
+          <label className="form-wide">Name<input name="handle" defaultValue={profile.handle ?? ""} autoComplete="off" spellCheck={false} /></label>
+          <label className="form-wide">About you<textarea name="bio" defaultValue={profile.bio ?? ""} maxLength={280} rows={3} /></label>
+          <fieldset className="form-wide choices">
+            <legend>What you care about</legend>
+            {topics.map((t) => (
+              <label key={t}><input type="checkbox" name="tags" value={t} defaultChecked={mine.includes(t)} /><span>{t}</span></label>
+            ))}
+          </fieldset>
+        </>
+      }
+    />
+  );
+}
+
+export function AddWork({ onSaved }: { onSaved: () => void }) {
+  return (
+    <FormWindow
+      button="Add something you made"
+      title="Something you made"
+      done={onSaved}
+      save={(form) => worldFetch("/api/world/me/proofs", { method: "POST", body: { title: text(form, "title"), kind: "SHIPPED", description: text(form, "description") || undefined } })}
+      fields={
+        <>
+          <label className="form-wide">Name<input name="title" required maxLength={120} /></label>
+          <label className="form-wide">What is it, and where can people see it?<textarea name="description" rows={3} /></label>
+        </>
+      }
+    />
+  );
+}
+
+/** Admins only. The server checks again. */
+export function GiveBadge({ target, onSaved }: { target: string; onSaved: () => void }) {
+  const { data = [] } = useWorldQuery<{ id: string; name: string; description: string; icon: string }[]>(["availableBadges"], "/api/admin/badges");
+  return (
+    <FormWindow
+      button="Give a badge"
+      title="Give a badge"
+      done={onSaved}
+      save={(form) => worldFetch("/api/admin/badges", { method: "POST", body: { target, badgeId: text(form, "badge"), reason: text(form, "reason") || undefined } })}
+      fields={
+        <>
+          <label className="form-wide">
+            Badge
+            <select name="badge" required defaultValue="">
+              <option value="" disabled>Choose one</option>
+              {data.map((b) => <option key={b.id} value={b.id}>{b.icon} {b.name}: {b.description}</option>)}
+            </select>
+          </label>
+          <label className="form-wide">What for?<textarea name="reason" maxLength={200} rows={2} /></label>
+        </>
+      }
+    />
+  );
+}

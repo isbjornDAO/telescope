@@ -74,10 +74,10 @@ export function Bracket({ rounds, entries }: { rounds: BracketRound[]; entries: 
                     )}
                   </div>
                   <div className="text-[11px] opacity-90 mt-0.5 flex items-center justify-between">
-                    <span>{round.index === gtm.length - 1 ? "Majority" : `≥ ${Math.round(round.threshold * 100)}%`}</span>
+                    <span>{round.index === gtm.length - 1 ? "Over half" : `${Math.round(round.threshold * 100)}% to go through`}</span>
                     <span className="font-mono text-[10px]">
                       {isOpen
-                        ? `${round.ballotCount} ballots`
+                        ? `${round.ballotCount} votes`
                         : isClosed
                         ? `${round.ballotCount} votes`
                         : fmtDateTime(round.opensAt)}
@@ -90,7 +90,7 @@ export function Bracket({ rounds, entries }: { rounds: BracketRound[]; entries: 
               <div className="space-y-2">
                 {list.length === 0 && (
                   <div className="text-center py-4 px-2 text-[11px] text-muted-foreground border border-dashed border-zinc-200 dark:border-zinc-800 rounded-md bg-zinc-50/50 dark:bg-zinc-900/30">
-                    {round.status === "PENDING" ? "Awaiting prior round" : "No entries"}
+                    {round.status === "PENDING" ? "After the round before" : "No entries"}
                   </div>
                 )}
 
@@ -125,7 +125,7 @@ export function Bracket({ rounds, entries }: { rounds: BracketRound[]; entries: 
                       <div className="relative z-10 flex items-start justify-between gap-1.5">
                         <div className="min-w-0 flex-1">
                           <div className="font-bold text-[12px] truncate text-zinc-900 dark:text-zinc-100 group-hover:text-sky-600 transition-colors flex items-center gap-1">
-                            {e.isVictor ? "👑 " : ""}
+                            
                             {e.title}
                           </div>
                           {e.crew && (
@@ -143,7 +143,7 @@ export function Bracket({ rounds, entries }: { rounds: BracketRound[]; entries: 
                             </div>
                           ) : advanced ? (
                             <span className="text-[9px] font-bold uppercase bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-1 rounded">
-                              Adv
+                              Through
                             </span>
                           ) : null}
                         </div>

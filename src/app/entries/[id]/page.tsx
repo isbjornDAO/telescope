@@ -77,7 +77,7 @@ export default function EntryPage() {
         <div className="space-y-6">
           {/* ── Product Header Box (Retro Style) ── */}
           <RetroBox
-            title="Tournament Competitor"
+            title="Entry"
             icon={<Trophy className="h-5 w-5 drop-shadow-sm" />}
             iconColor="blue"
             actions={
@@ -86,7 +86,7 @@ export default function EntryPage() {
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                {data.season.name} Arena
+                {data.season.name}
               </Link>
             }
           >
@@ -97,7 +97,7 @@ export default function EntryPage() {
                 {data.isVictor && (
                   <span className="inline-flex items-center gap-1 bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700 px-2 py-0.5 rounded text-xs font-bold uppercase">
                     <Crown className="h-3 w-3 text-amber-500" />
-                    Tournament Victor
+                    Winner
                   </span>
                 )}
               </div>
@@ -108,7 +108,7 @@ export default function EntryPage() {
 
               {data.blind ? (
                 <div className="retro-subtitle p-3 text-xs text-muted-foreground">
-                  Research papers are double-blind during the competition. Authorship is revealed when the season closes, unless the author opted to remain pseudonymous.
+                  Reviewers read papers without a name on them. It is shown when the season ends, unless the writer keeps it private.
                 </div>
               ) : (
                 <>
@@ -120,33 +120,33 @@ export default function EntryPage() {
                   <div className="pt-2 flex flex-wrap gap-2 text-xs">
                     {data.crew && (
                       <span className="retro-profile-tag">
-                        Crew: <b>{data.crew.name}</b>
+                        Team: <b>{data.crew.name}</b>
                         {data.crew.region ? ` (${data.crew.region.name})` : ""}
                       </span>
                     )}
                     {data.faction && (
                       <span className="retro-profile-tag">
-                        Faction: <b>{data.faction.name}</b>
+                        Part of <b>{data.faction.name}</b>
                       </span>
                     )}
                     {data.region && (
                       <span className="retro-profile-tag">
-                        Serves: <b>{data.region.name}</b>
+                        For <b>{data.region.name}</b>
                       </span>
                     )}
                     {data.author && (
                       <span className="retro-profile-tag">
-                        Lead: <b>{data.author}</b>
+                        By <b>{data.author}</b>
                       </span>
                     )}
                     {data.deployedOn && (
                       <span className="retro-profile-tag">
-                        Runs on: <b>{data.deployedOn}</b>
+                        Runs on <b>{data.deployedOn}</b>
                       </span>
                     )}
                     {typeof data.finalScore === "number" && (
                       <span className="retro-profile-tag">
-                        Score: <b>{Math.round(data.finalScore * 100) / 100}</b>
+                        Score <b>{Math.round(data.finalScore * 100) / 100}</b>
                       </span>
                     )}
                   </div>
@@ -156,7 +156,7 @@ export default function EntryPage() {
                     {data.url && (
                       <a href={data.url} target="_blank" rel="noreferrer">
                         <button className="retro-btn-blue text-xs px-4 py-2 font-bold flex items-center gap-1.5">
-                          Use the Product
+                          Try it
                           <ExternalLink className="h-3.5 w-3.5" />
                         </button>
                       </a>
@@ -165,7 +165,7 @@ export default function EntryPage() {
                       <a href={data.repoUrl} target="_blank" rel="noreferrer">
                         <Button size="sm" variant="outline" className="text-xs font-bold flex items-center gap-1.5">
                           <GitBranch className="h-3.5 w-3.5" />
-                          Source Repo
+                          See the code
                         </Button>
                       </a>
                     )}
@@ -181,7 +181,7 @@ export default function EntryPage() {
                 <>
                   {/* Roadmap Box */}
                   <RetroBox
-                    title="Product Milestones & Roadmap"
+                    title="Plan"
                     icon={<MapIcon className="h-5 w-5 drop-shadow-sm" />}
                     iconColor="blue"
                   >
@@ -208,21 +208,21 @@ export default function EntryPage() {
 
                   {/* Metrics Box */}
                   <RetroBox
-                    title="Live On-Chain Telemetry"
+                    title="How it is doing"
                     icon={<Activity className="h-5 w-5 drop-shadow-sm" />}
                     iconColor="green"
                   >
                     {data.meaningfulTxDefinition && (
                       <div className="retro-subtitle p-2.5 mb-3 text-xs text-muted-foreground">
                         <span className="font-bold text-zinc-800 dark:text-zinc-200 uppercase text-[10px] block mb-0.5">
-                          Meaningful Transaction Definition
+                          What counts as real use
                         </span>
                         {data.meaningfulTxDefinition}
                       </div>
                     )}
 
                     {(data.metrics ?? []).length === 0 ? (
-                      <Empty>No metrics published yet. Judging is six weeks of visible building.</Empty>
+                      <Empty>No numbers yet.</Empty>
                     ) : (
                       <div className="space-y-1.5">
                         {(data.metrics ?? []).slice().reverse().map((m, i) => (
@@ -247,14 +247,10 @@ export default function EntryPage() {
                     {data.retention && (data.retention.day0 !== null || data.mine) && (
                       <div className="mt-4 pt-3 border-t border-zinc-200 dark:border-zinc-800 text-xs">
                         <div className="font-bold text-zinc-800 dark:text-zinc-200 mb-1">
-                          90-Day Retention Tracking
+                          Still used after 90 days
                         </div>
                         <div className="text-muted-foreground font-mono text-[11px]">
-                          Day 0: {data.retention.day0 ?? "—"} · Day 90: {data.retention.day90 ?? "—"} · Ratio:{" "}
-                          {data.retention.ratio ?? "—"} · Vested:{" "}
-                          {data.retention.vested === null
-                            ? "Pending"
-                            : `${Math.round((data.retention.vested ?? 0) * 100)}%`}
+                          {data.retention.day0 ?? 0} people at the start, {data.retention.day90 ?? "not counted yet"} after 90 days.
                         </div>
                         {data.mine && <RetentionReporter entryId={data.id} />}
                       </div>
@@ -265,12 +261,12 @@ export default function EntryPage() {
 
               {data.tournament === "LOCAL_SYSTEMS" && (
                 <>
-                  <RetroBox title="The Design Blueprint" iconColor="gold" className="md:col-span-2">
+                  <RetroBox title="The plan" iconColor="gold" className="md:col-span-2">
                     <pre className="whitespace-pre-wrap text-xs font-sans leading-relaxed text-zinc-800 dark:text-zinc-200">
                       {data.body}
                     </pre>
                   </RetroBox>
-                  <RetroBox title="Ethical Assessment Statement" iconColor="gold" className="md:col-span-2">
+                  <RetroBox title="Who it could harm, and how that is avoided" iconColor="gold" className="md:col-span-2">
                     <pre className="whitespace-pre-wrap text-xs font-sans leading-relaxed text-zinc-800 dark:text-zinc-200">
                       {data.ethicsStatement}
                     </pre>
@@ -279,7 +275,7 @@ export default function EntryPage() {
               )}
 
               {data.tournament === "RESEARCH_PAPERS" && data.body && (
-                <RetroBox title="The Research Paper" iconColor="purple" className="md:col-span-2">
+                <RetroBox title="The paper" iconColor="purple" className="md:col-span-2">
                   <pre className="whitespace-pre-wrap text-xs font-sans leading-relaxed text-zinc-800 dark:text-zinc-200">
                     {data.body}
                   </pre>
@@ -289,7 +285,7 @@ export default function EntryPage() {
           )}
 
           {data.reviewSummary && (
-            <RetroBox title="Panel Review Breakdown" iconColor="gold">
+            <RetroBox title="What the panel said" iconColor="gold">
               <pre className="text-xs text-muted-foreground font-mono">
                 {JSON.stringify(data.reviewSummary, null, 1).replace(/[{}"]/g, "")}
               </pre>
@@ -298,12 +294,12 @@ export default function EntryPage() {
 
           {data.tournament !== "RESEARCH_PAPERS" && (
             <RetroBox
-              title="Community Feedback Stream"
+              title="What people say"
               icon={<MessageSquare className="h-5 w-5 drop-shadow-sm" />}
               iconColor="blue"
             >
               {(data.feedback ?? []).length === 0 ? (
-                <Empty>The community tests and files feedback. Every review counts toward Standing.</Empty>
+                <Empty>Nobody has said anything yet. Try it and be first.</Empty>
               ) : (
                 <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
                   {(data.feedback ?? []).map((f) => (
@@ -313,7 +309,7 @@ export default function EntryPage() {
                           {f.body}
                         </p>
                         <div className="text-[11px] text-muted-foreground font-mono mt-1">
-                          By <span className="font-semibold text-foreground">{f.by}</span> · {fmtDate(f.at)}
+                          <span className="font-semibold text-foreground">{f.by}</span>, {fmtDate(f.at)}
                         </div>
                       </div>
                     </div>
@@ -345,7 +341,7 @@ function FeedbackForm({ entryId }: { entryId: string }) {
         value={body}
         onChange={(e) => setBody(e.target.value)}
         rows={2}
-        placeholder="What worked, what broke, what you would need to keep using it..."
+        placeholder="What worked, and what broke?"
         className="text-xs"
       />
       {post.error && <p className="text-xs text-red-600">{(post.error as Error).message}</p>}
@@ -355,7 +351,7 @@ function FeedbackForm({ entryId }: { entryId: string }) {
         disabled={post.isPending || body.length < 3}
       >
         <Send className="h-3 w-3" />
-        {post.isPending ? "Submitting…" : "Post Feedback"}
+        {post.isPending ? "Posting…" : "Post"}
       </button>
     </div>
   );
@@ -383,11 +379,11 @@ function RoadmapEditor({ entry }: { entry: Entry }) {
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={5}
-        placeholder="One milestone per line. Prefix [x] when done."
+        placeholder="One step per line. Put [x] in front when it is done."
         className="text-xs"
       />
       <Button size="sm" variant="outline" onClick={() => save.mutate(undefined)} disabled={save.isPending}>
-        Update roadmap
+        Save the plan
       </Button>
     </div>
   );
@@ -406,10 +402,10 @@ function MetricEditor({ entry }: { entry: Entry }) {
   });
   return (
     <div className="mt-3 flex gap-2">
-      <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="metric label" className="text-xs" />
-      <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder="value" className="w-28 text-xs" />
+      <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="People using it" className="text-xs" />
+      <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder="120" className="w-28 text-xs" />
       <Button size="sm" variant="outline" onClick={() => save.mutate(undefined)} disabled={save.isPending || !label || !value}>
-        Publish Metric
+        Add
       </Button>
     </div>
   );
@@ -429,17 +425,17 @@ function RetentionReporter({ entryId }: { entryId: string }) {
         value={wallets}
         onChange={(e) => setWallets(e.target.value)}
         rows={3}
-        placeholder="Wallets with a meaningful transaction in the trailing 30 days, one per line. Only trust-graph wallets count."
+        placeholder="Accounts that used it in the last 30 days, one per line"
         className="text-xs font-mono"
       />
       {report.data && (
         <p className="text-xs text-emerald-600">
-          Reported {report.data.walletCount} wallets, {report.data.activeCount} on the trust graph.
+          {report.data.walletCount} sent, {report.data.activeCount} counted.
         </p>
       )}
       {report.error && <p className="text-xs text-red-600">{(report.error as Error).message}</p>}
       <Button size="sm" variant="outline" onClick={() => report.mutate(undefined)} disabled={report.isPending || !wallets.trim()}>
-        Report active wallets
+        Send
       </Button>
     </div>
   );

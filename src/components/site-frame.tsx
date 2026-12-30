@@ -27,9 +27,11 @@ export function SiteFrame({ children }: { children: ReactNode }) {
     );
 
   const titled = TITLED.has(pathname);
+  // One story, team or person opens with a picture. The bear stands on its edge.
+  const pictured = /^\/(stories|organisations|profile)\/./.test(pathname);
   return (
     <div className="flex min-h-screen flex-col">
-      <div className={titled ? "sky-strip sky-tall" : "sky-strip"}>
+      <div className={titled ? "sky-strip sky-tall" : pictured ? "sky-strip sky-edge" : "sky-strip"}>
         <ParallaxBanner lowLand={titled} />
         <Navbar />
         <div className="sky-strip-bear">
@@ -43,11 +45,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       ) : pathname.startsWith("/community") || pathname.startsWith("/forum") ? (
         <main className="community-page">{children}</main>
       ) : (
-        <main className="relative z-20 -mt-5 flex-1 pb-12 sm:-mt-7">
-          <div className="mx-auto w-full max-w-[1120px] px-2.5 sm:px-5">
-            <div className="retro-shell min-h-[650px] p-3 sm:p-6">{children}</div>
-          </div>
-        </main>
+        <main className={pictured ? "plain-page pictured-page" : "plain-page"}>{children}</main>
       )}
       <Footer />
     </div>

@@ -15,26 +15,14 @@ export function ConnectDiscordButton() {
 
     useEffect(() => {
         const connectDiscordAccount = async () => {
-            console.log("🔄 Checking for pending Discord connection...");
             const pendingConnection = localStorage.getItem(
                 "pendingDiscordConnection"
             );
-            console.log("📦 Pending connection data:", pendingConnection);
 
             if (pendingConnection && session?.discordUser?.id) {
-                console.log("🎮 Discord session found:", {
-                    discordUser: session.discordUser,
-                    pendingConnection: JSON.parse(pendingConnection),
-                });
 
                 try {
                     const { signature, address, message } = JSON.parse(pendingConnection);
-                    console.log("🔐 Attempting to connect Discord with:", {
-                        address,
-                        discordId: session.discordUser.id,
-                        messageLength: message.length,
-                        signatureLength: signature.length,
-                    });
 
                     // Connect the Discord account
                     const response = await fetch("/api/connect-discord", {
@@ -62,11 +50,9 @@ export function ConnectDiscordButton() {
                     }
 
                     const result = await response.json();
-                    console.log("✅ Discord connection successful:", result);
 
                     // Clear the stored data
                     localStorage.removeItem("pendingDiscordConnection");
-                    console.log("🗑️ Cleared pending connection data");
 
                     toast({
                         title: "Success",
@@ -81,10 +67,6 @@ export function ConnectDiscordButton() {
                     });
                 }
             } else {
-                console.log("ℹ️ No pending connection or Discord session:", {
-                    hasPendingConnection: !!pendingConnection,
-                    hasDiscordSession: !!session?.discordUser?.id,
-                });
             }
         };
 
@@ -92,16 +74,12 @@ export function ConnectDiscordButton() {
     }, [session, toast]);
 
     const handleConnectDiscord = async () => {
-        console.log("🚀 Starting Discord connection flow...");
         try {
             // Create a message to sign that includes the wallet address
             const message = `Connect Discord Account\n\nWallet: ${address}\nTimestamp: ${Date.now()}`;
-            console.log("📝 Created message to sign:", message);
 
-            console.log("🔑 Requesting wallet signature...");
             // Get the signature
             const signature = await signMessageAsync({ message });
-            console.log("✍️ Got signature:", signature.slice(0, 20) + "...");
 
             // Store the wallet data in localStorage
             const walletData = { signature, address, message };
@@ -109,10 +87,8 @@ export function ConnectDiscordButton() {
                 "pendingDiscordConnection",
                 JSON.stringify(walletData)
             );
-            console.log("💾 Stored wallet data in localStorage");
 
             // Redirect to Discord OAuth with specific options
-            console.log("🎮 Redirecting to Discord OAuth...");
             await signIn("discord", {
                 callbackUrl: "/profile",
                 redirect: true,

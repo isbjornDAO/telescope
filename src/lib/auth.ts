@@ -54,12 +54,6 @@ export const authOptions: NextAuthOptions = {
         },
       },
       profile(profile) {
-        console.log("🎮 Discord profile received:", {
-          id: profile.id,
-          username: profile.username,
-          discriminator: profile.discriminator,
-          hasAvatar: !!profile.avatar,
-        });
 
         let image_url: string;
         if (profile.avatar === null) {

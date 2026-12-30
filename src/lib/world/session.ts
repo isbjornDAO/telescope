@@ -129,7 +129,7 @@ export { WorldError };
 /** Resolve the signed-in wallet to a User row, creating it on first contact. */
 export async function requireWorldUser(req: NextRequest) {
   const session = getWorldSession(req);
-  if (!session) throw new WorldError("Sign in with your wallet to act in the world.", 401);
+  if (!session) throw new WorldError("Sign in first.", 401);
   const address = session.address;
   return findOrCreateByAddress(address);
 }

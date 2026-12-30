@@ -21,7 +21,7 @@ export async function findNode(handleOrAddress: string): Promise<User | null> {
 
 export async function requireNode(handleOrAddress: string): Promise<User> {
   const u = await findNode(handleOrAddress);
-  if (!u) throw new WorldError("No such node in the world.", 404);
+  if (!u) throw new WorldError("There is nobody with that name.", 404);
   return u;
 }
 
