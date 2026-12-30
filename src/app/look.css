@@ -658,6 +658,7 @@ html { scrollbar-gutter: auto; }
 .say > .retro-avatar, .say > img, .said-face > * { border-radius: 50%; overflow: hidden; }
 .say-box { min-width: 0; }
 .say textarea { display: block; width: 100%; padding: 9px 2px; background: none; outline: none; resize: none; font-size: 1.12rem; line-height: 1.45; }
+.say textarea:focus { box-shadow: 0 2px 0 var(--sun); }
 .say textarea::placeholder { color: var(--quiet); }
 .say-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .say-tools .sun-button { margin-left: auto; min-height: 42px; gap: 8px; }
