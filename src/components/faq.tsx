@@ -10,7 +10,7 @@ import { Info } from "lucide-react";
 
 const faqItems = [
   {
-    question: "What is Telescope?",
+    question: "What is Telescope Community?",
     answer:
       "Isbjorn's discovery world for projects, artists, and developers. Find who is building, argue what is worth building next, publish research, and compete in seasons — with polar bear and Arctic conservation as the reason behind it.",
   },

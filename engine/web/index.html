@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Telescope</title>
-<meta name="claude:search" content="Telescope is a climate solutions news engine by Isbjorn. Search and filter 15 real climate projects with a search engine written in Rust (Ember, Open Climate Fix, Electricity Maps, WattTime, PyPSA, Climate TRACE, OpenAQ, CarbonPlan, Global Fishing Watch, Allen Coral Atlas, Moana Project, Global Forest Watch, Rainforest Connection, Restor, SpeciesNet), each with a sourced number, on a feed beside a flat 2D world map with pins.">
+<title>Telescope Magazine</title>
+<meta name="claude:search" content="Telescope Magazine is a climate solutions news engine by Isbjorn. Search and filter 15 real climate projects with a search engine written in Rust (Ember, Open Climate Fix, Electricity Maps, WattTime, PyPSA, Climate TRACE, OpenAQ, CarbonPlan, Global Fishing Watch, Allen Coral Atlas, Moana Project, Global Forest Watch, Rainforest Connection, Restor, SpeciesNet), each with a sourced number, on a feed beside a flat 2D world map with pins.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,7 @@ header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid v
 .sub button:hover{background:var(--bg);color:var(--ink)}
 .sub button[aria-pressed=true]{background:var(--ice);color:var(--blue)}
 .sub .date{margin-left:auto;font-size:12.5px;color:var(--faint);white-space:nowrap;padding-left:12px}
-@media(max-width:700px){.brand small,.cta span{display:none}.hbar{gap:10px}.cta{padding:0 12px}}
+@media(max-width:700px){.brand small,.cta span{display:none}.brand b{width:min-content;font-size:17px;line-height:1.05}.hbar{gap:10px}.cta{padding:0 12px}}
 
 /* kpis */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 16px}
@@ -130,7 +130,7 @@ dialog::backdrop{background:rgba(14,28,38,.45)}
 <body>
 <header>
   <div class="w hbar">
-    <div class="brand"><img src="logo.png" alt=""><b>Telescope</b><small>by Isbjorn</small></div>
+    <div class="brand"><img src="logo.png" alt=""><b>Telescope Magazine</b><small>by Isbjorn</small></div>
     <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search projects, places, numbers" aria-label="Search projects" autocomplete="off"></label>
     <a href="#" class="cta" id="submit">+<span>&nbsp;Submit project</span></a>
   </div>
@@ -156,7 +156,7 @@ dialog::backdrop{background:rgba(14,28,38,.45)}
     </aside>
   </div>
 </main>
-<footer><div class="w"><span>Telescope by Isbjorn · Climate solutions · Issue 1</span><span id="eng">Engine loading</span></div></footer>
+<footer><div class="w"><span>Telescope Magazine by Isbjorn · Climate solutions · Issue 1</span><span id="eng">Engine loading</span></div></footer>
 
 <dialog id="dlg"><button class="close" id="x" aria-label="Close">✕</button><div class="read" id="read"></div></dialog>
 

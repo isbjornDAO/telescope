@@ -2,7 +2,7 @@
 name = "telescope"
 version = "0.1.0"
 edition = "2021"
-description = "Telescope by Isbjorn: the climate solutions news engine"
+description = "Telescope Magazine by Isbjorn: the climate solutions news engine"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

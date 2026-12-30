@@ -1,5 +1,9 @@
 # Telescope
 
+Two products share the name. **Telescope Community** is the site in this folder.
+**Telescope Magazine** is the climate news engine in `engine/`. Use the full
+label in titles, headers and footers; plain "Telescope" is fine in running text.
+
 Tabs: **Home**, **Forum**, **Build**, **Calendar**, **Shop**.
 
 Build’s submenu is Research · Projects · Tournaments (routes stay
