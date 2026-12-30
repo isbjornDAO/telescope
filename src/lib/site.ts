@@ -2,13 +2,14 @@ import { env } from "@/env";
 import { SiteConfig } from "@/types";
 
 export const siteConfig: SiteConfig = {
-  name: "Telescope Community",
+  name: "Telescope",
   author: "Isbjorn",
   description:
-    "Discover stars building for the planet. Isbjorn's world for research, projects, and tournaments — with Arctic conservation as the reason.",
+    "Climate solutions that work, the people building them, and a place to talk about what comes next. By Isbjorn.",
   keywords: [
     "isbjorn",
-    "avalanche",
+    "climate",
+    "climate solutions",
     "research",
     "builders",
     "conservation",

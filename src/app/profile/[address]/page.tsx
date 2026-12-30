@@ -130,16 +130,14 @@ interface WallMessage {
 }
 
 const SUGGESTED_TAGS = [
-  "Avalanche",
+  "Climate",
+  "Energy",
+  "Oceans",
   "Governance",
-  "DeFi",
-  "Zero Knowledge",
   "Local Systems",
-  "Smart Contracts",
   "AI Agents",
   "Infrastructure",
   "Cryptography",
-  "GameFi",
 ];
 
 export default function ProfilePage() {
@@ -959,7 +957,7 @@ function AwardBadgeDialog({ target, onAwarded }: { target: string; onAwarded: ()
               onChange={(e) => setReason(e.target.value)}
               maxLength={200}
               rows={2}
-              placeholder="e.g. Outstanding contributor to the Avalanche consensus testing round..."
+              placeholder="e.g. Outstanding contributor to the reef mapping project..."
               className="mt-1 text-xs"
             />
           </div>

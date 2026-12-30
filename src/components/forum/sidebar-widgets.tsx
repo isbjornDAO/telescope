@@ -17,9 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { SnowTvWidget } from "@/components/forum/snow-tv-widget";
-import { DispatchesWidget } from "@/components/forum/dispatches-widget";
-import { EcosystemRadarWidget } from "@/components/forum/ecosystem-radar-widget";
+import { ClimateLinksWidget } from "@/components/forum/climate-links-widget";
 import { CommunityServersWidget } from "@/components/community-servers-widget";
 
 interface DiscordEvent {
@@ -207,7 +205,7 @@ export function SidebarWidgets() {
                             <Server className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                           )}
                           <span className="truncate">
-                            {event.guildName || "Telescope Community"}
+                            {event.guildName || "Telescope"}
                           </span>
                         </div>
 
@@ -240,14 +238,7 @@ export function SidebarWidgets() {
       {/* Widget: Community Discord Servers */}
       <CommunityServersWidget />
 
-      {/* Widget: SnowTV / Avalanche Watch */}
-      <SnowTvWidget />
-
-      {/* Widget: Avalanche Dispatches (Substack Alpha) */}
-      <DispatchesWidget />
-
-      {/* Widget: Avalanche Ecosystem Radar (Socials & Directory) */}
-      <EcosystemRadarWidget />
+      <ClimateLinksWidget />
 
       {/* Event Details Dialog Modal */}
       <Dialog

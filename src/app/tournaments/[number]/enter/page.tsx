@@ -17,7 +17,7 @@ const KINDS = [
   {
     v: "GTM",
     l: "GTM: Something I built (Working Product)",
-    hint: "A working product. Default deploy is Avalanche (C-Chain, L1, or Iggy); Chainlink, Midnight, and other destinations are welcome. Trust-weighted community vote.",
+    hint: "A working product. Any platform is welcome. Trust-weighted community vote.",
     icon: Trophy,
     color: "blue" as const,
   },
@@ -47,7 +47,7 @@ export default function EnterPage() {
   const [summary, setSummary] = useState("");
   const [url, setUrl] = useState("");
   const [body, setBody] = useState("");
-  const [deployedOn, setDeployedOn] = useState("Avalanche");
+  const [deployedOn, setDeployedOn] = useState("Web");
 
   const submit = useWorldMutation(async () => {
     const res = await worldFetch<{ id: string }>("/api/world/entries", {
@@ -151,19 +151,17 @@ export default function EnterPage() {
                   </div>
                   <div>
                     <Label className="text-xs uppercase font-bold tracking-wider text-muted-foreground">
-                      Destination
+                      Where it runs
                     </Label>
                     <Select value={deployedOn} onValueChange={setDeployedOn}>
                       <SelectTrigger className="mt-1">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Avalanche">Avalanche (default)</SelectItem>
-                        <SelectItem value="C-Chain">Avalanche C-Chain</SelectItem>
-                        <SelectItem value="L1">Avalanche L1</SelectItem>
-                        <SelectItem value="Iggy">Iggy L1</SelectItem>
-                        <SelectItem value="Chainlink">Chainlink</SelectItem>
-                        <SelectItem value="Midnight">Midnight</SelectItem>
+                        <SelectItem value="Web">Web</SelectItem>
+                        <SelectItem value="Mobile">Mobile</SelectItem>
+                        <SelectItem value="Hardware">Hardware or in the field</SelectItem>
+                        <SelectItem value="Blockchain">Blockchain</SelectItem>
                         <SelectItem value="Other">Other</SelectItem>
                       </SelectContent>
                     </Select>

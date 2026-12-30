@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  ExternalLink,
   FileText,
   Snowflake,
   Send,
@@ -86,7 +85,7 @@ export default function ResearchPage() {
     <BuildPageShell
       eyebrow="Continuous bounties · paper archive"
       title="Research"
-      description="Essay-style bounties with deadlines, word counts, and prizes. When one event closes, the next starts. Papers become briefs for tournaments and a citable library of strategic development work."
+      description="Essay-style bounties with deadlines, word counts, and prizes. When one event closes, the next starts. Papers become briefs for tournaments and a citable library of climate work."
       actions={
         live ? (
           <button
@@ -265,43 +264,6 @@ export default function ResearchPage() {
               ))}
             </ul>
           )}
-        </RetroBox>
-
-        {/* ACP shelf */}
-        <RetroBox
-          title="ACP shelf"
-          icon={<ExternalLink className="h-4 w-4" />}
-          iconColor="blue"
-        >
-          <p className="text-xs text-muted-foreground mb-3">
-            Curated Avalanche Community Proposals for strategic context —
-            sitting beside the research archive.
-          </p>
-          <ul className="space-y-2">
-            {(data?.acps ?? []).map((a) => (
-              <li key={a.id}>
-                <a
-                  href={a.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex items-start gap-3 p-2 rounded hover:bg-sky-50/60 dark:hover:bg-zinc-800/60 transition-colors"
-                >
-                  <span className="font-mono text-xs font-bold text-sky-700 dark:text-sky-400 shrink-0 pt-0.5">
-                    {a.id}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-bold group-hover:text-sky-600 dark:group-hover:text-sky-400">
-                      {a.title}
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      {a.summary}
-                    </span>
-                  </span>
-                  <ExternalLink className="h-3.5 w-3.5 text-zinc-400 shrink-0 mt-1" />
-                </a>
-              </li>
-            ))}
-          </ul>
         </RetroBox>
 
         <p className="text-xs text-muted-foreground flex items-center gap-1.5">

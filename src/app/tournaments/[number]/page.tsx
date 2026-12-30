@@ -187,7 +187,7 @@ export default function SeasonPage() {
           {/* ── Victor Crown Box (If Champion Decided) ── */}
           {data.victor && (
             <RetroBox
-              title="Tournament Champion · Victor of Avalanche"
+              title="Tournament Champion"
               icon={<Crown className="h-5 w-5 drop-shadow-sm text-amber-500" />}
               iconColor="gold"
               className="border-amber-300 dark:border-amber-700/60"

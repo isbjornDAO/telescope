@@ -45,7 +45,7 @@ const TOURNAMENT_TRACKS = [
     name: "GTM (Go-To-Market)",
     icon: Trophy,
     subtitle: "Ship a working tool · Community Bracket",
-    line: "Crews ship a working product. Default settlement is Avalanche; tools may also land on Chainlink, Midnight, or elsewhere. The community votes with trust-weighted ballots.",
+    line: "Crews ship a working climate tool, on any platform. The community votes with trust-weighted ballots.",
     enabled: true,
     href: "/tournaments",
     statusBadge: "OPEN",
@@ -91,7 +91,7 @@ export default function TournamentsPage() {
       title="Tournaments"
       description={
         live?.theme ||
-        "Research, design, and ship tools for governance, finance, and the planet on Avalanche."
+        "Research, design and ship tools for climate and conservation."
       }
       actions={
         live ? (
@@ -253,7 +253,7 @@ export default function TournamentsPage() {
         ) : (
           <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
             Every tournament leads toward polar bear and Arctic conservation journeys.
-            Team1 funds prizes; the tools inspired by research become real infrastructure.
+            The best research becomes tools people use.
           </p>
         )}
       </RetroBox>
@@ -265,7 +265,7 @@ export default function TournamentsPage() {
       >
         <div className="space-y-3 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
           <p>
-            Telescope tournaments run in a self-reinforcing arc designed to turn ephemeral crews into lasting on-chain institutions:
+            Telescope tournaments run in a self-reinforcing arc designed to turn ephemeral crews into lasting groups:
           </p>
           <div className="grid sm:grid-cols-3 gap-3 pt-1">
             <div className="retro-subtitle p-3 space-y-1">
@@ -292,7 +292,7 @@ export default function TournamentsPage() {
                 Season III · Ship (GTM)
               </div>
               <p className="text-[11px] text-muted-foreground">
-                The design becomes a working tool — default Avalanche, also Chainlink, Midnight, or elsewhere — and enters the community bracket.
+                The design becomes a working tool, on any platform, and enters the community bracket.
               </p>
             </div>
           </div>

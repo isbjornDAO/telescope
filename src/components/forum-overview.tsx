@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, MessageSquare } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import { useActivityTracker } from "@/hooks/use-activity-tracker";
 import { useWorldQuery } from "@/hooks/use-world";
 import { useForumBoards } from "@/hooks/use-forum";
@@ -30,14 +30,6 @@ import { useQueryClient } from "@tanstack/react-query";
  * at least 44px tall and nothing is smaller than 12px.
  */
 
-/** Boards open from the start. The rest earn their way in as the forum fills. */
-const UNLOCKS: Record<string, number> = {
-  tech: 100,
-  defi: 500,
-  eco: 1000,
-  gov: 2000,
-};
-
 interface ForumOverviewProps {
   showBoards?: boolean;
 }
@@ -58,18 +50,14 @@ export function ForumOverview({ showBoards = false }: ForumOverviewProps = {}) {
     region?: { name: string; slug: string } | null;
   }>(["me"], "/api/world/auth/me");
 
-  const created = boards.reduce((sum, b) => sum + (b.totalThreadsCreated || 0), 0);
-  const openBoards = boards.filter((b) => !UNLOCKS[b.name] || created >= UNLOCKS[b.name]);
-  const lockedBoards = boards.filter((b) => UNLOCKS[b.name] && created < UNLOCKS[b.name]);
-
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div className="lg:col-span-8 space-y-6">
         <Composer
           boardName={postingTo}
           boards={
-            openBoards.length > 0
-              ? openBoards.map((b) => ({ name: b.name, title: b.title }))
+            boards.length > 0
+              ? boards.map((b) => ({ name: b.name, title: b.title }))
               : [{ name: "gen", title: "General" }]
           }
           onBoardChange={setPostingTo}
@@ -100,7 +88,7 @@ export function ForumOverview({ showBoards = false }: ForumOverviewProps = {}) {
               <BoardListSkeleton count={5} />
             ) : (
               <ul className="divide-y divide-zinc-200 overflow-hidden dark:divide-zinc-800">
-                {openBoards.map((b) => (
+                {boards.map((b) => (
                   <li key={b.id}>
                     <Link
                       href={`/forum/${b.name}`}
@@ -123,26 +111,6 @@ export function ForumOverview({ showBoards = false }: ForumOverviewProps = {}) {
                   </li>
                 ))}
               </ul>
-            )}
-
-            {lockedBoards.length > 0 && (
-              <div className="border-t border-zinc-200 dark:border-zinc-800 p-2 bg-zinc-50 dark:bg-zinc-900/50">
-                <ul className="space-y-1">
-                  {lockedBoards.map((b) => (
-                    <li
-                      key={b.id}
-                      className="flex min-h-10 items-center gap-2 px-3 text-xs text-muted-foreground"
-                    >
-                      <Lock className="h-3.5 w-3.5 flex-shrink-0" />
-                      <span className="font-semibold">/{b.name}/</span>
-                      <span className="truncate">{b.title}</span>
-                      <span className="ml-auto flex-shrink-0 tabular-nums font-medium">
-                        {created} / {UNLOCKS[b.name]}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
             )}
           </section>
         )}

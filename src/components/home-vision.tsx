@@ -8,6 +8,7 @@ import {
   Trophy,
   Kanban,
   MessageSquare,
+  Newspaper,
   Snowflake,
   Sparkles,
   Clock,
@@ -17,6 +18,13 @@ import { useTrendingThreads } from "@/hooks/use-forum";
 import { Countdown } from "@/components/countdown";
 import { RetroBox } from "@/components/world/primitives";
 import { cn } from "@/lib/utils";
+import { StoryLead, StoryRow } from "@/components/stories/story-row";
+import { STORIES, findStory, type Story } from "@/lib/stories";
+
+/** One story from each other topic, under the lead. */
+const HOME_STORIES = ["moana", "rfcx", "openaq", "map"]
+  .map(findStory)
+  .filter((s): s is Story => Boolean(s));
 
 interface LiveResearch {
   id: string;
@@ -80,7 +88,7 @@ function ListSkeleton({ rows = 4 }: { rows?: number }) {
 }
 
 /**
- * Homepage: short thesis, then live activity you can act on —
+ * Homepage: magazine stories, then live activity you can act on —
  * forum threads, projects on the board, research and seasons.
  */
 export function HomeVision() {
@@ -117,16 +125,11 @@ export function HomeVision() {
       <div className="retro-box overflow-hidden shadow-sm">
         <div className="retro-profile-cover flex flex-col justify-end p-5 sm:p-7 text-white min-h-[160px] sm:min-h-[180px]">
           <div className="relative z-10 max-w-3xl space-y-2.5">
-            <span className="bg-white/20 backdrop-blur-sm border border-white/30 text-white font-mono text-[11px] px-2.5 py-0.5 rounded uppercase font-bold tracking-wider inline-flex items-center gap-1.5">
-              <Sparkles className="h-3 w-3 text-amber-300" />
-              Discover stars
-            </span>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight drop-shadow-md">
-              Find who is building — and what is worth building next
+              Climate solutions that work, and who is behind them
             </h1>
             <p className="text-sm text-sky-100/95 max-w-xl drop-shadow-sm leading-relaxed">
-              Isbjorn&apos;s discovery world for research, projects, and
-              tournaments — in service of polar bear and Arctic conservation.
+              Read what is working, talk about it, and show what you are making.
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               <Link href="/forum">
@@ -150,6 +153,27 @@ export function HomeVision() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Main: live activity */}
         <div className="lg:col-span-8 space-y-6">
+          <RetroBox
+            title="Stories"
+            icon={<Newspaper className="h-4 w-4" />}
+            contentClassName="!p-0"
+            actions={
+              <Link
+                href="/stories"
+                className="text-xs font-bold text-sky-600 dark:text-sky-400 inline-flex items-center gap-1 hover:underline"
+              >
+                All stories <ArrowRight className="h-3 w-3" />
+              </Link>
+            }
+          >
+            <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
+              <StoryLead story={STORIES[0]} />
+              {HOME_STORIES.map((s) => (
+                <StoryRow key={s.id} story={s} />
+              ))}
+            </div>
+          </RetroBox>
+
           <RetroBox
             title="From the forum"
             icon={<MessageSquare className="h-4 w-4" />}
@@ -362,6 +386,12 @@ export function HomeVision() {
             <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
               {[
                 {
+                  href: "/stories",
+                  icon: Newspaper,
+                  label: "Stories",
+                  hint: "What is working, with sources",
+                },
+                {
                   href: "/research",
                   icon: FileText,
                   label: "Research",
@@ -377,7 +407,7 @@ export function HomeVision() {
                   href: "/tournaments",
                   icon: Trophy,
                   label: "Tournaments",
-                  hint: "Local Systems and GTM seasons",
+                  hint: "Seasons, brackets and prizes",
                 },
                 {
                   href: "/forum",

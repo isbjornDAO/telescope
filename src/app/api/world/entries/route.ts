@@ -20,7 +20,7 @@ const schema = z.object({
   body: z.string().max(60000).optional(),
   url: z.string().url().optional(),
   repoUrl: z.string().url().optional(),
-  deployedOn: z.enum(["Avalanche", "C-Chain", "L1", "Iggy", "Chainlink", "Midnight", "Other"]).optional(),
+  deployedOn: z.enum(["Web", "Mobile", "Hardware", "Blockchain", "Avalanche", "C-Chain", "L1", "Iggy", "Chainlink", "Midnight", "Other"]).optional(),
   researchEventId: z.string().optional(),
   crewSlug: z.string().optional(),
   regionSlug: z.string().optional(),

@@ -43,7 +43,7 @@ export interface TabItem {
  * - Dropdown submenus on hover
  * - Integrated search bar on the right
  *
- * Tabs: Home, Forum, Build (Research · Projects · Tournaments), Calendar, Shop.
+ * Tabs: Home (Stories), Forum, Build (Research · Projects · Tournaments), Calendar, Shop.
  */
 export const TABS: TabItem[] = [
   {
@@ -52,7 +52,11 @@ export const TABS: TabItem[] = [
     icon: Home,
     badgeColor: "bg-[#40586F]",
     textColor: "text-[#40586F] dark:text-[#8cb7df]",
-    match: (p: string) => p === "/",
+    match: (p: string) => p === "/" || p.startsWith("/stories"),
+    submenu: [
+      { href: "/", label: "Home" },
+      { href: "/stories", label: "Stories" },
+    ],
   },
   {
     href: "/forum",
@@ -64,10 +68,12 @@ export const TABS: TabItem[] = [
     submenu: [
       { href: "/forum", label: "All Topics" },
       { href: "/forum/gen", label: "General" },
-      { href: "/forum/tech", label: "Tech" },
-      { href: "/forum/defi", label: "DeFi" },
-      { href: "/forum/eco", label: "Ecosystem" },
-      { href: "/forum/gov", label: "Governance" },
+      { href: "/forum/energy", label: "Energy" },
+      { href: "/forum/oceans", label: "Oceans" },
+      { href: "/forum/forests", label: "Forests & Land" },
+      { href: "/forum/air", label: "Air & Carbon" },
+      { href: "/forum/wildlife", label: "Wildlife" },
+      { href: "/forum/tech", label: "Tech & Data" },
     ],
   },
   {
@@ -132,7 +138,7 @@ export function PageNavigation() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      router.push(`/?search=${encodeURIComponent(searchQuery.trim())}`);
+      router.push(`/stories?q=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
 
@@ -200,7 +206,7 @@ export function PageNavigation() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search Telescope..."
+            placeholder="Search stories..."
             className="w-28 sm:w-44 md:w-52 h-7 pl-2.5 pr-7 text-[11px] sm:text-[12px] rounded bg-white dark:bg-[#1c212a] border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 outline-none focus:border-[#4f8aae] focus:ring-1 focus:ring-[#4f8aae]/40 transition-all shadow-sm"
           />
           <button

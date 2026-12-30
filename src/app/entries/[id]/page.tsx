@@ -141,7 +141,7 @@ export default function EntryPage() {
                     )}
                     {data.deployedOn && (
                       <span className="retro-profile-tag">
-                        Network: <b>{data.deployedOn}</b>
+                        Runs on: <b>{data.deployedOn}</b>
                       </span>
                     )}
                     {typeof data.finalScore === "number" && (

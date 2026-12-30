@@ -1,10 +1,9 @@
-# Telescope Community
+# Telescope
 
-The community site (this folder). **Telescope Magazine** is a separate product in
-[`engine/`](engine/README.md).
+Climate solutions to read about, talk about and build. By Isbjorn.
 
-Four tabs: **Forum**, **Tournaments**, **Calendar**, **Shop**. You land on the
-forum and start talking.
+Tabs: **Home** (with Stories), **Forum**, **Build**, **Calendar**, **Shop**. The
+original standalone magazine is in [`engine/`](engine/README.md).
 
 Tournament rules and the reasoning behind them live in [`docs/`](docs/README.md).
 `CLAUDE.md` maps the code.

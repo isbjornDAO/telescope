@@ -1,15 +1,15 @@
 # Telescope
 
-Two products share the name. **Telescope Community** is the site in this folder.
-**Telescope Magazine** is the climate news engine in `engine/`. Use the full
-label in titles, headers and footers; plain "Telescope" is fine in running text.
+One product, called Telescope: climate solutions to read about, talk about and
+build. The site in this folder now carries the magazine's stories. `engine/` is
+the original standalone magazine (Rust), kept as the source of its map and art.
 
 Tabs: **Home**, **Forum**, **Build**, **Calendar**, **Shop**.
 
 Build’s submenu is Research · Projects · Tournaments (routes stay
 `/research`, `/projects`, `/tournaments`).
 
-Home is the strategic vision page. Forum is where you land to talk — no
+Home leads with the magazine stories (`/stories` has them all), then the forum. Forum is where you land to talk — no
 onboarding, no preamble before posting. If a change adds a step before someone
 can post or enter, it is the wrong change.
 
@@ -26,8 +26,10 @@ scoring or voting; you do not need it for anything else.
 ## Where things are
 
 - `src/components/page-navigation.tsx` — `TABS` is the single source of truth for navigation. The navbar reads it too.
-- `src/app/page.tsx` — vision homepage. `/forum` is the conversation (composer first).
-- `src/app/research/` — continuous research bounties, paper archive, ACP shelf.
+- `src/app/page.tsx` — homepage: stories, then live forum and projects. `/forum` is the conversation (composer first).
+- `src/lib/stories.json` — the stories. Every number needs a source. `src/app/stories/` shows them.
+- `src/lib/forum-boards.ts` — the forum boards, and the retired ones that are hidden but not deleted.
+- `src/app/research/` — continuous research bounties, paper archive.
 - `src/app/projects/` — public builder kanban (not the shop/admin Project directory).
 - `src/app/tournaments/` — seasons, brackets, entries (GTM + Local Systems; Research links out).
 - `src/app/calendar/`, `src/app/shop/` — unchanged legacy surfaces.
@@ -39,11 +41,10 @@ scoring or voting; you do not need it for anything else.
 
 ## Product thesis
 
-Telescope is the homepage for a strategic development vision: philosophical and
-technical. Topics can be communication, data infrastructure, privacy, local
-systems, governance, finance. You do not need to care about Avalanche to write
-or build. Team1 funds prizes; inspired tools become real on Avalanche,
-Chainlink, Midnight, or elsewhere. Missions and tournaments lead to Arctic
+Telescope is about climate solutions: what is working, who is building it, and
+what to build next. Topics are energy, oceans, forests and land, air and carbon,
+wildlife, open tech and policy. Wallets and wallet voting exist but are never
+the point, and nothing should assume a blockchain. Missions and tournaments lead to Arctic
 conservation journeys — the bear is the reason, not the pitch.
 
 ## Rules for changes

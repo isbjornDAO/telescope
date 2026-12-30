@@ -10,14 +10,14 @@ import { Info } from "lucide-react";
 
 const faqItems = [
   {
-    question: "What is Telescope Community?",
+    question: "What is Telescope?",
     answer:
-      "Isbjorn's discovery world for projects, artists, and developers. Find who is building, argue what is worth building next, publish research, and compete in seasons — with polar bear and Arctic conservation as the reason behind it.",
+      "A home for climate solutions, by Isbjorn. Read what is working, talk about it, publish research and show what you are building. Polar bears and the Arctic are the reason behind it.",
   },
   {
     question: "What do I do?",
     answer:
-      "Talk on the forum, enter research bounties, pin what you are building on the projects board, or compete in tournaments. Posting stays one tap.",
+      "Read the stories, talk on the forum, enter research bounties, pin what you are building on the projects board, or compete in tournaments. Posting stays one tap.",
   },
   {
     question: "What is XP for?",
