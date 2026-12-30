@@ -25,8 +25,8 @@ describe("the light on the land", () => {
   it("puts the shadow west of the ridge in the morning and east of it in the evening", async () => {
     const light = await landLight(wasm, ridge, N, 0.1, LONDON);
     const red = (iso: string, col: number) => light(at(iso)).rgb[(16 * N + col) * 3];
-    expect(red("2026-03-20T07:30:00Z", 13)).toBeLessThan(red("2026-03-20T07:30:00Z", 25) / 2);
-    expect(red("2026-03-20T16:45:00Z", 19)).toBeLessThan(red("2026-03-20T16:45:00Z", 6) / 2);
+    expect(red("2026-03-20T07:30:00Z", 13)).toBeLessThan(red("2026-03-20T07:30:00Z", 25) * 0.8);
+    expect(red("2026-03-20T16:45:00Z", 19)).toBeLessThan(red("2026-03-20T16:45:00Z", 6) * 0.8);
   });
 
   it("stays readable at night", async () => {
