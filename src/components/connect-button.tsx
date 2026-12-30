@@ -125,7 +125,7 @@ export const ConnectButton = () => {
           <span className="hidden sm:inline max-w-[9rem] truncate">
             {discordUser?.username || userStats?.username || userStats?.discordId || label || shortAddress}
           </span>
-          <span className="flex-shrink-0 self-center rounded-full bg-black/20 px-1.5 py-0.5 text-[10px] font-bold tabular-nums">
+          <span className="flex-shrink-0 self-center rounded-full bg-black/20 px-2 py-1 leading-none text-[10px] font-bold tabular-nums">
             {isUserStatsLoading && !userStats ? (
               <span className="inline-block w-6 h-2.5 bg-white/30 animate-pulse rounded" />
             ) : (

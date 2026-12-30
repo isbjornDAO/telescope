@@ -306,7 +306,7 @@ html { scrollbar-gutter: auto; }
 .story-head h1 { margin-top: 10px; font-size: clamp(2.2rem, 5.6vw, 4.4rem); line-height: .97; font-weight: 900; letter-spacing: -.04em; }
 .story-head p { margin-top: 18px; font-size: clamp(1.15rem, 1.8vw, 1.45rem); line-height: 1.4; color: var(--quiet); max-width: 52ch; }
 .story-main { display: grid; gap: 28px; margin-top: 40px; }
-.story-main .story-number b { font-size: max(min(14vw, 3.4rem), min(7vw, 5.4rem)); }
+.story-main .story-number b { font-size: max(min(12.8vw, 3.4rem), min(7vw, 5.4rem)); }
 .story-main .story-number span { font-size: 15.5px; }
 .story-main aside > p { margin-top: 18px; font-size: 13.5px; color: var(--quiet); }
 .story-body { font-size: 1.16rem; line-height: 1.65; }
