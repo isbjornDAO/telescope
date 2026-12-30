@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { notFound } from "next/navigation";
 import { StorySticker } from "@/components/explore/story-sticker";
-import { PhotoCredit, StoryPhoto } from "@/components/stories/story-photo";
+import { StoryLens } from "@/components/stories/story-lens";
+import { StoryPhoto } from "@/components/stories/story-photo";
 import { StoryMeta, StoryNumber } from "@/components/stories/story-row";
 import { satUrl } from "@/lib/sightings";
 import { STORIES, findStory, storyBoard } from "@/lib/stories";
@@ -32,12 +33,7 @@ export default function StoryPage({ params }: Props) {
 
   return (
     <article className="story">
-      <div className="story-view">
-        <div className="story-lens">
-          <StoryPhoto story={story} sizes="100vw" priority />
-        </div>
-        <PhotoCredit story={story} />
-      </div>
+      <StoryLens story={story} />
       <header className="story-head">
         <StoryMeta story={story} />
         <h1>{story.head}</h1>
@@ -47,7 +43,11 @@ export default function StoryPage({ params }: Props) {
         <aside>
           <StoryNumber story={story} />
           <p>
-            Source: {story.src}. By {story.by}. Status: {story.stage.toLowerCase()}.
+            Source: {story.src}. By{" "}
+            <Link href={`/organisations/${story.id}`} className="underline underline-offset-4">
+              {story.by}
+            </Link>
+            . Status: {story.stage.toLowerCase()}.
           </p>
         </aside>
         <div className="story-body">
@@ -72,7 +72,7 @@ export default function StoryPage({ params }: Props) {
         <div className="home-four story-three">
           {more.map((s) => (
             <Link key={s.id} href={`/stories/${s.id}`}>
-              <StoryPhoto story={s} sizes="(min-width: 900px) 330px, 50vw" />
+              <StoryPhoto story={s} sizes="(min-width: 900px) 330px, 50vw" grow />
               <StoryMeta story={s} />
               <h3>{s.head}</h3>
             </Link>

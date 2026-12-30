@@ -9,6 +9,7 @@ interface ParallaxLayerConfig {
   opacity?: number;
   activeSlots?: number[]; // Only render image on these slot indices (0..TILES_PER_GROUP-1)
   isCustomStars?: boolean;
+  isSky?: boolean;
   className?: string; // Optional class applied to the layer container
 }
 
@@ -28,7 +29,7 @@ const STAR_PATHS = [
 const LAYERS: ParallaxLayerConfig[] = [
   {
     name: "sky",
-    file: "sky.svg",
+    isSky: true,
     duration: 600,
   },
   {
@@ -191,6 +192,23 @@ function DynamicStarTile() {
   );
 }
 
+/** The drawn sky, in three bands. Its colours come from the time of day (src/lib/sky-time.ts). */
+function SkyTile() {
+  return (
+    <svg
+      viewBox="0 0 2400 1080"
+      xmlns="http://www.w3.org/2000/svg"
+      className="sky-tile h-full w-auto max-w-none flex-shrink-0 select-none pointer-events-none"
+      style={{ aspectRatio: "2400 / 1080" }}
+      aria-hidden="true"
+    >
+      <path className="sky-low" d="M0 0H2400V331.375V531.166V738.154V832.52V1081H0V809.797V665.501V531.153V331.693V0Z" />
+      <path className="sky-top" d="M0 0H2400V331.375C2220.07 323.3 2049.4 210.1 1864.3 209.37C1791.96 209.1 1733.5 207 1660.5 219.116C1511.14 243.8 1376 317.8 1225.1 330.629C1097.08 339.3 957.8 273.5 834.4 239.043C772.492 221.2 708.6 211.2 644.2 209.292C514.856 204.6 425.1 217.6 301.5 256.932C226.724 280.7 148.4 308.5 71.6 323.761C51.2737 327.8 21.1 330 0 331.693V0Z" />
+      <path className="sky-middle" d="M0 331.694C21.1024 330 51.3 327.8 71.6 323.761C148.439 308.5 226.7 280.7 301.5 256.932C425.143 217.6 514.9 204.6 644.2 209.292C708.58 211.2 772.5 221.2 834.4 239.043C957.832 273.5 1097.1 339.3 1225.1 330.629C1376.02 317.8 1511.1 243.8 1660.5 219.116C1733.55 207 1792 209.1 1864.3 209.371C2049.39 210.1 2220.1 323.3 2400 331.375V583C2392.62 581.6 2372.1 580.7 2363 579.654C2339.65 576.9 2316.5 572.6 2293.7 566.995C2179.85 538.8 2070.7 489.4 1954.8 469.728C1861.29 453.8 1758.6 456.4 1665.1 469.681C1595.04 479.6 1525.5 504 1458.2 525.313C1371.3 553.3 1277.1 586.8 1184.3 582.563C1091.12 578.3 1000.7 542.3 912.9 514.128C865.863 499 805.8 480.8 758.2 471.853C678.491 456.9 592.9 456.7 512.3 462.758C415.744 470.4 321 499.8 229.6 530.813C150.142 557.8 83.9 577 0 582.987V331.694Z" />
+    </svg>
+  );
+}
+
 export interface ParallaxBannerProps {
   mountainVariant?: MountainMode;
   /** Something that hangs in the sky, behind the mountains. Takes the moon's place. */
@@ -227,6 +245,8 @@ export function ParallaxBanner({ mountainVariant = "seamless", children }: Paral
         />
       );
     }
+
+    if (layer.isSky) return <SkyTile key={`${keyPrefix}-sky-${slotIndex}`} />;
 
     if (layer.isCustomStars) {
       return <DynamicStarTile key={`${keyPrefix}-stars-${slotIndex}`} />;
@@ -370,7 +390,7 @@ export function ParallaxBanner({ mountainVariant = "seamless", children }: Paral
       aria-hidden={children ? undefined : true}
     >
       {/* Base sky color */}
-      <div className="absolute inset-0 bg-[#365488] dark:bg-[#1b2c55]" />
+      <div className="sky-base absolute inset-0" />
 
       {/* Parallax Layers Container */}
       <div className="absolute inset-0 overflow-hidden">
@@ -390,6 +410,9 @@ export function ParallaxBanner({ mountainVariant = "seamless", children }: Paral
           LAYERS.slice(2).map(renderLayer)
         )}
       </div>
+
+      {/* Low sun on the hills at dawn and dusk */}
+      <div className="sky-warm absolute inset-x-0 bottom-0 pointer-events-none" />
 
       {/* Atmospheric depth vignetting & dark mode polar night tint */}
       <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#0b1a3d]/35 via-transparent to-transparent dark:from-[#050c20]/70 dark:via-[#050c20]/35 dark:to-[#050c20]/30" />

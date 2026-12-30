@@ -9,7 +9,10 @@ import { ThemeProvider } from "next-themes";
 import { Web3Provider } from "@/components/providers/web3";
 import { Toaster } from "@/components/ui/toaster";
 import { SiteSounds } from "@/components/explore/sound";
+import { SkyClock } from "@/components/sky-clock";
+import { OfflineReady } from "@/components/offline-ready";
 import { SiteFrame } from "@/components/site-frame";
+import { ViewTransitions } from "next-view-transitions";
 import { Analytics } from "@vercel/analytics/react"
 
 const archivo = localFont({
@@ -63,6 +66,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/favicon.ico",
+    apple: "/icons/192.png",
   },
 };
 
@@ -72,6 +76,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    <ViewTransitions>
     <html lang="en" suppressHydrationWarning>
       <body
         className={`${archivo.variable} antialiased`}
@@ -83,8 +88,11 @@ export default function RootLayout({
           </Web3Provider>
         </ThemeProvider>
         <SiteSounds />
+        <SkyClock />
+        <OfflineReady />
         <Analytics />
       </body>
     </html>
+    </ViewTransitions>
   );
 }

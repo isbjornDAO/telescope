@@ -165,8 +165,7 @@ html { scrollbar-gutter: auto; }
 .menu-group li a { display: block; padding: 8px 0; color: var(--quiet); font-weight: 600; }
 
 /* ── Sky above inner pages ─────────────────────────────── */
-.sky-strip { position: relative; min-height: 210px; background: #365488; }
-.dark .sky-strip { background: #1b2c55; }
+.sky-strip { position: relative; min-height: 210px; background: var(--sky-top); }
 .sky-strip .animate-moon-traverse { display: none; }
 @media (min-width: 768px) { .sky-strip-tall { min-height: 262px; } }
 .sky-strip-bear { position: absolute; z-index: 10; inset: auto 0 14px; max-width: 1120px; margin: auto; padding: 0 44px; pointer-events: none; }
@@ -216,7 +215,7 @@ header nav.retro-ticker .last-topics-top, .dark header nav.retro-ticker .last-to
 
 /* ── Homepage opening ──────────────────────────────────── */
 .home { overflow-x: clip; }
-.hero { position: relative; height: clamp(640px, 100svh, 980px); margin-top: -72px; background: #365488; color: #fff; overflow: hidden; }
+.hero { position: relative; height: clamp(640px, 100svh, 980px); margin-top: -72px; background: var(--sky-top); color: #fff; overflow: hidden; }
 .parallax-land { height: 60%; }
 .hero .parallax-stars { height: 52%; }
 .hero-earth { position: absolute; width: min(56vw, 88svh, 850px); right: max(-1vw, calc(50vw - 780px)); top: 50%; transform: translateY(-52%); pointer-events: none; }
@@ -344,9 +343,8 @@ header nav.retro-ticker .last-topics-top, .dark header nav.retro-ticker .last-to
 
 /* ── One story: the photo opens like a lens ────────────── */
 .story-view { margin: -12px -12px 0; }
-.story-lens { overflow: hidden; border-radius: 22px; animation: lens-open 1s cubic-bezier(.3, .7, .2, 1) both; }
+.story-lens { overflow: hidden; border-radius: 22px; }
 .story-lens .story-photo { height: clamp(300px, 56vw, 600px); }
-@keyframes lens-open { from { clip-path: circle(16% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
 .story-view .photo-credit { padding: 10px 12px 0; }
 .story-head { margin: 34px 0 0; max-width: 900px; }
 .story-head h1 { margin-top: 10px; font-size: clamp(2.2rem, 5.6vw, 4.4rem); line-height: .97; font-weight: 900; letter-spacing: -.04em; }
@@ -375,7 +373,7 @@ header nav.retro-ticker .last-topics-top, .dark header nav.retro-ticker .last-to
 .site-footer a:hover { color: var(--sun); }
 
 @media (prefers-reduced-motion: reduce) {
-  .earth-photo, .story-lens, .sighting { animation: none; }
+  .earth-photo, .sighting { animation: none; }
   .earth-lens, .story-photo img { transition: none !important; }
 }
 
@@ -385,3 +383,75 @@ header nav.retro-ticker .last-topics-top, .dark header nav.retro-ticker .last-to
 
 /* Short, wide screens: keep the bear clear of a story's words. */
 @media (min-width: 901px) and (max-height: 760px) { .hero[data-zoomed] .hero-bear { width: 34svh; left: 31vw; } }
+
+/* ── The sky keeps the visitor's time ──────────────────────
+ * SkyClock sets these from src/lib/sky-time.ts. Below is the look before it runs. */
+:root { --sky-top: #365488; --sky-middle: #4d82a9; --sky-low: #5ca0be; --sky-stars: .6; --sky-light: .9; --sky-colour: 1; --sky-warm: 0; }
+.sky-base { background: var(--sky-top); }
+.sky-tile path { transition: fill 1.2s; }
+.sky-tile .sky-top { fill: var(--sky-top); }
+.sky-tile .sky-middle { fill: var(--sky-middle); }
+.sky-tile .sky-low { fill: var(--sky-low); }
+.parallax-stars { opacity: var(--sky-stars); transition: opacity 1.2s; }
+.parallax-mountains_back, .parallax-trees_back, .parallax-mountains_front, .parallax-floor, .parallax-lake, .parallax-snow_bear, .parallax-trees, .parallax-clouds { filter: brightness(var(--sky-light)) saturate(var(--sky-colour)); }
+.sky-warm { height: 70%; background: linear-gradient(transparent, rgb(255 140 84 / .6) 55%, rgb(255 190 110 / .5)); mix-blend-mode: soft-light; opacity: var(--sky-warm); }
+
+/* ── A story's photo: through time, and closer ─────────── */
+.story-lens-wrap { position: relative; }
+.story-lens { position: relative; }
+.story-lens[data-time] { cursor: ew-resize; touch-action: pan-y; user-select: none; }
+.story-lens:focus-visible { outline-offset: -5px; }
+.story-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; pointer-events: none; }
+.story-frame[data-on] { opacity: 1; }
+.story-time { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 20px 20px; color: #fff; background: linear-gradient(transparent, rgb(10 20 52 / .78)); pointer-events: none; }
+.story-time b { display: flex; align-items: center; gap: 10px; font-size: clamp(1.3rem, 3vw, 2.1rem); font-weight: 850; font-stretch: 114%; letter-spacing: -.02em; }
+.story-time span { display: flex; gap: 6px; margin-top: 12px; }
+.story-time i { flex: 1; height: 6px; border-radius: 9px; background: rgb(255 255 255 / .35); }
+.story-time i[data-on] { background: var(--sun); }
+.story-closer { position: absolute; right: 16px; top: 16px; }
+
+.closer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0d1838; color: #fff; overflow: hidden; }
+.closer-map { position: absolute; inset: 0; cursor: grab; }
+.closer-map:active { cursor: grabbing; }
+.closer-map .ol-zoom { inset: auto 18px 18px auto; background: none; display: grid; gap: 8px; }
+.closer-map .ol-zoom button { width: 48px; height: 48px; margin: 0; border-radius: 50%; background: #fff; color: #13224a; font-size: 24px; font-weight: 700; }
+.closer-map .ol-rotate { display: none; }
+.closer-words { position: absolute; left: 0; bottom: 0; right: 84px; padding: 70px 20px 20px; display: grid; gap: 3px; background: linear-gradient(transparent, rgb(10 20 52 / .8)); pointer-events: none; }
+.closer-words b { font-size: clamp(1.4rem, 3.4vw, 2.4rem); font-weight: 850; font-stretch: 114%; letter-spacing: -.02em; line-height: 1.05; }
+.closer-words .photo-credit { color: #dcebfb; padding: 0; }
+.closer-shut { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--sun); color: #13224a; }
+.closer-wait { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.3rem; font-weight: 750; padding: 24px; text-align: center; pointer-events: none; }
+
+/* Photos grow into their page, and shrink back when you leave. */
+::view-transition-group(*) { animation-duration: .55s; animation-timing-function: cubic-bezier(.3, .75, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+::view-transition-old(*), ::view-transition-new(*) { height: 100%; width: 100%; object-fit: cover; }
+
+/* ── Organisations ─────────────────────────────────────── */
+.org-top { position: relative; margin: -12px -12px 0; border-radius: 22px; overflow: hidden; background: linear-gradient(var(--sky-top), var(--sky-low)); color: #fff; }
+.org-land { height: clamp(360px, 52vw, 580px); }
+.org-land-3d { width: 100%; height: 100%; opacity: 0; transition: opacity .8s; cursor: grab; }
+.org-land-3d[data-ready] { opacity: 1; }
+.org-top header { position: absolute; left: 22px; top: 22px; right: 22px; pointer-events: none; }
+.org-top h1 { font-size: clamp(2.3rem, 6vw, 4.8rem); line-height: .95; font-weight: 900; font-stretch: 118%; letter-spacing: -.04em; }
+.org-top header p { margin-top: 8px; font-weight: 650; font-size: 17px; }
+.org-note { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--quiet); }
+.org-main { display: grid; gap: 20px; margin-top: 32px; }
+.org-main .story-number b { font-size: clamp(3.4rem, 9vw, 6.4rem); }
+.org-main .story-number span { font-size: 16px; }
+.org-main .story-actions { margin: 0; }
+.org-story { display: grid; gap: 18px; margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
+.org-story .story-photo { aspect-ratio: 16 / 10; border-radius: 20px; }
+.org-story > span:last-child { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.org-story .story-title { font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.05; }
+.org-story:hover .story-title { color: var(--link); }
+@media (min-width: 640px) { .org-top { margin: -24px -24px 0; } }
+@media (min-width: 760px) { .org-main { grid-template-columns: 1fr auto; align-items: end; } .org-story { grid-template-columns: 1.2fr 1fr; gap: 34px; } }
+
+/* ── Profiles: quiet northern lights ───────────────────── */
+.profile-night, .dark .profile-night { background: linear-gradient(#0e1a3f, #1f3a6b); border: 0; border-radius: 20px; }
+.aurora { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .75; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .story-frame, .sky-tile path, .parallax-stars { transition: none; }
+}

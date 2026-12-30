@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { formatDistanceToNow } from "date-fns";
 import { useWorldQuery } from "@/hooks/use-world";
 import { useTrendingThreads } from "@/hooks/use-forum";
@@ -83,7 +83,7 @@ export function HomeVision() {
 
       <section className="home-lead">
         <Link href={`/stories/${LEAD.id}`} className="home-lead-photo" tabIndex={-1} aria-hidden="true">
-          <StoryPhoto story={LEAD} sizes="(min-width: 900px) 62vw, 100vw" />
+          <StoryPhoto story={LEAD} sizes="(min-width: 900px) 62vw, 100vw" grow />
         </Link>
         <Link href={`/stories/${LEAD.id}`} className="home-lead-text">
           <StoryNumber story={LEAD} />
@@ -97,7 +97,7 @@ export function HomeVision() {
         <div className="home-four">
           {MORE.map((story) => (
             <Link key={story.id} href={`/stories/${story.id}`}>
-              <StoryPhoto story={story} sizes="(min-width: 900px) 280px, 50vw" />
+              <StoryPhoto story={story} sizes="(min-width: 900px) 280px, 50vw" grow />
               <StoryMeta story={story} />
               <h3>{story.head}</h3>
             </Link>
@@ -200,7 +200,7 @@ export function HomeVision() {
 
       {ICE && (
         <section className="home-ice">
-          <StoryPhoto story={ICE} sizes="100vw" />
+          <StoryPhoto story={ICE} sizes="100vw" grow />
           <Link href={`/stories/${ICE.id}`}>
             <StoryNumber story={ICE} />
             <h2>{ICE.head}</h2>

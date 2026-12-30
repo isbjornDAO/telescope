@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { PhotoCredit } from "@/components/stories/story-photo";
 import type { Story } from "@/lib/stories";
 

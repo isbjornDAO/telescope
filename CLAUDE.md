@@ -32,6 +32,10 @@ scoring or voting; you do not need it for anything else.
 - `src/app/look.css` — the look: colours, type, panels, homepage, stories. Loaded after `globals.css` and overrides the older `retro-*` classes. Change the look here.
 - `src/components/earth/`, `src/lib/earth.ts` — the Earth the bear looks at (plain WebGL, no library). `src/components/site-frame.tsx` puts every page under the same sky.
 - `src/lib/sightings.ts`, `public/sat/` — a real satellite photo for each story, with what it shows and the date. A new story needs one: `scripts/satellite.py`.
+- `src/lib/places.{ts,json}`, `scripts/places.py` — the archive photo behind each story, its land heights and its timelapse frames. `src/components/stories/story-lens.tsx` swipes through time, `closer-look.tsx` zooms.
+- `src/app/organisations/[id]/` — an organisation and its landscape in 3D. The 3D land is only for these pages.
+- `src/lib/sky-time.ts`, `src/components/sky-clock.tsx` — sky, hills and stars follow the visitor's clock. No control for it, on purpose.
+- `public/sw.js`, `src/app/manifest.ts` — the installable web app. It never stores the forum, profiles or API answers.
 - `src/lib/forum-boards.ts` — the forum boards, and the retired ones that are hidden but not deleted.
 - `src/app/research/` — continuous research bounties, paper archive.
 - `src/app/projects/` — public builder kanban (not the shop/admin Project directory).
