@@ -159,6 +159,27 @@ export function readablePosts<T extends PostRow>(
   });
 }
 
+/** The same chain for a single post, for previews that leave unreadable posts out. */
+export function canReadPost(
+  post: Pick<PostRow, "audience" | "walletAddress">,
+  boardAudience: unknown,
+  threadAudience: unknown,
+  viewer: Viewer
+): boolean {
+  return evaluate(
+    [parseAudience(boardAudience), parseAudience(threadAudience), parseAudience(post.audience)],
+    viewer,
+    isOwner(viewer, post.walletAddress)
+  ).allowed;
+}
+
+/** Drop the wallet of an author who asked to stay anonymous, for listings that carry an opening post. */
+export function hideAnonymousWallet<T extends { walletAddress: string; anonymous?: boolean }>(
+  post: T
+): Omit<T, "walletAddress"> & { walletAddress: string | null } {
+  return { ...post, walletAddress: post.anonymous === false ? post.walletAddress : null };
+}
+
 /**
  * How many distinct people are in a thread, counted server-side.
  *

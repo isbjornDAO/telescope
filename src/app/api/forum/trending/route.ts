@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { viewerFromRequest } from "@/lib/world/viewer";
-import { canReadThread } from "@/lib/world/forum-access";
+import { canReadThread, hideAnonymousWallet } from "@/lib/world/forum-access";
 import { describeAudience, isRestricted, parseAudience } from "@/lib/world/audience";
 
 const WANTED = 20;
@@ -157,7 +157,7 @@ export async function GET(request: NextRequest) {
           ? discordAvatars.get(user.discordId) || null
           : null;
         return {
-          ...p,
+          ...hideAnonymousWallet(p),
           authorName: p.anonymous
             ? "Anonymous"
             : user?.handle || user?.username || (p.walletAddress ? `${p.walletAddress.slice(0, 6)}...` : "Anonymous"),

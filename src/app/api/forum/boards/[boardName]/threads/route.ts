@@ -4,7 +4,7 @@ import { createHash } from "crypto";
 import { awardPostXP } from "@/lib/xp-system";
 import { notifyNewThread } from "@/lib/discord/notify";
 import { viewerFromRequest } from "@/lib/world/viewer";
-import { audienceFromBody, readableThreads } from "@/lib/world/forum-access";
+import { audienceFromBody, hideAnonymousWallet, readableThreads } from "@/lib/world/forum-access";
 import { serializeAudience } from "@/lib/world/audience";
 import { WorldError } from "@/lib/world/errors";
 import { requireWorldUser } from "@/lib/world/session";
@@ -61,7 +61,9 @@ export async function GET(
     const viewer = await viewerFromRequest(request);
     const visible = readableThreads(threads, board.audience, viewer);
 
-    return NextResponse.json(visible);
+    return NextResponse.json(
+      visible.map((thread) => ({ ...thread, posts: thread.posts.map(hideAnonymousWallet) }))
+    );
   } catch (error) {
     console.error("Error fetching threads:", error);
     return NextResponse.json(

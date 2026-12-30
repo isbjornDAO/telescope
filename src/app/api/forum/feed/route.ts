@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { viewerFromRequest } from "@/lib/world/viewer";
-import { canReadThread } from "@/lib/world/forum-access";
+import { canReadPost, canReadThread } from "@/lib/world/forum-access";
 import { describeAudience, isRestricted, parseAudience } from "@/lib/world/audience";
 
 // Never executed at build time: this route touches the database.
@@ -124,9 +124,7 @@ export async function GET(request: NextRequest) {
     );
 
     // Fetch preview replies for threads that have replies
-    const threadIdsWithReplies = visibleThreads
-      .filter((t) => t.replyCount > 0)
-      .map((t) => t.id);
+    const threadsWithReplies = visibleThreads.filter((t) => t.replyCount > 0);
 
     type ReplyPost = {
       id: string;
@@ -142,9 +140,10 @@ export async function GET(request: NextRequest) {
 
     const repliesByThread = new Map<string, ReplyPost[]>();
 
-    if (threadIdsWithReplies.length > 0) {
+    if (threadsWithReplies.length > 0) {
       await Promise.all(
-        threadIdsWithReplies.map(async (threadId) => {
+        threadsWithReplies.map(async (thread) => {
+          const threadId = thread.id;
           const replies = await prisma.post.findMany({
             where: {
               threadId,
@@ -153,8 +152,9 @@ export async function GET(request: NextRequest) {
             orderBy: {
               createdAt: "desc",
             },
-            take: 2, // Preview up to 2 most recent replies
+            take: 10, // Over-fetch: replies this reader may not open are dropped below
             select: {
+              audience: true,
               id: true,
               threadId: true,
               comment: true,
@@ -166,8 +166,11 @@ export async function GET(request: NextRequest) {
               isOp: true,
             },
           });
-          // Order them chronologically (older reply first, newer second)
-          repliesByThread.set(threadId, replies.reverse());
+          // Preview the 2 most recent readable replies, older first
+          const readable = replies
+            .filter((r) => canReadPost(r, thread.board.audience, thread.audience, viewer))
+            .slice(0, 2);
+          repliesByThread.set(threadId, readable.reverse());
         })
       );
     }

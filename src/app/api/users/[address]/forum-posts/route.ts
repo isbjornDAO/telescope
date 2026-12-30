@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { isOwner } from "@/lib/world/audience";
+import { canReadPost } from "@/lib/world/forum-access";
+import { viewerFromRequest } from "@/lib/world/viewer";
 
 // Never executed at build time: this route touches the database.
 export const dynamic = "force-dynamic";
@@ -11,9 +14,14 @@ export async function GET(
   try {
     const { address } = params;
 
+    // Listing an anonymous post under a wallet names its author, so only the
+    // author sees those. Everyone else also needs to be in each post's audience.
+    const viewer = await viewerFromRequest(req);
+    const own = isOwner(viewer, address);
+
     // Fetch user's forum posts with thread and board information
     const posts = await prisma.post.findMany({
-      where: { walletAddress: address },
+      where: { walletAddress: address, ...(own ? {} : { anonymous: false }) },
       include: {
         thread: {
           include: {
@@ -21,6 +29,7 @@ export async function GET(
               select: {
                 name: true,
                 title: true,
+                audience: true,
               }
             }
           }
@@ -30,7 +39,11 @@ export async function GET(
       take: 50, // Limit to most recent 50 posts
     });
 
-    const formattedPosts = posts.map(post => ({
+    const readable = posts.filter((post) =>
+      canReadPost(post, post.thread.board.audience, post.thread.audience, viewer)
+    );
+
+    const formattedPosts = readable.map(post => ({
       id: post.id,
       comment: post.comment,
       threadId: post.threadId,
@@ -42,7 +55,7 @@ export async function GET(
       imageHash: post.imageHash,
     }));
 
-    return NextResponse.json(formattedPosts);
+    return NextResponse.json(formattedPosts, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Failed to fetch forum posts:", error);
     return NextResponse.json(
