@@ -29,7 +29,6 @@
 @media (max-width: 767px) {
   .explore-few .explore-node { max-width: 104px; }
   /* On a phone the dates stand close together, so the names stack. Smaller, the stack fits. */
-  .explore-timeline { --fade: 8px; }
   .explore-timeline.explore-few .explore-node { max-width: 84px; font-size: var(--type-1); }
   .explore-timeline.explore-few .explore-node .mark-face { width: 44px; }
 }
@@ -40,7 +39,9 @@
 .explore-timeline .vis-timeline, .explore-timeline .vis-timeline .vis-panel { border: 0; }
 /* It goes on to both sides and, where many stack, upwards: what is half in view fades out instead of being cut. */
 .explore-timeline { --fade: 28px; }
+@media (max-width: 767px) { .explore-timeline { --fade: 8px; } } /* after the line above, or it loses to it */
 .explore-timeline .vis-timeline { mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(transparent, #000 24px); mask-composite: intersect; }
+.explore-timeline[data-opening] .vis-item.earlier { visibility: hidden; } /* where the screen is too narrow to keep the older ones out, they wait for the first move */
 .explore-timeline .vis-timeline .vis-panel.vis-center { border-bottom: 1px solid #ffffff80; }
 .explore-timeline .vis-timeline .vis-item { border: 0; background: none; color: inherit; }
 .explore-timeline .vis-timeline .vis-item-content { padding: 0; white-space: normal; }

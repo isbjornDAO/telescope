@@ -16,7 +16,7 @@ export function StoryMeta({ story }: { story: Story }) {
 
 export function StoryNumber({ story }: { story: Pick<Story, "num" | "unit"> }) {
   return (
-    <span className={story.num.length > 6 ? "story-number long" : "story-number"}>
+    <span className="story-number">
       <b>{story.num}</b>
       <span>{story.unit}</span>
     </span>

@@ -12,8 +12,6 @@ import type { Story } from "@/lib/stories";
 
 const DAY = 864e5;
 const MONTH = 30.44 * DAY;
-/** Below this width a name is narrower (see explore.css). */
-const NARROW = 500;
 /** From this many in one month they stand as one short list. A date is no finer than its month, and a pile that high would leave the panel. */
 const MANY = 3;
 
@@ -54,8 +52,8 @@ export default function TimelineView({ stories }: { stories: Story[] }) {
   useLayoutEffect(() => {
     const el = box.current;
     if (!el || !dated.length) return;
-    // A name, the gap to the next one and the fade at the edge, as wide as explore.css makes them.
-    const [name, gap, fade] = el.clientWidth < NARROW ? [84, 2, 8] : [140, 10, 28];
+    // A name, the gap to the next one and the fade at the edge, as wide as explore.css makes them: narrower on a phone.
+    const [name, gap, fade] = matchMedia("(max-width: 767px)").matches ? [84, 2, 8] : [140, 10, 28];
     const half = name / 2 + fade;
     const inner = el.clientWidth - 2 * half;
     // It opens on the newest months that fit side by side without their names meeting, and on two of them at least.
@@ -75,7 +73,13 @@ export default function TimelineView({ stories }: { stories: Story[] }) {
     // The window first, then the stories: the other way round, the library can leave the older ones lying at the edge.
     const room = ((newest - first) * half) / inner; // so the first and the last stand whole
     timeline.setWindow(first - room, newest + room, { animation: false });
-    timeline.setItems(spots.map(({ id, start, holder, stories: [story, more] }) => ({ id, start, content: holder as unknown as string, title: more ? undefined : story.head })));
+    timeline.setItems(
+      spots.map(({ id, start, holder, stories: [story, more] }) => ({ id, start, content: holder as unknown as string, title: more ? undefined : story.head, className: Number(start) < first ? "earlier" : undefined }))
+    );
+    // Until somebody moves it, nothing older than the first stands half in at the edge.
+    el.dataset.opening = "";
+    const moved = () => delete el.dataset.opening;
+    timeline.on("rangechange", moved);
     const spotOf = (id: unknown) => spots.find((spot) => spot.id === id);
     timeline.on("select", ({ items: [id], event }: { items: string[]; event: { center: { x: number; y: number }; srcEvent: MouseEvent } }) => {
       const spot = spotOf(id);
@@ -111,6 +115,7 @@ export default function TimelineView({ stories }: { stories: Story[] }) {
       el.removeEventListener("keydown", walk);
       el.removeEventListener("mouseleave", leave);
       timeline.destroy();
+      moved();
       el.replaceChildren();
     };
   }, [spots, dated]);
