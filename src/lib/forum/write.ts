@@ -78,9 +78,10 @@ export async function startThread(actor: Actor, boardName: string, say: Say, abo
         anonymous: say.anonymous,
       },
     });
-    await tx.board.update({ where: { id: board.id }, data: { totalThreadsCreated: { increment: 1 } } });
     return { thread, post };
   });
+  // Counted on its own: people who post on one topic at the same moment don't wait for each other. The same in `addReply`.
+  await prisma.board.update({ where: { id: board.id }, data: { totalThreadsCreated: { increment: 1 } } });
 
   // Only for a signed post: a new badge on a profile would say who wrote an anonymous one.
   if (say.kind === "build" && !say.anonymous) await stillBuilding(actor.address);
@@ -114,7 +115,7 @@ export async function addReply(actor: Actor, thread: Thread & { board: { name: s
     thread.ownerAddress?.toLowerCase() === actor.address.toLowerCase() &&
     Boolean(await prisma.post.findFirst({ where: { threadId: thread.id, isOp: true, anonymous: false }, select: { id: true } }));
 
-  const [post] = await prisma.$transaction([
+  const [post] = await Promise.all([
     prisma.post.create({
       data: {
         threadId: thread.id,
