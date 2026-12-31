@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ExternalLink, Play } from "lucide-react";
 import { SocialIcon } from "@/components/social-links";
-import { streamFrom } from "@/lib/live";
+import { streamFrom, type Stream } from "@/lib/live";
 
 /** They already pressed play once, so the film starts by itself. */
 const withPlay = (embed: string) => {
@@ -16,11 +16,37 @@ const withPlay = (embed: string) => {
 /** YouTube's still pictures, the sharp one first. Older videos have no sharp one. */
 const STILLS = ["maxresdefault", "hqdefault"];
 
+const here = () => (typeof location === "undefined" ? undefined : location.hostname);
+
+/** The other site's own frame. It may run its scripts and open its links in a new tab, and can touch nothing on this page. */
+function Frame({ stream, title, play }: { stream: Stream; title: string; play?: boolean }) {
+  if (!stream.embed) return null;
+  return (
+    <iframe
+      className="player"
+      data-site={stream.site}
+      data-post={stream.post ? "" : undefined}
+      src={play ? withPlay(stream.embed) : stream.embed}
+      title={title}
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
+      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
+    />
+  );
+}
+
+/** A post from X or LinkedIn in that site's own frame. Whoever shows this has already been asked for it. */
+export function PostFrame({ url, title }: { url: string; title: string }) {
+  const stream = streamFrom(url, here());
+  return stream?.post ? <Frame stream={stream} title={title} /> : null;
+}
+
 /** A video or stream that plays here. Nothing loads from the other site until somebody presses play, here or (`start`) on the thing that opened it. */
 export function Player({ url, title, start = false }: { url: string; title: string; start?: boolean }) {
   const [on, setOn] = useState(start);
   const [still, setStill] = useState(0);
-  const stream = streamFrom(url, typeof location === "undefined" ? undefined : location.hostname);
+  const stream = streamFrom(url, here());
   if (!stream) return null;
   if (!stream.embed)
     return (
@@ -28,7 +54,7 @@ export function Player({ url, title, start = false }: { url: string; title: stri
         <ExternalLink aria-hidden="true" /> Open it on {stream.site}
       </a>
     );
-  const film = stream.site !== "X";
+  const film = !stream.post;
   const picture = /youtube-nocookie\.com\/embed\/([\w-]+)$/.exec(stream.embed)?.[1];
   if (!on && film)
     return (
@@ -45,20 +71,9 @@ export function Player({ url, title, start = false }: { url: string; title: stri
       <button type="button" className="player" onClick={() => setOn(true)}>
         <Play aria-hidden="true" />
         <span>
-          <b>Show the post</b> from X
+          <b>Show the post</b> from {stream.site}
         </span>
       </button>
     );
-  return (
-    <iframe
-      className="player"
-      data-site={stream.site}
-      src={film ? withPlay(stream.embed) : stream.embed}
-      title={title}
-      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-      allowFullScreen
-      referrerPolicy="strict-origin-when-cross-origin"
-      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
-    />
-  );
+  return <Frame stream={stream} title={title} play={film} />;
 }

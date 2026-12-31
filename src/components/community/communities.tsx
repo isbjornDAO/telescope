@@ -101,15 +101,15 @@ export function CommunityHead({ board }: { board: string }) {
 
 const RULES = ["Be kind. Argue with the idea.", "Say where a number came from.", "No selling."];
 
-/** Beside one community: how many joined, who runs it, and its rules. */
+/** Beside one community: how many joined, who runs it, and its rules. A closed one has only its rules: nobody runs it or can ask to. */
 export function CommunityAbout({ board }: { board: string }) {
   const here = useCommunities().find((c) => c.name === board);
   const { act, busy } = useAct();
   return (
     <section className="about-community">
       {!!here?.members && <p><b>{here.members.toLocaleString("en-GB")}</b> {here.members === 1 ? "member" : "members"}</p>}
-      <h2>Mods</h2>
-      {here?.mods.length ? (
+      {here && <h2>Mods</h2>}
+      {!here ? null : here.mods.length ? (
         <ul>
           {here.mods.map((m) => (
             <li key={m.address}>
@@ -127,9 +127,9 @@ export function CommunityAbout({ board }: { board: string }) {
           <Button type="button" size="sm" disabled={busy} onClick={() => void act("PATCH", { board, address: m.address, mod: true })}>Make a mod</Button>
         </p>
       ))}
-      {!here?.mod && (
-        <Button type="button" variant="plain" size="sm" disabled={busy || here?.asked} onClick={() => void act("POST", { board, on: true, ask: true })}>
-          {here?.asked ? "You asked to help" : "Help run it"}
+      {here && !here.mod && (
+        <Button type="button" variant="plain" size="sm" disabled={busy || here.asked} onClick={() => void act("POST", { board, on: true, ask: true })}>
+          {here.asked ? "You asked to help" : "Help run it"}
         </Button>
       )}
       <h2>Rules</h2>

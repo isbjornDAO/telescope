@@ -168,9 +168,51 @@ describe("links people paste", () => {
   });
 
   it("makes a card for a post on X or LinkedIn, and drops the link when it ends the words", () => {
-    expect(mediaIn("Look at this. https://x.com/ember_energy/status/123")).toEqual({ media: { url: "https://x.com/ember_energy/status/123", site: "x", who: "@ember_energy", what: "Post on X" }, text: "Look at this." });
+    expect(mediaIn("Look at this. https://x.com/ember_energy/status/123")).toEqual({ media: { url: "https://x.com/ember_energy/status/123", site: "x", who: "@ember_energy", what: "Post on X", opens: true }, text: "Look at this." });
     expect(mediaFrom("https://www.linkedin.com/company/watttime")).toMatchObject({ site: "linkedin", who: "watttime" });
     for (const bad of ["https://notx.com/a", "https://linkedin.com.evil.example/in/a", "https://notlinkedin.com/in/a", "http://x.com/a", "nothing"]) expect(mediaFrom(bad)).toBeNull();
+  });
+
+  it("opens a post from X or LinkedIn in that site's own frame, and nothing else from there", () => {
+    expect(streamFrom("https://x.com/ember_energy/status/123")).toEqual({ site: "X", url: "https://x.com/ember_energy/status/123", embed: "https://platform.twitter.com/embed/Tweet.html?id=123&dnt=true", post: true });
+    // LinkedIn: either address a post goes by, on any of its country sites, whatever was added to the link when it was shared.
+    const frame = (kind = "activity") => `https://www.linkedin.com/embed/feed/update/urn:li:${kind}:7158813794578624512`;
+    const owid = "https://www.linkedin.com/posts/ourworldindata_what-is-the-largest-source-of-electricity-activity-7468994078702202880-xcmT";
+    expect(streamFrom(owid)).toEqual({ site: "LinkedIn", url: owid, embed: "https://www.linkedin.com/embed/feed/update/urn:li:activity:7468994078702202880", post: true });
+    for (const [link, kind] of [
+      ["https://www.linkedin.com/posts/watttime_watttime-api-v3-use-examples-activity-7158813794578624512-z--D/?utm_source=share&utm_medium=member_desktop", "activity"],
+      ["https://uk.linkedin.com/posts/somebody_activity-7158813794578624512-abCD", "activity"],
+      ["https://www.linkedin.com/posts/activity-7158813794578624512-abCD", "activity"],
+      ["https://www.linkedin.com/posts/somebody_a-title-ugcPost-7158813794578624512-abCD", "ugcPost"],
+      ["https://www.linkedin.com/posts/somebody_a-title-share-7158813794578624512-abCD", "share"],
+      ["https://www.linkedin.com/feed/update/urn:li:activity:7158813794578624512/", "activity"],
+      ["https://www.linkedin.com/feed/update/urn%3Ali%3Ashare%3A7158813794578624512", "share"],
+      ["https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7158813794578624512", "ugcPost"],
+    ]) expect([link, streamFrom(link)?.embed]).toEqual([link, frame(kind)]);
+    // A profile, a company, an article, a kind LinkedIn does not have, something tacked on, or somebody else's site: no frame.
+    for (const none of [
+      "https://www.linkedin.com/company/restor-eco",
+      "https://www.linkedin.com/in/somebody",
+      "https://www.linkedin.com/pulse/a-title-somebody-abcd",
+      "https://www.linkedin.com/posts/somebody_no-number-here",
+      "https://www.linkedin.com/posts/somebody/more_activity-7158813794578624512-abCD",
+      "https://www.linkedin.com/feed/update/urn:li:evil:7158813794578624512",
+      "https://www.linkedin.com/feed/update/urn:li:activity:7158813794578624512%22%3E%3Cscript%3E",
+      "https://www.linkedin.com/feed/update/%E0%A4%A",
+      "https://linkedin.com.evil.example/posts/a_activity-7158813794578624512-abCD",
+      "http://www.linkedin.com/posts/a_activity-7158813794578624512-abCD",
+      "https://x.com/ember_energy",
+      "https://x.com/i/spaces/1abc",
+    ]) expect([none, streamFrom(none)?.embed ?? null]).toEqual([none, null]);
+    // The card knows which it is: a post opens here, a page only goes there.
+    expect(mediaFrom(owid)).toEqual({ url: owid, site: "linkedin", who: "ourworldindata", what: "Post on LinkedIn", opens: true });
+    expect(mediaFrom("https://www.linkedin.com/company/restor-eco")).toEqual({ url: "https://www.linkedin.com/company/restor-eco", site: "linkedin", who: "restor-eco", what: "On LinkedIn" });
+    expect(mediaFrom("https://x.com/ember_energy")).toEqual({ url: "https://x.com/ember_energy", site: "x", who: "@ember_energy", what: "On X" });
+    // A link that does not say whose post it is names nobody.
+    expect(mediaFrom("https://www.linkedin.com/feed/update/urn:li:activity:7158813794578624512")).toEqual({ url: "https://www.linkedin.com/feed/update/urn:li:activity:7158813794578624512", site: "linkedin", who: undefined, what: "Post on LinkedIn", opens: true });
+    expect(mediaFrom("https://www.linkedin.com/posts/activity-7158813794578624512-abCD")?.who).toBeUndefined();
+    // A film is not a post. It gets a play button and a place in the guide; a post gets neither.
+    expect(streamFrom("https://youtu.be/abc123")).toEqual({ site: "YouTube", url: "https://youtu.be/abc123", embed: "https://www.youtube-nocookie.com/embed/abc123" });
   });
 
   it("puts each world day on the calendar once, with a real date and its source", () => {

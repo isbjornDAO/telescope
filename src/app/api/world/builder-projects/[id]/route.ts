@@ -23,7 +23,7 @@ const updateSchema = z.object({
   liveUrl: webAddress.optional().nullable().or(z.literal("")),
   kind: z.enum(BUILDER_KINDS).optional(),
   emoji: z.string().refine(isEmoji, "Pick one emoji.").optional().or(z.literal("")),
-  videoUrl: z.string().trim().refine((link) => !link || !!streamFrom(link)?.embed, "Use a video link from YouTube, Twitch or Vimeo, or a post on X.").optional(),
+  videoUrl: z.string().trim().refine((link) => !link || !!streamFrom(link)?.embed, "Use a video link from YouTube, Twitch or Vimeo, or a post on X or LinkedIn.").optional(),
   country: z.string().refine(isCountry, "Pick a country from the list.").optional().or(z.literal("")),
 });
 

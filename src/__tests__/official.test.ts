@@ -11,6 +11,7 @@ process.env.WORLD_ENCRYPTION_KEY = "test-key-for-forum-tests-only";
 
 import { STORIES } from "@/lib/stories";
 import { EXAMPLE_PEOPLE } from "@/lib/forum/example-people";
+import { PASSED_ON } from "@/lib/forum/examples";
 import type { Conversation, ThreadView } from "@/lib/forum/types";
 import { mediaIn } from "@/lib/post-media";
 import { teamOf } from "@/lib/organisations";
@@ -217,6 +218,30 @@ describe("examples", () => {
     for (const { name } of EXAMPLE_PEOPLE) expect(live).not.toContain(name);
   });
 
+  it("pass on an organisation's post from X or LinkedIn by its link alone, and open it in that site's own frame", async () => {
+    const threads: ThreadView[] = await examplesIn("place=people");
+    const links = Object.values<string>(PASSED_ON);
+    expect(new Set(links).size).toBe(links.length);
+    for (const url of links) {
+      const shares = threads.filter((t) => t.first?.comment.includes(url));
+      expect(shares).toHaveLength(1);
+      const [{ first, official }] = shares;
+      if (!first) throw new Error("A share has a first post.");
+      // A bear passes it on, without a tick, and it is not put among what is official.
+      expect(first.author).toMatchObject({ address: null, verified: null });
+      expect(official).toBe(false);
+      // The link stands last and is all there is of the post. Its card opens it, so the link is not written out as well.
+      expect(first.comment.endsWith(`\n${url}`)).toBe(true);
+      const { media, text } = mediaIn(first.comment);
+      expect(media).toMatchObject({ url, opens: true });
+      expect(text).not.toContain("https:");
+    }
+    // And on the live site none of them shows.
+    process.env.VERCEL_ENV = "production";
+    const live = JSON.stringify([await stream(""), await stream("place=people")]);
+    for (const url of links) expect(live).not.toContain(url);
+  });
+
   it("come once each, among the real news, however far you scroll", async () => {
     const seen: string[] = [];
     let before = "";
@@ -260,7 +285,7 @@ describe("examples", () => {
     const news = items.filter((i: any) => i.type === "update");
     expect(news.length).toBeGreaterThan(2);
     const talk = items.filter((i: any) => i.type === "thread");
-    const known = [...STORIES.flatMap((s) => Object.values(teamOf(s.id).socials ?? {})), ...EXAMPLE_PEOPLE.map((p) => p.piece.url)];
+    const known = [...STORIES.flatMap((s) => Object.values(teamOf(s.id).socials ?? {})), ...EXAMPLE_PEOPLE.map((p) => p.piece.url), ...Object.values<string>(PASSED_ON)];
     for (const url of talk.flatMap((t: any) => t.first.comment.match(/https:\S+/g) ?? [])) expect(url.includes("youtube.com/watch") || known.includes(url)).toBe(true);
 
     process.env.DATABASE_URL = "mongodb://test";
