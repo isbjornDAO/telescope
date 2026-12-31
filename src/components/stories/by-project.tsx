@@ -5,11 +5,10 @@ import { Link } from "next-view-transitions";
 import { FollowButton } from "@/components/community/follow-button";
 import { TeamMark } from "@/components/mark";
 import { OrgTick } from "@/components/organisation/confirmed";
-import { SocialIcon } from "@/components/social-links";
+import { SocialLinks } from "@/components/social-links";
 import { usePublicTeams } from "@/hooks/use-forum";
 import { useFollowing } from "@/lib/follow";
 import { teamOf } from "@/lib/organisations";
-import { PLACES, SOCIAL_PLACES, type Socials } from "@/lib/socials";
 import { STORIES, type Story } from "@/lib/stories";
 import { faceOf, peopleOf } from "@/lib/team-people";
 
@@ -27,18 +26,21 @@ const here = (id: string, onOpen?: OpenProject) =>
 
 interface Props { story: Story; big?: boolean; /** A word or two beside the name. */ note?: string; onOpen?: OpenProject }
 
-/** Whose story it is, and one tap to keep up with them. Only their name while they are not public here. */
+/** Whose story it is, and one tap to keep up with them. Only their name while they have not agreed to be public here. */
 export function ByProject({ story, big, note, onOpen }: Props) {
-  if (!usePublicTeams().includes(story.id)) return <div className="by-project"><b>{story.by}</b></div>;
+  const name = (
+    <span>
+      <b>{story.by}</b>
+      <OrgTick id={story.id} />
+      {note && <small>{note}</small>}
+    </span>
+  );
+  if (!usePublicTeams().includes(story.id)) return <div className="by-project">{name}</div>;
   return (
     <div className={big ? "by-project big" : "by-project"}>
       <Link href={`/organisations/${story.id}`} onClick={here(story.id, onOpen)}>
         <TeamMark team={story} />
-        <span>
-          <b>{story.by}</b>
-          <OrgTick id={story.id} />
-          {note && <small>{note}</small>}
-        </span>
+        {name}
       </Link>
       <FollowButton id={story.id} name={story.by} small />
     </div>
@@ -47,7 +49,7 @@ export function ByProject({ story, big, note, onOpen }: Props) {
 
 export const Face = ({ name }: { name: string }) => <i className="face" aria-hidden="true">{faceOf(name)}</i>;
 
-/** Who is on it, and where else to follow them. */
+/** Who is on it, and where else to follow them. Nobody is named before their organisation agreed. */
 export function ByTeam({ story, onOpen }: Pick<Props, "story" | "onOpen">) {
   const { people = [], ledBy } = peopleOf(story.id);
   const lead = people[0]?.name ?? ledBy?.name;
@@ -61,25 +63,8 @@ export function ByTeam({ story, onOpen }: Pick<Props, "story" | "onOpen">) {
           {people.length > 1 && ` + ${people.length - 1}`}
         </Link>
       )}
-      <SocialIcons of={teamOf(story.id).socials} name={story.by} />
+      <SocialLinks of={teamOf(story.id).socials} name={story.by} />
     </div>
-  );
-}
-
-/** The same places as SocialLinks, as marks only. */
-export function SocialIcons({ of: links, name }: { of?: Socials; name: string }) {
-  const places = SOCIAL_PLACES.filter((p) => links?.[p]);
-  if (!places.length) return null;
-  return (
-    <ul className="social-icons">
-      {places.map((p) => (
-        <li key={p}>
-          <a href={links![p]} target="_blank" rel="noopener noreferrer nofollow" aria-label={`${name} on ${PLACES[p].name}`} title={PLACES[p].name}>
-            <SocialIcon place={p} />
-          </a>
-        </li>
-      ))}
-    </ul>
   );
 }
 

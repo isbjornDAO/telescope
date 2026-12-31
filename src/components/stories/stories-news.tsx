@@ -57,7 +57,7 @@ export function StoriesNews(filter: Pick<Filter, "board" | "teams" | "busy">) {
   const lines = heard.length ? heard : known;
   const news = lines.filter(({ subject }) => subject.kind === "news");
   const trips = lines.filter(({ subject }) => subject.kind === "trip");
-  if (!lines.length) return null;
+  if (!news.length && !trips.length) return null;
 
   const list = (some: Line[]) => (
     <ul className="news-lines">

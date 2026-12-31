@@ -340,9 +340,12 @@ html { scrollbar-gutter: auto; }
 .stories-both { display: grid; gap: 16px; }
 .stories-both > * { min-width: 0; }
 .stories-list { border-radius: var(--round-l); background: var(--panel); overflow: hidden; }
+/* No card and no news while nobody here has agreed to be public. The list takes the room, and beside a story the talk does. */
+.stories-both > aside:empty, .story-both > aside:empty { display: none; }
 @media (min-width: 1080px) {
   .stories-both { grid-template: auto 1fr / minmax(0, 1fr) 368px; gap: 0 24px; }
   .stories-both > aside { grid-area: 1 / 2 / 3 / 3; }
+  .stories-both:has(> aside:empty) { grid-template: none; }
   .stories-list:has(~ .stories-list) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
   .stories-list ~ .stories-list { border-top: 1px solid var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
 }
@@ -368,10 +371,12 @@ html { scrollbar-gutter: auto; }
 /* Whose it is, one tap to keep up with them, and their people. The row's own link lies under these. */
 .by-project, .by-team { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-width: 0; pointer-events: none; }
 .by-project > *, .by-team > * { pointer-events: auto; }
-.by-project > a { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: var(--type-2); line-height: 1.3; }
-.by-project > a > :not(.mark-face) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; min-width: 0; }
-.by-project > a b { overflow: hidden; font-weight: 700; text-overflow: ellipsis; }
-.by-project > a small { flex: none; margin-left: 4px; font-size: var(--type-1); color: var(--quiet); }
+.by-project > a { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.by-project > a, .by-project > span { font-size: var(--type-2); line-height: 1.3; }
+.by-project > a > :not(.mark-face), .by-project > span { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; min-width: 0; }
+.by-project b { overflow: hidden; font-weight: 700; text-overflow: ellipsis; }
+.by-project small { flex: none; font-size: var(--type-1); color: var(--quiet); }
+.by-project > a small { margin-left: 4px; }
 .by-project > a:hover b, .by-team > a:hover { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 .by-project .mark-face { flex: none; width: 36px; }
 .by-project .follow { flex: none; margin-left: auto; }
@@ -383,7 +388,12 @@ html { scrollbar-gutter: auto; }
 .by-team > a { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: var(--control-s); overflow: hidden; font-size: var(--type-1); font-weight: 500; color: var(--quiet); white-space: nowrap; }
 .by-team > a > span { display: flex; flex: none; }
 .by-team > a > b { overflow: hidden; font-weight: inherit; text-overflow: ellipsis; }
-.by-team > .social-icons { margin-left: auto; }
+.by-team > .socials, .project-card .socials { flex: none; flex-wrap: nowrap; }
+.by-team > .socials { margin-left: auto; }
+.by-team .socials a, .team-list .socials a { width: var(--control-s); height: var(--control-s); }
+.by-team .socials svg, .team-list .socials svg { width: 17px; height: 17px; }
+.by-team .socials a:not(:hover), .team-list .socials a:not(:hover) { color: var(--quiet); } /* colour is for the one you point at */
+.story-row[data-open] .socials a:hover { background: var(--panel); }
 .face { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border: 2px solid var(--panel); border-radius: 50%; background: var(--tint, #ffdf97); color: #13224a; font-size: 11px; font-weight: 700; font-style: normal; letter-spacing: 0; } /* fits its box */
 .face + .face { --tint: #a5def7; margin-left: -6px; }
 .face + .face + .face { --tint: #aee6bd; }
@@ -422,6 +432,8 @@ html { scrollbar-gutter: auto; }
 .project-card header p { margin-top: 2px; font-size: var(--type-1); line-height: 1.35; color: var(--quiet); }
 .project-card h3 { margin-bottom: 8px; font-size: var(--type-2); font-weight: 700; line-height: 1.3; }
 .project-card > .fine { margin-top: -6px; }
+.project-card .team-list { margin-bottom: 0; }
+.project-card > div > .fine { margin-top: 10px; }
 .project-card-follow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-right: -8px; }
 .project-card .follow:not([aria-pressed="true"]) { border-color: var(--sun); background: var(--sun); color: #13224a; }
 .project-card-number { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--round-m); background: linear-gradient(150deg, var(--tone), color-mix(in srgb, var(--tone) 72%, #fff)); color: #13224a; font-size: var(--type-1); font-weight: 500; line-height: 1.25; }
@@ -435,19 +447,6 @@ html { scrollbar-gutter: auto; }
 .project-sheet { max-height: 90dvh; border: 0; border-radius: var(--round-l); border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: var(--panel); }
 .project-sheet > .project-card { overflow-y: auto; border-radius: 0; }
 
-/* The same places as below, as marks only. */
-.social-icons { display: flex; flex: none; }
-.social-icons a { display: grid; place-items: center; width: var(--control-s); height: var(--control-s); border-radius: 50%; color: var(--quiet); }
-.social-icons a:hover { background: var(--sunk); color: var(--ink); }
-.story-row[data-open] .social-icons a:hover { background: var(--panel); }
-.social-icons svg { width: 17px; height: 17px; }
-.project-card-follow .social-icons a { color: var(--ink); }
-.project-card-follow .social-icons a[href*="linkedin.com"] { color: #0a66c2; }
-.project-card-follow .social-icons a[href*="bsky.app"] { color: #1185fe; }
-.project-card-follow .social-icons a[href*="youtube.com"] { color: #f03; }
-.project-card-follow .social-icons a[href*="instagram.com"] { color: #d62976; }
-.dark .project-card-follow .social-icons a[href*="linkedin.com"] { color: #70b5f9; }
-
 @media (max-width: 639px) {
   .story-row { grid-template: "who" "title" "tile" "team" / minmax(0, 1fr); gap: 10px; padding: 16px 14px 10px; }
   .story-row .by-project > a > :not(.mark-face), .by-project.big > a > :not(.mark-face) { display: grid; grid-template-columns: auto minmax(0, 1fr); }
@@ -457,12 +456,10 @@ html { scrollbar-gutter: auto; }
   .story-row .story-topic { gap: 0; font-size: 0; } /* fits its box */
   .story-row .story-big .story-number { display: flex; align-items: center; gap: 10px; }
   .story-row .story-big .story-number span { margin-top: 0; }
-  .story-row .social-icons li:nth-child(n + 4) { display: none; }
+  .story-row .socials li:nth-child(n + 4) { display: none; }
   .pick-projects, .stories-news section, .project-card { padding-inline: 14px; }
 }
 @media (max-width: 374px) { .by-team > a > b { display: none; } }
-
-/* Where else to find somebody. */
 
 /* ── One story: the photo opens like a lens ────────────── */
 
@@ -493,9 +490,8 @@ html { scrollbar-gutter: auto; }
 @media (min-width: 1080px) {
   .story-both { grid-template: auto 1fr / minmax(0, 1fr) 368px; gap: 32px 40px; }
   .story-both > aside { grid-area: 1 / 2 / 3 / 3; }
-  .story-both > aside:empty { display: none; }
   .story-both > aside:empty + .talk-here { grid-area: 1 / 2 / 3 / 3; }
-  .story-both:has(> aside > *) .story-head .by-project { display: none; } /* it is beside the headline */
+  .story-both:has(.project-card) .story-head .by-project { display: none; } /* it is beside the headline */
 }
 
 /* ── Footer ────────────────────────────────────────────── */
@@ -582,7 +578,7 @@ html { scrollbar-gutter: auto; }
 .team-list { display: grid; gap: 12px; margin-bottom: 14px; }
 .team-list li { display: flex; align-items: center; gap: 12px; }
 .team-list li > span { flex: 1; min-width: 0; font-size: var(--type-1); line-height: 1.3; color: var(--quiet); }
-.team-list i { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--tint, #ffdf97); color: #13224a; font-style: normal; font-size: var(--type-1); font-weight: 700; }
+.team-list i { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--tint, #ffdf97); color: #13224a; font-style: normal; font-size: var(--type-1); font-weight: 700; }
 .team-list li:nth-child(6n + 2) { --tint: #a5def7; }
 .team-list li:nth-child(6n + 3) { --tint: #aee6bd; }
 .team-list li:nth-child(6n + 4) { --tint: #d3c8ff; }
