@@ -27,7 +27,19 @@ export interface WithheldView {
   requirement: string;
 }
 
-export interface ThreadView {
+/** Worked out on the server for whoever is reading. */
+export interface Standing {
+  /** From an organisation, or started by a verified person under their own name. */
+  official: boolean;
+  /** The organisation it is about has a verified person here, so it gets the organisation tick. News only. */
+  confirmed: boolean;
+  /** False when only verified people may reply and the reader is not one. The server checks again on every reply. */
+  canReply: boolean;
+  /** Made up to fill an empty preview. Nothing can be done to it. Never on the live site. */
+  example?: true;
+}
+
+export interface ThreadView extends Standing {
   type: "thread";
   id: string;
   /** Last time somebody said something. */
@@ -68,8 +80,8 @@ export interface EventView {
   threadId: string;
 }
 
-/** Something a team published that nobody has talked about yet. */
-export interface UpdateView {
+/** Something a team published that nobody has talked about yet. The page can draw it before the server answers, so no `canReply` means no. */
+export interface UpdateView extends Partial<Standing> {
   type: "update";
   key: string;
   at: string;
@@ -78,7 +90,7 @@ export interface UpdateView {
 }
 
 export type StreamItem = ThreadView | UpdateView;
-export interface StreamPage { items: StreamItem[]; next: string | null }
+export interface StreamPage { items: StreamItem[]; next: string | null; /** Some of these are examples. */ examples?: true }
 export interface Conversation { thread: ThreadView; posts: (PostView | WithheldView)[] }
 /** The same, looked up by what it is about. Nobody may have started talking yet. */
 export interface AboutView { item: StreamItem; posts: (PostView | WithheldView)[] }

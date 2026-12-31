@@ -44,6 +44,8 @@ scoring or voting; you do not need it for anything else.
 - `src/app/page.tsx` — homepage, one screen.
 - `src/components/community/` — the Community page. `community.tsx` lays it out, `stream-item.tsx` is one post or one piece of team news, `say.tsx` is every box you type in, `emoji.tsx` the reactions. Text goes through `words.tsx` (react-markdown, no HTML or outside pictures).
 - `src/lib/forum/` — the forum on the server. `about.ts` names what a conversation can be about (`org:`, `story:`, `news:`, `trip:`), `stream.ts` reads, `write.ts` writes, `reactions.ts` counts. `src/hooks/use-forum.ts` is the browser's side.
+- `src/lib/forum/official.ts` — what is official (organisations' news and trips, and what verified people sign) and who may reply to it: verified people, under their own name. Stories and live events stay open. An organisation gets its tick once somebody who works there is verified.
+- `src/lib/forum/examples.ts` — made-up posts that fill an empty preview. Never on the live site, never beside a real post, never saved.
 - `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — joining, mods, pins. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
 - `src/lib/impact.ts`, `src/lib/impact-entries.ts`, `src/app/api/impact/` — the impact tournament: dates, prizes, proof, one vote per account, totals hidden until the end.
 - `src/lib/live.ts`, `src/components/calendar/` — live events that play on the calendar. Only known video sites go in a frame.

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { BadgeCheck } from "lucide-react";
 import { useAccount } from "wagmi";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Aurora } from "@/components/aurora";
@@ -12,6 +11,7 @@ import { Wall } from "@/components/profile/wall";
 import { fromOurs, ProjectTile } from "@/components/projects/tile";
 import { SocialLinks } from "@/components/social-links";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
+import { Tick } from "@/components/tick";
 import { ErrorBlock } from "@/components/world/primitives";
 import { useUserDiscord } from "@/hooks/use-user-discord";
 import { useWorldQuery, useWorldSession, WorldApiError } from "@/hooks/use-world";
@@ -102,8 +102,8 @@ export default function ProfilePage() {
         <Aurora />
         <RetroPixelAvatar face avatarUrl={discord?.avatar_url ?? null} seed={address ?? key} size={112} alt="" />
         <div>
-          <h1>{name}</h1>
-          {profile.verified && <p className="said-verified"><BadgeCheck aria-hidden="true" /> {profile.verified.role ? `${profile.verified.role}, ` : ""}{profile.verified.name}</p>}
+          <h1 className="ticked">{name} {profile.verified && <Tick kind="person" size={26} />}</h1>
+          {profile.verified && <p>{profile.verified.role && `${profile.verified.role}, `}<Link href={`/organisations/${profile.verified.team}`} className="person-org">{profile.verified.name}</Link></p>}
           <p>
             Level {level}. Here since {shortDate(profile.since.slice(0, 7))}.
             {profile.region && ` In ${profile.region.name}.`}
