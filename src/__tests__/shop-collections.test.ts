@@ -81,6 +81,17 @@ describe("a project's collection", () => {
     expect(await collectionAt("reef-photos", as(null))).toBeNull();
   });
 
+  it("stays where its maker finds it after a no, and nobody else does", async () => {
+    await send(MAKER);
+    await check(ADMIN, "reef-photos", "refused");
+    expect(await cards(MAKER)).toMatchObject([{ slug: "reef-photos", status: "refused" }]);
+    for (const who of [null, OTHER, ADMIN]) expect(await seenBy(who)).toEqual([]);
+    // What still waits comes first, and a preview puts no example beside their own.
+    await send(MAKER, { name: "Second try" });
+    process.env.VERCEL_ENV = "preview";
+    expect((await cards(MAKER)).map((c) => [c.slug, c.status])).toEqual([["second-try", "waiting"], ["reef-photos", "refused"]]);
+  });
+
   it("gets its yes only as the admin saw it, never something else at the same address", async () => {
     await send(MAKER);
     const seen = await seenAt("reef-photos");
