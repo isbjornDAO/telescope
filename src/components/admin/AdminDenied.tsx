@@ -10,9 +10,12 @@ import { AdminWrapper } from "@/components/admin/AdminWrapper";
  */
 export function AdminDenied() {
   return (
-    <AdminWrapper>
-      <RefreshOnce />
-    </AdminWrapper>
+    <section className="lost">
+      <h1 className="page-title">Admin</h1>
+      <AdminWrapper>
+        <RefreshOnce />
+      </AdminWrapper>
+    </section>
   );
 }
 

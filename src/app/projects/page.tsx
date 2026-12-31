@@ -14,6 +14,7 @@ import { TopicCards, TopicMap } from "@/components/projects/topic-map";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { WorldGate } from "@/components/world/world-gate";
 import { useEntries } from "@/hooks/use-entries";
+import { usePublicTeams } from "@/hooks/use-forum";
 import { useWorldQuery } from "@/hooks/use-world";
 import { amount, findImpact, nowAt } from "@/lib/impact";
 import { isBuilderTopic, matchesProject, TOPIC_LABELS, topicTiles, type BoardProject, type BuilderKind, type BuilderTopic } from "@/lib/world/builder-board";
@@ -37,8 +38,11 @@ export default function ProjectsPage() {
   const [kind, setKind] = useState<BuilderKind | "all">("all");
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
+  // An organisation's tile leads to its page here, so it waits until that page is public.
+  const publicTeams = usePublicTeams();
+  const known = KNOWN_PROJECTS.filter((p) => !p.href || publicTeams.some((id) => p.href === `/organisations/${id}`));
   // People's own projects come first in every topic.
-  const all: AnyProject[] = [...(data?.projects ?? []).map(fromOurs), ...KNOWN_PROJECTS];
+  const all: AnyProject[] = [...(data?.projects ?? []).map(fromOurs), ...known];
   const found = all.filter((p) => matchesProject(p, query));
   const shown = found.filter((p) => kind === "all" || p.kind === kind);
   const tiles = topicTiles(shown);

@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { OURS } from "@/lib/partners";
 import { prisma } from "@/lib/prisma";
 import { findStory, STORIES } from "@/lib/stories";
 import type { Viewer } from "@/lib/world/audience";
@@ -52,9 +53,6 @@ export async function officialAmong(threads: Started[]): Promise<Set<string>> {
   first.forEach((stands, id) => stands && official.add(id));
   return official;
 }
-
-/** Isbjorn makes Telescope, so its own page needs nobody to vouch for it. */
-export const OURS = STORIES.filter((s) => s.by === "Isbjorn").map((s) => s.id);
 
 /** Organisations with a verified person. Only these, and our own, get the organisation tick. */
 export async function confirmedTeams(): Promise<Set<string>> {

@@ -5,35 +5,39 @@ import { buttonVariants } from "@/components/ui/button";
 import { FollowButton } from "@/components/community/follow-button";
 import { TeamTalk } from "@/components/community/community";
 import { TeamMark } from "@/components/mark";
-import { NotConfirmed, OrgTick } from "@/components/organisation/confirmed";
+import { NotConfirmed, NotPublicYet, OrgTick } from "@/components/organisation/confirmed";
 import { Landscape } from "@/components/organisation/landscape";
 import { Organisation } from "@/components/organisation/organisation";
 import { CommunityRow, Panel } from "@/components/profile/layout";
 import { SocialLinks } from "@/components/social-links";
 import { StoryNumber, StoryRow } from "@/components/stories/story-row";
 import { CHECKED, shortDate, teamOf } from "@/lib/organisations";
+import { publicTeams } from "@/lib/partner-list";
 import { LANDSCAPE_KM, landDay, reliefOf, stretchOf } from "@/lib/places";
 import { SIGHTINGS, sightingDate } from "@/lib/sightings";
-import { STORIES, findStory, storyBoard } from "@/lib/stories";
+import { findStory, storyBoard } from "@/lib/stories";
 import { peopleOf, type TeamPeople } from "@/lib/team-people";
 
 interface Props {
   params: { id: string };
 }
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return STORIES.map(({ id }) => ({ id }));
+// Never executed at build time: this page touches the database.
+export const dynamic = "force-dynamic";
+
+/** An organisation that is not public here has no page, and no title that says there is one. */
+async function publicStory(id: string) {
+  return (await publicTeams()).includes(id) ? findStory(id) : undefined;
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const story = findStory(params.id);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const story = await publicStory(params.id);
   return story ? { title: story.by, description: `${story.by} on Telescope: ${story.head}` } : {};
 }
 
 /** Who works on it: the project, its people, where else to find them, and what they are doing now. */
-export default function OrganisationPage({ params }: Props) {
-  const story = findStory(params.id);
+export default async function OrganisationPage({ params }: Props) {
+  const story = await publicStory(params.id);
   if (!story) notFound();
   const place = SIGHTINGS[story.id].what;
   const relief = reliefOf(story.id);
@@ -63,7 +67,7 @@ export default function OrganisationPage({ params }: Props) {
           <Panel title="Community"><CommunityRow name={storyBoard(story)} /></Panel>
           {story.by !== "Isbjorn" && (
             <Panel title="This page">
-              <p className="fine">From their public pages, {shortDate(CHECKED)}. <NotConfirmed id={story.id} name={story.by} /></p>
+              <p className="fine">From their public pages, {shortDate(CHECKED)}. <NotConfirmed id={story.id} name={story.by} /> <NotPublicYet id={story.id} /></p>
             </Panel>
           )}
           <details className="profile-panel">

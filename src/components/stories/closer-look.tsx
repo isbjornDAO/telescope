@@ -33,6 +33,13 @@ export default function CloserLook({ story, onClose }: { story: Story; onClose: 
       layers: [new WebGLTile({ source, style: { gamma: 1.35, brightness: 0.03 } })],
     });
     let gone = false;
+    let seen = false;
+    // As soon as a piece of the photo is there. Waiting for all of them can take for ever.
+    source.on("tileloadend", () => {
+      seen = true;
+      if (!gone) setState("ready");
+    });
+    source.on("tileloaderror", () => !gone && !seen && setState("failed"));
     source
       .getView()
       .then((v) => {
@@ -50,7 +57,6 @@ export default function CloserLook({ story, onClose }: { story: Story; onClose: 
           })
         );
         map.getView().animate({ resolution: 12, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1600 });
-        map.once("rendercomplete", () => !gone && setState("ready"));
       })
       .catch(() => !gone && setState("failed"));
     return () => {

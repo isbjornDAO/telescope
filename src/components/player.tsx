@@ -13,7 +13,7 @@ const withPlay = (embed: string) => {
   return url.href;
 };
 
-/** A video or stream that plays here. Nothing loads from the other site until somebody presses play. */
+/** A video or stream that plays here. Nothing loads from the other site until somebody presses play, here or (`start`) on the thing that opened it. */
 export function Player({ url, title, start = false }: { url: string; title: string; start?: boolean }) {
   const [on, setOn] = useState(start);
   const [still, setStill] = useState(true);
@@ -50,7 +50,7 @@ export function Player({ url, title, start = false }: { url: string; title: stri
     <iframe
       className="player"
       data-site={stream.site}
-      src={start || !film ? stream.embed : withPlay(stream.embed)}
+      src={film ? withPlay(stream.embed) : stream.embed}
       title={title}
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
       allowFullScreen

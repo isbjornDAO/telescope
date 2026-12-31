@@ -1,5 +1,7 @@
 import type { LinkedPost } from "@prisma/client";
 import { z } from "zod";
+import { publicTeams } from "@/lib/partner-list";
+import { waitsForYes } from "@/lib/partners";
 import { prisma } from "@/lib/prisma";
 import { findStory } from "@/lib/stories";
 import { findSubject, linkedId, linkedKey, linkedSubject, type Linked, type Subject } from "./about";
@@ -24,10 +26,14 @@ export async function linkedIn({ board, teams }: { board?: string | null; teams?
   return rows.flatMap((p) => subject(p) ?? []).filter((s) => !board || s.board === board);
 }
 
-/** Anything people can talk about: from the source files, or linked in. */
+/** Anything people can talk about, from the source files or linked in. Not an organisation that is not public here, or what it published. */
 export async function subjectOf(key: unknown): Promise<Subject | undefined> {
   const id = linkedId(key);
-  if (!id) return findSubject(key);
+  const found = id ? await linkedInAs(id, key) : findSubject(key);
+  return waitsForYes(found?.key, await publicTeams()) ? undefined : found;
+}
+
+async function linkedInAs(id: string, key: unknown) {
   const post = await prisma.linkedPost.findUnique({ where: { id } });
   return post && !post.removed && linkedKey(post.team, post.id) === key ? subject(post) : undefined;
 }

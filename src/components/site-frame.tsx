@@ -8,6 +8,7 @@ import { Footer } from "@/components/footer";
 import { StraightToCommunity } from "@/components/home/straight-to-community";
 import { Navbar } from "@/components/navbar";
 import { ParallaxBanner } from "@/components/parallax-banner";
+import { useCalmBack } from "@/hooks/use-calm-back";
 
 const Skip = () => <a href="#page" className="skip">Skip to the page</a>;
 
@@ -18,6 +19,7 @@ const Skip = () => <a href="#page" className="skip">Skip to the page</a>;
 export function SiteFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
   const [cameInAt] = useState(pathname);
+  useCalmBack();
   if (pathname === "/")
     return (
       <div className="flex min-h-screen flex-col">

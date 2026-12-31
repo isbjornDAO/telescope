@@ -1,9 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
+import { isLiveSite } from "@/lib/live-site";
+import { OURS } from "@/lib/partners";
 import { WorldError } from "@/lib/world/errors";
 import { subjectTime, teamUpdates, type Subject } from "./about";
 import type { Author } from "./authors";
-import { OURS, updateView } from "./official";
+import type { Helper } from "./communities";
+import { updateView } from "./official";
 import type { Place } from "./stream";
 import type { Conversation, PostKind, PostView, StreamItem, StreamPage, ThreadView } from "./types";
 
@@ -14,7 +17,7 @@ import type { Conversation, PostKind, PostView, StreamItem, StreamPage, ThreadVi
  *
  * They show only off the live site, and only when there is not one real post, or no database to ask.
  */
-export const examplesAllowed = () => process.env.VERCEL_ENV !== "production";
+export const examplesAllowed = () => !isLiveSite();
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -113,17 +116,22 @@ function threadView(e: Example, i: number, today: number): { thread: ThreadView;
   };
 }
 
+/** Who would help run the place, until somebody real does. */
+export const EXAMPLE_OPS: Helper[] = (
+  [["moss", "Community manager", []], ["kelp", "Mod", ["oceans", "wildlife"]], ["fern", "Mod", ["forests"]]] as [Who, string, string[]][]
+).map(([who, role, boards]) => ({ name: PEOPLE[who][0], address: `example-${who}`, avatar: `/puppets/images/${PEOPLE[who][1]}.png`, role, boards }));
+
 const startOfToday = () => Math.floor(Date.now() / DAY) * DAY;
 const conversations = () => EXAMPLES.map((e, i) => threadView(e, i, startOfToday()));
 
-export interface Ask { board?: string | null; teams?: string[] | null; place?: Place | null; kind?: PostKind | null; building?: boolean; before?: Date | null }
+export interface Ask { board?: string | null; teams?: string[] | null; boards?: string[]; place?: Place | null; kind?: PostKind | null; building?: boolean; before?: Date | null }
 
-const talk = ({ board, teams, place, kind, building }: Ask): StreamItem[] =>
+const talk = ({ board, teams, boards, place, kind, building }: Ask): StreamItem[] =>
   place === "news" || place === "experts"
     ? []
     : conversations()
         .map(({ thread }) => thread)
-        .filter((t) => (place !== "official" || t.official) && (!board || t.board.name === board) && (!teams || teams.includes(t.about?.split(":")[1] ?? "")) && (!kind || t.kind === kind) && (!building || t.kind === "build"));
+        .filter((t) => (place !== "official" || t.official) && (!board || t.board.name === board) && (!teams || teams.includes(t.about?.split(":")[1] ?? "") || boards?.includes(t.board.name)) && (!kind || t.kind === kind) && (!building || t.kind === "build"));
 
 /** One real piece of news with nothing around it, for when there is no database to ask. */
 export const exampleNews = (s: Subject) => ({ ...updateView(s, subjectTime(s), [], {}, new Set()), canReply: false, example: true as const });

@@ -13,7 +13,7 @@ function useEventsOf(id: string) {
   const [awake, setAwake] = useState(false);
   useEffect(() => setAwake(true), []);
   return useMemo(
-    () => (awake ? [...data.filter((e) => e.team === id).map((e) => fromLive(e)), ...comingUp(trips()).filter((t) => t.id.startsWith(`trip-${id}-`))] : []),
+    () => (awake ? [...data.filter((e) => e.team === id).map((e) => fromLive(e)), ...comingUp(trips([id]))] : []),
     [awake, data, id]
   );
 }
