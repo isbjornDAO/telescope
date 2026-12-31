@@ -2,7 +2,7 @@
 
 import "@rainbow-me/rainbowkit/styles.css";
 import { useMemo, type ReactNode } from "react";
-import { RainbowKitProvider, darkTheme, getDefaultConfig, useConnectModal } from "@rainbow-me/rainbowkit";
+import { RainbowKitProvider, getDefaultConfig, lightTheme, useConnectModal, type Theme } from "@rainbow-me/rainbowkit";
 import {
   argentWallet,
   coinbaseWallet,
@@ -41,11 +41,32 @@ function buildConfig(): Config {
 
 const config = buildConfig();
 
+/** The window looks like the rest of the site, and follows the time of day with it. */
+const look: Theme = lightTheme({ borderRadius: "large", accentColor: "var(--link)", accentColorForeground: "var(--panel)" });
+look.fonts.body = "inherit";
+Object.assign(look.colors, {
+  modalBackground: "var(--panel)",
+  modalBorder: "var(--line)",
+  modalText: "var(--ink)",
+  modalTextDim: "var(--quiet)",
+  modalTextSecondary: "var(--quiet)",
+  menuItemBackground: "var(--sunk)",
+  closeButton: "var(--quiet)",
+  closeButtonBackground: "var(--sunk)",
+  actionButtonSecondaryBackground: "var(--sunk)",
+  generalBorder: "var(--line)",
+  generalBorderDim: "var(--line)",
+  profileForeground: "var(--sunk)",
+  selectedOptionBorder: "var(--line)",
+  downloadTopCardBackground: "var(--sunk)",
+  downloadBottomCardBackground: "var(--panel)",
+});
+
 export default function WalletSignIn({ client, children }: { client: QueryClient; children: ReactNode }) {
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={client}>
-        <RainbowKitProvider modalSize="compact" theme={darkTheme()}>
+        <RainbowKitProvider modalSize="compact" theme={look}>
           <Bridge>{children}</Bridge>
         </RainbowKitProvider>
       </QueryClientProvider>

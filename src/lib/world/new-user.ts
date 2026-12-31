@@ -3,7 +3,7 @@ import { Prisma, type User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 const LETTERS = "abcdefghjkmnpqrstuvwxyz23456789";
-const START = "member_";
+export const STARTING = "member_";
 
 /**
  * A name to start with, until they pick their own.
@@ -11,9 +11,9 @@ const START = "member_";
  * Not decoration: names are unique in the database, and MongoDB counts "no name" as a name, so only
  * one account can go without. The next person to arrive would be turned away.
  */
-export const startingName = () => START + Array.from({ length: 7 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
+export const startingName = () => STARTING + Array.from({ length: 7 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
 
-export const isStartingName = (handle?: string | null) => !handle || (handle.startsWith(START) && handle.length === START.length + 7);
+export const isStartingName = (handle?: string | null) => !handle || (handle.startsWith(STARTING) && handle.length === STARTING.length + 7);
 
 const taken = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 
