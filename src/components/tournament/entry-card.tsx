@@ -6,9 +6,8 @@ import { ArrowUpRight, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Mark } from "@/components/mark";
 import { lookOf } from "@/components/projects/topics";
-import { IMPACT_ICONS } from "@/components/tournament/impact-guide";
-import { amount, findImpact, moved, nowAt, type EntryView } from "@/lib/impact";
-import { shortDate } from "@/lib/organisations";
+import { Result } from "@/components/tournament/impact-guide";
+import { amount, dayOf, findImpact, moved, nowAt, type EntryView } from "@/lib/impact";
 
 interface Props {
   entry: EntryView;
@@ -30,13 +29,12 @@ export function EntryCard({ entry: e, onVote, voted, votes, won, onUpdate, onWit
   const [note, setNote] = useState("");
   const impact = findImpact(e.impact);
   if (!impact) return null;
-  const Icon = IMPACT_ICONS[impact.id];
   const steps = [e.start, ...e.updates.map((u) => u.value)];
   const top = Math.max(...steps, 1);
-  const proofs = [...e.updates.map((u) => ({ ...u, at: u.at.slice(0, 10) })).reverse(), { value: e.start, proof: e.proof, note: null, at: e.provenAt }];
+  const proofs = [...[...e.updates].reverse(), { value: e.start, proof: e.proof, note: null, at: e.provenAt }];
   const by = moved(e);
   return (
-    <article className="entry" style={{ "--tone": impact.tone } as CSSProperties} data-won={won || undefined}>
+    <article id={`entry-${e.id}`} className="entry" style={{ "--tone": impact.tone } as CSSProperties} data-won={won || undefined}>
       <header>
         <Mark title={e.project.title} tone={lookOf(e.project.topic).tone} emoji={e.project.emoji} />
         <div>
@@ -46,39 +44,27 @@ export function EntryCard({ entry: e, onVote, voted, votes, won, onUpdate, onWit
       </header>
       <p>{e.goal}</p>
       <div className="entry-number">
-        <p>
-          <b>{amount(nowAt(e))}</b>
-          <span><Icon aria-hidden="true" /> {impact.unit}</span>
-        </p>
+        <Result impact={impact} number={nowAt(e)} line={by === 0 ? "So far" : `${by > 0 ? "Up" : "Down"} ${amount(Math.abs(by))} since the start`} level="h4" />
         {e.updates.length > 0 && (
-          <div>
-            <div className="entry-steps" role="img" aria-label={`From ${amount(e.start)} to ${amount(nowAt(e))} ${impact.unit}`}>
-              {steps.slice(-12).map((v, i) => <i key={i} style={{ height: `${Math.max(4, (v / top) * 100)}%` }} />)}
-            </div>
-            {by !== 0 && <small>{by > 0 ? "+" : ""}{amount(by)}</small>}
-          </div>
+          <span role="img" aria-label={`From ${amount(e.start)} to ${amount(nowAt(e))} ${impact.unit}`}>
+            {steps.slice(-9).map((v, i) => <i key={i} style={{ height: `${Math.max(6, (v / top) * 100)}%` }} />)}
+          </span>
         )}
       </div>
-      <ul className="entry-proof">
+      <p className="entry-proof">
+        Proof
         {proofs.slice(0, 3).map((u) => (
-          <li key={u.at + u.proof}>
-            <a href={u.proof} target="_blank" rel="noopener noreferrer nofollow">See the proof: {amount(u.value)} {impact.unit}, {shortDate(u.at)} <ArrowUpRight aria-hidden="true" /></a>
-            {u.note && <span>{u.note}</span>}
-          </li>
+          <a key={u.at + u.proof} href={u.proof} title={u.note ?? undefined} target="_blank" rel="noopener noreferrer nofollow" aria-label={`Proof from ${dayOf(u.at)}: ${amount(u.value)} ${impact.unit}`}>{dayOf(u.at)} <ArrowUpRight aria-hidden="true" /></a>
         ))}
-      </ul>
-      {votes !== undefined && <p className="entry-votes"><Heart aria-hidden="true" /> {votes === 1 ? "1 vote" : `${votes} votes`}{won && ", the favourite"}</p>}
-      {onVote && (
-        <button type="button" className="vote-button" aria-pressed={voted} onClick={onVote}>
-          <Heart aria-hidden="true" /> {voted ? "Your favourite" : "Vote for this one"}
-        </button>
-      )}
+      </p>
+      {votes !== undefined && <p className="entry-votes"><Heart aria-hidden="true" /> {votes === 1 ? "1 vote" : `${votes} votes`}{won && <span className="mark" data-status="WINNER">The favourite</span>}</p>}
+      {onVote && <Button type="button" variant="plain" aria-pressed={voted} onClick={onVote}><Heart aria-hidden="true" /> {voted ? "Your favourite" : "Vote"}</Button>}
       {e.check !== "in" && (
         <div className="entry-check">
           <p>{e.check === "waiting" ? "The proof is being checked. Nobody else sees this yet." : `More proof needed. ${e.checkNote ?? ""}`}</p>
           {onCheck && (
             <form onSubmit={(ev) => { ev.preventDefault(); onCheck("more", note.trim() || undefined); }}>
-              <Button type="button"  onClick={() => onCheck("in")}>The proof holds</Button>
+              <Button type="button" onClick={() => onCheck("in")}>The proof holds</Button>
               <input value={note} onChange={(ev) => setNote(ev.target.value)} maxLength={280} placeholder="What is missing?" aria-label="What is missing?" className="field" />
               <Button type="submit" variant="plain">Ask for more</Button>
             </form>
@@ -87,7 +73,7 @@ export function EntryCard({ entry: e, onVote, voted, votes, won, onUpdate, onWit
       )}
       {(onUpdate || onWithdraw) && (
         <footer>
-          {onUpdate && <Button type="button"  onClick={onUpdate}>Update your number</Button>}
+          {onUpdate && <Button type="button" onClick={onUpdate}>Update your number</Button>}
           {onWithdraw && <Button type="button" variant="quiet" onClick={() => (sure ? onWithdraw() : setSure(true))}>{sure ? "Tap again to leave" : "Leave"}</Button>}
         </footer>
       )}
