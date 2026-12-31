@@ -5,6 +5,7 @@ import { canReadThread } from "@/lib/world/forum-access";
 import { isRestricted, parseAudience } from "@/lib/world/audience";
 import { viewerFromRequest } from "@/lib/world/viewer";
 import { boardTitle } from "@/lib/forum-boards";
+import { STARTING, isStartingName } from "@/lib/world/new-user";
 import type { Found } from "@/lib/search";
 
 // Never executed at build time: this route touches the database.
@@ -32,7 +33,8 @@ export async function GET(req: NextRequest) {
         },
       }),
       prisma.user.findMany({
-        where: { OR: [{ handle: like }, { username: like }] },
+        // Someone who has not picked a name yet cannot be looked for by the one we lent them.
+        where: { OR: [{ handle: like, NOT: { handle: { startsWith: STARTING } } }, { username: like }] },
         take: MOST,
         select: { address: true, handle: true, username: true, level: true },
       }),
@@ -60,7 +62,7 @@ export async function GET(req: NextRequest) {
 
     const found: Found[] = [
       ...topics,
-      ...people.map((p): Found => ({ kind: "People", title: p.handle ? `@${p.handle}` : p.username ?? "", note: `Level ${p.level}`, href: `/profile/${p.address}` })),
+      ...people.map((p): Found => ({ kind: "People", title: isStartingName(p.handle) && p.username ? p.username : `@${p.handle}`, note: `Level ${p.level}`, href: `/profile/${p.address}` })),
       ...projects.map((p): Found => ({ kind: "Projects", title: p.title, note: short(p.summary), href: `/projects?project=${p.id}` })),
     ];
     return NextResponse.json({ found }, { headers: { "Cache-Control": "private, no-store" } });

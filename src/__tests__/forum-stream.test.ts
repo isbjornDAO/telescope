@@ -293,6 +293,12 @@ describe("search", () => {
     expect((await find("hums"))[0]).toMatchObject({ href: `/forum/thread/${id}` });
   });
 
+  it("finds people by the name they chose, with or without the @, and never by one we lent them", async () => {
+    db.user.rows.push({ id: "u9", address: "0x9", handle: "member_abcdefg", username: null, level: 1 });
+    expect((await find("@ana"))[0]).toMatchObject({ kind: "People", title: "@ana" });
+    expect(await find("member")).toEqual([]);
+  });
+
   it("never names a closed topic, or quotes a closed reply", async () => {
     thread(1, { subject: "Secret seal survey", audience: ELDERS });
     thread(2, { subject: "Open topic" }, [{}, { comment: "the seal is safe", audience: ELDERS }]);

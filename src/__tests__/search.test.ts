@@ -27,6 +27,12 @@ describe("search", () => {
     expect(groups.map(([kind, list]) => [kind, list.length])).toEqual([["Communities", 1], ["Projects", 6]]);
   });
 
+  it("knows the days the whole world marks, each once and never a past one", () => {
+    const days = siteEntries("2026-12-31").filter((e) => e.kind === "Events");
+    expect(searchEntries(days, "polar bear")).toEqual([{ kind: "Events", title: "International Polar Bear Day", note: "27 Feb 2027", href: "/calendar" }]);
+    expect(new Set(titles(days)).size).toBe(days.length);
+  });
+
   it("finds every page by its name, and only offers the open ones before you type", () => {
     const entries = siteEntries("2026-12-31");
     for (const page of ["Stories", "Community", "Official", "Projects", "Tournaments", "Calendar", "Shop", "Research", "Vote", "Treasury"]) {

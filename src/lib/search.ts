@@ -1,6 +1,7 @@
 import Fuse from "fuse.js";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { teamUpdates } from "@/lib/forum/about";
+import { worldDays } from "@/lib/happenings";
 import { OPEN_PROJECTS } from "@/lib/open-projects";
 import { shortDate } from "@/lib/organisations";
 import { STORIES } from "@/lib/stories";
@@ -30,7 +31,7 @@ const PAGES: [title: string, note: string, href: string][] = [
 /** Where the box can take you before you type. */
 export const GO_TO: Found[] = PAGES.slice(0, -3).map(([title, note, href]) => ({ kind: "Pages", title, note, href }));
 
-/** Everything the page already knows, so typing answers at once. Posts, people, people's own projects and events come from the server. */
+/** Everything the page already knows, so typing answers at once. Posts, people, people's own projects and live events come from the server. */
 export function siteEntries(today: string): Found[] {
   return [
     ...STORIES.map((s): Found => ({ kind: "Organisations", title: s.by, note: s.place, href: `/organisations/${s.id}` })),
@@ -42,6 +43,10 @@ export function siteEntries(today: string): Found[] {
       href: `/community?about=${encodeURIComponent(u.key)}`,
     })),
     ...OPEN_PROJECTS.map((p): Found => ({ kind: "Projects", title: p.title, note: p.line, href: `/projects?project=${p.id}` })),
+    ...worldDays(Number(today.slice(0, 4)))
+      .filter((d) => d.starts >= today)
+      .filter((d, i, coming) => coming.findIndex((other) => other.title === d.title) === i)
+      .map((d): Found => ({ kind: "Events", title: d.title, note: shortDate(d.starts), href: "/calendar" })),
     ...FORUM_BOARDS.map((b): Found => ({ kind: "Communities", title: b.title, note: b.description, href: `/community?board=${b.name}` })),
     ...PAGES.map(([title, note, href]): Found => ({ kind: "Pages", title, note, href })),
   ];
