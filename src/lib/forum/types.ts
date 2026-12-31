@@ -92,5 +92,18 @@ export interface UpdateView extends Partial<Standing> {
 export type StreamItem = ThreadView | UpdateView;
 export interface StreamPage { items: StreamItem[]; next: string | null; /** Some of these are examples. */ examples?: true }
 export interface Conversation { thread: ThreadView; posts: (PostView | WithheldView)[] }
+/** A reply on the page of the person who signed it, with enough to find its conversation. */
+export interface CommentView {
+  id: string;
+  comment: string;
+  imageHash: string | null;
+  createdAt: string;
+  threadId: string;
+  board: string;
+  /** What the conversation is called, or how it begins. Null when this reader may not see that. */
+  title: string | null;
+  audienceLabel: string | null;
+}
+export interface CommentPage { items: CommentView[]; next: string | null }
 /** The same, looked up by what it is about. Nobody may have started talking yet. */
 export interface AboutView { item: StreamItem; posts: (PostView | WithheldView)[] }

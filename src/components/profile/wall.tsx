@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import Link from "next/link";
 import Autosize from "react-textarea-autosize";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,6 @@ import { useWorldMutation, useWorldQuery, worldFetch } from "@/hooks/use-world";
 import { ago } from "@/lib/ago";
 
 interface Message { id: string; authorAddress?: string | null; authorName: string; content: string; createdAt: string }
-
-/** Names carry no @ anywhere else on the site. */
-const nameOf = (m: Message) => m.authorName.replace(/^@/, "");
 
 /** Notes people leave on someone's profile. Signed, so nobody can write as somebody else. */
 export function Wall({ address, name, mine }: { address: string; name: string; mine: boolean }) {
@@ -34,14 +31,13 @@ export function Wall({ address, name, mine }: { address: string; name: string; m
   const error = post.error ?? remove.error;
 
   return (
-    <section className="talk" aria-labelledby="wall">
-      <h2 id="wall">{mine ? "Notes" : `Say hello to ${name}`}</h2>
+    <section className="talk" aria-label="Notes">
       <form className="talk-write say" onSubmit={(e) => { e.preventDefault(); if (words.trim()) post.mutate(undefined); }}>
         <RetroPixelAvatar face={Boolean(me)} seed={me ?? "you"} size={42} alt="" />
         <div className="say-box">
-          <Autosize value={words} onChange={(e) => setWords(e.target.value)} maxLength={500} minRows={1} placeholder={mine ? "Leave a note for your visitors" : "Leave a note"} aria-label="Your note" />
+          <Autosize value={words} onChange={(e) => setWords(e.target.value)} maxLength={500} minRows={1} placeholder={mine ? "Leave a note for your visitors" : `Say hello to ${name}`} aria-label="Your note" />
           <div className="say-tools">
-            <Button type="submit"  disabled={!words.trim() || post.isPending}>{post.isPending ? "Posting…" : "Post"}</Button>
+            <Button type="submit" disabled={!words.trim() || post.isPending}>{post.isPending ? "Posting…" : "Post"}</Button>
           </div>
         </div>
       </form>
@@ -51,9 +47,9 @@ export function Wall({ address, name, mine }: { address: string; name: string; m
           {data.map((m) => (
             <article key={m.id} className="said">
               <div className="said-person">
-                <span className="said-face"><RetroPixelAvatar face={Boolean(m.authorAddress)} seed={m.authorAddress ?? m.id} size={42} alt="" /></span>
+                <span className="said-face"><RetroPixelAvatar face={Boolean(m.authorAddress)} seed={m.authorAddress ?? m.id} size={46} alt="" /></span>
                 <div>
-                  <p className="said-by">{m.authorAddress ? <Link href={`/profile/${m.authorAddress}`}><b>{nameOf(m)}</b></Link> : <b>{nameOf(m)}</b>}<time dateTime={m.createdAt}>{ago(m.createdAt)}</time></p>
+                  <p className="said-by">{m.authorAddress ? <Link href={`/profile/${m.authorAddress}`}><b>{m.authorName}</b></Link> : <b>{m.authorName}</b>}<time dateTime={m.createdAt}>{ago(m.createdAt)}</time></p>
                   <p className="words whitespace-pre-wrap">{m.content}</p>
                 </div>
                 {(mine || account?.isAdmin || (me && m.authorAddress?.toLowerCase() === me.toLowerCase())) && (

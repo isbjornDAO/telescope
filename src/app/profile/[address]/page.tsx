@@ -3,48 +3,65 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useAccount } from "wagmi";
-import { Button, buttonVariants } from "@/components/ui/button";
 import { Aurora } from "@/components/aurora";
+import { CommunityIcon, shortName } from "@/components/community/communities";
+import { Stream } from "@/components/community/stream";
 import { ConnectDiscordButton } from "@/components/connect-discord-button";
-import { AddWork, EditProfile, GiveBadge, Verify } from "@/components/profile/forms";
+import { TeamMark } from "@/components/mark";
+import { OrgTick } from "@/components/organisation/confirmed";
+import { Comments, useComments } from "@/components/profile/comments";
+import { EventRows } from "@/components/profile/events";
+import { AddWork, EditLinks, EditProfile, GiveBadge, Verify } from "@/components/profile/forms";
+import { Counts, Panel, Profile, type ProfileTab } from "@/components/profile/layout";
+import { Medals, type Badge } from "@/components/profile/medals";
 import { Wall } from "@/components/profile/wall";
 import { fromOurs, ProjectTile } from "@/components/projects/tile";
-import { SocialLinks } from "@/components/social-links";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
+import { SocialLinks } from "@/components/social-links";
+import { PhotoCredit, StoryPhoto } from "@/components/stories/story-photo";
 import { Tick } from "@/components/tick";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ErrorBlock } from "@/components/world/primitives";
-import { useUserDiscord } from "@/hooks/use-user-discord";
+import { useStream } from "@/hooks/use-forum";
 import { useWorldQuery, useWorldSession, WorldApiError } from "@/hooks/use-world";
-import { ago } from "@/lib/ago";
 import type { Verified } from "@/lib/forum/authors";
+import type { Belongs } from "@/lib/forum/person";
+import type { EventView } from "@/lib/forum/types";
 import type { EntryView } from "@/lib/impact";
+import { fromLive } from "@/lib/live";
 import { shortDate } from "@/lib/organisations";
 import type { Socials } from "@/lib/socials";
+import { findStory } from "@/lib/stories";
 import type { BoardProject } from "@/lib/world/builder-board";
+import { nameInLink } from "./name";
 
-interface Profile {
+interface Person {
+  address: string;
   handle: string | null;
   name: string;
+  avatar: string | null;
   bio: string | null;
-  verified?: Verified | null;
-  socials?: Socials;
-  projects?: BoardProject[];
-  impact?: EntryView[];
-  level?: number;
-  tags?: string[];
-  badges?: { id: string; title: string; desc: string; icon: string; reason?: string | null }[];
-  region?: { name: string } | null;
-  faction?: { name: string } | null;
+  verified: Verified | null;
+  socials: Socials;
+  projects: BoardProject[];
+  impact: EntryView[];
+  communities: Belongs[];
+  events: EventView[];
+  level: number;
+  tags: string[];
+  badges: Badge[];
+  region: { name: string } | null;
+  faction: { name: string } | null;
   shipped: { id: string; title: string; description: string | null }[];
   seasonHistory: { id: string; title: string; isVictor: boolean; season: { name: string } }[];
   since: string;
-  address?: string;
+  /** Only on your own page. */
+  discordId?: string | null;
 }
-interface Said { id: string; comment: string; threadId: string; threadSubject: string | null; boardTitle: string; createdAt: string }
-interface Stats { level?: number; discordId?: string; username?: string }
 
-const isAddress = (s: string) => /^0x[0-9a-f]{40}$/i.test(s);
-const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+const FACE = 96;
+/** Communities listed on the left. */
+const SHOWN = 6;
 
 /** Proves the account is yours, and makes it the first time. Everything on the page then loads again. */
 function SignInButton({ children }: { children: string }) {
@@ -57,162 +74,164 @@ function SignInButton({ children }: { children: string }) {
   );
 }
 
-function NewHere({ address = "" }: { address?: string }) {
-  return (
-    <div className="person">
-      <header className="person-top">
-        <Aurora />
-        <RetroPixelAvatar face avatarUrl={null} seed={address} size={112} alt="" />
-        <div>
-          <h1>{short(address)}</h1>
-          <p>Your page is ready to set up. It is free.</p>
-        </div>
-        <div className="person-tools"><SignInButton>Set up my profile</SignInButton></div>
-      </header>
-    </div>
-  );
-}
-
-/** Nobody goes by this name, or nobody has signed in with this account. */
-function Nobody({ who }: { who: string }) {
-  return (
-    <div className="nothing">
-      <h1>No such person</h1>
-      <p className="break-all">{isAddress(who) ? `${short(who)} has no page here.` : `Nobody here is called ${who}.`}</p>
-      <Link href="/community" className={buttonVariants()}>See who is here</Link>
-    </div>
-  );
-}
-
 export default function ProfilePage() {
   const key = decodeURIComponent(String(useParams().address));
-  const router = useRouter();
   const { me, isSignedIn } = useWorldSession();
   const { address: account } = useAccount();
   const same = (a?: string | null) => !!a && a.toLowerCase() === key.toLowerCase();
   const mine = (!!me?.signedIn && (same(me.address) || same(me.handle))) || same(account);
+  const own = mine && isSignedIn;
+  const { data: person, isLoading, error, refetch } = useWorldQuery<Person>(["profile", key, own], own ? "/api/world/me" : `/api/world/profiles/${encodeURIComponent(key)}`);
 
-  const { data: profile, isLoading, error, refetch } = useWorldQuery<Profile>(["profile", key, mine && isSignedIn], mine && isSignedIn ? "/api/world/me" : `/api/world/profiles/${encodeURIComponent(key)}`);
-  const address = profile?.address ?? (isAddress(key) ? key : undefined);
-  const { data: stats } = useWorldQuery<Stats>(["userStats", address], address ? `/api/users/${address}/stats` : null);
-  const { data: said = [] } = useWorldQuery<Said[]>(["userPosts", address], address ? `/api/users/${address}/forum-posts` : null);
-  const { data: discord } = useUserDiscord(stats?.discordId ?? "");
-
-  if (isLoading) return <div className="grid gap-5" aria-busy="true"><i className="waiting" /><i className="waiting" /></div>;
+  if (isLoading) return <div className="profile" aria-busy="true"><i className="waiting" /><i className="waiting" /></div>;
+  const missing = error instanceof WorldApiError && error.status === 404;
   // Connected, but never signed: there is no account yet, so there is nothing to load. One tap makes it.
-  if (error instanceof WorldApiError && error.status === 404) return mine && !isSignedIn ? <NewHere address={address} /> : <Nobody who={key} />;
-  if (error || !profile) return <ErrorBlock error={error} />;
+  if (missing && mine && !isSignedIn)
+    return (
+      <Profile
+        cover={<Aurora />}
+        face={<RetroPixelAvatar face seed={key} size={FACE} alt="" />}
+        name={nameInLink(key)}
+        line="Your page is ready to set up. It is free."
+        actions={<SignInButton>Set up my profile</SignInButton>}
+      />
+    );
+  if (missing) return <div className="nothing"><h1>No such person</h1><Link href="/community" className={buttonVariants()}>See who is here</Link></div>;
+  if (error || !person) return <ErrorBlock error={error} />;
+  return <PersonPage person={person} mine={mine} own={own} admin={!!me?.isAdmin} refetch={refetch} />;
+}
 
-  const name = profile.handle ?? discord?.global_name ?? discord?.username ?? stats?.username ?? (address ? short(address) : profile.name);
-  const level = stats?.level ?? profile.level ?? 1;
-  const badges = profile.badges ?? [];
+interface Props {
+  person: Person;
+  /** The page of whoever is looking, */
+  mine: boolean;
+  /** and they have signed in, so they can change it. */
+  own: boolean;
+  admin: boolean;
+  refetch: () => void;
+}
+
+function PersonPage({ person, mine, own, admin, refetch }: Props) {
+  const { address, name, bio, verified, projects, shipped, communities, seasonHistory } = person;
+  const router = useRouter();
+  const said = { by: address, place: "people" } as const;
+  const posts = useStream(said);
+  const comments = useComments(address);
+  const team = findStory(verified?.team ?? "");
+  const opened = decodeURIComponent(String(useParams().address));
   /** A page opened by name moves with the name. */
-  const saved = (handle: string) => (handle && !isAddress(key) && handle !== key.toLowerCase() ? router.replace(`/profile/${handle}`) : refetch());
+  const saved = (handle: string) => (handle && !/^0x/i.test(opened) && handle !== opened.toLowerCase() ? router.replace(`/profile/${handle}`) : refetch());
+  const since = `Here since ${shortDate(person.since.slice(0, 7))}`;
+
+  const tabs: ProfileTab[] = [
+    (mine || posts.items.length > 0 || posts.isError) && {
+      id: "posts",
+      label: "Posts",
+      body: <Stream {...said} empty={mine && <Invite words="What you post under your name shows here." href="/community">Write a post</Invite>} />,
+    },
+    (mine || projects.length > 0 || shipped.length > 0) && {
+      id: "projects",
+      label: "Projects",
+      body: (
+        <>
+          {projects.length > 0 && (
+            <div className="tiles">
+              {projects.map((p) => (
+                <ProjectTile key={p.id} project={fromOurs(p)} onOpen={() => router.push(`/projects?project=${p.id}`)} note={person.impact.some((e) => e.project.id === p.id) ? "In the tournament" : undefined} />
+              ))}
+            </div>
+          )}
+          {shipped.length > 0 && (
+            <ul className="profile-sheet">
+              {shipped.map((p) => <li key={p.id} className="made"><b>{p.title}</b>{p.description && <p>{p.description}</p>}</li>)}
+            </ul>
+          )}
+          {mine && !projects.length && !shipped.length && <Invite words="Show what you are building." href="/projects">Add your project</Invite>}
+          {mine && (projects.length > 0 || shipped.length > 0 || own) && (
+            <p className="profile-tools">
+              {(projects.length > 0 || shipped.length > 0) && <Link href="/projects" className={buttonVariants({ variant: "plain" })}>{projects.length ? "Your projects" : "Add your project"}</Link>}
+              {own && <AddWork onSaved={refetch} />}
+            </p>
+          )}
+        </>
+      ),
+    },
+    comments.items.length > 0 && { id: "comments", label: "Comments", body: <Comments address={address} /> },
+    person.events.length > 0 && { id: "events", label: "Events", body: <EventRows events={person.events.map((e) => fromLive(e))} /> },
+    { id: "notes", label: "Notes", body: <Wall address={address} name={name} mine={mine} /> },
+  ].flatMap((t) => t || []);
 
   return (
-    <div className="person">
-      <header className="person-top">
-        <Aurora />
-        <RetroPixelAvatar face avatarUrl={discord?.avatar_url ?? null} seed={address ?? key} size={112} alt="" />
-        <div>
-          <h1 className="ticked">{name} {profile.verified && <Tick kind="person" size={26} />}</h1>
-          {profile.verified && <p>{profile.verified.role && `${profile.verified.role}, `}<Link href={`/organisations/${profile.verified.team}`} className="person-org">{profile.verified.name}</Link></p>}
-          <p>
-            Level {level}. Here since {shortDate(profile.since.slice(0, 7))}.
-            {profile.region && ` In ${profile.region.name}.`}
-            {profile.faction && ` Part of ${profile.faction.name}.`}
-          </p>
-          {profile.bio && <p className="person-bio">{profile.bio}</p>}
-          {!!profile.tags?.length && <ul className="person-tags">{profile.tags.map((t) => <li key={t}>{t}</li>)}</ul>}
-          <SocialLinks of={profile.socials} name={name} />
-        </div>
-        {(mine || me?.isAdmin) && (
-          <div className="person-tools">
-            {mine && !isSignedIn && <SignInButton>Sign in to edit</SignInButton>}
-            {mine && isSignedIn && <EditProfile profile={profile} onSaved={saved} />}
-            {me?.isAdmin && <Verify target={address || profile.handle || key} verified={profile.verified ?? null} onSaved={refetch} />}
-            {me?.isAdmin && <GiveBadge target={profile.handle || address || key} onSaved={refetch} />}
-          </div>
-        )}
-      </header>
-
-      <div className="person-main">
-        {address && <Wall address={address} name={name} mine={mine} />}
-
-        <div className="person-side">
-          {(!!profile.projects?.length || mine) && (
-            <section>
-              <h2>Projects</h2>
-              {!!profile.projects?.length && (
-                <div className="tiles">
-                  {profile.projects.map((p) => (
-                    <ProjectTile key={p.id} project={fromOurs(p)} onOpen={() => router.push(`/projects?project=${p.id}`)} note={profile.impact?.some((e) => e.project.id === p.id) ? "In the tournament" : undefined} />
-                  ))}
-                </div>
-              )}
-              {mine && <Link href="/projects" className={buttonVariants({ variant: "plain" })}>{profile.projects?.length ? "Your projects" : "Add your project"}</Link>}
-            </section>
+    <Profile
+      cover={team ? <StoryPhoto story={team} sizes="(min-width: 1296px) 1200px, 100vw" priority /> : <Aurora />}
+      face={<RetroPixelAvatar face avatarUrl={person.avatar} seed={address} size={FACE} alt="" />}
+      name={name}
+      mark={verified && <Tick kind="person" size={20} />}
+      line={verified ? <>{verified.role ? `${verified.role}, ` : "Works with "}<Link href={`/organisations/${verified.team}`}>{verified.name}</Link></> : bio || since}
+      more={verified && bio && <p>{bio}</p>}
+      links={<><SocialLinks of={person.socials} name={name} />{own && <EditLinks socials={person.socials} onSaved={refetch} />}</>}
+      actions={mine && (own ? <EditProfile profile={person} onSaved={saved} /> : <SignInButton>Sign in to edit</SignInButton>)}
+      foot={<><Counts of={[[projects.length, "project", "projects"]]} />{team && <PhotoCredit story={team} />}</>}
+      tabs={posts.isLoading || comments.isLoading ? undefined : tabs}
+      side={
+        <>
+          {team && (
+            <Panel title="Works with" wide>
+              <Link href={`/organisations/${team.id}`} className="profile-row"><TeamMark team={team} /> {team.by} <OrgTick id={team.id} /></Link>
+            </Panel>
           )}
-          <section className="lines">
-            <h2>In Community</h2>
-            {said.length ? (
-              <ul>
-                {said.slice(0, 8).map((p) => (
-                  <li key={p.id}>
-                    <Link href={`/forum/thread/${p.threadId}`}><b>{p.comment.length > 110 ? `${p.comment.slice(0, 110).trim()}…` : p.comment || p.threadSubject || "A picture"}</b></Link>
-                    <span>{p.boardTitle}, {ago(p.createdAt)}</span>
-                  </li>
+          {person.badges.length > 0 && <Panel title="Badges"><Medals badges={person.badges} /></Panel>}
+          {communities.length > 0 && (
+            <Panel title="Communities">
+              <ul className="profile-list">
+                {communities.slice(0, SHOWN).map((c) => (
+                  <li key={c.name}><Link href={`/community?board=${c.name}`} className="profile-row"><CommunityIcon name={c.name} /> {shortName(c.name)} {c.mod && <small>Mod</small>}</Link></li>
                 ))}
               </ul>
-            ) : (
-              <p>{mine ? "Nothing under your name yet." : "Nothing under this name yet."} {mine && <Link href="/community" className={buttonVariants({ variant: "link" })}>Say something</Link>}</p>
-            )}
-          </section>
-
-          {badges.length > 0 && (
-            <section className="lines">
-              <h2>Badges</h2>
-              <ul>
-                {badges.map((b) => (
-                  <li key={b.id}><b>{b.icon} {b.title}</b><span>{b.reason || b.desc}</span></li>
+            </Panel>
+          )}
+          {seasonHistory.length > 0 && (
+            <Panel title="Tournaments">
+              <ul className="profile-list">
+                {seasonHistory.map((e) => (
+                  <li key={e.id}><Link href={`/entries/${e.id}`}>{e.title}</Link> <small>{e.isVictor ? `Won ${e.season.name}` : e.season.name}</small></li>
                 ))}
               </ul>
-            </section>
+            </Panel>
           )}
-
-          {(profile.shipped.length > 0 || (mine && isSignedIn)) && (
-            <section className="lines">
-              <h2>Made</h2>
-              {profile.shipped.length > 0 && (
-                <ul>
-                  {profile.shipped.map((p) => (
-                    <li key={p.id}><b>{p.title}</b>{p.description && <span>{p.description}</span>}</li>
-                  ))}
-                </ul>
-              )}
-              {mine && isSignedIn && <AddWork onSaved={refetch} />}
-            </section>
+          {own && !person.discordId && <Panel title="Your picture"><ConnectDiscordButton /></Panel>}
+          {admin && (
+            <Panel title="For admins">
+              <p className="profile-tools">
+                <Verify target={address} verified={verified} onSaved={refetch} />
+                <GiveBadge target={address} onSaved={refetch} />
+              </p>
+            </Panel>
           )}
-
-          {profile.seasonHistory.length > 0 && (
-            <section className="lines">
-              <h2>Tournaments</h2>
-              <ul>
-                {profile.seasonHistory.map((e) => (
-                  <li key={e.id}><Link href={`/entries/${e.id}`}><b>{e.title}</b></Link><span>{e.isVictor ? `Won ${e.season.name}` : e.season.name}</span></li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {mine && stats && !stats.discordId && <ConnectDiscordButton />}
-          <details className="fine profile-facts">
-            <summary>What this page shows</summary>
-            <p>Anyone can see the account address, name, bio, badges, and posts made under this name. Anonymous posts, votes and who vouched for whom are never shown.</p>
-            {address && <p className="break-all">{address}</p>}
+          <details className="profile-panel">
+            <summary>More about {name}</summary>
+            <div>
+              <p>
+                {since}, now at level {person.level}.
+                {person.region && ` In ${person.region.name}.`}
+                {person.faction && ` Part of ${person.faction.name}.`}
+              </p>
+              {person.tags.length > 0 && <p>Cares about {person.tags.join(", ")}.</p>}
+              <h3>What this page shows</h3>
+              <p>Anyone can see the account address, name, bio, badges, and posts made under this name. Anonymous posts, votes and who vouched for whom are never shown.</p>
+              <p className="break-all">{address}</p>
+            </div>
           </details>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
+
+/** Your own page, before there is anything in a tab. */
+const Invite = ({ words, href, children }: { words: string; href: string; children: string }) => (
+  <div className="nothing">
+    <p>{words}</p>
+    <Link href={href} className={buttonVariants()}>{children}</Link>
+  </div>
+);
