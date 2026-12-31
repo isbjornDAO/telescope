@@ -6,6 +6,7 @@ import { useAccount } from "wagmi";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Aurora } from "@/components/aurora";
 import { ConnectDiscordButton } from "@/components/connect-discord-button";
+import { Badges, type ProfileBadge } from "@/components/profile/badges";
 import { AddWork, EditProfile, GiveBadge, Verify } from "@/components/profile/forms";
 import { Wall } from "@/components/profile/wall";
 import { fromOurs, ProjectTile } from "@/components/projects/tile";
@@ -32,7 +33,7 @@ interface Profile {
   impact?: EntryView[];
   level?: number;
   tags?: string[];
-  badges?: { id: string; title: string; desc: string; icon: string; reason?: string | null }[];
+  badges?: ProfileBadge[];
   region?: { name: string } | null;
   faction?: { name: string } | null;
   shipped: { id: string; title: string; description: string | null }[];
@@ -111,7 +112,7 @@ export default function ProfilePage() {
 
   return (
     <div className="person">
-      <header className="person-top">
+      <header className={`person-top${profile.verified ? " person-checked" : ""}`}>
         <Aurora />
         <RetroPixelAvatar face avatarUrl={discord?.avatar_url ?? null} seed={address ?? key} size={112} alt="" />
         <div>
@@ -140,6 +141,7 @@ export default function ProfilePage() {
         {address && <Wall address={address} name={name} mine={mine} />}
 
         <div className="person-side">
+          <Badges badges={badges} canClaim={mine && isSignedIn} onClaimed={refetch} />
           {(!!profile.projects?.length || mine) && (
             <section>
               <h2>Projects</h2>
@@ -168,17 +170,6 @@ export default function ProfilePage() {
               <p>{mine ? "Nothing under your name yet." : "Nothing under this name yet."} {mine && <Link href="/community" className={buttonVariants({ variant: "link" })}>Say something</Link>}</p>
             )}
           </section>
-
-          {badges.length > 0 && (
-            <section className="lines">
-              <h2>Badges</h2>
-              <ul>
-                {badges.map((b) => (
-                  <li key={b.id}><b>{b.icon} {b.title}</b><span>{b.reason || b.desc}</span></li>
-                ))}
-              </ul>
-            </section>
-          )}
 
           {(profile.shipped.length > 0 || (mine && isSignedIn)) && (
             <section className="lines">

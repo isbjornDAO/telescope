@@ -66,6 +66,7 @@ scoring or voting; you do not need it for anything else.
 - `public/sw.js`, `src/app/manifest.ts` — the installable web app. It never stores the forum, profiles or API answers.
 - `src/lib/forum-boards.ts` — the forum boards, and the retired ones that are hidden but not deleted.
 - `src/components/site-frame.tsx` puts pages in one of four places: Home, Community, plain pages under the sky, and pages that open with a picture (one story, team or person). No page sits on a white sheet.
+- `src/lib/badge-claims.ts`, `src/app/api/world/me/badges/` — badges people claim themselves: "Here in <month>" and "Avalanche since <year>" (first transaction, asked from Routescan in `src/lib/avalanche-age.ts`; its free API requires the credit under the badges).
 - `src/components/profile/`, `src/app/profile/[address]/` — a person. Notes on a profile are signed with the session's own name.
 - `src/app/research/` — continuous research bounties, paper archive.
 - `src/app/projects/` — what is being built, by topic: a map, a card for each topic, and `?topic=` for its list. Counting is in `src/lib/world/builder-board.ts`; the real projects and teams, each with the page it was checked against, are in `src/lib/open-projects.json`. Not the shop/admin Project directory.
