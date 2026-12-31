@@ -6,6 +6,7 @@ import { Link } from "next-view-transitions";
 import { PageFlip } from "page-flip";
 import "./explore.css";
 import { TeamMark } from "@/components/mark";
+import { OrgLink } from "@/components/organisation/org-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { TOPIC_COLOR } from "@/lib/topic-color";
 import type { Story } from "@/lib/stories";
@@ -83,7 +84,7 @@ export default function MagazineView({ stories }: { stories: Story[] }) {
         return createPortal(
           story ? (
             <article className="explore-story">
-              <Link href={`/organisations/${story.id}`} className="explore-who"><TeamMark team={story} /> <b>{story.by}</b></Link>
+              <OrgLink id={story.id} className="explore-who"><TeamMark team={story} /> <b>{story.by}</b></OrgLink>
               <p className="explore-number" style={{ "--tone": TOPIC_COLOR[story.cat] } as CSSProperties}><b>{story.num}</b> {story.unit}</p>
               <h3>{story.head}</h3>
               <p>{story.dek}</p>

@@ -12,7 +12,7 @@ import { StoriesNews } from "@/components/stories/stories-news";
 import { StoryRow } from "@/components/stories/story-row";
 import { buttonVariants } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
-import { useTalkPerTeam } from "@/hooks/use-forum";
+import { usePublicTeams, useTalkPerTeam } from "@/hooks/use-forum";
 import { findStories } from "@/lib/explore/stories";
 import { toStoryView } from "@/lib/explore/views";
 import { useFollowing } from "@/lib/follow";
@@ -38,7 +38,8 @@ export function StoriesBrowser() {
   const topic = STORY_TOPICS.find((t) => t === params.get("topic")) ?? "All";
   const feed = FEEDS.find((f) => f === params.get("feed")) ?? "latest";
   const view = toStoryView(params.get("view"));
-  const who = findStory(params.get("who") ?? "");
+  const publicTeams = usePublicTeams();
+  const who = findStory(publicTeams.find((id) => id === params.get("who")) ?? "");
 
   const { following } = useFollowing();
   const talk = useTalkPerTeam();
@@ -76,10 +77,10 @@ export function StoriesBrowser() {
 
   const { stories, guessed } = useMemo(() => findStories(query, topic), [query, topic]);
   const shown = useMemo((): (Partial<Trending> & Pick<Trending, "story">)[] => {
-    const hot = feed === "trending" ? trendingStories(stories, talk) : [];
+    const hot = feed === "trending" ? trendingStories(stories, talk, publicTeams) : [];
     // When nothing is trending here, the latest stand in.
     return hot.length ? hot : stories.filter((s) => feed !== "following" || following.includes(s.id)).sort(newestFirst).map((story) => ({ story }));
-  }, [stories, talk, feed, following]);
+  }, [stories, talk, feed, following, publicTeams]);
   /** The views draw again when this changes, so it only does when it must. */
   const inView = useMemo(() => shown.map((s) => s.story), [shown]);
   const row = (s: (typeof shown)[number]) => <StoryRow key={s.story.id} {...s} open={who?.id === s.story.id} onOpen={openProject} />;

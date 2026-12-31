@@ -1,10 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
+import { isLiveSite } from "@/lib/live-site";
+import { OURS } from "@/lib/partners";
 import { WorldError } from "@/lib/world/errors";
 import { subjectTime, teamUpdates, type Subject } from "./about";
 import type { Author } from "./authors";
 import type { Helper } from "./communities";
-import { OURS, updateView } from "./official";
+import { updateView } from "./official";
 import type { Place } from "./stream";
 import type { Conversation, PostKind, PostView, StreamItem, StreamPage, ThreadView } from "./types";
 
@@ -15,7 +17,7 @@ import type { Conversation, PostKind, PostView, StreamItem, StreamPage, ThreadVi
  *
  * They show only off the live site, and only when there is not one real post, or no database to ask.
  */
-export const examplesAllowed = () => process.env.VERCEL_ENV !== "production";
+export const examplesAllowed = () => !isLiveSite();
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;

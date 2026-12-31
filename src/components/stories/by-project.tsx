@@ -6,6 +6,7 @@ import { FollowButton } from "@/components/community/follow-button";
 import { TeamMark } from "@/components/mark";
 import { OrgTick } from "@/components/organisation/confirmed";
 import { SocialIcon } from "@/components/social-links";
+import { usePublicTeams } from "@/hooks/use-forum";
 import { useFollowing } from "@/lib/follow";
 import { teamOf } from "@/lib/organisations";
 import { PLACES, SOCIAL_PLACES, type Socials } from "@/lib/socials";
@@ -26,8 +27,9 @@ const here = (id: string, onOpen?: OpenProject) =>
 
 interface Props { story: Story; big?: boolean; /** A word or two beside the name. */ note?: string; onOpen?: OpenProject }
 
-/** Whose story it is, and one tap to keep up with them. */
+/** Whose story it is, and one tap to keep up with them. Only their name while they are not public here. */
 export function ByProject({ story, big, note, onOpen }: Props) {
+  if (!usePublicTeams().includes(story.id)) return <div className="by-project"><b>{story.by}</b></div>;
   return (
     <div className={big ? "by-project big" : "by-project"}>
       <Link href={`/organisations/${story.id}`} onClick={here(story.id, onOpen)}>
@@ -49,6 +51,7 @@ export const Face = ({ name }: { name: string }) => <i className="face" aria-hid
 export function ByTeam({ story, onOpen }: Pick<Props, "story" | "onOpen">) {
   const { people = [], ledBy } = peopleOf(story.id);
   const lead = people[0]?.name ?? ledBy?.name;
+  if (!usePublicTeams().includes(story.id)) return null;
   return (
     <div className="by-team">
       {lead && (
@@ -83,7 +86,8 @@ export function SocialIcons({ of: links, name }: { of?: Socials; name: string })
 /** Every project you do not follow yet. */
 export function PickProjects({ onOpen }: { onOpen?: OpenProject }) {
   const { following } = useFollowing();
-  const rest = STORIES.filter((s) => !following.includes(s.id));
+  const publicTeams = usePublicTeams();
+  const rest = STORIES.filter((s) => publicTeams.includes(s.id) && !following.includes(s.id));
   if (!rest.length) return null;
   return (
     <section className="pick-projects">

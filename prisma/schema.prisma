@@ -1207,3 +1207,22 @@ model PulseVote {
 
   @@unique([day, who])
 }
+
+/// Whether an organisation in lib/stories.json agreed to be public here. No row means nobody has asked it yet.
+model Partner {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  /// A team id from lib/stories.json.
+  team      String    @unique
+  /// On the live site its page, news and trips show only when this is on.
+  public    Boolean   @default(false)
+  /// "new", "asked", "yes" or "no". Only "yes" can be public: see lib/partners.ts.
+  status    String    @default("new")
+  /// Who to write to, and what was said. Only admins ever see these two.
+  contact   String?
+  note      String?
+  /// The admin who last changed the switch or the answer, and when.
+  changedBy String?
+  changedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}

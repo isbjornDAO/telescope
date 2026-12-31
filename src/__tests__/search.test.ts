@@ -1,3 +1,4 @@
+import { EVERY_TEAM } from "@/lib/partners";
 import { GO_TO, closeness, grouped, searchEntries, siteEntries, type Found } from "@/lib/search";
 
 const found = (title: string, note = "", kind: Found["kind"] = "Projects"): Found => ({ kind, title, note, href: `/${title}` });
@@ -28,13 +29,13 @@ describe("search", () => {
   });
 
   it("knows the days the whole world marks, each once and never a past one", () => {
-    const days = siteEntries("2026-12-31").filter((e) => e.kind === "Events");
+    const days = siteEntries("2026-12-31", EVERY_TEAM).filter((e) => e.kind === "Events");
     expect(searchEntries(days, "polar bear")).toEqual([{ kind: "Events", title: "International Polar Bear Day", note: "27 Feb 2027", href: "/calendar" }]);
     expect(new Set(titles(days)).size).toBe(days.length);
   });
 
   it("finds every page by its name, and only offers the open ones before you type", () => {
-    const entries = siteEntries("2026-12-31");
+    const entries = siteEntries("2026-12-31", EVERY_TEAM);
     for (const page of ["Stories", "Community", "Official", "Projects", "Tournaments", "Calendar", "Shop", "Research", "Vote", "Treasury"]) {
       expect(searchEntries(entries, page).some((e) => e.kind === "Pages" && e.title === page)).toBe(true);
     }

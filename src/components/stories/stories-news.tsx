@@ -5,7 +5,7 @@ import { Link } from "next-view-transitions";
 import { MessageCircle } from "lucide-react";
 import { TeamMark } from "@/components/mark";
 import { Button } from "@/components/ui/button";
-import { useStream, type Filter } from "@/hooks/use-forum";
+import { usePublicTeams, useStream, type Filter } from "@/hooks/use-forum";
 import { subjectOfItem, teamUpdates, type Subject } from "@/lib/forum/about";
 import { shortDate, teamOf } from "@/lib/organisations";
 
@@ -47,8 +47,9 @@ export function StoriesNews(filter: Pick<Filter, "board" | "teams" | "busy">) {
   const [all, setAll] = useState(false);
   const { items, hasNextPage, fetchNextPage, isFetchingNextPage } = useStream({ ...filter, place: "news" });
   const { board, teams } = filter;
+  const publicTeams = usePublicTeams();
   // Known without the forum, so there is never a wait, and it stays when the forum does not answer.
-  const known = useMemo(() => teamUpdates({ board, teams, today: new Date().toISOString().slice(0, 10) }).map((subject): Line => ({ subject })), [board, teams]);
+  const known = useMemo(() => teamUpdates({ board, teams: publicTeams.filter((id) => !teams || teams.includes(id)), today: new Date().toISOString().slice(0, 10) }).map((subject): Line => ({ subject })), [board, teams, publicTeams]);
   const heard = items.flatMap((item): Line[] => {
     const subject = subjectOfItem(item);
     return subject ? [{ subject, said: item.type === "thread" ? item.posts : 0 }] : [];
