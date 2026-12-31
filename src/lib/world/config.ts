@@ -117,6 +117,25 @@ export const POOL_SPLIT = {
   RESEARCH_PAPERS: { winner: 0.15, finalist: 0.05 },
 } as const;
 
+/**
+ * How much one account can write in a while before it is asked to wait.
+ * Far more than a person talking needs. Admins have no limit.
+ */
+export const PACE = {
+  /** New posts. The first word under a team's news or a story is a reply. */
+  posts: { most: 6, minutes: 60 },
+  replies: { most: 40, minutes: 10 },
+  reactions: { most: 120, minutes: 10 },
+  /** Posts sent to the mods */
+  flags: { most: 20, minutes: 60 },
+  /** Notes on people's walls */
+  notes: { most: 20, minutes: 60 },
+  /** Links to upload to, counted by the pictures and videos already posted */
+  uploads: { most: 30, minutes: 60 },
+  /** Projects, crews, entries, proofs and scout intents, counted together. Starting value. */
+  works: { most: 20, minutes: 60 },
+} as const;
+
 /** Everything marked (proposal) in the world rules, behind a flag. */
 export const PROPOSALS = {
   /** Alliances cannot pool for GTM */

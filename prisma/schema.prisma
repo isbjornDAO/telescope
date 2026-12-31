@@ -829,6 +829,11 @@ model Thread {
   @@index([about])
   @@index([deleted, bumpedAt])
   @@index([boardId, deleted, bumpedAt])
+  @@index([bumpedAt])
+  @@index([boardId, bumpedAt])
+  @@index([kind, bumpedAt])
+  @@index([ownerAddress, bumpedAt])
+  @@index([createdAt])
 }
 
 model Post {
@@ -851,6 +856,8 @@ model Post {
   replyTo       String?  @db.ObjectId
 
   @@index([threadId, createdAt])
+  @@index([walletAddress, createdAt])
+  @@index([createdAt])
 }
 
 /// One person asking the moderators to look at a post. `who` is a keyed hash: moderators see how many, not who.
@@ -878,6 +885,7 @@ model PostFlag {
 
   @@unique([postId, who])
   @@index([settled])
+  @@index([createdAt])
 }
 
 /// One emoji from one person on a post, or on something a team published.
@@ -890,6 +898,7 @@ model Reaction {
   createdAt DateTime @default(now())
 
   @@unique([target, emoji, who])
+  @@index([createdAt])
 }
 
 model Reward {
@@ -956,6 +965,7 @@ model WallMessage {
   createdAt      DateTime @default(now())
 
   @@index([profileAddress])
+  @@index([createdAt])
 }
 
 model Badge {
@@ -1112,6 +1122,7 @@ model LiveEvent {
   createdAt DateTime @default(now())
 
   @@index([endsAt])
+  @@index([threadId])
 }
 
 /// Something a team or one of its people published elsewhere, linked into Stories by an admin.

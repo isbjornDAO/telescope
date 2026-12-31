@@ -8,6 +8,7 @@ import { isRestricted, parseAudience, serializeAudience, type Audience } from "@
 import { stillBuilding } from "@/lib/world/badges";
 import { hmacHex } from "@/lib/world/crypto";
 import { WorldError } from "@/lib/world/errors";
+import { pace } from "@/lib/world/pace";
 import { awardPostXP } from "@/lib/xp-system";
 import { isShared, type Subject } from "./about";
 import { assertMayJoin, assertMayReply, isOrgNews } from "./official";
@@ -28,10 +29,7 @@ export const Say = z.object({
 export type Say = z.infer<typeof Say> & { audience: Audience };
 
 /** The account the session belongs to, straight from the database. */
-interface Actor { address: string; username: string | null; verifiedTeam?: string | null }
-
-/** A board soft-hides its quietest thread once it holds this many. */
-const BOARD_LIMIT = 90;
+interface Actor { address: string; username: string | null; verifiedTeam?: string | null; discordId?: string | null }
 
 /** The same person gets the same id on one board and another id on the next. Keyed, so knowing an address does not give the id. */
 const posterId = (address: string, board: string) => hmacHex("poster", board, address.toLowerCase()).slice(0, 8);
@@ -55,14 +53,10 @@ export async function startThread(actor: Actor, boardName: string, say: Say, abo
   const board = await boardNamed(boardName);
   // Everyone can join in on what a team published.
   const audience: Audience = about && isShared(about) ? { kind: "everyone" } : say.audience;
+  await pace(actor, about && isShared(about) ? "replies" : "posts");
   const xp = await awardPostXP(actor.address);
 
   const { thread, post } = await prisma.$transaction(async (tx) => {
-    const here = { boardId: board.id, NOT: { deleted: true } };
-    if ((await tx.thread.count({ where: here })) >= BOARD_LIMIT) {
-      const quietest = await tx.thread.findFirst({ where: here, orderBy: { bumpedAt: "asc" } });
-      if (quietest) await tx.thread.update({ where: { id: quietest.id }, data: { deleted: true, deletedAt: new Date() } });
-    }
     const thread = await tx.thread.create({
       data: {
         boardId: board.id,
@@ -84,9 +78,10 @@ export async function startThread(actor: Actor, boardName: string, say: Say, abo
         anonymous: say.anonymous,
       },
     });
-    await tx.board.update({ where: { id: board.id }, data: { totalThreadsCreated: { increment: 1 } } });
     return { thread, post };
   });
+  // Counted on its own: people who post on one topic at the same moment don't wait for each other. The same in `addReply`.
+  await prisma.board.update({ where: { id: board.id }, data: { totalThreadsCreated: { increment: 1 } } });
 
   // Only for a signed post: a new badge on a profile would say who wrote an anonymous one.
   if (say.kind === "build" && !say.anonymous) await stillBuilding(actor.address);
@@ -113,13 +108,14 @@ export async function addReply(actor: Actor, thread: Thread & { board: { name: s
   if (say.replyTo && (!answered || answered.removed)) throw new WorldError("The post you are answering is not here any more.", 404);
   // An answer to a post only some people can read stays with those people.
   if (answered && !isRestricted(say.audience) && isRestricted(parseAudience(answered.audience))) say = { ...say, audience: parseAudience(answered.audience) };
+  await pace(actor, "replies");
   const xp = await awardPostXP(actor.address);
   // "Started this" only shows when they signed the first post too. Otherwise a signed reply would name an anonymous author.
   const own =
     thread.ownerAddress?.toLowerCase() === actor.address.toLowerCase() &&
     Boolean(await prisma.post.findFirst({ where: { threadId: thread.id, isOp: true, anonymous: false }, select: { id: true } }));
 
-  const [post] = await prisma.$transaction([
+  const [post] = await Promise.all([
     prisma.post.create({
       data: {
         threadId: thread.id,
