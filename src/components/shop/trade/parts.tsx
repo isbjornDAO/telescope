@@ -59,6 +59,8 @@ interface DealProps {
   label: string;
   /** Works while trading is off as well. */
   always?: boolean;
+  /** Nothing is left to do here: only the way back. */
+  over?: boolean;
   children?: ReactNode;
   /** Before the sign-in window opens, so everything is where it was afterwards. */
   onConnect?: () => void;
@@ -68,7 +70,7 @@ interface DealProps {
 }
 
 /** One thing to do, in one place from start to end: its facts and one yellow button, then how far it is, then how it went. */
-export function Deal({ trade: { run, start, leave, clear }, view, me, deed, label, always, children, onConnect, onBack, onDone }: DealProps) {
+export function Deal({ trade: { run, start, leave, clear }, view, me, deed, label, always, over, children, onConnect, onBack, onDone }: DealProps) {
   const signIn = useSignIn();
   if (run && !run.done && run.why === undefined) return <OnItsWay run={run} onBack={leave} />;
   if (run?.done) return <Ended run={run} onMore={(more) => start(more, view)} onDone={() => { clear(); onDone(); }} />;
@@ -88,8 +90,8 @@ export function Deal({ trade: { run, start, leave, clear }, view, me, deed, labe
       {children}
       {run?.why && <p className="said-error" role="alert">{run.why} {run.tx && <Receipt tx={run.tx} />}</p>}
       <div className="trade-do">
-        <Button type="submit" disabled={closed || !deed}>{closed ? "Trading opens soon" : label}</Button>
-        {onBack && <Button type="button" variant="quiet" onClick={() => { clear(); onBack(); }}>Back</Button>}
+        {!over && <Button type="submit" disabled={closed || !deed}>{closed ? "Trading opens soon" : label}</Button>}
+        {onBack && <Button type="button" variant={over ? "plain" : "quiet"} onClick={() => { clear(); onBack(); }}>Back</Button>}
       </div>
     </form>
   );

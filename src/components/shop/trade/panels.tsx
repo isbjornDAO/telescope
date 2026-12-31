@@ -25,9 +25,11 @@ const inBox = (wei?: string) => (wei ? formatEther(BigInt(wei)) : "");
 const share = ({ royalty }: MarketView) => (royalty ? `Isbjorn gets ${royalty.bps / 100}%.` : "");
 
 export function Buy({ price, ...common }: Common & { price: Price | null }) {
+  // Sold or taken down while this was open. When a try of theirs ran into it, that already says so.
+  if (!price) return <Deal {...common} deed={null} label="" over>{common.trade.run?.why === undefined && <p>It is not for sale any more.</p>}</Deal>;
   return (
-    <Deal {...common} deed={price && { do: "buy", seen: price }} label={price ? `Buy for ${avax(price.price)}` : "Buy"}>
-      {price ? <Row label="You pay"><Money wei={price.price} usd={common.view.usd} /><p className="fine">Plus a small network fee.</p></Row> : <p>It is not for sale any more.</p>}
+    <Deal {...common} deed={{ do: "buy", seen: price }} label={`Buy for ${avax(price.price)}`}>
+      <Row label="You pay"><Money wei={price.price} usd={common.view.usd} /><p className="fine">Plus a small network fee.</p></Row>
     </Deal>
   );
 }

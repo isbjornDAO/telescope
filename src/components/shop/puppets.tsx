@@ -32,7 +32,7 @@ export function Puppets({ open }: { open: boolean }) {
   const prices = useMemo(() => pricesOf(view), [view]);
   const last = useMemo(() => lastSales(view), [view]);
   const waiting = loading && open;
-  const shelf = useShelf(address, view, prices, mine, waiting);
+  const shelf = useShelf(address, view, prices, me, mine, waiting);
   const [offering, setOffering] = useState(false);
   const { aside, comeBack, signIn } = useStepAside(me);
 

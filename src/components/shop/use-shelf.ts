@@ -3,6 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ask } from "@/components/shop/use-address";
 import { findPuppets, type Picked } from "@/lib/market/puppets";
+import { offersBy } from "@/lib/market/read";
 import type { MarketView, Price, Sale } from "@/lib/market/types";
 import { inOrder, oneOf, pickedIn, SHOWS, SORTS, type Show, type Sort } from "@/lib/shelf";
 
@@ -19,6 +20,8 @@ export interface ShelfOf {
   /** What the chosen pill shows, in order. The arrows in a puppet's window walk along it. */
   list: number[];
   sold: Sale[];
+  /** Whether the visitor has a puppet at all. */
+  owns: boolean;
   /** The chosen pill waits for the market. */
   waiting: boolean;
 }
@@ -40,7 +43,7 @@ function useTyped(asked: string) {
   return [typed, setTyped] as const;
 }
 
-export function useShelf(address: URLSearchParams, view: MarketView, prices: Map<number, Price>, mine: number[], waiting: boolean): ShelfOf {
+export function useShelf(address: URLSearchParams, view: MarketView, prices: Map<number, Price>, me: string | null, mine: number[], waiting: boolean): ShelfOf {
   const [typed, setTyped] = useTyped(address.get("q") ?? "");
   const words = useDeferredValue(typed);
   const picked = useMemo(() => pickedIn(address), [address]);
@@ -53,10 +56,13 @@ export function useShelf(address: URLSearchParams, view: MarketView, prices: Map
   const own = useMemo(() => mine.filter((id) => in_.has(id)), [mine, in_]);
   const priced = useMemo(() => Array.from(prices.keys()).filter((id) => in_.has(id)).sort((a, b) => a - b), [prices, in_]);
 
+  const owns = mine.length > 0;
+  // Offers are taken back under "Yours", so whoever made one gets there without a puppet too, and stays until they leave.
+  const yours = owns || offersBy(view, me).length > 0 || (wanted === "yours" && !!me && !!view.checkedAt);
   const shows: ShelfOf["shows"] = [
     { id: "all", count: found.length },
     ...(prices.size || waiting ? [{ id: "sale" as const, count: waiting ? null : priced.length }] : []),
-    ...(mine.length ? [{ id: "yours" as const, count: own.length }] : []),
+    ...(yours ? [{ id: "yours" as const, count: owns ? own.length : null }] : []),
     { id: "sold", count: sold.length },
   ];
   const show = shows.some((s) => s.id === wanted) ? wanted : "all";
@@ -65,5 +71,5 @@ export function useShelf(address: URLSearchParams, view: MarketView, prices: Map
     return inOrder(show === "sale" ? priced : show === "yours" ? own : found, prices, sort);
   }, [show, sold, priced, own, found, prices, sort]);
 
-  return { show, shows, typed, setTyped, picked, sort, found, list, sold, waiting: waiting && show === "sale" };
+  return { show, shows, typed, setTyped, picked, sort, found, list, sold, owns, waiting: waiting && show === "sale" };
 }

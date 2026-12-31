@@ -5,12 +5,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { Address, Hash, PublicClient } from "viem";
 import { useConfig, type Config } from "wagmi";
 import { getPublicClient, getWalletClient } from "wagmi/actions";
-import { MARKET_KEY } from "@/components/shop/use-market";
+import { layOver, MARKET_KEY } from "@/components/shop/use-market";
 import { toast } from "@/hooks/use-toast";
 import { CHAIN_ID } from "@/lib/market/config";
 import type { Done, Payment, Progress, Trader } from "@/lib/market/trade";
 import type { MarketView, Price } from "@/lib/market/types";
-import { endOf, type Deed } from "./terms";
+import { changeOf, endOf, type Deed } from "./terms";
 
 /**
  * Trades while they run. They live here and not in a window, so pressing twice
@@ -62,8 +62,11 @@ const forget = (key: string) => {
 
 type Work = (tell: (now: Progress) => void, left: () => boolean) => Promise<Done>;
 
+/** What the page does once a trade is over: `landed` when it went through, `refresh` either way. */
+interface After { refresh: () => void; landed: (run: Run, done: Done) => void }
+
 /** Runs a trade and keeps its window up to date. When nobody looks any more, how it ended is said in a corner of the page. */
-function begin(run: Run, work: Work, refresh: () => void, quiet = false) {
+function begin(run: Run, work: Work, { refresh, landed }: After, quiet = false) {
   const id = ++last;
   const key = keyOf(run.me, run.place);
   runs.delete(shown.get(key)!);
@@ -94,8 +97,14 @@ function begin(run: Run, work: Work, refresh: () => void, quiet = false) {
     work((now) => { note(now); change(id, { now, queued: false }); }, () => !looked()).then(
       (done) => {
         end({ done });
+        // One step of several, picked up after a reload, changes nothing by itself.
+        if (!quiet) landed(run, done);
         refresh();
-        void done.told?.then(refresh);
+        // Once it is told the shop knows the rest too: the sale, and what it does to the numbers.
+        void done.told?.then(() => {
+          refresh();
+          setTimeout(refresh, 4_000);
+        });
       },
       (error) => {
         const plain = error?.name === "Stop";
@@ -133,6 +142,13 @@ export function useTrade(place: string, me: string | null) {
     void queries.invalidateQueries({ queryKey: MARKET_KEY });
     void queries.invalidateQueries({ queryKey: ["readContract"] });
   };
+  const after: After = {
+    refresh,
+    landed({ deed, me: who }, done) {
+      const was = queries.getQueryData<MarketView>(MARKET_KEY);
+      if (was) layOver(changeOf(was, deed, who, done.prices));
+    },
+  };
 
   useEffect(() => {
     eyes.set(key, (eyes.get(key) ?? 0) + 1);
@@ -142,7 +158,7 @@ export function useTrade(place: string, me: string | null) {
       if (had && over(had) && !eyes.get(key)) forget(key);
     };
   }, [key]);
-  useEffect(() => { if (me) pickUp(me, config, refresh); });
+  useEffect(() => { if (me) pickUp(me, config, after); });
 
   return {
     run,
@@ -156,7 +172,7 @@ export function useTrade(place: string, me: string | null) {
         await Promise.all(others.map(([id]) => ends.get(id)));
         const [trade, wallet] = await Promise.all([load(), getWalletClient(config, { assertChainId: false })]);
         return act(trade, { wallet, chain: reader(config), me: me as Address, tell, left }, deed, view);
-      }, refresh);
+      }, after);
     },
     /** Back to the form while it waits for the wallet. If the wallet still says yes, the payment is seen through and nothing more is asked. */
     leave() {
@@ -194,11 +210,11 @@ function keep(all: Kept[]) {
 const picked = new Set<string>();
 
 /** Goes on waiting for what was on its way when the page went. */
-function pickUp(me: string, config: Config, refresh: () => void) {
+function pickUp(me: string, config: Config, after: After) {
   if (picked.has(me)) return;
   picked.add(me);
   for (const { place, deed, payment, last: final } of kept().filter((k) => k.me === me)) {
-    begin({ me, place, deed, now: { steps: [], at: 0, turn: "chain", payment }, queued: false }, async (tell) => (await load()).follow({ chain: reader(config), me: me as Address, tell }, payment), refresh, !final);
+    begin({ me, place, deed, now: { steps: [], at: 0, turn: "chain", payment }, queued: false }, async (tell) => (await load()).follow({ chain: reader(config), me: me as Address, tell }, payment), after, !final);
   }
 }
 
