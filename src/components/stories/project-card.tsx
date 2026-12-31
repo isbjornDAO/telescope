@@ -10,7 +10,7 @@ import { NotConfirmed, OrgTick } from "@/components/organisation/confirmed";
 import { Face, SocialIcons } from "@/components/stories/by-project";
 import { NewsLine } from "@/components/stories/stories-news";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { usePublicTeams } from "@/hooks/use-partners";
+import { usePublicTeams } from "@/hooks/use-forum";
 import { teamUpdates } from "@/lib/forum/about";
 import { CHECKED, shortDate, teamOf } from "@/lib/organisations";
 import { storyBoard, type Story } from "@/lib/stories";
@@ -31,11 +31,10 @@ interface Props {
 
 /** Who is behind a story: where to follow them, who is on the team, and what they did last. Nothing while they are not public here. */
 export const ProjectCard = forwardRef<HTMLElement, Props>(function ProjectCard({ story, onClose, plain }, ref) {
-  const shown = usePublicTeams().includes(story.id);
-  if (!shown) return null;
   const { does, socials, note } = teamOf(story.id);
   const { people = [], ledBy, members } = peopleOf(story.id);
   const news = teamUpdates({ teams: [story.id], today: new Date().toISOString().slice(0, 10) }).slice(0, NEWS);
+  if (!usePublicTeams().includes(story.id)) return null;
 
   return (
     <section ref={ref} tabIndex={-1} className="project-card" aria-label={story.by}>

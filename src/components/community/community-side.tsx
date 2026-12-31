@@ -82,17 +82,17 @@ function TopStories({ talk, board }: { talk?: Record<string, TeamTalk>; board?: 
 /** Stories whose number is something that got better or can now be seen. The number and its source are the story's own. */
 const RESULTS = ["rfcx", "ocf", "coral", "trace", "openaq", "restor"];
 
-/** What organisations have done for the planet, in their own numbers. Leads to the story while they have no page here. */
+/** What organisations have done for the planet, in their own numbers. */
 function Results({ board }: { board?: string }) {
   const publicTeams = usePublicTeams();
-  const rows = RESULTS.flatMap((id) => STORIES.filter((s) => s.id === id && (!board || storyBoard(s) === board))).slice(0, FEW);
+  const rows = RESULTS.filter((id) => publicTeams.includes(id)).flatMap((id) => STORIES.filter((s) => s.id === id && (!board || storyBoard(s) === board))).slice(0, FEW);
   if (!rows.length) return null;
   return (
     <section>
       <h2>Results for the planet</h2>
       <ul className="side-people">
         {rows.map((s) => (
-          <Who key={s.id} href={publicTeams.includes(s.id) ? `/organisations/${s.id}` : `/stories/${s.id}`} face={<TeamMark team={s} />} name={s.num} line={s.unit}>
+          <Who key={s.id} href={`/organisations/${s.id}`} face={<TeamMark team={s} />} name={s.num} line={s.unit}>
             <small>{s.by} <OrgTick id={s.id} /></small>
           </Who>
         ))}

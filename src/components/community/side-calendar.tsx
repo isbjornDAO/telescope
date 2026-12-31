@@ -13,7 +13,7 @@ const long = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "long", day: 
 
 /** Today, the week ahead and what is on next. Tap a day to see only that day. */
 export function SideCalendar() {
-  const all = useHappenings();
+  const { all } = useHappenings();
   // Known only in the visitor's own time zone, so it is filled in there.
   const [today, setToday] = useState<Date>();
   const [picked, setPicked] = useState<string | null>(null);

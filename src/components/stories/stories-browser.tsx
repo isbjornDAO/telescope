@@ -38,8 +38,8 @@ export function StoriesBrowser() {
   const topic = STORY_TOPICS.find((t) => t === params.get("topic")) ?? "All";
   const feed = FEEDS.find((f) => f === params.get("feed")) ?? "latest";
   const view = toStoryView(params.get("view"));
-  const asked = params.get("who") ?? "";
-  const who = usePublicTeams().includes(asked) ? findStory(asked) : undefined;
+  const publicTeams = usePublicTeams();
+  const who = findStory(publicTeams.find((id) => id === params.get("who")) ?? "");
 
   const { following } = useFollowing();
   const talk = useTalkPerTeam();
@@ -53,8 +53,8 @@ export function StoriesBrowser() {
       if (value) next.set(name, value);
       else next.delete(name);
     }
-    const rest = next.toString();
-    window.history[how](null, "", rest ? `/stories?${rest}` : "/stories");
+    const asked = next.toString();
+    window.history[how](null, "", asked ? `/stories?${asked}` : "/stories");
   };
   const openProject = (id: string) => {
     opener.current = document.activeElement as HTMLElement;
@@ -77,10 +77,10 @@ export function StoriesBrowser() {
 
   const { stories, guessed } = useMemo(() => findStories(query, topic), [query, topic]);
   const shown = useMemo((): (Partial<Trending> & Pick<Trending, "story">)[] => {
-    const hot = feed === "trending" ? trendingStories(stories, talk) : [];
+    const hot = feed === "trending" ? trendingStories(stories, talk, publicTeams) : [];
     // When nothing is trending here, the latest stand in.
     return hot.length ? hot : stories.filter((s) => feed !== "following" || following.includes(s.id)).sort(newestFirst).map((story) => ({ story }));
-  }, [stories, talk, feed, following]);
+  }, [stories, talk, feed, following, publicTeams]);
   /** The views draw again when this changes, so it only does when it must. */
   const inView = useMemo(() => shown.map((s) => s.story), [shown]);
   const row = (s: (typeof shown)[number]) => <StoryRow key={s.story.id} {...s} open={who?.id === s.story.id} onOpen={openProject} />;

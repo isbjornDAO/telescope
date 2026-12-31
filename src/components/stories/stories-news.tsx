@@ -47,12 +47,9 @@ export function StoriesNews(filter: Pick<Filter, "board" | "teams" | "busy">) {
   const [all, setAll] = useState(false);
   const { items, hasNextPage, fetchNextPage, isFetchingNextPage } = useStream({ ...filter, place: "news" });
   const { board, teams } = filter;
-  // Known without the forum, so there is never a wait, and it stays when the forum does not answer.
   const publicTeams = usePublicTeams();
-  const known = useMemo(
-    () => teamUpdates({ board, teams: publicTeams.filter((id) => !teams || teams.includes(id)), today: new Date().toISOString().slice(0, 10) }).map((subject): Line => ({ subject })),
-    [board, teams, publicTeams]
-  );
+  // Known without the forum, so there is never a wait, and it stays when the forum does not answer.
+  const known = useMemo(() => teamUpdates({ board, teams: publicTeams.filter((id) => !teams || teams.includes(id)), today: new Date().toISOString().slice(0, 10) }).map((subject): Line => ({ subject })), [board, teams, publicTeams]);
   const heard = items.flatMap((item): Line[] => {
     const subject = subjectOfItem(item);
     return subject ? [{ subject, said: item.type === "thread" ? item.posts : 0 }] : [];
@@ -60,7 +57,7 @@ export function StoriesNews(filter: Pick<Filter, "board" | "teams" | "busy">) {
   const lines = heard.length ? heard : known;
   const news = lines.filter(({ subject }) => subject.kind === "news");
   const trips = lines.filter(({ subject }) => subject.kind === "trip");
-  if (!lines.length) return null;
+  if (!news.length && !trips.length) return null;
 
   const list = (some: Line[]) => (
     <ul className="news-lines">
