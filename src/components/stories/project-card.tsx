@@ -7,7 +7,8 @@ import { CommunityIcon } from "@/components/community/communities";
 import { FollowButton } from "@/components/community/follow-button";
 import { TeamMark } from "@/components/mark";
 import { NotConfirmed, OrgTick } from "@/components/organisation/confirmed";
-import { Face, SocialIcons } from "@/components/stories/by-project";
+import { SocialLinks } from "@/components/social-links";
+import { Face } from "@/components/stories/by-project";
 import { NewsLine } from "@/components/stories/stories-news";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { usePublicTeams } from "@/hooks/use-forum";
@@ -54,7 +55,7 @@ export const ProjectCard = forwardRef<HTMLElement, Props>(function ProjectCard({
       </header>
       <div className="project-card-follow">
         <FollowButton id={story.id} name={story.by} />
-        <SocialIcons of={socials} name={story.by} />
+        <SocialLinks of={socials} name={story.by} />
       </div>
       {!plain && (
         <Link href={`/stories/${story.id}`} className="project-card-number" style={{ "--tone": TOPIC_COLOR[story.cat] } as CSSProperties}>
@@ -73,7 +74,7 @@ export const ProjectCard = forwardRef<HTMLElement, Props>(function ProjectCard({
                   <span>
                     <b>{name}</b> {role}
                   </span>
-                  <SocialIcons of={links} name={name} />
+                  <SocialLinks of={links} name={name} />
                 </li>
               ))}
             </ul>

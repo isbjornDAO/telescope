@@ -7,6 +7,9 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** Smooth scrolling, except for people who asked their device for less motion. */
+export const glide = (): ScrollBehavior => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
 export function truncateAddress(address: Address) {
   return address.slice(0, 6) + "..." + address.slice(-4);
 }

@@ -42,6 +42,8 @@ const MONTHS = "JanFebMarAprMayJunJulAugSepOctNovDec";
 const monthsIn = ({ when }: Story) => Number(when.slice(-4)) * 12 + (when.length > 4 ? MONTHS.indexOf(when.slice(0, 3)) / 3 : -0.5);
 /** For sorting. Stories from the same month keep the order they are written in. */
 export const newestFirst = (a: Story, b: Story) => monthsIn(b) - monthsIn(a);
+/** The month it is from, as "2026-05". A story with only a year counts from January. */
+export const storyMonth = ({ when }: Story) => `${when.slice(-4)}-${String(when.length > 4 ? MONTHS.indexOf(when.slice(0, 3)) / 3 + 1 : 1).padStart(2, "0")}`;
 
 export function findStory(id: string): Story | undefined {
   return STORIES.find((s) => s.id === id);

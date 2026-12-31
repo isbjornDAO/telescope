@@ -6,6 +6,7 @@ import { StreamItem } from "@/components/community/stream-item";
 import { usePublicTeams, useStream, type Filter } from "@/hooks/use-forum";
 import { subjectTime, teamUpdates } from "@/lib/forum/about";
 import type { StreamItem as Item } from "@/lib/forum/types";
+import { glide } from "@/lib/utils";
 
 /** After this many pages the next one waits for a tap, so the end of the page can be reached. */
 const BY_ITSELF = 4;
@@ -60,7 +61,7 @@ export function Stream({ short, empty = <p className="home-empty">Quiet here. Th
           className="stream-new"
           onClick={() => {
             showLatest();
-            top.current?.scrollIntoView({ behavior: "smooth" });
+            top.current?.scrollIntoView({ behavior: glide() });
           }}
         >
           <ArrowUp aria-hidden="true" /> {waiting === 1 ? "New reply or post" : `${waiting} new`}

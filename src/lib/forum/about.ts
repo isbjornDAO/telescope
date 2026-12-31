@@ -1,5 +1,5 @@
 import { CHECKED, teamOf } from "@/lib/organisations";
-import { findStory, STORIES, storyBoard, type Story } from "@/lib/stories";
+import { findStory, newestFirst, STORIES, storyBoard, storyMonth, type Story } from "@/lib/stories";
 
 /**
  * What a conversation is about, when it is about something a team did.
@@ -40,7 +40,7 @@ function subjectsOf(team: Story): Subject[] {
   const base = { team, board: storyBoard(team), photo: team.id };
   return [
     { ...base, key: `org:${team.id}`, kind: "org", title: team.by, date: CHECKED, url: team.site ?? "" },
-    { ...base, key: `story:${team.id}`, kind: "story", title: team.head, line: team.dek, date: CHECKED, url: team.url ?? team.site ?? "" },
+    { ...base, key: `story:${team.id}`, kind: "story", title: team.head, line: team.dek, date: storyMonth(team), url: team.url ?? team.site ?? "" },
     ...news.map((n): Subject => ({ ...base, key: `news:${team.id}:${lastPart(n.url)}`, kind: "news", title: n.title, date: n.date, url: n.url })),
     ...(visit
       ? [{ ...base, key: `trip:${team.id}:${visit.from}`, kind: "trip" as const, title: visit.title, line: visit.what, date: CHECKED, url: visit.url, photo: visit.photo ?? team.id }]
@@ -88,6 +88,10 @@ export const isShared = (subject: Subject) => subject.kind !== "org";
 
 /** A month on its own sorts from its first day. */
 export const subjectTime = (s: Subject) => Date.parse(s.date.length === 7 ? `${s.date}-01` : s.date);
+
+/** What Telescope wrote about each team, newest first. */
+export const storySubjects = ({ board, teams }: { board?: string | null; teams?: string[] | null }): Subject[] =>
+  [...STORIES].sort(newestFirst).flatMap((s) => ((!board || storyBoard(s) === board) && (!teams || teams.includes(s.id)) ? findSubject(`story:${s.id}`) ?? [] : []));
 
 /** News and coming trips, newest first: what the stream shows before anybody has said a word about it. */
 export function teamUpdates({ board, teams, today }: { board?: string | null; teams?: string[] | null; today: string }): Subject[] {

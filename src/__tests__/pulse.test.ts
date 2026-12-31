@@ -89,4 +89,9 @@ describe("Top", () => {
     expect(topFirst(items, now).map((i) => i.type === "thread" && i.id)).toEqual(["mine", "busy", "quiet", "old and busy"]);
     expect(heat(items[1], now)).toBeGreaterThan(heat(items[2], now));
   });
+
+  it("never leads with a post its author deleted", () => {
+    const gone = { ...post("gone", 0.01, 9, 20), first: null, gone: "Deleted by its author." } as StreamItem;
+    expect(topFirst([gone, post("old", 24 * 20)], now).map((i) => i.type === "thread" && i.id)).toEqual(["old", "gone"]);
+  });
 });

@@ -22,6 +22,11 @@ describe("calendar files", () => {
     expect(lines).toContain("DTEND;VALUE=DATE:20270209");
   });
 
+  it("reminds them a quarter of an hour before, or the morning before a whole day", () => {
+    expect(read(ics({ id: "1", name: "Reef call", starts: "2027-02-01T18:00:00.000Z" }))).toContain("TRIGGER:-PT15M");
+    expect(read(ics({ id: "t", name: "Trip", starts: "2027-01-31" }))).toContain("TRIGGER:-PT15H");
+  });
+
   it("keeps a title from adding lines of its own", () => {
     const text = ics({ id: "1", name: "One, two\nATTENDEE:mailto:x", starts: "2027-02-01" });
     expect(text).toContain("SUMMARY:One\\, two\\nATTENDEE:mailto:x");

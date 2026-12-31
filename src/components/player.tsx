@@ -13,10 +13,13 @@ const withPlay = (embed: string) => {
   return url.href;
 };
 
+/** YouTube's still pictures, the sharp one first. Older videos have no sharp one. */
+const STILLS = ["maxresdefault", "hqdefault"];
+
 /** A video or stream that plays here. Nothing loads from the other site until somebody presses play, here or (`start`) on the thing that opened it. */
 export function Player({ url, title, start = false }: { url: string; title: string; start?: boolean }) {
   const [on, setOn] = useState(start);
-  const [still, setStill] = useState(true);
+  const [still, setStill] = useState(0);
   const stream = streamFrom(url, typeof location === "undefined" ? undefined : location.hostname);
   if (!stream) return null;
   if (!stream.embed)
@@ -30,7 +33,7 @@ export function Player({ url, title, start = false }: { url: string; title: stri
   if (!on && film)
     return (
       <button type="button" className="player" data-film="" aria-label={`Play the video from ${stream.site}`} onClick={() => setOn(true)}>
-        {picture && still && <Image src={`https://i.ytimg.com/vi/${picture}/hqdefault.jpg`} alt="" fill sizes="(max-width: 767px) 100vw, 560px" onError={() => setStill(false)} />}
+        {picture && STILLS[still] && <Image src={`https://i.ytimg.com/vi/${picture}/${STILLS[still]}.jpg`} alt="" fill sizes="(max-width: 767px) 100vw, 640px" onError={() => setStill(still + 1)} />}
         <Play aria-hidden="true" />
         <span>
           {stream.site === "YouTube" && <SocialIcon place="youtube" />} {stream.site}

@@ -1048,6 +1048,8 @@ model BuilderProject {
   /// Stands for the project where others show a logo.
   emoji              String?
   videoUrl           String?
+  /// A name from lib/countries.json. It puts the project on the map.
+  country            String?
   /// Its post in Community.
   threadId           String?                @db.ObjectId
   category           BuilderProjectCategory @default(OTHER)
