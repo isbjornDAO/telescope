@@ -114,7 +114,7 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
         void send();
       }}
     >
-      <RetroPixelAvatar face={!anonymous && isConnected} seed={(!anonymous && address) || "you"} size={42} alt="" />
+      <RetroPixelAvatar face={!anonymous && isConnected} seed={(!anonymous && address) || "you"} size={picks ? 40 : 32} alt="" />
       <div className="say-box">
         <TextareaAutosize
           ref={box}
@@ -174,15 +174,17 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
               />
             </>
           )}
-          {isConnected && !signed && (
-            <button type="button" className="say-pick" aria-pressed={!anonymous} onClick={() => setAnonymous(!anonymous)} title="Tap to change">
-              {anonymous ? "As Anonymous" : `As ${name}`}
-            </button>
-          )}
-          <Button type="submit"  disabled={!text.trim() || sending}>
-            {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {button}
-          </Button>
+          <span className="say-end">
+            {isConnected && !signed && (
+              <button type="button" className="say-pick" aria-pressed={!anonymous} onClick={() => setAnonymous(!anonymous)} title="Tap to change">
+                <span>{anonymous ? "As Anonymous" : `As ${name}`}</span>
+              </button>
+            )}
+            <Button type="submit" disabled={!text.trim() || sending}>
+              {sending && <Loader2 className="animate-spin" aria-hidden="true" />}
+              {button}
+            </Button>
+          </span>
         </div>
         {error && (
           <p role="alert" className="said-error">
