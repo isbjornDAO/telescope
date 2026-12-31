@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { hasPlatformAdminSession } from "@/lib/world/session";
 import { AdminDenied } from "@/components/admin/AdminDenied";
 import { AdminWrapper } from "@/components/admin/AdminWrapper";
+import { boardTitle } from "@/lib/forum-boards";
 import { AdminDashboard, type AdminDashboardProps } from "@/components/admin/admin-dashboard";
 
 // Never executed at build time: this route touches the database.
@@ -248,14 +249,14 @@ async function getAdminData(): Promise<AdminDashboardProps> {
       createdAt: e.createdAt.toISOString(),
       author: e.author,
     })),
-    boards: rawBoards,
+    boards: rawBoards.map((b) => ({ ...b, title: boardTitle(b) })),
     recentThreads: rawThreads.map((t) => ({
       id: t.id,
       title: t.subject || "Untitled Thread",
       createdAt: t.createdAt.toISOString(),
       replyCount: t.replyCount,
       ownerAddress: t.ownerAddress || "",
-      board: t.board,
+      board: { ...t.board, title: boardTitle(t.board) },
     })),
     recentClaims: rawClaims.map((c) => ({
       id: c.id,

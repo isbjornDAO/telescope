@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { boardTitle } from "@/lib/forum-boards";
 
 // Never executed at build time: this route touches the database.
 export const dynamic = "force-dynamic";
@@ -69,7 +70,7 @@ export async function GET(
         } else {
           boardCountMap.set(boardName, {
             name: p.thread.board.name,
-            title: p.thread.board.title,
+            title: boardTitle(p.thread.board),
             count: 1,
           });
         }

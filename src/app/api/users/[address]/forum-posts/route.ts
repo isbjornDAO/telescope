@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { boardTitle } from "@/lib/forum-boards";
 import { isRestricted, parseAudience } from "@/lib/world/audience";
 
 // Never executed at build time: this route touches the database.
@@ -40,7 +41,7 @@ export async function GET(
       threadId: post.threadId,
       threadSubject: post.thread.subject,
       boardName: post.thread.board.name,
-      boardTitle: post.thread.board.title,
+      boardTitle: boardTitle(post.thread.board),
       isOp: post.isOp,
       createdAt: post.createdAt,
       imageHash: post.imageHash,

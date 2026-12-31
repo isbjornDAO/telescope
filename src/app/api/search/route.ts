@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { canReadThread } from "@/lib/world/forum-access";
 import { isRestricted, parseAudience } from "@/lib/world/audience";
 import { viewerFromRequest } from "@/lib/world/viewer";
+import { boardTitle } from "@/lib/forum-boards";
 import type { Found } from "@/lib/search";
 
 // Never executed at build time: this route touches the database.
@@ -50,7 +51,7 @@ export async function GET(req: NextRequest) {
         const said = open.find((p) => p.comment.toLowerCase().includes(wanted));
         if (!said && !t.subject?.toLowerCase().includes(wanted)) return [];
         const title = t.subject || open[0]?.comment || "Untitled";
-        return [{ kind: "Topics", title: short(title), note: said && said.comment !== title ? short(said.comment) : t.board.title, href: `/forum/thread/${t.id}` }];
+        return [{ kind: "Topics", title: short(title), note: said && said.comment !== title ? short(said.comment) : boardTitle(t.board), href: `/forum/thread/${t.id}` }];
       })
       .slice(0, MOST);
 

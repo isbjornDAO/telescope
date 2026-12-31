@@ -1,6 +1,6 @@
 import type { Post, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { RETIRED } from "@/lib/forum-boards";
+import { RETIRED, boardTitle } from "@/lib/forum-boards";
 import { eventView } from "@/lib/live";
 import type { Viewer } from "@/lib/world/audience";
 import { WorldError } from "@/lib/world/errors";
@@ -179,7 +179,7 @@ export async function viewThreads(rows: Row[], viewer: Viewer): Promise<Map<stri
         at: t.bumpedAt.toISOString(),
         subject: t.subject?.trim() || null,
         about: t.about ?? null,
-        board: { name: t.board.name, title: t.board.title },
+        board: { name: t.board.name, title: boardTitle(t.board) },
         pinned: Boolean(t.pinnedAt),
         posts: t._count.posts,
         first: posts[i].open,
