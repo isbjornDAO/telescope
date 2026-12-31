@@ -11,27 +11,33 @@ import { useWorldSession } from "@/hooks/use-world";
 import { GOODS, type Good } from "@/lib/shop";
 
 export interface Item extends Good {
-  available: number;
+  /** How many are left. Null until the shop has said so: then there is no number to show, and nothing to buy. */
+  available: number | null;
   hasClaimed: boolean;
 }
 
-/** What is for sale, your coins, and buying. Every shop layout uses this. */
+/** What the shop always sells, before anybody has counted it. */
+const UNCOUNTED = GOODS.map((g): Item => ({ ...g, available: null, hasClaimed: false }));
+
+/** What coins buy, your coins, and buying. */
 export function useShop() {
   const { address, isConnected } = useAccount();
   const world = useWorldSession();
   const { open: connect } = useSignIn();
   const { toast } = useToast();
   const queries = useQueryClient();
-  const { data: stats, refetch: recount } = useUserStats(address as Address, isConnected);
+  const stats = useUserStats(address as Address, isConnected);
   const [buying, setBuying] = useState<string | null>(null);
 
-  const { data } = useQuery({
+  const goods = useQuery({
     queryKey: ["rewards", address ?? null],
     queryFn: async (): Promise<Item[]> => {
       const res = await fetch(address ? `/api/rewards?address=${address}` : "/api/rewards");
       if (!res.ok) throw new Error("The shop did not load.");
       return res.json();
     },
+    // Signing in asks again, for what is yours. What is left stays on screen meanwhile.
+    placeholderData: (before) => before,
   });
 
   /** True once it is yours. */
@@ -51,20 +57,24 @@ export function useShop() {
       const answer = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(answer.error || "That did not go through. Try again.");
       toast({ title: `${item.name} is yours.` });
-      await Promise.all([queries.invalidateQueries({ queryKey: ["rewards"] }), recount()]);
       return true;
     } catch (error) {
       toast({ title: "Not bought", description: error instanceof Error ? error.message : "Try again.", variant: "destructive" });
       return false;
     } finally {
+      await Promise.all([queries.invalidateQueries({ queryKey: ["rewards"] }), stats.refetch()]);
       setBuying(null);
     }
   };
 
   return {
-    items: data?.length ? data : GOODS.map((g): Item => ({ ...g, available: g.totalAvailable, hasClaimed: false })),
+    items: goods.data ?? UNCOUNTED,
+    /** What did not load, if anything: the goods, or your coins. */
+    failed: goods.isError || (isConnected && stats.isError),
+    again: () => void Promise.all([goods.refetch(), isConnected && stats.refetch()]),
     signedIn: isConnected,
-    coins: isConnected && stats ? stats.coins : null,
+    /** Null until they are counted, and until it is known what you have already. */
+    coins: isConnected && stats.data && !goods.isPlaceholderData ? stats.data.coins : null,
     buying,
     buy,
   };
