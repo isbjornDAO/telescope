@@ -8,6 +8,7 @@ import { WorldPage } from "@/components/world/primitives";
 const BUILD_SECTIONS = [
   { href: "/research", label: "Research", match: (p: string) => p.startsWith("/research") },
   { href: "/projects", label: "Projects", match: (p: string) => p.startsWith("/projects") },
+  { href: "/hackathon", label: "Hackathon", match: (p: string) => p.startsWith("/hackathon") },
   {
     href: "/tournaments",
     label: "Tournaments",

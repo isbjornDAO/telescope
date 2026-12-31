@@ -989,3 +989,18 @@ model BuilderProject {
   @@index([ownerId])
 }
 
+
+/// Someone who raised a hand on /hackathon. Holds an email, so it is only ever
+/// returned to admins.
+model HackathonSignup {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  kind              String
+  name              String
+  email             String
+  note              String?
+  link              String?
+  shareWithSponsors Boolean  @default(false)
+  createdAt         DateTime @default(now())
+
+  @@index([createdAt])
+}
