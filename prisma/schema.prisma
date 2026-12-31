@@ -1153,6 +1153,20 @@ model RankedBallot {
   @@unique([questionId, voterKey])
 }
 
+/// One line in the live chat beside the calendar's player. Kept for a week.
+model ChatMessage {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// "guide", or "event:<id>" for a live event.
+  room      String
+  address   String
+  text      String
+  anonymous Boolean  @default(true)
+  removed   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([room, createdAt])
+}
+
 /// A price somebody signed for a puppet: a listing, or an offer. The signature is the promise. The puppet and the money stay in their own wallets until Seaport swaps them.
 model MarketOrder {
   id        String    @id @default(auto()) @map("_id") @db.ObjectId
@@ -1179,4 +1193,36 @@ model MarketOrder {
 
   @@index([kind, status, tokenId])
   @@index([maker])
+}
+
+/// How somebody feels about the climate on one day: 0 is deep worry, 4 is high hope. `who` is a keyed hash made for
+/// that day, so the row does not say which account it was, and only totals ever leave the server.
+model PulseVote {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// 2026-12-31, the same day everywhere.
+  day       String
+  who       String
+  feel      Int
+  createdAt DateTime @default(now())
+
+  @@unique([day, who])
+}
+
+/// Whether an organisation in lib/stories.json agreed to be public here. No row means nobody has asked it yet.
+model Partner {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  /// A team id from lib/stories.json.
+  team      String    @unique
+  /// On the live site its page, news and trips show only when this is on.
+  public    Boolean   @default(false)
+  /// "new", "asked", "yes" or "no". Only "yes" can be public: see lib/partners.ts.
+  status    String    @default("new")
+  /// Who to write to, and what was said. Only admins ever see these two.
+  contact   String?
+  note      String?
+  /// The admin who last changed the switch or the answer, and when.
+  changedBy String?
+  changedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 }

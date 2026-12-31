@@ -8,6 +8,7 @@ import { BookOpen, Building2, CalendarDays, Compass, FileText, Hammer, Hash, Mes
 import { BUILD_TABS, TABS } from "@/components/page-navigation";
 import { Tick } from "@/components/tick";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { usePublicTeams } from "@/hooks/use-partners";
 import { GO_TO, grouped, searchEntries, siteEntries, type Found, type Kind } from "@/lib/search";
 
 const ICONS: Record<Kind, LucideIcon> = {
@@ -62,7 +63,8 @@ export function SearchEverything() {
     return () => document.removeEventListener("keydown", key);
   }, []);
 
-  const entries = useMemo(() => siteEntries(new Date().toISOString().slice(0, 10)), []);
+  const publicTeams = usePublicTeams();
+  const entries = useMemo(() => siteEntries(new Date().toISOString().slice(0, 10), publicTeams), [publicTeams]);
   const here = useMemo(() => searchEntries(entries, q), [entries, q]);
   const live = useQuery<{ found: Found[] }>({
     queryKey: ["search", settled],

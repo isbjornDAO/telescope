@@ -14,11 +14,11 @@ const local = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.
 const lasts = (e?: EventView) => (e ? Math.round((Date.parse(e.endsAt) - Date.parse(e.startsAt)) / 60_000) : 60);
 
 /** Put a live event on the calendar, or change one. For admins and verified people; the server checks again. */
-export function EventWindow({ event, onClose, onDone }: { event?: EventView; onClose: () => void; onDone: () => void }) {
+export function EventWindow({ event, onClose, onDone }: { event?: EventView; onClose: () => void; onDone: (saved: EventView) => void }) {
   const { me } = useWorldSession();
   const save = useWorldMutation(async (body: Record<string, unknown>) => {
-    await worldFetch(event ? `/api/events/${event.id}` : "/api/events", { method: event ? "PUT" : "POST", body });
-    onDone();
+    const saved = await worldFetch<{ event: EventView }>(event ? `/api/events/${event.id}` : "/api/events", { method: event ? "PUT" : "POST", body });
+    onDone(saved.event);
     onClose();
   }, []);
   const lengths = LENGTHS.some(([m]) => m === lasts(event)) ? LENGTHS : [[lasts(event), `${lasts(event)} minutes`] as const, ...LENGTHS];

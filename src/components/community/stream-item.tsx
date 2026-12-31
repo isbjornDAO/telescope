@@ -11,12 +11,13 @@ import { shortName } from "@/components/community/communities";
 import { Reactions } from "@/components/community/emoji";
 import { MediaCard } from "@/components/community/media";
 import { OrgTick } from "@/components/organisation/confirmed";
+import { OrgLink } from "@/components/organisation/org-link";
 import { PostMenu } from "@/components/community/post-menu";
 import { Say } from "@/components/community/say";
 import { Words } from "@/components/community/words";
 import { StoryPhoto } from "@/components/stories/story-photo";
 import { Tick } from "@/components/tick";
-import { useAbout, useConversation } from "@/hooks/use-forum";
+import { useAbout, useConversation, usePublicTeams } from "@/hooks/use-forum";
 import { toast } from "@/hooks/use-toast";
 import { ago } from "@/lib/ago";
 import { isShared, subjectOfItem, type Subject } from "@/lib/forum/about";
@@ -25,6 +26,7 @@ import { until } from "@/lib/live";
 import { mediaFrom, mediaIn } from "@/lib/post-media";
 import { SIGHTINGS, sightingDate } from "@/lib/sightings";
 import { shortDate, teamOf } from "@/lib/organisations";
+import { ISBJORN } from "@/lib/partners";
 
 type AnyPost = PostView | WithheldView;
 
@@ -170,7 +172,7 @@ function PersonHead({ post: { author, seed, audienceLabel }, closed = audienceLa
       tick={verified && <Tick kind="person" />}
       menu={menu}
     >
-      {verified && <Link href={`/organisations/${verified.team}`}>{verified.role ? `${verified.role}, ${verified.name}` : verified.name}</Link>}
+      {verified && <OrgLink id={verified.team}>{verified.role ? `${verified.role}, ${verified.name}` : verified.name}</OrgLink>}
       {children}
       {closed && (
         <span className="said-closed">
@@ -197,18 +199,22 @@ function PostHead({ thread, about }: { thread: ThreadView; about?: Subject }) {
   );
 }
 
-function TeamHead({ subject: { team, kind, date, board } }: { subject: Subject }) {
+function TeamHead({ subject: { team: about, kind, date, board } }: { subject: Subject }) {
+  // Isbjorn writes the stories. One about an organisation that has not agreed to be here is not shown as if they said it.
+  const agreed = usePublicTeams().includes(about.id);
+  const team = kind === "story" && !agreed ? ISBJORN : about;
   const visit = kind === "trip" ? teamOf(team.id).visit : undefined;
   const page = `/organisations/${team.id}`;
   return (
     <Head
       face={<Link href={page} className="said-face" tabIndex={-1} aria-hidden="true"><TeamMark team={team} /></Link>}
-      name={visit?.host ?? team.by}
+      name={team.by}
       href={page}
-      tick={!visit?.host && <OrgTick id={team.id} />}
+      tick={<OrgTick id={team.id} />}
     >
+      {visit?.host && `Run by ${visit.host}`}
       {!visit && <Link href={`/community?board=${board}`}>{shortName(board)}</Link>}
-      {visit ? `${whole(shortDate(visit.from))} to ${whole(shortDate(visit.to))}` : kind === "news" ? whole(shortDate(date)) : "Story"}
+      {visit ? `${whole(shortDate(visit.from))} to ${whole(shortDate(visit.to))}` : kind === "news" ? whole(shortDate(date)) : team === about ? "Story" : `Story about ${about.by}`}
     </Head>
   );
 }
