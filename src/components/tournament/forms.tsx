@@ -62,7 +62,7 @@ function Enter({ projectId, entered, onDone }: { projectId: string | null; enter
         <ProjectForm onDone={(saved) => { setPicked(saved.id); setListing(false); void refetch(); }} />
       </>
     );
-  const { unit, proof } = findImpact(impact)!;
+  const { unit, counts, proof } = findImpact(impact)!;
   return (
     <form
       className="form form-bare"
@@ -82,6 +82,7 @@ function Enter({ projectId, entered, onDone }: { projectId: string | null; enter
         {IMPACTS.map((i) => (
           <label key={i.id}><input type="radio" name="impact" value={i.id} checked={impact === i.id} onChange={() => setImpact(i.id)} /><span>{i.name}</span></label>
         ))}
+        <small aria-live="polite">{counts}</small>
       </fieldset>
       <label>Your result so far, in {unit}<input name="start" type="number" inputMode="decimal" min={0} step="any" required /></label>
       <label>When was that?<input name="provenAt" type="date" required min={day(-PROOF_DAYS)} max={day(0)} /></label>

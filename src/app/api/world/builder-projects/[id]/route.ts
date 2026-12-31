@@ -6,6 +6,7 @@ import { WorldError } from "@/lib/world/errors";
 import { requireWorldUser } from "@/lib/world/session";
 import { isEmoji } from "@/lib/forum/reactions";
 import { streamFrom } from "@/lib/live";
+import { isCountry } from "@/lib/countries";
 import { BUILDER_KINDS, cardView, isBuilderColumn, isBuilderTopic, type BuilderColumn } from "@/lib/world/builder-board";
 import { webAddress } from "@/lib/world/web-address";
 
@@ -23,6 +24,7 @@ const updateSchema = z.object({
   kind: z.enum(BUILDER_KINDS).optional(),
   emoji: z.string().refine(isEmoji, "Pick one emoji.").optional().or(z.literal("")),
   videoUrl: z.string().trim().refine((link) => !link || !!streamFrom(link)?.embed, "Use a video link from YouTube, Twitch or Vimeo, or a post on X.").optional(),
+  country: z.string().refine(isCountry, "Pick a country from the list.").optional().or(z.literal("")),
 });
 
 /** Owner updates their own card. */
@@ -45,6 +47,7 @@ export const PATCH = handle(async (req: NextRequest, ctx: Ctx) => {
       kind: body.kind,
       emoji: body.emoji === "" ? null : body.emoji,
       videoUrl: body.videoUrl === "" ? null : body.videoUrl,
+      country: body.country === "" ? null : body.country,
     },
     include: {
       owner: { select: { handle: true, address: true } },
