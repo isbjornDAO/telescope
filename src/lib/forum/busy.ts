@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { RETIRED } from "@/lib/forum-boards";
+import { publicTeams } from "@/lib/partner-list";
 import { isRestricted, parseAudience, type Viewer } from "@/lib/world/audience";
 import { canReadThread } from "@/lib/world/forum-access";
 import { isUnderNews } from "./about";
@@ -90,7 +91,7 @@ export interface TeamTalk { said: number; reacted: number }
 
 /** How much was said about each team lately, in conversations everyone may read. Totals only. */
 export async function talkPerTeam(): Promise<Record<string, TeamTalk>> {
-  const { rows, said, reacted } = await lately({});
+  const { rows, said, reacted } = await lately({ publicTeams: await publicTeams() });
   const teams: Record<string, TeamTalk> = {};
   const add = (about: string | null, more: TeamTalk) => {
     const team = about?.split(":")[1];

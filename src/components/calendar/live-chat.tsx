@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, BadgeCheck, SendHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { OrgLink } from "@/components/organisation/org-link";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { useAdminStatus } from "@/hooks/use-admin-status";
 import { useChat, type Line } from "@/hooks/use-chat";
@@ -120,9 +121,9 @@ function Message({ line: { author, seed, text, sending }, onRemove }: { line: Li
         {profile ? <Link href={profile}><b>{author.name}</b></Link> : <b>{author.name}</b>}{" "}
         {author.verified && (
           <>
-            <Link href={`/organisations/${author.verified.team}`} className="said-verified">
+            <OrgLink id={author.verified.team} className="said-verified">
               <BadgeCheck aria-hidden="true" /> {author.verified.role ? `${author.verified.role}, ${author.verified.name}` : author.verified.name}
-            </Link>{" "}
+            </OrgLink>{" "}
           </>
         )}
         <span>{text}</span>

@@ -10,7 +10,7 @@ import { OrgTick } from "@/components/organisation/confirmed";
 import { TeamMark } from "@/components/mark";
 import { StoryPhoto } from "@/components/stories/story-photo";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
-import { useTalkPerTeam } from "@/hooks/use-forum";
+import { usePublicTeams, useTalkPerTeam } from "@/hooks/use-forum";
 import type { TeamTalk } from "@/lib/forum/busy";
 import { satThumb } from "@/lib/sightings";
 import { STORIES, storyBoard, type Story } from "@/lib/stories";
@@ -84,7 +84,8 @@ const RESULTS = ["rfcx", "ocf", "coral", "trace", "openaq", "restor"];
 
 /** What organisations have done for the planet, in their own numbers. */
 function Results({ board }: { board?: string }) {
-  const rows = RESULTS.flatMap((id) => STORIES.filter((s) => s.id === id && (!board || storyBoard(s) === board))).slice(0, FEW);
+  const publicTeams = usePublicTeams();
+  const rows = RESULTS.filter((id) => publicTeams.includes(id)).flatMap((id) => STORIES.filter((s) => s.id === id && (!board || storyBoard(s) === board))).slice(0, FEW);
   if (!rows.length) return null;
   return (
     <section>

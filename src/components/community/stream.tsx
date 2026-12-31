@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowUp } from "lucide-react";
 import { StreamItem } from "@/components/community/stream-item";
-import { useStream, type Filter } from "@/hooks/use-forum";
+import { usePublicTeams, useStream, type Filter } from "@/hooks/use-forum";
 import { subjectTime, teamUpdates } from "@/lib/forum/about";
 import type { StreamItem as Item } from "@/lib/forum/types";
 
@@ -21,9 +21,10 @@ interface Props extends Filter {
 
 export function Stream({ short, empty = <p className="home-empty">Quiet here. The first word is yours.</p>, ...filter }: Props) {
   const { items: loaded, data, isLoading: loading, isError: failed, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, waiting, showLatest } = useStream(filter);
+  const publicTeams = usePublicTeams();
   const [all, setAll] = useState(false);
   // Team news is part of the page itself, so it is there at once and stays when the forum does not answer.
-  const known = useMemo(() => ((filter.view === "official" ? loading || failed : failed && !filter.place && !filter.view && !filter.kind && !filter.busy) ? newsWeHave(filter) : []), [filter, loading, failed]);
+  const known = useMemo(() => ((filter.view === "official" ? loading || failed : failed && !filter.place && !filter.view && !filter.kind && !filter.busy) ? newsWeHave(filter, publicTeams) : []), [filter, publicTeams, loading, failed]);
   const items = known.length ? known : loaded;
   const [isLoading, isError] = known.length ? [false, false] : [loading, failed];
   const top = useRef<HTMLDivElement>(null);
@@ -92,8 +93,8 @@ export function Stream({ short, empty = <p className="home-empty">Quiet here. Th
   );
 }
 
-const newsWeHave = ({ board, team, teams }: Filter): Item[] =>
-  teamUpdates({ board, teams: team ? [team] : teams, today: new Date().toISOString().slice(0, 10) }).map((s) => ({
+const newsWeHave = ({ board, team, teams = team ? [team] : undefined }: Filter, publicTeams: string[]): Item[] =>
+  teamUpdates({ board, teams: publicTeams.filter((id) => !teams || teams.includes(id)), today: new Date().toISOString().slice(0, 10) }).map((s) => ({
     type: "update",
     key: s.key,
     at: new Date(subjectTime(s)).toISOString(),

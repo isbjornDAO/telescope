@@ -6,8 +6,10 @@ import {
   isRestricted,
   parseAudience,
   type Audience,
+  type Verdict,
   type Viewer,
 } from "@/lib/world/audience";
+import { waitsForYes } from "@/lib/partners";
 
 /**
  * Applying `audience.ts` to forum rows.
@@ -44,6 +46,8 @@ export interface AudienceInfo {
 
 interface ThreadRow {
   id: string;
+  /** What it is about: a key from lib/forum/about.ts. */
+  about?: string | null;
   audience?: unknown;
   ownerAddress?: string | null;
   /**
@@ -116,8 +120,12 @@ export function readableThreads<T extends ThreadRow>(
   return out;
 }
 
+/** What an organisation published waits for its yes, whoever is asking. A post about it is the author's own, and stays. */
+const notYet = ({ about }: ThreadRow, { publicTeams }: Viewer) => Boolean(publicTeams && !about?.startsWith("org:") && waitsForYes(about, publicTeams));
+
 /** Can this reader open this one thread? Used before rendering it, and before writing into it. */
-export function canReadThread(thread: ThreadRow, boardAudience: unknown, viewer: Viewer) {
+export function canReadThread(thread: ThreadRow, boardAudience: unknown, viewer: Viewer): Verdict {
+  if (notYet(thread, viewer)) return { allowed: false, missing: null };
   return evaluate(
     [parseAudience(boardAudience), parseAudience(thread.audience)],
     viewer,

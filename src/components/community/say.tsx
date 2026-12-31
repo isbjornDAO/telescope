@@ -11,7 +11,7 @@ import { AudienceDropdown } from "@/components/forum/audience-picker";
 import { EmojiButton } from "@/components/community/emoji";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useActor } from "@/hooks/use-forum";
+import { useActor, usePublicTeams } from "@/hooks/use-forum";
 import { useAnonymous, useDraft } from "@/hooks/use-draft";
 import { toast } from "@/hooks/use-toast";
 import { worldFetch } from "@/hooks/use-world";
@@ -204,6 +204,7 @@ function request(place: Place, spot: string, said: object): [string, { method: s
 
 /** A topic, or a team. One list, because it answers one question: what is this about? */
 function SpotPicker({ value, onChange }: { value: string; onChange: (spot: string) => void }) {
+  const publicTeams = usePublicTeams();
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger className="say-pick" aria-label="What is it about?">
@@ -220,7 +221,7 @@ function SpotPicker({ value, onChange }: { value: string; onChange: (spot: strin
         </SelectGroup>
         <SelectGroup>
           <SelectLabel>Teams</SelectLabel>
-          {STORIES.map((s) => (
+          {STORIES.filter((s) => publicTeams.includes(s.id)).map((s) => (
             <SelectItem key={s.id} value={`org:${s.id}`}>
               {s.by}
             </SelectItem>

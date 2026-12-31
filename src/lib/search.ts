@@ -32,11 +32,11 @@ const PAGES: [title: string, note: string, href: string][] = [
 export const GO_TO: Found[] = PAGES.slice(0, -3).map(([title, note, href]) => ({ kind: "Pages", title, note, href }));
 
 /** Everything the page already knows, so typing answers at once. Posts, people, people's own projects and live events come from the server. */
-export function siteEntries(today: string): Found[] {
+export function siteEntries(today: string, publicTeams: string[]): Found[] {
   return [
-    ...STORIES.map((s): Found => ({ kind: "Organisations", title: s.by, note: s.place, href: `/organisations/${s.id}` })),
+    ...STORIES.filter((s) => publicTeams.includes(s.id)).map((s): Found => ({ kind: "Organisations", title: s.by, note: s.place, href: `/organisations/${s.id}` })),
     ...STORIES.map((s): Found => ({ kind: "Stories", title: s.head, note: `${s.cat}, ${s.place}`, href: `/stories/${s.id}` })),
-    ...teamUpdates({ today }).map((u): Found => ({
+    ...teamUpdates({ today, teams: publicTeams }).map((u): Found => ({
       kind: u.kind === "trip" ? "Trips" : "News",
       title: u.title,
       note: `${u.team.by}, ${shortDate(u.kind === "trip" ? u.key.slice(-10) : u.date)}`,

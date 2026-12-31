@@ -30,7 +30,7 @@ interface Props {
   plain?: boolean;
 }
 
-/** Who is behind a story: where to follow them, who is on the team, and what they did last. Nothing before they agreed to be public here. */
+/** Who is behind a story: where to follow them, who is on the team, and what they did last. Nothing while they are not public here. */
 export const ProjectCard = forwardRef<HTMLElement, Props>(function ProjectCard({ story, onClose, plain }, ref) {
   const { does, socials, note } = teamOf(story.id);
   const { people = [], ledBy, members } = peopleOf(story.id);

@@ -77,10 +77,10 @@ export function StoriesBrowser() {
 
   const { stories, guessed } = useMemo(() => findStories(query, topic), [query, topic]);
   const shown = useMemo((): (Partial<Trending> & Pick<Trending, "story">)[] => {
-    const hot = feed === "trending" ? trendingStories(stories, talk) : [];
+    const hot = feed === "trending" ? trendingStories(stories, talk, publicTeams) : [];
     // When nothing is trending here, the latest stand in.
     return hot.length ? hot : stories.filter((s) => feed !== "following" || following.includes(s.id)).sort(newestFirst).map((story) => ({ story }));
-  }, [stories, talk, feed, following]);
+  }, [stories, talk, feed, following, publicTeams]);
   /** The views draw again when this changes, so it only does when it must. */
   const inView = useMemo(() => shown.map((s) => s.story), [shown]);
   const row = (s: (typeof shown)[number]) => <StoryRow key={s.story.id} {...s} open={who?.id === s.story.id} onOpen={openProject} />;

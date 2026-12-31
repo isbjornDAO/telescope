@@ -42,19 +42,19 @@ export function NewsLine({ subject: s, said, own }: Line & { /** Under the proje
 /** "16 Dec". The year only when it is another one. */
 const thisYear = (date: string) => shortDate(date).replace(` ${new Date().getUTCFullYear()}`, "");
 
-/** What the projects that are public here put out, newest first. Trips to join stand on their own under it. */
+/** What the projects put out, newest first. Trips to join stand on their own under it. */
 export function StoriesNews(filter: Pick<Filter, "board" | "teams" | "busy">) {
   const [all, setAll] = useState(false);
   const { items, hasNextPage, fetchNextPage, isFetchingNextPage } = useStream({ ...filter, place: "news" });
   const { board, teams } = filter;
+  const publicTeams = usePublicTeams();
   // Known without the forum, so there is never a wait, and it stays when the forum does not answer.
-  const known = useMemo(() => teamUpdates({ board, teams, today: new Date().toISOString().slice(0, 10) }).map((subject): Line => ({ subject })), [board, teams]);
+  const known = useMemo(() => teamUpdates({ board, teams: publicTeams.filter((id) => !teams || teams.includes(id)), today: new Date().toISOString().slice(0, 10) }).map((subject): Line => ({ subject })), [board, teams, publicTeams]);
   const heard = items.flatMap((item): Line[] => {
     const subject = subjectOfItem(item);
     return subject ? [{ subject, said: item.type === "thread" ? item.posts : 0 }] : [];
   });
-  const publicTeams = usePublicTeams();
-  const lines = (heard.length ? heard : known).filter(({ subject }) => publicTeams.includes(subject.team.id));
+  const lines = heard.length ? heard : known;
   const news = lines.filter(({ subject }) => subject.kind === "news");
   const trips = lines.filter(({ subject }) => subject.kind === "trip");
   if (!lines.length) return null;
