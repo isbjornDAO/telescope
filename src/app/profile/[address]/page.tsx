@@ -206,7 +206,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
               </ul>
             </Panel>
           )}
-          {own && !person.discordId && <Panel title="Your picture"><ConnectDiscordButton /></Panel>}
+          {own && !person.discordId && <Panel title="Your picture"><ConnectDiscordButton onDone={refetch} /></Panel>}
           {admin && (
             <Panel title="For admins">
               <p className="profile-tools">
