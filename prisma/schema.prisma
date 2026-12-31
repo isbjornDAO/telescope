@@ -785,8 +785,10 @@ model CoffeeDonation {
 model Board {
   id                  String   @id @default(auto()) @map("_id") @db.ObjectId
   name                String   @unique // e.g., "gen", "meme", "defi"
-  title               String // e.g., "General AVAX"
-  description         String
+  // Optional because some of the oldest boards were saved without them, and one missing title used to
+  // stop every read of that board.
+  title               String?
+  description         String?
   createdAt           DateTime @default(now())
   totalThreadsCreated Int      @default(0) // All-time thread count for unlock tracking
   threads             Thread[]

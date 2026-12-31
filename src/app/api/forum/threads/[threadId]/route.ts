@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { boardTitle } from "@/lib/board-title";
 import { createHash } from "crypto";
 import { awardPostXP } from "@/lib/xp-system";
 import { notifyNewReply } from "@/lib/discord/notify";
@@ -191,6 +192,7 @@ export async function GET(
 
     return NextResponse.json({
       ...threadRest,
+      board: { ...thread.board, title: boardTitle(thread.board) },
       posts,
       posterCount,
       mine: isOwner(viewer, ownerOf(thread))

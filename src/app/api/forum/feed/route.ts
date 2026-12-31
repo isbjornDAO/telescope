@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { boardTitle } from "@/lib/board-title";
 import { viewerFromRequest } from "@/lib/world/viewer";
 import { canReadThread } from "@/lib/world/forum-access";
 import { describeAudience, isRestricted, parseAudience } from "@/lib/world/audience";
@@ -280,7 +281,7 @@ export async function GET(request: NextRequest) {
         board: {
           id: thread.board.id,
           name: thread.board.name,
-          title: thread.board.title,
+          title: boardTitle(thread.board),
         },
         opPost: op,
         previewReplies: replies,

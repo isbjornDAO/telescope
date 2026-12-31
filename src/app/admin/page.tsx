@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { boardTitle } from "@/lib/board-title";
 import { AdminWrapper } from "@/components/admin/AdminWrapper";
 import { AdminDashboard, type AdminDashboardProps } from "@/components/admin/admin-dashboard";
 
@@ -245,14 +246,14 @@ async function getAdminData(): Promise<AdminDashboardProps> {
       createdAt: e.createdAt.toISOString(),
       author: e.author,
     })),
-    boards: rawBoards,
+    boards: rawBoards.map((b) => ({ ...b, title: boardTitle(b) })),
     recentThreads: rawThreads.map((t) => ({
       id: t.id,
       title: t.subject || "Untitled Thread",
       createdAt: t.createdAt.toISOString(),
       replyCount: t.replyCount,
       ownerAddress: t.ownerAddress || "",
-      board: t.board,
+      board: { ...t.board, title: boardTitle(t.board) },
     })),
     recentClaims: rawClaims.map((c) => ({
       id: c.id,

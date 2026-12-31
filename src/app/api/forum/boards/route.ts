@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { boardTitle } from "@/lib/board-title";
 
 // Never executed at build time: this route touches the database.
 export const dynamic = "force-dynamic";
@@ -48,7 +49,7 @@ export async function GET() {
       orderBy: { createdAt: 'asc' }
     });
 
-    return NextResponse.json(boards, {
+    return NextResponse.json(boards.map((b) => ({ ...b, title: boardTitle(b), description: b.description ?? "" })), {
       headers: {
         "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
       },
