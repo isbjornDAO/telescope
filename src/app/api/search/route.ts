@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { titleOf } from "@/lib/forum/about";
 import { canReadThread } from "@/lib/world/forum-access";
 import { isRestricted, parseAudience } from "@/lib/world/audience";
 import { viewerFromRequest } from "@/lib/world/viewer";
@@ -50,8 +51,9 @@ export async function GET(req: NextRequest) {
         // Only a post open to everyone can put this topic in the list, or be quoted in it.
         const open = t.posts.filter((p) => !p.removed && !isRestricted(parseAudience(p.audience)));
         const said = open.find((p) => p.comment.toLowerCase().includes(wanted));
-        if (!said && !t.subject?.toLowerCase().includes(wanted)) return [];
-        const title = t.subject || open[0]?.comment || "Untitled";
+        const named = titleOf(t, t.posts[0]);
+        if (!said && !named?.toLowerCase().includes(wanted)) return [];
+        const title = named || open[0]?.comment || "Untitled";
         return [{ kind: "Posts", title: short(title), note: said && said.comment !== title ? short(said.comment) : boardTitle(t.board), href: `/forum/thread/${t.id}` }];
       })
       .slice(0, MOST);

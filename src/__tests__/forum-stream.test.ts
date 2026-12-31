@@ -289,7 +289,7 @@ describe("search", () => {
 
   it("finds open topics by title or by words inside them", async () => {
     const id = thread(1, { subject: "Heat pumps" }, [{ comment: "mine hums at night" }]);
-    expect((await find("heat"))[0]).toMatchObject({ kind: "Topics", href: `/forum/thread/${id}` });
+    expect((await find("heat"))[0]).toMatchObject({ kind: "Posts", href: `/forum/thread/${id}` });
     expect((await find("hums"))[0]).toMatchObject({ href: `/forum/thread/${id}` });
   });
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { handle, ok, parseBody, noStore } from "@/lib/world/api";
 import { WorldError } from "@/lib/world/errors";
+import { pace } from "@/lib/world/pace";
 import { requireWorldUser } from "@/lib/world/session";
 import { sha256Hex } from "@/lib/world/crypto";
 import { currentSeasonNumber, isCrewMember } from "@/lib/world/queries";
@@ -35,6 +36,7 @@ export const POST = handle(async (req: NextRequest) => {
     if (!(await isCrewMember(user.id, crew.id))) throw new WorldError("You are not in that crew.", 403);
     crewId = crew.id;
   }
+  await pace(user, "works");
   const proof = await prisma.proof.create({
     data: {
       userId: user.id,

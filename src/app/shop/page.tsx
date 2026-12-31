@@ -1,39 +1,16 @@
-"use client";
+import type { Metadata } from "next";
+import { Shop } from "@/components/shop/shop";
+import { serverFeatures } from "@/env";
+import { isPuppet, nameOf, pictureOf } from "@/lib/market/puppets";
 
-import { useState } from "react";
-import Link from "next/link";
-import { ItemTile, ItemWindow } from "@/components/shop/item";
-import { useShop } from "@/components/shop/use-shop";
+/** A puppet that somebody shares shows its own picture. */
+export function generateMetadata({ searchParams }: { searchParams: { puppet?: string } }): Metadata {
+  const id = Number(searchParams.puppet);
+  if (!isPuppet(id)) return { title: "Shop" };
+  const about = { title: nameOf(id), description: "One of 1,000 puppets on a mission to the Arctic.", images: pictureOf(id) };
+  return { title: about.title, description: about.description, openGraph: about, twitter: { ...about, card: "summary" } };
+}
 
 export default function ShopPage() {
-  const { items, signedIn, coins, buying, buy } = useShop();
-  const [open, setOpen] = useState<string | null>(null);
-  const item = items.find((i) => i.id === open);
-
-  return (
-    <div>
-      <h1 className="sr-only">Shop</h1>
-      <div className="page-bar">
-        <p>Earn a coin each day you post. <Link href="/community">Go to Community</Link></p>
-        {coins !== null && <p className="coins"><b>{coins.toLocaleString("en-GB")}</b> {coins === 1 ? "coin" : "coins"}</p>}
-      </div>
-      <ul className="shop-items">
-        {items.map((i) => <li key={i.id}><ItemTile item={i} onOpen={() => setOpen(i.id)} /></li>)}
-      </ul>
-      {item && (
-        <ItemWindow
-          item={item}
-          signedIn={signedIn}
-          coins={coins}
-          buying={buying === item.id}
-          onBuy={async () => {
-            // The sign-in window opens on its own, not under this one.
-            if (!signedIn) setOpen(null);
-            if (await buy(item)) setOpen(null);
-          }}
-          onClose={() => setOpen(null)}
-        />
-      )}
-    </div>
-  );
+  return <Shop open={serverFeatures().marketOpen} />;
 }

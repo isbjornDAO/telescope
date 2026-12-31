@@ -26,6 +26,9 @@ export const env = createEnv({
     R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
     R2_BUCKET_NAME: z.string().min(1).optional(),
     R2_PUBLIC_URL: z.string().url().optional(),
+    // Puppets can be bought and sold only while this is exactly "true".
+    MARKET_OPEN: z.string().optional(),
+    AVALANCHE_RPC_URL: z.string().url().optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.string().url().optional(),
@@ -44,6 +47,8 @@ export const env = createEnv({
     R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,
     R2_BUCKET_NAME: process.env.R2_BUCKET_NAME,
     R2_PUBLIC_URL: process.env.R2_PUBLIC_URL,
+    MARKET_OPEN: process.env.MARKET_OPEN,
+    AVALANCHE_RPC_URL: process.env.AVALANCHE_RPC_URL,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_ENVIRONMENT: process.env.NEXT_PUBLIC_ENVIRONMENT,
     NEXT_PUBLIC_PRIVY_APP_ID: process.env.NEXT_PUBLIC_PRIVY_APP_ID,
@@ -72,6 +77,7 @@ export function serverFeatures() {
       !!env.R2_SECRET_ACCESS_KEY &&
       !!env.R2_BUCKET_NAME &&
       !!env.R2_PUBLIC_URL,
+    marketOpen: env.MARKET_OPEN === "true",
   } as const;
 }
 

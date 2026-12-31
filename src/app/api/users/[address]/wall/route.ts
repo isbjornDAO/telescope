@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { WorldError } from "@/lib/world/errors";
+import { pace } from "@/lib/world/pace";
 import { getWorldSession, isWorldAdmin } from "@/lib/world/session";
 
 export const dynamic = "force-dynamic";
@@ -43,8 +45,9 @@ export async function POST(
     const authorAddress = session.address.toLowerCase();
     const user = await prisma.user.findFirst({
       where: { address: { equals: session.address, mode: "insensitive" } },
-      select: { handle: true },
+      select: { handle: true, discordId: true },
     });
+    await pace({ address: authorAddress, discordId: user?.discordId }, "notes");
     const authorName = user?.handle ? `@${user.handle}` : `${authorAddress.slice(0, 6)}...${authorAddress.slice(-4)}`;
 
     const message = await prisma.wallMessage.create({
@@ -61,6 +64,7 @@ export async function POST(
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.errors[0]?.message || "Invalid input" }, { status: 400 });
     }
+    if (error instanceof WorldError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Failed to post wall message:", error);
     return NextResponse.json({ error: "That did not post. Try again." }, { status: 500 });
   }

@@ -17,6 +17,8 @@ export function isEmoji(text: unknown): text is string {
 
 /** Stored in place of the account, and different for every target, so rows can't be lined up into a person. */
 export const reactorKey = (target: string, address: string) => hmacHex("reaction", target, address.toLowerCase());
+/** The same for somebody who asks the mods to look at a post. */
+export const flaggerKey = (postId: string, address: string) => hmacHex("flag", postId, address.toLowerCase());
 
 interface Row { target: string; emoji: string; who: string }
 

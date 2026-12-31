@@ -121,9 +121,5 @@ export function ConnectDiscordButton() {
         }
     };
 
-    return (
-        <Button variant="plain" className="justify-self-start" onClick={handleConnectDiscord}>
-            Connect Discord
-        </Button>
-    );
+    return <Button type="button" variant="plain" size="sm" onClick={handleConnectDiscord}>Connect Discord</Button>;
 }
