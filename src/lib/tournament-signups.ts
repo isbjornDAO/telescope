@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Ways to be part of it without a project. */
-export const HELP = { HEAR: "Tell me when it starts", SPONSOR: "Sponsor it", JUDGE: "Judge it", HOST: "Host it in my city or university", RESEARCH: "Tell us what you need" } as const;
+export const HELP = { HEAR: "Tell me when it starts", SPONSOR: "Sponsor it", JUDGE: "Help check the proof", HOST: "Host it in my city or university", RESEARCH: "Tell us what you need" } as const;
 export type Help = keyof typeof HELP;
 const HELPS = Object.keys(HELP) as [Help, ...Help[]];
 /** The ones that are about the tournament. */

@@ -21,7 +21,7 @@ const RIDGE = `M0 ${(0.8 * H).toFixed(0)}${ROUGH.map((up, i) => at(i / 8)).map((
 export function Climb({ tournament: { weeks, starts }, entries, onEnter }: { tournament: Tournament; entries: EntryView[]; onEnter?: () => void }) {
   const steps = weeks + 1;
   const camps = Array.from({ length: steps }, (_, i) => ({ week: i, ...at(i / weeks) }));
-  const climbers = entries.map((e) => ({ entry: e, camp: campsOf(e.updates, starts, weeks) })).sort((a, b) => b.camp - a.camp).slice(0, FACES);
+  const climbers = entries.filter((e) => e.check === "in").map((e) => ({ entry: e, camp: campsOf(e.updates, starts, weeks) })).sort((a, b) => b.camp - a.camp).slice(0, FACES);
   const seen: Record<number, number> = {};
 
   return (
@@ -36,10 +36,10 @@ export function Climb({ tournament: { weeks, starts }, entries, onEnter }: { tou
         <path d="M600 330 655 410 610 520H820L770 430 742 290Z" fill="#dfebf7" />
         <path d={TRAIL} fill="none" stroke="#17629b" strokeWidth="5" strokeDasharray="1 14" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
-      <ol aria-label={`The climb: sign up, then ${weeks} weeks`}>
+      <ol aria-label={`The climb: a proven result, then ${weeks} weeks`}>
         {camps.map(({ week, x, y }) => (
           <li key={week} style={{ left: `${x * 100}%`, top: `${y * 100}%` }} data-end={week === 0 || week === weeks ? "" : undefined}>
-            <span>{week === 0 ? "Sign up" : week === weeks ? `Week ${weeks}` : week}</span>
+            <span>{week === 0 ? "Proven" : week === weeks ? `Week ${weeks}` : week}</span>
           </li>
         ))}
       </ol>

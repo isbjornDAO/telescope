@@ -5,7 +5,7 @@ import { ProjectForm, PROJECTS_URL } from "@/components/projects/project-form";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { WorldGate } from "@/components/world/world-gate";
 import { useWorldMutation, useWorldQuery, worldFetch, useWorldSession } from "@/hooks/use-world";
-import { amount, findImpact, IMPACTS, nowAt, type EntryView } from "@/lib/impact";
+import { amount, findImpact, IMPACTS, nowAt, PROOF_DAYS, TOURNAMENT, type EntryView } from "@/lib/impact";
 import { HELP, type Help } from "@/lib/tournament-signups";
 import type { BoardProject } from "@/lib/world/builder-board";
 
@@ -29,10 +29,12 @@ function Window({ title, note, onClose, children }: { title: string; note: strin
 
 const Problem = ({ error }: { error: unknown }) => (error ? <p role="alert" className="said-error form-wide">{(error as Error).message || "That did not save. Try again."}</p> : null);
 
-/** Sign a project up: which one, what it will change, and where that number is today. */
+const day = (from: number) => new Date(Date.now() + from * 86_400_000).toISOString().slice(0, 10);
+
+/** Sign a project up: which one, what it has already changed, and the link that shows it. */
 export function EnterWindow({ projectId, entered, onClose, onDone }: { projectId: string | null; entered: string[]; onClose: () => void; onDone: () => void }) {
   return (
-    <Window title="Enter the tournament" note="Three answers, and you are at base camp." onClose={onClose}>
+    <Window title="Enter the tournament" note="For projects with a result to show. It can be small, if anyone can check it." onClose={onClose}>
       <WorldGate message="Connect to enter with your project.">
         <Enter projectId={projectId} entered={entered} onDone={onDone} />
       </WorldGate>
@@ -59,13 +61,13 @@ function Enter({ projectId, entered, onDone }: { projectId: string | null; enter
         <ProjectForm onDone={(saved) => { setPicked(saved.id); setListing(false); void refetch(); }} />
       </>
     );
-  const unit = findImpact(impact)!.unit;
+  const { unit, proof } = findImpact(impact)!;
   return (
     <form
       className="form form-bare"
       onSubmit={(e) => {
         const text = said(e);
-        enter.mutate({ projectId: text("project"), impact, goal: text("goal"), start: text("start") });
+        enter.mutate({ projectId: text("project"), impact, goal: text("goal"), start: text("start"), proof: text("proof"), provenAt: text("provenAt") });
       }}
     >
       <label className="form-wide">
@@ -75,15 +77,17 @@ function Enter({ projectId, entered, onDone }: { projectId: string | null; enter
         </select>
       </label>
       <fieldset className="form-wide choices">
-        <legend>What will you change?</legend>
+        <legend>What does it change?</legend>
         {IMPACTS.map((i) => (
           <label key={i.id}><input type="radio" name="impact" value={i.id} checked={impact === i.id} onChange={() => setImpact(i.id)} /><span>{i.name}</span></label>
         ))}
       </fieldset>
-      <label className="form-wide">What will be different at the end?<textarea name="goal" required minLength={10} maxLength={280} rows={2} placeholder={findImpact(impact)!.example} /></label>
-      <label className="form-wide">Your number today, in {unit}<input name="start" type="number" inputMode="decimal" min={0} step="any" required defaultValue={0} /><small>Zero is fine. You are judged on how far it moves.</small></label>
+      <label>Your result so far, in {unit}<input name="start" type="number" inputMode="decimal" min={0} step="any" required /></label>
+      <label>When was that?<input name="provenAt" type="date" required min={day(-PROOF_DAYS)} max={day(0)} /></label>
+      <label className="form-wide">Link that shows it<input name="proof" type="url" required placeholder="https://" /><small>{proof}</small></label>
+      <label className="form-wide">What will be different in {TOURNAMENT.weeks} weeks?<textarea name="goal" required minLength={10} maxLength={280} rows={2} /></label>
       <Problem error={enter.error} />
-      <button type="submit" disabled={enter.isPending} className="sun-button">{enter.isPending ? "Entering…" : "Enter"}</button>
+      <button type="submit" disabled={enter.isPending} className="sun-button">{enter.isPending ? "Sending…" : "Send it to be checked"}</button>
       <button type="button" className="more-link" onClick={() => setListing(true)}>Use a new project</button>
     </form>
   );

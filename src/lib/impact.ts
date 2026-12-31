@@ -1,5 +1,6 @@
 /**
- * The impact tournament. Projects compete on what changed, not on the idea.
+ * The impact tournament. A project gets in by proving a result it already has. Then people vote for their
+ * favourite, because a kWh, a hedgehog and a square metre of reef cannot be put on one scale.
  * Leave a date, prize or sponsor empty until it is settled: the page then says nothing about it.
  */
 export interface Tournament {
@@ -11,8 +12,6 @@ export interface Tournament {
   weeks: number;
   prizes: { name: string; amount: string; sponsor?: string }[];
   sponsors: { name: string; url: string }[];
-  /** False while the points below are only a proposal. */
-  rulesSettled: boolean;
 }
 
 export const TOURNAMENT: Tournament = {
@@ -23,7 +22,6 @@ export const TOURNAMENT: Tournament = {
   weeks: 8,
   prizes: [],
   sponsors: [],
-  rulesSettled: false,
 };
 
 export type Stage = "open" | "running" | "over";
@@ -55,12 +53,11 @@ export const IMPACTS: Impact[] = [
 ];
 export const findImpact = (id: string) => IMPACTS.find((i) => i.id === id);
 
-/** How judges give the hundred points. */
-export const POINTS = [
-  { name: "What changed", points: 50, line: "How far your number moved, for your kind of impact." },
-  { name: "Proof", points: 30, line: "Could a stranger check it?" },
-  { name: "It lasts", points: 20, line: "Does it still work after the tournament?" },
-];
+/** "At the moment": how old the result that gets you in may be. */
+export const PROOF_DAYS = 90;
+
+/** Where an entry's proof stands. Only "in" is public and takes votes. */
+export type Check = "waiting" | "in" | "more";
 
 export interface ImpactUpdate { value: number; proof: string; note: string | null; at: string }
 export interface EntryView {
@@ -70,8 +67,17 @@ export interface EntryView {
   impact: string;
   goal: string;
   start: number;
+  /** The result that got it in: a link, and the day it was true. */
+  proof: string;
+  provenAt: string;
+  check: Check;
+  /** What was missing. Only its owner and admins get this. */
+  checkNote: string | null;
   updates: ImpactUpdate[];
 }
+
+/** The vote. How each project is doing stays hidden until the end, so nobody votes for whoever is ahead. */
+export interface VoteView { votes: number; mine: string | null; result: { id: string; votes: number }[] | null }
 
 export const nowAt = (e: Pick<EntryView, "start" | "updates">) => e.updates[e.updates.length - 1]?.value ?? e.start;
 export const moved = (e: Pick<EntryView, "start" | "updates">) => nowAt(e) - e.start;

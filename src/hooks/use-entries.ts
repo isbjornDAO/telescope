@@ -1,10 +1,10 @@
 "use client";
 
 import { useWorldQuery } from "@/hooks/use-world";
-import type { EntryView } from "@/lib/impact";
+import type { EntryView, VoteView } from "@/lib/impact";
 
-/** Projects in the tournament. */
+/** Projects in the tournament, and the vote. */
 export function useEntries() {
-  const { data, refetch, isError } = useWorldQuery<{ entries: EntryView[] }>(["impact"], "/api/impact");
-  return { entries: data?.entries ?? [], refetch, isError };
+  const { data, refetch, isError } = useWorldQuery<{ entries: EntryView[]; vote: VoteView | null }>(["impact"], "/api/impact");
+  return { entries: data?.entries ?? [], vote: data?.vote ?? null, refetch, isError };
 }

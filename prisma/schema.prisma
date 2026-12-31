@@ -1047,7 +1047,13 @@ model ImpactEntry {
   /// A kind of impact from lib/impact.ts.
   impact     String
   goal       String
+  /// What the project had already done when it entered, a link that shows it, and the day it was true.
   start      Float
+  proof      String
+  provenAt   DateTime
+  /// "waiting" until an admin has opened the proof, then "in" or "more". Only "in" shows and takes votes.
+  check      String   @default("waiting")
+  checkNote  String?
   /// [{ value, proof, note, at }], oldest first.
   updates    Json[]
   createdAt  DateTime @default(now())

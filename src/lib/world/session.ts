@@ -173,6 +173,12 @@ export function isPlatformAdmin(user: { address: string; discordId?: string | nu
   return isWorldAdmin(user) || isAdminWallet(user.address) || isAdmin(user.discordId ?? undefined);
 }
 
+/** Who is looking, or null. Never creates a user, never throws for a visitor. */
+export async function sessionUser(req: CookieSource) {
+  const session = getWorldSession(req);
+  return session && prisma.user.findFirst({ where: { address: { equals: session.address, mode: "insensitive" } } });
+}
+
 /** Read-only yes/no for pages: never creates a user, never throws for a visitor. */
 export async function hasPlatformAdminSession(req: CookieSource): Promise<boolean> {
   const session = getWorldSession(req);
