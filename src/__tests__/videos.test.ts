@@ -85,13 +85,15 @@ describe("videos on the calendar", () => {
     expect(oembed).toHaveBeenCalled();
   });
 
-  it("uses the site's own title and channel, and drops what was taken down", async () => {
+  it("uses the site's own title and channel, keeps a pick's calm title, and drops what was taken down", async () => {
     later(30);
     const gone = list.picks[1].id;
+    share(`wow\n${link("aaaaaaaaaaa")}`);
     oembed.mockImplementation(async (url: string) => (url.includes(gone) ? { ok: false, status: 404 } : { ok: true, status: 200, json: async () => ({ title: "Real title", author_name: "Real channel" }) }));
     const videos = await listVideos();
-    expect(videos).toHaveLength(list.picks.length - 1);
+    expect(videos).toHaveLength(list.picks.length);
     expect(videos[0]).toMatchObject({ title: "Real title", by: "Real channel" });
+    expect(videos[1]).toMatchObject({ title: list.picks[0].title, by: "Real channel" });
   });
 });
 
