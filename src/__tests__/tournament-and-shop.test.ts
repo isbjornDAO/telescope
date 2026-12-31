@@ -37,6 +37,8 @@ import { POST as vote } from "@/app/api/impact/vote/route";
 import { POST as claim } from "@/app/api/rewards/claim/route";
 
 const [ANA, BEN, ADMIN] = ["aa", "bb", "cc"].map((x) => `0x${x.padStart(40, "0")}`);
+/** Long enough that it cannot turn up in a ballot by chance. */
+const BEN_ID = "the-account-of-ben";
 const PROJECT = "a".repeat(24);
 
 function as(who: string | null, body?: object, method = "POST") {
@@ -54,7 +56,7 @@ const proven = (more: object = {}) => ({ projectId: PROJECT, impact: "energy", g
 beforeEach(() => {
   for (const t of Object.values(db) as any[]) if (t.rows) t.rows.length = 0;
   const person = { username: null, discordId: null, level: 1, xp: 0, coins: 10, crewMemberships: [] };
-  db.user.rows.push({ ...person, id: "u1", address: ANA, handle: "ana" }, { ...person, id: "u2", address: BEN, handle: "ben" }, { ...person, id: "u3", address: ADMIN, handle: "admin", coins: 0 });
+  db.user.rows.push({ ...person, id: "u1", address: ANA, handle: "ana" }, { ...person, id: BEN_ID, address: BEN, handle: "ben" }, { ...person, id: "u3", address: ADMIN, handle: "admin", coins: 0 });
   db.builderProject.rows.push({ id: PROJECT, ownerId: "u1", title: "Warm homes", summary: "", emoji: null, topic: null, kind: null, tags: [] });
 });
 
@@ -111,7 +113,7 @@ describe("the impact tournament", () => {
     const after = await (await vote(as(BEN, { entryId }))).json();
     expect(JSON.stringify(after)).toContain('"votes":1');
     expect(JSON.stringify(after)).toContain('"result":null');
-    expect(JSON.stringify(db.rankedBallot.rows)).not.toMatch(new RegExp(`${BEN}|u2|${entryId}`));
+    expect(JSON.stringify(db.rankedBallot.rows)).not.toMatch(new RegExp(`${BEN}|${BEN_ID}|${entryId}`));
   });
 });
 
