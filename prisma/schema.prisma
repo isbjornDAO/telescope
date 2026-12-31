@@ -1210,6 +1210,19 @@ model PulseVote {
   @@unique([day, who])
 }
 
+/// Somebody follows a person or an organisation. How many is for everyone. Who is for nobody.
+model Follow {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// A keyed hash of the follower's address: see lib/forum/follows.ts.
+  who       String
+  /// A person's address, or a team id from lib/stories.json.
+  what      String
+  createdAt DateTime @default(now())
+
+  @@unique([who, what])
+  @@index([what])
+}
+
 /// Whether an organisation in lib/stories.json agreed to be public here. No row means nobody has asked it yet.
 model Partner {
   id        String    @id @default(auto()) @map("_id") @db.ObjectId

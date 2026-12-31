@@ -25,13 +25,17 @@ export const isOrgNews = (about: string | null | undefined) => /^(news|trip):/.t
 export const isStory = (about: string | null | undefined) => (about ?? "").startsWith("story:");
 
 /**
- * Conversations a verified person started under their own name. The filter asks for the signed post, so one
- * they started anonymously is never listed here: that would say who wrote it.
+ * Conversations these people started under their own name. The filter asks for the signed post, so one they started
+ * anonymously is never listed: that would say who wrote it.
  */
+export const startedBy = (addresses: string[]): Prisma.ThreadWhereInput => ({
+  ownerAddress: { in: addresses, mode: "insensitive" },
+  posts: { some: { isOp: true, anonymous: false } },
+});
+
 export async function startedByVerified(): Promise<Prisma.ThreadWhereInput> {
   const people = await prisma.user.findMany({ where: VERIFIED, select: { address: true } });
-  const addresses = people.flatMap(({ address }) => [address, address.toLowerCase()]);
-  return { ownerAddress: { in: addresses }, posts: { some: { isOp: true, anonymous: false } } };
+  return startedBy(people.map((p) => p.address));
 }
 
 interface Started { id: string; about?: string | null; ownerAddress?: string | null }

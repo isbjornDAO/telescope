@@ -225,33 +225,9 @@ html { scrollbar-gutter: auto; }
 .explore-all { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--rows), minmax(0, 44px)); gap: 0 12px; margin-left: -8px; }
 .explore-all, .explore-all li { min-height: 0; } /* however low the panel is, everyone fits */
 .explore-all .explore-who { width: 100%; height: 100%; padding: 4px 8px; border-radius: var(--round-s); }
+.explore-all .explore-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .explore-all .mark-face { width: auto; height: 100%; max-height: 32px; }
 .explore-all .explore-who:hover { background: var(--sunk); }
-/* The globe, and beside it everyone with a light on it. */
-.globe-view { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; min-height: 0; }
-.globe-view .earth { justify-self: center; width: min(calc((var(--tall) - 84px - var(--below, 0px)) * 1.19), 119%); }
-.globe-view-side { z-index: 1; min-width: 0; outline: none; }
-.globe-view .explore-all { max-height: calc(var(--tall) - 84px); }
-.globe-view-side > .explore-who { width: fit-content; margin-bottom: 22px; font-size: var(--type-3); }
-.globe-view-side > .explore-who .mark-face { width: 44px; }
-.globe-view-side > .explore-who:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.globe-view .sighting-number { font-size: var(--type-5); }
-.globe-view .photo-credit { position: absolute; left: var(--edge); right: var(--edge); bottom: 8px; display: flex; align-items: center; min-height: var(--control); }
-@media (max-width: 999px) {
-  .globe-view { --below: 92px; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px; }
-  .globe-view-side ul { display: flex; gap: 0; margin: 0 calc(var(--edge) * -1); padding: 0 calc(var(--edge) - 15px); overflow-x: auto; scrollbar-width: none; }
-  .globe-view-side li { flex: none; }
-  .globe-view-side li .explore-who { flex-direction: column; gap: 4px; width: max-content; height: auto; min-width: 70px; max-width: 96px; padding: 4px 3px; font-size: var(--type-1); text-align: center; text-wrap: balance; }
-  .globe-view-side li .mark-face { width: 40px; max-height: none; }
-  .globe-view[data-picked] { --below: 236px; }
-  .globe-view-side > .explore-who { margin-bottom: 12px; }
-  .globe-view-side > .explore-who .mark-face { width: 36px; }
-  .globe-view .sighting { flex-flow: row wrap; align-items: baseline; column-gap: 8px; }
-  .globe-view .sighting-unit { flex: 1; margin: 0; }
-  .globe-view .sighting h2 { flex: 0 0 100%; margin-top: 10px; font-size: var(--type-3); line-height: 1.2; }
-  .globe-view .sighting-actions { flex: 0 0 100%; gap: 8px; margin: 14px 0 4px; }
-  .globe-view .sighting-actions .button { min-height: var(--control-s); padding: 0 14px; font-size: var(--type-1); }
-}
 @media (max-width: 767px) { .stories-panel { --tall: clamp(500px, calc(100svh - 330px), 680px); } }
 
 /* ── Homepage opening ──────────────────────────────────── */
@@ -692,9 +668,9 @@ html { scrollbar-gutter: auto; }
 /* ── Shop ──────────────────────────────────────────────── */
 .shop { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
 :where(.shop) h2 { font-size: var(--type-4); line-height: 1.2; font-weight: 700; letter-spacing: var(--tight); }
-:where(.shop, .shop-over) :is(b, small) { font-variant-numeric: tabular-nums; }
-:where(.shop, .shop-over, .create) small { font-size: var(--type-1); font-weight: 400; color: var(--quiet); }
-:where(.shop, .shop-over) b + small { margin-left: 7px; }
+:where(.shop, .shop-over, .trade-window) :is(b, small) { font-variant-numeric: tabular-nums; }
+:where(.shop, .shop-over, .trade-window, .create) small { font-size: var(--type-1); font-weight: 400; color: var(--quiet); }
+:where(.shop, .shop-over, .trade-window) b + small { margin-left: 7px; }
 
 /* The numbers of a collection. */
 .shop-facts { display: flex; flex-wrap: wrap; gap: 10px 32px; }
@@ -915,6 +891,62 @@ span.puppet-picture img { object-fit: cover; }
 @media (prefers-reduced-motion: reduce) { .puppet .puppet-picture, .shop-feature img, .card, .card * { transition: none !important; } .puppet:hover .puppet-picture, .shop-feature:hover img, a.card:hover, a.card:hover * { transform: none !important; } }
 
 /* ── Shop: trading ─────────────────────────────────────── */
+/* Buying, selling and offers, in the puppet's window or in a small one of their own. The same two columns as the traits. */
+.trade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.trade:empty { display: none; }
+.trade:focus-visible { outline: none; }
+.trade .fine a, .trade-now a, .trade-end a, .trade .said-error a { font-weight: 600; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.trade .said-error { padding: 0; }
+.trade-do { display: flex; flex-wrap: wrap; gap: 8px; }
+.trade-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.trade-row > span { color: var(--quiet); }
+.trade-row > div { min-width: 0; color: var(--ink); }
+.trade-row .kinds { margin: 0; }
+.trade-row .kinds button { background: var(--sunk); }
+.trade-row .kinds [aria-pressed="true"] { background: var(--ink); color: var(--ice); }
+.trade-box { display: flex; align-items: center; gap: 8px; height: var(--control-l); padding: 0 16px; border: 1px solid var(--line); border-radius: var(--round-m); background: var(--sunk); }
+.trade-box:focus-within { border-color: var(--link); }
+.trade-box:has([aria-invalid="true"]) { border-color: #c8262c; }
+.trade-box input { flex: 1 1 0; min-width: 0; height: 100%; background: none; outline: none; font-size: var(--type-4); font-weight: 700; font-variant-numeric: tabular-nums; }
+.trade-box input::placeholder { color: var(--quiet); opacity: .6; }
+.trade-box b { font-weight: 600; }
+.trade-odd { display: block; padding: 10px 14px; border-radius: var(--round-m); background: rgb(255 211 107 / .34); color: var(--ink) !important; font-size: var(--type-1); font-weight: 600; }
+.trade-box + .trade-odd { margin-top: 8px; }
+
+/* Every question the wallet gets, and where it is now. */
+.trade-steps { display: grid; gap: 10px; }
+.trade-steps li { display: flex; align-items: center; gap: 10px; color: var(--quiet); }
+.trade-steps li[data-state] { color: var(--ink); }
+.trade-steps li[data-state="now"] { font-weight: 600; }
+.trade-steps i { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--sunk); font-size: var(--type-1); font-style: normal; font-weight: 700; }
+.trade-steps [data-state="now"] i { background: var(--sun); color: #13224a; }
+.trade-steps [data-state="done"] i { background: var(--ink); color: var(--ice); }
+.trade-steps svg { width: 14px; height: 14px; }
+.trade-now { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.trade-now::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--sun); animation: trade-wait 1.2s ease-in-out infinite alternate; }
+@keyframes trade-wait { from { opacity: .35; transform: scale(.7); } }
+.trade-end { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+.trade-end .puppet-picture { width: 72px; }
+.trade-end p:first-child { grid-column: 1 / -1; }
+.trade-end :is(b, a) { display: block; width: fit-content; }
+.trade-end b { font-weight: 600; color: var(--ink); }
+
+/* Offers for yours, and your own. */
+.trade h3 { margin-bottom: 4px; font-size: var(--type-2); font-weight: 600; }
+.trade-offers li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 8px 0; }
+.trade-offers li + li { border-top: 1px solid var(--line); }
+.trade-offers li p { grid-column: 1; color: var(--ink); }
+.trade-offers li .fine { color: var(--quiet); }
+.trade-offers li .button { grid-area: 1 / 2 / span 2; }
+.trade-few { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.trade-few .puppet-picture { width: 56px; border-radius: var(--round-s); }
+.trade-yours { display: grid; justify-items: start; gap: 8px; margin-bottom: 20px; padding: 8px 16px; border-radius: var(--round-l); background: var(--panel); }
+.trade-yours > * { width: 100%; }
+.trade-yours > .button { width: auto; margin-left: -20px; }
+.trade-yours > .button:only-child { margin-left: 0; }
+.trade-yours:has(> .button:only-child) { padding: 0; background: none; }
+.happening.trade-window { max-width: 460px; }
+@media (max-width: 639px) { .trade-do .button { flex: 1 1 auto; } }
 
 .form-bare { margin: 0; padding: 0; background: none; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1513,8 +1545,7 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .recommended .tick { position: absolute; right: -4px; bottom: -4px; }
 .recommended b { width: 100%; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .recommended a:hover b { text-decoration: underline; }
-.recommended button, .recommended small { min-height: var(--control-s); max-width: 100%; padding: 0 8px; font-size: var(--type-1); font-weight: 600; line-height: var(--control-s); color: var(--link); }
-.recommended small { overflow: hidden; font-weight: 400; color: var(--quiet); text-overflow: ellipsis; white-space: nowrap; }
+.recommended button { min-height: var(--control-s); max-width: 100%; padding: 0 8px; font-size: var(--type-1); font-weight: 600; line-height: var(--control-s); color: var(--link); }
 .recommended button[aria-pressed="true"] { color: var(--quiet); }
 
 .said-place .story-photo { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--round-m); overflow: hidden; }

@@ -11,7 +11,7 @@ import { describeAudience, describeMissing, isRestricted, parseAudience } from "
 import { ABOUT_NEWS, ORG_NEWS, aboutTeams, isShared, isUnderNews, storySubjects, subjectTime, teamUpdates, titleOf, type Subject } from "./about";
 import { authorsOf } from "./authors";
 import { linkedIn, linkedOf, subjectOf } from "./linked";
-import { confirmedTeams, isOrgNews, isStory, officialAmong, startedByVerified, updateView } from "./official";
+import { confirmedTeams, isOrgNews, isStory, officialAmong, startedBy, startedByVerified, updateView } from "./official";
 import { reactionsOn } from "./reactions";
 import type { Conversation, EventView, PostKind, PostView, StreamItem, StreamPage, ThreadView, WithheldView } from "./types";
 
@@ -87,6 +87,7 @@ export async function streamPage({
   board,
   teams,
   boards = [],
+  authors = [],
   place,
   kind,
   building = false,
@@ -98,6 +99,8 @@ export async function streamPage({
   teams?: string[] | null;
   /** With `teams`, also everything in these communities. */
   boards?: string[];
+  /** With `teams`, also what these people start under their own name. */
+  authors?: string[];
   place?: Place | null;
   kind?: PostKind | null;
   /** Only posts a project card points at, or that their author marked as building. */
@@ -109,7 +112,7 @@ export async function streamPage({
     board: board ? { name: board } : { name: { notIn: Array.from(RETIRED) } },
     ...(kind && { kind }),
     AND: [
-      ...(teams ? [{ OR: [aboutTeams(teams), { board: { name: { in: boards } } }] }] : []),
+      ...(teams ? [{ OR: [aboutTeams(teams), { board: { name: { in: boards } } }, startedBy(authors)] }] : []),
       ...(place === "news" ? [ABOUT_NEWS] : []),
       ...(place === "experts" ? [await startedByVerified()] : []),
       ...(place === "official" ? [{ OR: [...ORG_NEWS.OR, await startedByVerified()] }] : []),
