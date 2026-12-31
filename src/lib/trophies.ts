@@ -31,6 +31,11 @@ export const ENOUGH = 20;
 
 const reached = (takes: readonly number[], count: number) => takes.filter((n) => count >= n).length;
 
+export function medalFor(id: TrophyId, count: number): Medal | null {
+  const step = reached(TROPHIES.find((t) => t.id === id)!.takes, count);
+  return step ? MEDALS[step - 1] : null;
+}
+
 export function trophiesOf(mine: Record<TrophyId, number>, everyone: Tally | null, members: number): Trophy[] {
   return TROPHIES.map(({ id, takes }) => {
     const count = mine[id];
