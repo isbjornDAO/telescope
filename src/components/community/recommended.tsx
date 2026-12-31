@@ -7,6 +7,7 @@ import { TeamMark } from "@/components/mark";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { Tick } from "@/components/tick";
 import { useExperts, usePublicTeams } from "@/hooks/use-forum";
+import { useWorldSession } from "@/hooks/use-world";
 import { useFollowing } from "@/lib/follow";
 import { STORIES, storyBoard } from "@/lib/stories";
 
@@ -18,36 +19,29 @@ const FEW = 3;
 /** Accounts to follow, drifting by. Verified people first, then the organisations. */
 export function Recommended({ board }: { board?: string }) {
   const row = useDrift();
-  const { following, toggle } = useFollowing();
+  const { follows, toggle } = useFollowing();
+  const { me } = useWorldSession();
   const people = new Map(useExperts(board).flatMap(({ first: { author } }) => (author.address && author.verified ? [[author.address, author] as const] : [])));
   const publicTeams = usePublicTeams();
   const teams = STORIES.filter((s) => publicTeams.includes(s.id) && (!board || storyBoard(s) === board));
-  if (teams.length + people.size < FEW) return null;
+  const all = [
+    ...Array.from(people, ([id, p]) => ({ id, name: p.name, href: `/profile/${id}`, face: <><RetroPixelAvatar face avatarUrl={p.avatar} seed={id} size={56} alt="" /><Tick kind="person" size={20} /></> })),
+    ...teams.map((team) => ({ id: team.id, name: team.by, href: `/organisations/${team.id}`, face: <><TeamMark team={team} /><OrgTick id={team.id} size={20} /></> })),
+  ].filter(({ id }) => id.toLowerCase() !== me?.address?.toLowerCase());
+  if (all.length < FEW) return null;
   return (
     <section className="recommended" aria-labelledby="recommended">
       <h2 id="recommended">Who to follow</h2>
       <ul ref={row}>
-        {Array.from(people.values(), (p) => (
-          <li key={p.address}>
-            <Link href={`/profile/${p.address}`}>
-              <span><RetroPixelAvatar face avatarUrl={p.avatar} seed={p.address!} size={56} alt="" /><Tick kind="person" size={20} /></span>
-              <b>{p.name}</b>
+        {all.map(({ id, name, href, face }) => (
+          <li key={id}>
+            <Link href={href}>
+              <span>{face}</span>
+              <b>{name}</b>
             </Link>
-            <small>{p.verified!.name}</small>
+            <button type="button" aria-pressed={follows(id)} aria-label={`Follow ${name}`} onClick={() => void toggle(id)}>{follows(id) ? "Following" : "Follow"}</button>
           </li>
         ))}
-        {teams.map((team) => {
-          const on = following.includes(team.id);
-          return (
-            <li key={team.id}>
-              <Link href={`/organisations/${team.id}`}>
-                <span><TeamMark team={team} /><OrgTick id={team.id} size={20} /></span>
-                <b>{team.by}</b>
-              </Link>
-              <button type="button" aria-pressed={on} aria-label={`Follow ${team.by}`} onClick={() => toggle(team.id)}>{on ? "Following" : "Follow"}</button>
-            </li>
-          );
-        })}
       </ul>
     </section>
   );

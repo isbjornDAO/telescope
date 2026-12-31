@@ -1545,8 +1545,7 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .recommended .tick { position: absolute; right: -4px; bottom: -4px; }
 .recommended b { width: 100%; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .recommended a:hover b { text-decoration: underline; }
-.recommended button, .recommended small { min-height: var(--control-s); max-width: 100%; padding: 0 8px; font-size: var(--type-1); font-weight: 600; line-height: var(--control-s); color: var(--link); }
-.recommended small { overflow: hidden; font-weight: 400; color: var(--quiet); text-overflow: ellipsis; white-space: nowrap; }
+.recommended button { min-height: var(--control-s); max-width: 100%; padding: 0 8px; font-size: var(--type-1); font-weight: 600; line-height: var(--control-s); color: var(--link); }
 .recommended button[aria-pressed="true"] { color: var(--quiet); }
 
 .said-place .story-photo { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--round-m); overflow: hidden; }
