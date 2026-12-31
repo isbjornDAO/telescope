@@ -13,7 +13,6 @@ import { ChevronDown, Gift, LogIn, LogOut, User } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAccount } from "wagmi";
 import { useUserStats } from "@/hooks/use-user-stats";
-import { useUserDiscord } from "@/hooks/use-user-discord";
 import Link from "next/link";
 import { Address } from "viem";
 import { clearWalletAddressCookie, setWalletAddressCookie } from "@/lib/cookies";
@@ -60,7 +59,6 @@ export const ConnectButton = () => {
     address as Address,
     isConnected
   );
-  const { data: discordUser } = useUserDiscord(userStats?.discordId || "");
 
   useEffect(() => {
     setHasMounted(true);
@@ -99,7 +97,7 @@ export const ConnectButton = () => {
     progress: userStats?.progress || getXpProgress(userStats?.xp || 0),
   };
   // The name they chose here comes first, then what they are called elsewhere.
-  const name = world.me?.handle || discordUser?.username || userStats?.username || label || `${address.slice(0, 6)}…${address.slice(-4)}`;
+  const name = world.me?.handle || userStats?.username || label || `${address.slice(0, 6)}…${address.slice(-4)}`;
 
   async function signOut() {
     await world.signOut.mutateAsync().catch(() => undefined);
@@ -116,7 +114,7 @@ export const ConnectButton = () => {
         >
           {/* Face and level ride on the button itself */}
           <Avatar className="h-5 w-5 flex-shrink-0 rounded-[3px] ring-1 ring-black/10">
-            <AvatarImage src={discordUser?.avatar_url} alt="" className="rounded-[3px]" />
+            <AvatarImage src={userStats?.avatar ?? undefined} alt="" className="rounded-[3px]" />
             <AvatarFallback className="bg-white/30 text-white rounded-[3px]">
               <User className="h-3 w-3" />
             </AvatarFallback>
