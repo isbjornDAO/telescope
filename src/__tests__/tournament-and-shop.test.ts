@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { NextRequest, NextResponse } from "next/server";
 import { table } from "./fake-db";
 
@@ -26,6 +26,7 @@ process.env.WORLD_ADMIN_ADDRESSES = "0x00000000000000000000000000000000000000cc"
 
 import { worldDays } from "@/lib/happenings";
 import { streamFrom } from "@/lib/live";
+import { opensIn, stageOf, TOURNAMENT } from "@/lib/impact";
 import { mediaFrom, mediaIn } from "@/lib/post-media";
 import { buyState, GOODS } from "@/lib/shop";
 import { socialLink } from "@/lib/socials";
@@ -58,6 +59,20 @@ beforeEach(() => {
 });
 
 describe("the impact tournament", () => {
+  // It is closed until its day is settled, so the tests about entering open it first.
+  beforeEach(() => { TOURNAMENT.opens = day(1); });
+  afterEach(() => { TOURNAMENT.opens = null; });
+
+  it("takes no entries and no votes until it opens, and says when that is", async () => {
+    TOURNAMENT.opens = null;
+    expect((await enter(as(ANA, proven()))).status).toBe(409);
+    expect((await vote(as(BEN, { entryId: "b".repeat(24) }))).status).toBe(409);
+    expect(db.impactEntry.rows).toHaveLength(0);
+    const at = Date.parse("2027-02-01T12:00:00Z");
+    for (const [opens, stage] of [[null, "soon"], ["soon", "soon"], ["2027-02-10", "soon"], ["2027-01-31", "open"]] as const) expect(stageOf({ opens, starts: null, ends: null }, at)).toBe(stage);
+    expect([opensIn(null, at), opensIn("2027-02-10T12:00:00Z", at), opensIn("2027-02-02T12:00:00Z", at)]).toEqual(["Opens 2027", "Opens in 9 days", "Opens tomorrow"]);
+  });
+
   it("lets in only a project of your own that has a recent result with a link", async () => {
     expect((await enter(as(null, proven()))).status).toBe(401);
     expect((await enter(as(BEN, proven()))).status).toBe(403);

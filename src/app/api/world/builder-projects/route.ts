@@ -8,6 +8,7 @@ import { requireWorldUser } from "@/lib/world/session";
 import { isEmoji } from "@/lib/forum/reactions";
 import { startThread } from "@/lib/forum/write";
 import { streamFrom } from "@/lib/live";
+import { isCountry } from "@/lib/countries";
 import { boardOf, BUILDER_KINDS, cardView, isBuilderColumn, isBuilderTopic, type BuilderColumn, type BuilderTopic } from "@/lib/world/builder-board";
 import { webAddress } from "@/lib/world/web-address";
 
@@ -37,6 +38,7 @@ const createSchema = z.object({
   kind: z.enum(BUILDER_KINDS).optional(),
   emoji: z.string().refine(isEmoji, "Pick one emoji.").optional().or(z.literal("")),
   videoUrl: z.string().trim().refine((link) => !link || !!streamFrom(link)?.embed, "Use a video link from YouTube, Twitch or Vimeo, or a post on X.").optional(),
+  country: z.string().refine(isCountry, "Pick a country from the list.").optional().or(z.literal("")),
   /** Also say it in Community, under their own name. */
   tell: z.boolean().default(false),
   crewSlug: z.string().optional(),
@@ -77,6 +79,7 @@ export const POST = handle(async (req: NextRequest) => {
       kind: body.kind,
       emoji: body.emoji || null,
       videoUrl: body.videoUrl || null,
+      country: body.country || null,
       threadId,
       researchEntryId: body.researchEntryId,
       tournamentEntryId: body.tournamentEntryId,
