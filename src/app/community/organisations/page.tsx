@@ -1,25 +1,42 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Frame } from "@/components/community/community";
+import { Recommended } from "@/components/community/recommended";
+import { Stream } from "@/components/community/stream";
 import { ByProject } from "@/components/stories/by-project";
 import { STORIES } from "@/lib/stories";
 
-export const metadata: Metadata = { title: "Organisations", description: "The teams behind the stories: what they are doing, and how to join in." };
+export const metadata: Metadata = { title: "Official", description: "What the organisations behind the stories publish, in one place." };
 
-export default function OrganisationsPage() {
+/** What organisations publish. `?show=all` lists the organisations themselves. */
+export default function OfficialPage({ searchParams }: { searchParams: { show?: string } }) {
+  const all = searchParams.show === "all";
   return (
     <Suspense>
       <Frame>
-        <h1 className="talk-title">Organisations</h1>
-        <ul className="org-list">
-          {STORIES.map((story) => (
-            <li key={story.id}>
-              <ByProject story={story} big />
-              <p>{story.head}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="fine">These teams appear in our stories. None has confirmed its page yet.</p>
+        <header className="official-head">
+          <h1 className="talk-title">{all ? "Organisations" : "Official"}</h1>
+          <Link href={all ? "/community/organisations" : "/community/organisations?show=all"}>{all ? "Their posts" : "All organisations"}</Link>
+        </header>
+        {all ? (
+          <>
+            <ul className="org-list">
+              {STORIES.map((story) => (
+                <li key={story.id}>
+                  <ByProject story={story} big />
+                  <p>{story.head}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="fine">These teams appear in our stories. An organisation gets the dark tick once it confirms its page.</p>
+          </>
+        ) : (
+          <>
+            <Recommended />
+            <Stream place="news" />
+          </>
+        )}
       </Frame>
     </Suspense>
   );

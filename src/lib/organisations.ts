@@ -9,6 +9,8 @@ import { STORIES, type Story } from "./stories";
 export interface TeamNews { date: string; title: string; url: string }
 export interface Visit { title: string; host?: string; from: string; to: string; what: string; price: string; url: string; /** public/sat photo of the place, when it is not the story's own. */ photo?: string }
 export interface Team {
+  /** They told us this page is theirs. Only then do they get the dark tick. */
+  confirmed?: boolean;
   help?: string;
   watch?: string;
   /** Their own accounts, as linked from their own pages. */
@@ -25,6 +27,9 @@ const TEAMS = data.teams as Record<string, Team>;
 export const CHECKED = data.checked;
 
 export const teamOf = (id: string): Team => TEAMS[id] ?? {};
+
+/** The GitHub account whose picture is the team's logo, when it has one. */
+export const logoOwnerOf = (id: string) => teamOf(id).socials?.github?.match(/^https:\/\/github\.com\/([^/]+)$/)?.[1];
 
 /** "2026-12-08" is 8 Dec 2026, "2026-12" is Dec 2026. */
 export function shortDate(date: string): string {

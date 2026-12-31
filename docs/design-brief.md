@@ -45,8 +45,9 @@ Swiped no: colour effects, scroll tricks, decoration.
   to 700. Get contrast from weight and colour before size. The homepage title is
   the only bigger text.
 - **Line up:** the bar at the top and every page share the same two edges, 1200
-  wide. Things in a row share a baseline and a height (32, 40 or 48). Tabs are
-  underlined words. Filters are small pills. Nothing else looks like either.
+  wide. Things in a row share a baseline and a height (32, 40 or 48). Tabs
+  and filters are pills, and the chosen one is filled in. Nothing is underlined
+  to show it is chosen.
 - **Parts:** buttons, sizes, corners and colours come from the shared set. If a
   page needs its own, the set is wrong or the page is. `look.test.ts` checks it.
 - **Same things, same row:** lists for things people scan. Cards only when a

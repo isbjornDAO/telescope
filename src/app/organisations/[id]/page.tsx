@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { FollowButton } from "@/components/community/follow-button";
 import { TeamTalk } from "@/components/community/community";
 import { TeamMark } from "@/components/mark";
+import { NotConfirmed, OrgTick } from "@/components/organisation/confirmed";
 import { Landscape } from "@/components/organisation/landscape";
 import { SocialLinks } from "@/components/social-links";
 import { StoryNumber, StoryRow } from "@/components/stories/story-row";
@@ -48,7 +49,7 @@ export default function OrganisationPage({ params }: Props) {
       <header className="org-head">
         <TeamMark team={story} />
         <div>
-          <h1>{story.by}</h1>
+          <h1 className="ticked">{story.by} <OrgTick id={story.id} size={26} /></h1>
           <p>
             {story.cat === "From the ice" ? "Wildlife" : story.cat}, {story.place}
           </p>
@@ -137,7 +138,7 @@ export default function OrganisationPage({ params }: Props) {
             </section>
           )}
           <div className="fine">
-            {story.by !== "Isbjorn" && <p>From their public pages, {shortDate(CHECKED)}. Not confirmed by {story.by} yet.</p>}
+            {story.by !== "Isbjorn" && <p>From their public pages, {shortDate(CHECKED)}. <NotConfirmed id={story.id} name={story.by} /></p>}
             <details>
               <summary>About the land above</summary>
               {place}, {LANDSCAPE_KM} km across, in the light it has right now.{" "}

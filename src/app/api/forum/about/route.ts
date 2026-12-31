@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
-import { subjectTime } from "@/lib/forum/about";
-import { linkOf, subjectOf } from "@/lib/forum/linked";
+import { findSubject, subjectTime } from "@/lib/forum/about";
+import { exampleNews, orExamples } from "@/lib/forum/examples";
+import { subjectOf } from "@/lib/forum/linked";
+import { confirmedTeams, updateView } from "@/lib/forum/official";
 import { reactionsOn } from "@/lib/forum/reactions";
 import { threadAbout, wholeThread } from "@/lib/forum/stream";
 import type { AboutView } from "@/lib/forum/types";
@@ -13,14 +15,24 @@ export const dynamic = "force-dynamic";
 
 /** What people have said about one piece of news, trip or story. */
 export const GET = handle(async (req: NextRequest) => {
-  const subject = await subjectOf(req.nextUrl.searchParams.get("about"));
-  if (!subject) throw new WorldError("This is not here any more.", 404);
-  const viewer = await viewerFromRequest(req);
-  const started = await threadAbout(subject.key);
-  if (started) {
-    const { thread, posts } = await wholeThread(started.id, viewer);
-    return ok<AboutView>({ item: thread, posts }, noStore);
-  }
-  const reactions = (await reactionsOn([subject.key], viewer.address)).get(subject.key) ?? [];
-  return ok<AboutView>({ item: { type: "update", key: subject.key, at: new Date(subjectTime(subject)).toISOString(), reactions, linked: linkOf(subject) }, posts: [] }, noStore);
+  const key = req.nextUrl.searchParams.get("about");
+  const gone = () => new WorldError("This is not here any more.", 404);
+  const talk = async (): Promise<AboutView> => {
+    const subject = await subjectOf(key);
+    if (!subject) throw gone();
+    const viewer = await viewerFromRequest(req);
+    const started = await threadAbout(subject.key);
+    if (started) {
+      const { thread, posts } = await wholeThread(started.id, viewer);
+      return { item: thread, posts };
+    }
+    const [reactions, confirmed] = await Promise.all([reactionsOn([subject.key], viewer.address), confirmedTeams()]);
+    return { item: updateView(subject, subjectTime(subject), reactions.get(subject.key) ?? [], viewer, confirmed), posts: [] };
+  };
+  const quiet = (): AboutView => {
+    const subject = findSubject(key);
+    if (!subject) throw gone();
+    return { item: exampleNews(subject), posts: [] };
+  };
+  return ok(await orExamples(talk, quiet), noStore);
 });

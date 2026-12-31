@@ -6,9 +6,12 @@ import {
   BookOpen,
   Users,
   Layers,
+  Boxes,
   Calendar,
+  FlaskConical,
   Gift,
   ShieldCheck,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -20,6 +23,11 @@ import { useAdminStatus } from "@/hooks/use-admin-status";
 export interface SubmenuItem {
   href: string;
   label: string;
+  icon?: LucideIcon;
+  /** Shown in grey: there, but not the main thing yet. */
+  quiet?: boolean;
+  /** Not open yet: grey, with a lock, and not a link. */
+  locked?: boolean;
 }
 
 export interface TabItem {
@@ -33,9 +41,9 @@ export interface TabItem {
 }
 
 /**
- * Tabs: Stories, Community, Build (Projects · Research · Tournaments), Calendar, Shop.
+ * Tabs: Stories, Community, Build (Projects · Tournaments · Research), Calendar, Shop.
  * There is no Home tab: the logo goes home.
- * The bar has no drop-downs: each page carries its own tabs. `submenu` only fills the phone menu.
+ * The bar has no drop-downs: each page carries its own tabs. `submenu` fills the phone menu, and the tabs on the Build pages.
  */
 export const TABS: TabItem[] = [
   {
@@ -78,9 +86,9 @@ export const TABS: TabItem[] = [
       p.startsWith("/entries") ||
       p.startsWith("/rounds"),
     submenu: [
-      { href: "/projects", label: "Projects" },
-      { href: "/research", label: "Research" },
-      { href: "/tournaments", label: "Tournaments" },
+      { href: "/projects", label: "Projects", icon: Boxes },
+      { href: "/tournaments", label: "Tournaments", icon: Trophy, quiet: true },
+      { href: "/research", label: "Research", icon: FlaskConical, locked: true },
     ],
   },
   {
@@ -115,6 +123,8 @@ export const ADMIN_TAB: TabItem = {
     { href: "/admin/flags", label: "Flagged posts" },
   ],
 };
+
+export const BUILD_TABS = TABS.find((t) => t.label === "Build")!.submenu!;
 
 /** The tabs this person sees. */
 export const tabsFor = (isAdmin?: boolean) => [...TABS, ...(isAdmin ? [ADMIN_TAB] : [])];

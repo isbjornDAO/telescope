@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getWorldSession } from "@/lib/world/session";
+import { isVerified } from "@/lib/forum/official";
 import { type Viewer } from "@/lib/world/audience";
 
 /**
@@ -27,6 +28,7 @@ export async function viewerFromRequest(req: NextRequest): Promise<Viewer> {
     select: {
       address: true,
       nodeType: true,
+      verifiedTeam: true,
       faction: { select: { slug: true } },
       region: { select: { slug: true } },
       crewMemberships: { where: { leftAt: null }, select: { crew: { select: { slug: true } } } },
@@ -43,5 +45,6 @@ export async function viewerFromRequest(req: NextRequest): Promise<Viewer> {
     factionSlug: user.faction?.slug ?? null,
     regionSlug: user.region?.slug ?? null,
     crewSlugs: user.crewMemberships.map((m) => m.crew.slug),
+    verified: isVerified(user),
   };
 }

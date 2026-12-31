@@ -15,18 +15,21 @@ export interface Filter {
   /** Only these teams: the ones a visitor follows. */
   teams?: string[];
   place?: Place;
+  /** What organisations and verified people put out, or posts tied to a project. */
+  view?: "official" | "building";
   kind?: PostKind;
   /** What people talked about lately comes first. */
   busy?: boolean;
 }
 
 const LIVE = 20_000;
-const asked = ({ board, team, teams, place, kind, busy }: Filter) =>
+const asked = ({ board, team, teams, place, view, kind, busy }: Filter) =>
   new URLSearchParams({
     ...(board && { board }),
     ...(team && { team }),
     ...(teams && { teams: teams.join(",") }),
     ...(place && { place }),
+    ...(view && { view }),
     ...(kind && { kind }),
     ...(busy && { sort: "busy" }),
   }).toString();
@@ -74,6 +77,12 @@ export const useConversation = (id: string | undefined) =>
 /** How much people talked about each team lately. Nothing until it answers, and nothing if it does not. */
 export function useTalkPerTeam() {
   const { data } = useQuery({ queryKey: ["forum", "trending"], queryFn: () => worldFetch<{ teams: Record<string, TeamTalk> }>("/api/forum/trending"), staleTime: 5 * 60_000, retry: false });
+  return data?.teams;
+}
+
+/** Organisations with a verified person here. Only these get the organisation tick. */
+export function useConfirmed() {
+  const { data } = useQuery({ queryKey: ["forum", "confirmed"], queryFn: () => worldFetch<{ teams: string[] }>("/api/forum/official"), staleTime: 5 * 60_000, retry: false });
   return data?.teams;
 }
 

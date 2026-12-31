@@ -163,8 +163,9 @@ describe("saying something", () => {
   });
 
   it("gives the first comment on some news a thread, and the next one a place in it", async () => {
-    const first = await (await post(ANA, "energy", { comment: "good news", about: NEWS, audience: ELDERS })).json();
-    const second = await (await post(BEN, "energy", { comment: "agreed", about: NEWS })).json();
+    for (const u of db.user.rows) u.verifiedTeam = "ember";
+    const first = await (await post(ANA, "energy", { comment: "good news", about: NEWS, audience: ELDERS, anonymous: false })).json();
+    const second = await (await post(BEN, "energy", { comment: "agreed", about: NEWS, anonymous: false })).json();
     expect(second.threadId).toBe(first.threadId);
     expect(db.thread.rows).toHaveLength(1);
     expect(db.thread.rows[0]).toMatchObject({ about: NEWS, subject: findSubject(NEWS)!.title });
