@@ -123,7 +123,7 @@ export const ConnectButton = () => {
           {/* The name is the first thing to go when the header
               runs out of room on a phone; the face still says who
               this is. */}
-          <span className="hidden sm:inline max-w-[9rem] truncate">
+          <span className="account-name hidden sm:inline max-w-[6rem] truncate">
             {discordUser?.username || userStats?.username || userStats?.discordId || label || shortAddress}
           </span>
           <span className="flex-shrink-0 self-center rounded-full bg-black/20 px-2 py-1 leading-none text-[10px] font-bold tabular-nums">

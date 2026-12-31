@@ -96,9 +96,8 @@ export function SearchEverything() {
 
   return (
     <>
-      <button type="button" className="search-open" onClick={() => setOpen(true)} aria-label="Search everything">
+      <button type="button" className="search-open" onClick={() => setOpen(true)} aria-label="Search everything" title="Search">
         <Search aria-hidden="true" />
-        <span>Search everything</span>
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="search-box" aria-describedby={undefined}>
