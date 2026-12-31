@@ -12,7 +12,7 @@ import { StoriesNews } from "@/components/stories/stories-news";
 import { StoryRow } from "@/components/stories/story-row";
 import { buttonVariants } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
-import { useTalkPerTeam } from "@/hooks/use-forum";
+import { usePublicTeams, useTalkPerTeam } from "@/hooks/use-forum";
 import { findStories } from "@/lib/explore/stories";
 import { toStoryView } from "@/lib/explore/views";
 import { useFollowing } from "@/lib/follow";
@@ -38,7 +38,8 @@ export function StoriesBrowser() {
   const topic = STORY_TOPICS.find((t) => t === params.get("topic")) ?? "All";
   const feed = FEEDS.find((f) => f === params.get("feed")) ?? "latest";
   const view = toStoryView(params.get("view"));
-  const who = findStory(params.get("who") ?? "");
+  const publicTeams = usePublicTeams();
+  const who = findStory(publicTeams.find((id) => id === params.get("who")) ?? "");
 
   const { following } = useFollowing();
   const talk = useTalkPerTeam();

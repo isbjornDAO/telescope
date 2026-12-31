@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Link } from "next-view-transitions";
 import { Earth } from "@/components/earth/earth";
 import { StorySighting } from "@/components/earth/story-sighting";
 import { TeamMark } from "@/components/mark";
+import { OrgLink } from "@/components/organisation/org-link";
 import type { Story } from "@/lib/stories";
 
 export default function GlobeView({ stories }: { stories: Story[] }) {
@@ -27,9 +27,9 @@ export default function GlobeView({ stories }: { stories: Story[] }) {
         <div ref={side} className="globe-view-side" tabIndex={-1}>
           {story ? (
             <>
-              <Link href={`/organisations/${story.id}`} className="explore-who">
+              <OrgLink id={story.id} className="explore-who">
                 <TeamMark team={story} /> <b>{story.by}</b>
-              </Link>
+              </OrgLink>
               <StorySighting story={story} stories={stories} onPick={setPicked} />
             </>
           ) : (

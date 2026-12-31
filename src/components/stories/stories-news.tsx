@@ -5,7 +5,7 @@ import { Link } from "next-view-transitions";
 import { MessageCircle } from "lucide-react";
 import { TeamMark } from "@/components/mark";
 import { Button } from "@/components/ui/button";
-import { useStream, type Filter } from "@/hooks/use-forum";
+import { usePublicTeams, useStream, type Filter } from "@/hooks/use-forum";
 import { subjectOfItem, teamUpdates, type Subject } from "@/lib/forum/about";
 import { shortDate, teamOf } from "@/lib/organisations";
 
@@ -42,7 +42,7 @@ export function NewsLine({ subject: s, said, own }: Line & { /** Under the proje
 /** "16 Dec". The year only when it is another one. */
 const thisYear = (date: string) => shortDate(date).replace(` ${new Date().getUTCFullYear()}`, "");
 
-/** What the projects put out, newest first. Trips to join stand on their own under it. */
+/** What the projects that are public here put out, newest first. Trips to join stand on their own under it. */
 export function StoriesNews(filter: Pick<Filter, "board" | "teams" | "busy">) {
   const [all, setAll] = useState(false);
   const { items, hasNextPage, fetchNextPage, isFetchingNextPage } = useStream({ ...filter, place: "news" });
@@ -53,7 +53,8 @@ export function StoriesNews(filter: Pick<Filter, "board" | "teams" | "busy">) {
     const subject = subjectOfItem(item);
     return subject ? [{ subject, said: item.type === "thread" ? item.posts : 0 }] : [];
   });
-  const lines = heard.length ? heard : known;
+  const publicTeams = usePublicTeams();
+  const lines = (heard.length ? heard : known).filter(({ subject }) => publicTeams.includes(subject.team.id));
   const news = lines.filter(({ subject }) => subject.kind === "news");
   const trips = lines.filter(({ subject }) => subject.kind === "trip");
   if (!lines.length) return null;
