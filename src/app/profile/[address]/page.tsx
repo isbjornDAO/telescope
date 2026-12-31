@@ -9,6 +9,7 @@ import { ConnectDiscordButton } from "@/components/connect-discord-button";
 import { TeamMark } from "@/components/mark";
 import { OrgTick } from "@/components/organisation/confirmed";
 import { OrgLink } from "@/components/organisation/org-link";
+import { Trophies } from "@/components/profile/trophies";
 import { Badges, type ProfileBadge } from "@/components/profile/badges";
 import { Comments, useComments } from "@/components/profile/comments";
 import { EventRows } from "@/components/profile/events";
@@ -33,6 +34,7 @@ import { shortDate } from "@/lib/organisations";
 import type { Socials } from "@/lib/socials";
 import { findStory } from "@/lib/stories";
 import type { BoardProject } from "@/lib/world/builder-board";
+import type { Trophy } from "@/lib/trophies";
 import { nameInLink } from "./name";
 
 interface Person {
@@ -50,6 +52,7 @@ interface Person {
   level: number;
   tags: string[];
   badges: ProfileBadge[];
+  trophies: Trophy[];
   region: { name: string } | null;
   faction: { name: string } | null;
   shipped: { id: string; title: string; description: string | null }[];
@@ -172,7 +175,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
       more={verified && bio && <p>{bio}</p>}
       links={<><SocialLinks of={person.socials} name={name} />{own && <EditLinks socials={person.socials} onSaved={refetch} />}</>}
       actions={mine && (own ? <EditProfile profile={person} onSaved={saved} /> : <SignInButton>Sign in to edit</SignInButton>)}
-      foot={<><Counts of={[[projects.length, "project", "projects"]]} />{team && <PhotoCredit story={team} />}</>}
+      foot={<><Counts of={[[projects.length, "project", "projects"], [person.trophies.find((t) => t.id === "talk")?.count, "conversation", "conversations"], [person.trophies.filter((t) => t.medal).length, "trophy", "trophies"]]} />{team && <PhotoCredit story={team} />}</>}
       tabs={posts.isLoading || comments.isLoading ? undefined : tabs}
       side={
         <>
@@ -181,6 +184,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
               <Link href={`/organisations/${team.id}`} className="profile-row"><TeamMark team={team} /> {team.by} <OrgTick id={team.id} /></Link>
             </Panel>
           )}
+          <Trophies trophies={person.trophies} mine={own} />
           <Badges badges={person.badges} canClaim={own} onClaimed={refetch} />
           {communities.length > 0 && (
             <Panel title="Communities">
@@ -217,7 +221,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
               </p>
               {person.tags.length > 0 && <p>Cares about {person.tags.join(", ")}.</p>}
               <h3>What this page shows</h3>
-              <p>Anyone can see the account address, name, bio, badges, and posts made under this name. Anonymous posts, votes and who vouched for whom are never shown.</p>
+              <p>Anyone can see the account address, name, bio, trophies, badges, and posts made under this name. Anonymous posts, votes and who vouched for whom are never shown.</p>
               <p className="break-all">{address}</p>
             </div>
           </details>
