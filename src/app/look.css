@@ -609,6 +609,8 @@ html { scrollbar-gutter: auto; }
 
 .account-menu { width: 250px; padding: 8px; border-radius: var(--round-m); background: var(--panel); color: var(--ink); border-color: var(--line); }
 .account-menu [role="menuitem"] svg { width: 18px; height: 18px; color: var(--quiet); }
+/* Your own face in the bar wears your ring, drawn fine enough for a face this small. */
+.top-bar-tools .ringed { --rk-w: 1.5px; --rk-gap: 1.5px; }
 .account-level { padding: 1px 8px; border-radius: var(--round-full); background: rgb(0 0 0 / .2); font-size: var(--type-1); font-weight: 700; font-variant-numeric: tabular-nums; }
 .account-menu [role="menuitem"] { min-height: var(--control); padding: 8px 12px; border-radius: var(--round-s); font-size: var(--type-2); font-weight: 600; cursor: pointer; }
 .level-line { width: 100%; height: 8px; margin: 6px 0; border-radius: var(--round-full); overflow: hidden; background: var(--sunk); }
