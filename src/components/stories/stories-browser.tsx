@@ -12,7 +12,6 @@ import { StoriesNews } from "@/components/stories/stories-news";
 import { StoryRow } from "@/components/stories/story-row";
 import { buttonVariants } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
-import { useCalmBack } from "@/hooks/use-calm-back";
 import { useTalkPerTeam } from "@/hooks/use-forum";
 import { findStories } from "@/lib/explore/stories";
 import { toStoryView } from "@/lib/explore/views";
@@ -41,7 +40,6 @@ export function StoriesBrowser() {
   const view = toStoryView(params.get("view"));
   const who = findStory(params.get("who") ?? "");
 
-  useCalmBack();
   const { following } = useFollowing();
   const talk = useTalkPerTeam();
   const wide = useSyncExternalStore(onWide, () => matchMedia(WIDE).matches, () => true);

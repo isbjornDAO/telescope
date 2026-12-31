@@ -7,7 +7,8 @@
       "by": "United Nations",
       "text": "Clean power for everyone, and the people still waiting for it.",
       "url": "https://www.un.org/en/observances/clean-energy-day",
-      "board": "energy"
+      "board": "energy",
+      "photo": "ember"
     },
     {
       "on": "02-27",
@@ -15,7 +16,8 @@
       "by": "Polar Bears International",
       "text": "Mothers and cubs are in their snow dens now. The day is about keeping those dens safe.",
       "url": "https://polarbearsinternational.org/act-now/awareness-events/international-polar-bear-day/",
-      "board": "wildlife"
+      "board": "wildlife",
+      "photo": "map"
     },
     {
       "on": "03-30",
@@ -23,7 +25,8 @@
       "by": "United Nations",
       "text": "Using less, and using it again.",
       "url": "https://www.un.org/en/observances/zero-waste-day",
-      "board": "gen"
+      "board": "gen",
+      "photo": "trace"
     },
     {
       "on": "04-22",
@@ -31,7 +34,8 @@
       "by": "United Nations",
       "text": "The biggest day of the year for the planet.",
       "url": "https://www.un.org/en/observances/earth-day",
-      "board": "gen"
+      "board": "gen",
+      "photo": "svalbard"
     },
     {
       "on": "05-22",
@@ -39,7 +43,8 @@
       "by": "United Nations",
       "text": "For every kind of living thing.",
       "url": "https://www.un.org/en/observances/biological-diversity-day",
-      "board": "wildlife"
+      "board": "wildlife",
+      "photo": "species"
     },
     {
       "on": "06-05",
@@ -47,7 +52,8 @@
       "by": "United Nations",
       "text": "A different country hosts it every year.",
       "url": "https://www.worldenvironmentday.global/",
-      "board": "gen"
+      "board": "gen",
+      "photo": "rfcx"
     },
     {
       "on": "09-07",
@@ -55,7 +61,8 @@
       "by": "United Nations",
       "text": "The air we breathe, and who measures it.",
       "url": "https://www.cleanairblueskies.org/",
-      "board": "air"
+      "board": "air",
+      "photo": "openaq"
     }
   ],
   "once": [

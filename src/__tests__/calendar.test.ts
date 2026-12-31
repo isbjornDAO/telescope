@@ -1,4 +1,5 @@
-import { comingUp, fromDiscord, onDay, trips, type DiscordEvent } from "@/lib/happenings";
+import { comingUp, dayByDay, fromDiscord, onDay, trips, worldDays, type DiscordEvent } from "@/lib/happenings";
+import { STORIES } from "@/lib/stories";
 import { ics } from "@/lib/ics";
 
 const event = (over: Partial<DiscordEvent> = {}): DiscordEvent => ({
@@ -42,10 +43,39 @@ describe("what is coming up", () => {
   });
 
   it("shows a trip on every day it runs, and links it to the talk about it", () => {
-    const [trip] = trips();
+    const [trip] = trips(STORIES.map((s) => s.id));
     expect(onDay([trip], trip.starts)).toHaveLength(1);
     expect(onDay([trip], trip.ends!)).toHaveLength(1);
     expect(onDay([trip], "2020-01-01")).toHaveLength(0);
     expect(trip.talk).toMatch(/^\/community\?about=trip%3A/);
+  });
+
+  it("names no trip of a team that is not shown", () => {
+    expect(trips([])).toEqual([]);
+  });
+
+  it("keeps a world day on the calendar until that day is over", () => {
+    const earth = worldDays(2027).filter((d) => d.starts === "2027-04-22");
+    expect(comingUp(earth, new Date(2027, 3, 22, 23, 30).getTime())).toHaveLength(1);
+    expect(comingUp(earth, new Date(2027, 3, 23, 0, 30).getTime())).toHaveLength(0);
+  });
+
+  it("gives every world day its own id and a photo", () => {
+    const days = worldDays(2027);
+    expect(new Set(days.map((d) => d.id)).size).toBe(days.length);
+    expect(days.every((d) => d.photo)).toBe(true);
+  });
+});
+
+describe("day by day", () => {
+  const long = { id: "long", kind: "day" as const, title: "A long one", starts: "2027-01-30", ends: "2027-02-03", by: "" };
+  const all = [fromDiscord(event({ id: "evening" }), now), fromDiscord(event({ id: "later", scheduledStartTime: "2027-02-04T10:00:00Z" }), now), long];
+
+  it("starts today, and what is already running is on the first day", () => {
+    expect(dayByDay(all, "2027-02-01", now).map((d) => [d.day, d.list.map((h) => h.id)])).toEqual([["2027-02-01", ["long", "evening"]], ["2027-02-04", ["later"]]]);
+  });
+
+  it("starts at the day somebody picked", () => {
+    expect(dayByDay(all, "2027-02-03", now).map((d) => [d.day, d.list.map((h) => h.id)])).toEqual([["2027-02-03", ["long"]], ["2027-02-04", ["later"]]]);
   });
 });
