@@ -12,6 +12,7 @@ import { Guide } from "@/components/calendar/guide";
 import { Room, useNow } from "@/components/calendar/live-room";
 import { Month } from "@/components/calendar/month";
 import { ShareVideo, Still } from "@/components/calendar/videos";
+import { PhotoCredit } from "@/components/stories/story-photo";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useConversation } from "@/hooks/use-forum";
 import { useHappenings, useLiveEvents } from "@/hooks/use-happenings";
@@ -20,6 +21,7 @@ import { useWorldSession } from "@/hooks/use-world";
 import { guide, onNow, spanOf, watchEvent } from "@/lib/guide";
 import { clockTime, dayByDay, dayKey, type Happening } from "@/lib/happenings";
 import { shortDate } from "@/lib/organisations";
+import { glide } from "@/lib/utils";
 import { channelOf, videoIn, type Watch } from "@/lib/videos";
 
 const NONE: never[] = [];
@@ -88,7 +90,7 @@ function Calendar() {
   const play = (w: Watch) => {
     window.history.pushState(null, "", `/calendar?${w.event ? "event" : "video"}=${w.id}`);
     setStarted(w.id);
-    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    top.current?.scrollIntoView({ behavior: glide(), block: "start" });
   };
   const show = (h: Happening) => {
     const live = events.find((e) => e.id === h.id);
@@ -97,7 +99,7 @@ function Calendar() {
   const go = (to: string) => {
     setDay(to === today ? undefined : to);
     setMore(false);
-    (to === today ? top : days).current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    (to === today ? top : days).current?.scrollIntoView({ behavior: glide(), block: "start" });
   };
 
   const shown = all.filter((h) => !off.includes(h.kind));
@@ -126,13 +128,14 @@ function Calendar() {
         {!more && rest.length > FEW && <Button type="button" variant="plain" onClick={() => setMore(true)}>Show more days</Button>}
         {again.length > 0 && <Day id="again" title="Watch again" list={again} onOpen={show} />}
         {discordOn && <Button type="button" variant="link" onClick={() => setAdding("discord")}>Show your Discord events here</Button>}
+        <p className="photo-credit">Satellite photos contain modified Copernicus Sentinel data.</p>
       </div>
 
       <Dialog open={!!open} onOpenChange={(on) => !on && setOpen(null)}>
         <DialogContent className="happening happening-photo">
           {open && (
             <>
-              {(open.stream || open.photo) && <Still url={open.stream} photo={open.photo} />}
+              {(open.stream || open.photo) && <Still url={open.stream} photo={open.photo} large />}
               <DialogTitle>{open.title}</DialogTitle>
               <p className="happening-when">
                 {open.onNow ? "On now" : open.kind === "event" ? clockTime(open.starts) : open.ends && open.ends !== open.starts ? `${shortDate(open.starts)} to ${shortDate(open.ends)}` : shortDate(open.starts)}
@@ -147,6 +150,7 @@ function Calendar() {
                 {open.join && <a href={open.join} target="_blank" rel="noreferrer" className={buttonVariants({ variant: open.kind === "event" ? "sun" : "plain" })}>{open.kind === "event" ? "Join on Discord" : "Read more"}</a>}
                 <Button type="button" variant="plain" onClick={() => save(open)}><Bell aria-hidden="true" /> Remind me</Button>
               </div>
+              {open.photo && !open.stream && <PhotoCredit story={{ id: open.photo }} />}
             </>
           )}
         </DialogContent>

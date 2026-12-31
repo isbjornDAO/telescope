@@ -11,14 +11,14 @@ import { useActor } from "@/hooks/use-forum";
 import { worldFetch } from "@/hooks/use-world";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { streamFrom } from "@/lib/live";
-import { satThumb } from "@/lib/sightings";
+import { satThumb, satUrl } from "@/lib/sightings";
 import { channelOf, pictureOf, type Watch } from "@/lib/videos";
 
-/** The video's own still picture, or the place it is about seen from above, or a plain sky. */
-export function Still({ url, photo, play }: { url?: string | null; photo?: string | null; /** It can be watched now. */ play?: boolean }) {
+/** The video's own still picture, or the place it is about seen from above, or a plain sky. A large one shows its small one until it is here. */
+export function Still({ url, photo, play, large }: { url?: string | null; photo?: string | null; /** It can be watched now. */ play?: boolean; large?: boolean }) {
   const [failed, setFailed] = useState(false);
-  const picture = (!failed && pictureOf(url)) || (photo && satThumb(photo));
-  return <span className="still">{picture && <img src={picture} alt="" loading="lazy" onError={() => setFailed(true)} />}{play && <Play aria-hidden="true" />}</span>;
+  const picture = (!failed && pictureOf(url)) || (photo && (large ? satUrl : satThumb)(photo));
+  return <span className="still" style={large && photo ? { backgroundImage: `url(${satThumb(photo)})` } : undefined}>{picture && <img src={picture} alt="" loading="lazy" onError={() => setFailed(true)} />}{play && <Play aria-hidden="true" />}</span>;
 }
 
 /** Shares a video the way any post is made, so replies, reactions and moderation all work on it. */

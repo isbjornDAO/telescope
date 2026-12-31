@@ -7,6 +7,7 @@ import { CommunityIcon } from "@/components/community/communities";
 import { Button } from "@/components/ui/button";
 import { SLOT, type Channel, type Show } from "@/lib/guide";
 import { phaseOf } from "@/lib/live";
+import { glide } from "@/lib/utils";
 import type { Watch } from "@/lib/videos";
 
 const HOUR = 2 * SLOT;
@@ -31,7 +32,7 @@ export function Guide({ channels: every, from, to, now, playing, onPick }: Props
   const keys = channels.flatMap((c) => c.lines.flat().map((s) => keyOf(c, s)));
   const first = channels.flatMap((c) => c.lines.flat().filter((s) => s.watch.id === playing).map((s) => keyOf(c, s)))[0] ?? keys[0];
   const tab = stop && keys.includes(stop) ? stop : first;
-  const slide = (by: number) => lane.current?.scrollBy({ left: by * lane.current.clientWidth * 0.7, behavior: "smooth" });
+  const slide = (by: number) => lane.current?.scrollBy({ left: by * lane.current.clientWidth * 0.7, behavior: glide() });
 
   const arrows = (e: KeyboardEvent<HTMLDivElement>) => {
     const at = (e.target as HTMLElement).closest("li");

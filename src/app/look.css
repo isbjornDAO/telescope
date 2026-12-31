@@ -870,7 +870,7 @@ html { scrollbar-gutter: auto; }
   .calendar-side { position: sticky; top: 16px; grid-area: 1 / 1 / span 2; align-self: start; }
 }
 /* A video's own picture, or a place from above. */
-.still { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--round-m); background: linear-gradient(140deg, #1a2d5e, #1d6ea8); }
+.still { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--round-m); background: linear-gradient(140deg, #1a2d5e, #1d6ea8) center / cover; }
 .still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .still svg { position: absolute; inset: 0; width: 34px; height: 34px; margin: auto; padding: 10px; border-radius: 50%; background: var(--sun); color: #13224a; fill: currentColor; }
 .agenda { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
