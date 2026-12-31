@@ -79,6 +79,11 @@ describe("what is coming up", () => {
     expect(rest.length).toBeGreaterThan(10);
     for (const d of rest) expect(SIGHTINGS[d.photo!]).toBeTruthy();
   });
+
+  it("knows the place and the date of every photo it shows, so each window can carry its credit", () => {
+    for (const d of [...meetings.once, ...meetings.everyYear]) if (d.photo) expect([d.title, Boolean(SIGHTINGS[d.photo])]).toEqual([d.title, true]);
+    for (const d of worldDays(2027)) expect([d.title, Boolean(SIGHTINGS[d.photo!])]).toEqual([d.title, true]);
+  });
 });
 
 describe("day by day", () => {

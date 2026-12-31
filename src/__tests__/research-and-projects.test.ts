@@ -151,6 +151,7 @@ describe("finding a project", () => {
 
   it("names a project without a logo in two letters", () => {
     expect(["Global Fishing Watch", "farmOS", "En-ROADS", "!"].map(initialsOf)).toEqual(["GF", "Fa", "ER", "?"]);
+    expect(["The Nature Conservancy", "Department of Conservation NZ", "The Of"].map(initialsOf)).toEqual(["NC", "DC", "TO"]);
   });
 
   it("lists a team once, only with a story here, and a known topic, kind and shelf for everything", () => {
