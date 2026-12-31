@@ -1,5 +1,5 @@
 import { parseEther, type Address, type Hash } from "viem";
-import { badPrice, changeOf, endOf, getsOf, oddOffer, oddPrice, stepOf, typing, undercut, until, type Deed } from "@/components/shop/trade/terms";
+import { badPrice, changeOf, endOf, getsOf, oddOffer, oddPrice, oldOf, stepOf, typing, undercut, until, type Deed } from "@/components/shop/trade/terms";
 import type { MarketView, Price } from "@/lib/market/types";
 
 /** The sums and sentences of a trade, and what a finished one changes on the page. */
@@ -92,6 +92,16 @@ describe("the words", () => {
     expect(stepOf({ ask: "price", count: 3 })).toBe("Set 3 prices");
     expect(stepOf({ ask: "price" })).toBe("Set the price");
     expect(stepOf({ ask: "down", count: 2 })).toBe("Take the old prices down");
+    expect(stepOf({ ask: "down", count: 1, offers: 0 })).toBe("Take the old price down");
+    expect(stepOf({ ask: "down", count: 1, offers: 1 })).toBe("Take the old offer back");
+    expect(stepOf({ ask: "down", count: 3, offers: 1 })).toBe("Take the old prices and offers down");
+  });
+  test("what was signed long ago, in a few words", () => {
+    const [a, b, c] = [price("listing", 4, who(1), "0.1"), price("listing", 5, who(1), "0.1"), price("offer", null, who(1), "0.2")];
+    expect(oldOf([a])).toBe("1 old price");
+    expect(oldOf([a, b])).toBe("2 old prices");
+    expect(oldOf([c])).toBe("1 old offer");
+    expect(oldOf([a, c, b])).toBe("2 old prices and 1 old offer");
   });
   test("how it ended", () => {
     const seen = price("offer", null, who(2), "0.2");
@@ -99,6 +109,7 @@ describe("the words", () => {
     expect(endOf({ do: "sell", ids: [1, 2, 3], price: wei("1.5"), days: 7 })).toBe("3 puppets are for sale for 1.5 AVAX each.");
     expect(endOf({ do: "yes", seen, id: 7 }, wei("0.188"))).toBe(`You got 0.188 AVAX. Puppet #7 went to ${who(2).slice(0, 6)}…${who(2).slice(-4)}.`);
     expect(endOf({ do: "money" }, wei("0.05"))).toBe("0.05 AVAX is plain AVAX again.");
+    expect(endOf({ do: "old-down" })).toBe("What was old is taken down.");
   });
 });
 
@@ -175,5 +186,7 @@ describe("what a finished trade changes on the page", () => {
     expect(changeOf(blind, { do: "buy", seen }, me)(blind)).toBe(blind);
     const view = shop();
     expect(changeOf(view, { do: "money" } as Deed, me)(view)).toBe(view);
+    // What sleeps was never on the shelf, so taking it down changes nothing there.
+    expect(changeOf(view, { do: "old-down" }, me)(view)).toBe(view);
   });
 });

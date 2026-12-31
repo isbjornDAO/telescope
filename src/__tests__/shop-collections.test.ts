@@ -53,7 +53,9 @@ const good = { projectId: PROJECT, name: "Reef photos", line: "What we saw this 
 const send = (who: string | null, changes = {}) => POST(as(who, { ...good, ...changes }));
 const cards = async (who: string | null): Promise<CollectionCard[]> => (await (await GET(as(who))).json()).collections;
 const seenBy = async (who: string | null) => (await cards(who)).filter((c) => !c.example).map((c) => c.slug);
-const check = (who: string | null, slug: string, status: string) => PATCH(as(who, { status }), { params: { slug } });
+/** What an admin has in front of them when they decide. */
+const seenAt = async (slug: string) => (await collectionAt(slug, as(ADMIN)))?.seen;
+const check = async (who: string | null, slug: string, status: string, seen?: string) => PATCH(as(who, { status, seen: seen ?? (await seenAt(slug)) }), { params: { slug } });
 
 const live = process.env.VERCEL_ENV;
 beforeEach(() => void db.shopCollection.rows.splice(0));
@@ -77,6 +79,24 @@ describe("a project's collection", () => {
     await check(ADMIN, "reef-photos", "refused");
     expect(await seenBy(null)).toEqual([]);
     expect(await collectionAt("reef-photos", as(null))).toBeNull();
+  });
+
+  it("gets its yes only as the admin saw it, never something else at the same address", async () => {
+    await send(MAKER);
+    const seen = await seenAt("reef-photos");
+    expect(seen).toMatch(/^[0-9a-f]{24}$/);
+    // Only whoever checks is told which one it is, and never on a card.
+    expect(await collectionAt("reef-photos", as(MAKER))).not.toHaveProperty("seen");
+    expect(JSON.stringify(await cards(ADMIN))).not.toContain(seen);
+    // Its maker swaps it for another one under the same address before the admin presses yes.
+    await DELETE(as(MAKER), { params: { slug: "reef-photos" } });
+    await send(MAKER, { line: "Something else entirely." });
+    const late = await check(ADMIN, "reef-photos", "shown", seen);
+    expect([late.status, await late.json()]).toEqual([409, { error: "That collection has changed. Look at it again." }]);
+    expect(await seenBy(null)).toEqual([]);
+    for (const junk of [undefined, "", "reef-photos", { $ne: null }]) expect((await PATCH(as(ADMIN, { status: "shown", seen: junk }), { params: { slug: "reef-photos" } })).status).toBe(422);
+    expect((await check(ADMIN, "reef-photos", "shown")).status).toBe(200);
+    expect(await seenBy(null)).toEqual(["reef-photos"]);
   });
 
   it("belongs to somebody's own project, with pictures from our own storage", async () => {
@@ -123,6 +143,9 @@ describe("examples", () => {
     expect(await examples()).toHaveLength(EXAMPLES.length);
     await send(MAKER);
     expect(await examples()).toHaveLength(EXAMPLES.length);
+    // Never beside a real one: whoever sees the one that waits sees no example next to it.
+    expect((await cards(MAKER)).map((c) => c.slug)).toEqual(["reef-photos"]);
+    expect((await cards(ADMIN)).map((c) => c.slug)).toEqual(["reef-photos"]);
     await check(ADMIN, "reef-photos", "shown");
     expect(await examples()).toEqual([]);
 
@@ -130,6 +153,17 @@ describe("examples", () => {
     process.env.VERCEL_ENV = "production";
     expect(await examples()).toEqual([]);
     expect(await collectionAt("reef-garden", as(null))).toBeNull();
+  });
+
+  it("never hide a real collection that has the same address", async () => {
+    const { slug } = EXAMPLES[0];
+    expect(await (await send(MAKER, { name: EXAMPLES[0].name })).json()).toEqual({ slug });
+    expect(await collectionAt(slug, as(MAKER))).toMatchObject({ yours: true, status: "waiting", by: { name: "Reef Watch" } });
+    expect((await collectionAt(slug, as(MAKER)))!.example).toBeUndefined();
+    // Whoever may not see the real one yet still gets the example on a preview.
+    expect(await collectionAt(slug, as(null))).toMatchObject({ example: true });
+    await check(ADMIN, slug, "shown");
+    expect((await collectionAt(slug, as(null)))!.example).toBeUndefined();
   });
 
   it("have enough pictures, no price, and no real project behind them", () => {

@@ -95,6 +95,7 @@ export function SayYes({ id, seen, ...common }: Common & { id: number; seen: Pri
         <p className="fine">{share(view)}</p>
       </Row>
       <Row label="It goes to">{nameOfOwner(seen.maker)}</Row>
+      {listingOf(view, id) && <p className="fine">Its price comes down first. That costs a small network fee.</p>}
     </Deal>
   );
 }
@@ -103,10 +104,12 @@ const FEE = "This costs a small network fee.";
 export const Down = ({ id, ...common }: Common & { id: number }) => <Deal {...common} deed={{ do: "down", id }} label="Take it down" always><p>{FEE}</p></Deal>;
 export const TakeBack = ({ seen, ...common }: Common & { seen: Price }) => <Deal {...common} deed={{ do: "back", seen }} label="Take it back" always><p>{FEE}</p></Deal>;
 export const PlainMoney = ({ most, ...common }: Common & { most?: string }) => <Deal {...common} deed={{ do: "money", most }} label="Turn it into plain AVAX" always><p>{FEE}</p></Deal>;
-export const AllDown = ({ prices, offers, ...common }: Common & { prices: number; offers: number }) => (
+export const OldDown = ({ count, ...common }: Common & { count: number }) => <Deal {...common} deed={{ do: "old-down" }} label={count === 1 ? "Take it down" : "Take them down"} always><p>{FEE}</p></Deal>;
+export const AllDown = ({ prices = 0, offers = 0, ...common }: Common & { prices?: number; offers?: number }) => (
   <Deal {...common} deed={{ do: "all-down" }} label="Take everything down" always>
     <p>
-      {[prices && (prices === 1 ? "Your puppet goes off sale" : `Your ${prices} puppets go off sale`), offers && (offers === 1 ? "your offer comes back" : `your ${offers} offers come back`)].filter(Boolean).join(" and ").replace(/^y/, "Y")}, in one payment. {FEE}
+      {[prices && (prices === 1 ? "Your puppet goes off sale" : `Your ${prices} puppets go off sale`), offers && (offers === 1 ? "your offer comes back" : `your ${offers} offers come back`)].filter(Boolean).join(" and ").replace(/^y/, "Y") || "Everything this wallet has signed comes down"}, in one payment. {FEE}
     </p>
+    <p className="fine">That goes for some other markets too, such as OpenSea.</p>
   </Deal>
 );

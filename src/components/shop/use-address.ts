@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { addressWith } from "@/lib/shelf";
 
@@ -31,19 +30,5 @@ export function toShelf() {
   title?.scrollIntoView();
 }
 
-/** What the address of a page of the shop asks for: a puppet, a search, traits. */
-export function useAddress() {
-  // The page-turn effect (next-view-transitions) waits for a new path after every Back, and holds the page still for
-  // four seconds when only the part after the question mark changed. So while a page is open, it answers Back itself.
-  useEffect(() => {
-    const page = window.location.pathname;
-    const back = (e: PopStateEvent) => {
-      if (window.location.pathname !== page) return;
-      e.stopImmediatePropagation();
-      ask({});
-    };
-    window.addEventListener("popstate", back, true);
-    return () => window.removeEventListener("popstate", back, true);
-  }, []);
-  return useSearchParams();
-}
+/** What the address of a page of the shop asks for: a puppet, a search, traits. Back is kept calm for every page by `useCalmBack`. */
+export const useAddress = () => useSearchParams();

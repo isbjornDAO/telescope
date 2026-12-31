@@ -943,7 +943,7 @@ span.puppet-picture img { object-fit: cover; }
 .trade-few .puppet-picture { width: 56px; border-radius: var(--round-s); }
 .trade-yours { display: grid; justify-items: start; gap: 8px; margin-bottom: 20px; padding: 8px 16px; border-radius: var(--round-l); background: var(--panel); }
 .trade-yours > * { width: 100%; }
-.trade-yours > .button { width: auto; margin-left: -20px; }
+.trade-yours > .button { width: auto; margin-left: -10px; }
 .trade-yours > .button:only-child { margin-left: 0; }
 .trade-yours:has(> .button:only-child) { padding: 0; background: none; }
 .happening.trade-window { max-width: 460px; }

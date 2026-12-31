@@ -17,6 +17,7 @@ export type Deed =
   | { do: "yes"; seen: Price; id: number }
   | { do: "down"; id: number }
   | { do: "back"; seen: Price }
+  | { do: "old-down" }
   | { do: "all-down" }
   | { do: "money"; most?: string };
 
@@ -125,11 +126,19 @@ export function changeOf(was: MarketView, deed: Deed, me: string, prices: Price[
       const gone = [...was.listings, ...was.offers].filter((p) => sameWho(p.maker, me)).map((p) => p.hash);
       return (view) => without(view, gone);
     }
+    case "old-down":
     case "money": return (view) => view;
   }
 }
 
 /* ── Words ── */
+
+/** What somebody signed that is not in the shop any more, in a few words: "2 old prices and 1 old offer". */
+export function oldOf(old: Price[]): string {
+  const prices = old.filter((o) => o.kind === "listing").length;
+  const said = (n: number, one: string) => `${n} old ${one}${n === 1 ? "" : "s"}`;
+  return [prices && said(prices, "price"), old.length - prices && said(old.length - prices, "offer")].filter(Boolean).join(" and ");
+}
 
 /** "7 January", and the hour as well when it is nearly over. */
 export function until(endsAt: number, now = Date.now()): string {
@@ -141,7 +150,7 @@ export function until(endsAt: number, now = Date.now()): string {
 const many = (n: number, one: string, more: string) => (n === 1 ? one : more);
 
 /** One question for the wallet, as a step on the list. */
-export function stepOf({ ask, wei, count = 1 }: Step): string {
+export function stepOf({ ask, wei, count = 1, offers = 0 }: Step): string {
   switch (ask) {
     case "buy": return `Pay ${avax(wei ?? "0")}`;
     case "aside": return `Set ${avax(wei ?? "0")} aside`;
@@ -149,7 +158,7 @@ export function stepOf({ ask, wei, count = 1 }: Step): string {
     case "allow-all": return "Allow the swaps";
     case "offer": return "Make the offer";
     case "price": return many(count, "Set the price", `Set ${count} prices`);
-    case "down": return many(count, "Take the old price down", "Take the old prices down");
+    case "down": return offers === count ? many(count, "Take the old offer back", "Take the old offers back") : offers ? "Take the old prices and offers down" : many(count, "Take the old price down", "Take the old prices down");
     case "all-down": return "Take everything down";
     case "yes": return "Say yes";
     case "back": return "Turn it into plain AVAX";
@@ -169,6 +178,7 @@ export function endOf(deed: Deed, gets?: string): string {
     case "yes": return `You got ${avax(gets ?? "0")}. ${nameOf(deed.id)} went to ${nameOfOwner(deed.seen.maker)}.`;
     case "down": return `${nameOf(deed.id)} is not for sale any more.`;
     case "back": return "Your offer is taken back.";
+    case "old-down": return "What was old is taken down.";
     case "all-down": return "Everything is taken down.";
     case "money": return `${avax(gets ?? "0")} is plain AVAX again.`;
   }

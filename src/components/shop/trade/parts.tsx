@@ -90,7 +90,8 @@ export function Deal({ trade: { run, start, leave, clear }, view, me, deed, labe
       {children}
       {run?.why && <p className="said-error" role="alert">{run.why} {run.tx && <Receipt tx={run.tx} />}</p>}
       <div className="trade-do">
-        {!over && <Button type="submit" disabled={closed || !deed}>{closed ? "Trading opens soon" : label}</Button>}
+        {run?.drastic ? <Button type="button" onClick={() => start({ do: "all-down" }, view)}>Take everything down</Button>
+          : !over && <Button type="submit" disabled={closed || !deed}>{closed ? "Trading opens soon" : label}</Button>}
         {onBack && <Button type="button" variant={over ? "plain" : "quiet"} onClick={() => { clear(); onBack(); }}>Back</Button>}
       </div>
     </form>

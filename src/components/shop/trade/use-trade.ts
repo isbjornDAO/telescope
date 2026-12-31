@@ -34,6 +34,8 @@ export interface Run {
   why?: string;
   /** The receipt of a payment that did not do its work. */
   tx?: Hash;
+  /** The way out is to take everything down. */
+  drastic?: boolean;
 }
 
 const runs = new Map<number, Run>();
@@ -82,7 +84,7 @@ function begin(run: Run, work: Work, { refresh, landed }: After, quiet = false) 
     if (payment) keep([...kept().filter((k) => k.payment.tx !== payment.tx), { me: run.me, place: run.place, deed: run.deed, payment, last: at >= steps.length - 1, at: Date.now() }]);
   };
   const looked = () => shown.get(key) === id && !!eyes.get(key);
-  const end = (how: Pick<Run, "done" | "why" | "tx">) => {
+  const end = (how: Pick<Run, "done" | "why" | "tx" | "drastic">) => {
     note({ steps: [], at: 0, turn: "us" });
     ends.delete(id);
     if (looked() && !quiet) return change(id, how);
@@ -108,7 +110,7 @@ function begin(run: Run, work: Work, { refresh, landed }: After, quiet = false) 
       },
       (error) => {
         const plain = error?.name === "Stop";
-        end({ why: plain ? error.message : error?.name === "ChunkLoadError" ? "This did not load. Reload the page and try again." : "Your wallet did not answer. Reload the page and try again.", tx: plain ? error.tx : undefined });
+        end({ why: plain ? error.message : error?.name === "ChunkLoadError" ? "This did not load. Reload the page and try again." : "Your wallet did not answer. Reload the page and try again.", tx: plain ? error.tx : undefined, drastic: plain && error.drastic === true });
         refresh();
       },
     ),
@@ -121,8 +123,9 @@ function act(t: Awaited<ReturnType<typeof load>>, trader: Trader, deed: Deed, vi
     case "sell": return t.sell(trader, { ids: deed.ids, price: BigInt(deed.price), days: deed.days, view });
     case "offer": return t.offer(trader, { id: deed.id, price: BigInt(deed.price), days: deed.days, view });
     case "yes": return t.sayYes(trader, { seen: deed.seen, id: deed.id, view });
-    case "down": return t.takeDown(trader, { id: deed.id });
+    case "down": return t.takeDown(trader, { id: deed.id, view });
     case "back": return t.takeOfferBack(trader, { seen: deed.seen });
+    case "old-down": return t.takeOldDown(trader);
     case "all-down": return t.takeAllDown(trader);
     case "money": return t.moneyBack(trader, { most: deed.most ? BigInt(deed.most) : undefined, view });
   }

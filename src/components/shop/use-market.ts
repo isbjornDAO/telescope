@@ -3,8 +3,8 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { useAccount } from "wagmi";
 import { useWorldQuery } from "@/hooks/use-world";
-import { BEFORE, puppetsOf } from "@/lib/market/read";
-import type { MarketView } from "@/lib/market/types";
+import { BEFORE, offersTrades, puppetsOf } from "@/lib/market/read";
+import type { MarketView, Price } from "@/lib/market/types";
 
 export const MARKET_KEY = ["world", "market"];
 
@@ -24,6 +24,19 @@ export function layOver(change: Change) {
   laid = [...laid, { until: Date.now() + 30_000, change }];
   changes++;
   watchers.forEach((tell) => tell());
+}
+
+const NONE: Price[] = [];
+
+/**
+ * What this wallet signed that is not in the shop any more: the puppet or the
+ * money went elsewhere. It could count again later, so its maker is shown it.
+ * Nothing while there is no trading to speak of, or while nobody knows.
+ */
+export function useAsleep(view: MarketView, me: string | null): Price[] {
+  const trading = offersTrades(view) || view.listings.length + view.offers.length > 0;
+  const { data } = useWorldQuery<{ asleep: Price[] | null }>(["market", "asleep", me], me ? `/api/market/orders?of=${me}&asleep` : null, { enabled: !!me && !!view.checkedAt && trading, refetchInterval: 60_000 });
+  return data?.asleep ?? NONE;
 }
 
 /** Puppets, prices and sales, and which puppets are yours. Asks again twice a minute, because prices move. */

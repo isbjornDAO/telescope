@@ -43,7 +43,7 @@ function useTyped(asked: string) {
   return [typed, setTyped] as const;
 }
 
-export function useShelf(address: URLSearchParams, view: MarketView, prices: Map<number, Price>, me: string | null, mine: number[], waiting: boolean): ShelfOf {
+export function useShelf(address: URLSearchParams, view: MarketView, prices: Map<number, Price>, me: string | null, mine: number[], waiting: boolean, old = false): ShelfOf {
   const [typed, setTyped] = useTyped(address.get("q") ?? "");
   const words = useDeferredValue(typed);
   const picked = useMemo(() => pickedIn(address), [address]);
@@ -57,8 +57,8 @@ export function useShelf(address: URLSearchParams, view: MarketView, prices: Map
   const priced = useMemo(() => Array.from(prices.keys()).filter((id) => in_.has(id)).sort((a, b) => a - b), [prices, in_]);
 
   const owns = mine.length > 0;
-  // Offers are taken back under "Yours", so whoever made one gets there without a puppet too, and stays until they leave.
-  const yours = owns || offersBy(view, me).length > 0 || (wanted === "yours" && !!me && !!view.checkedAt);
+  // Offers are taken back under "Yours", and so is what was signed long ago. Whoever has either gets there without a puppet too, and stays until they leave.
+  const yours = owns || old || offersBy(view, me).length > 0 || (wanted === "yours" && !!me && !!view.checkedAt);
   const shows: ShelfOf["shows"] = [
     { id: "all", count: found.length },
     ...(prices.size || waiting ? [{ id: "sale" as const, count: waiting ? null : priced.length }] : []),
