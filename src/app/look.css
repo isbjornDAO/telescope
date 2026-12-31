@@ -425,7 +425,7 @@ html { scrollbar-gutter: auto; }
   .story-row { grid-template: "who" "title" "tile" "team" / minmax(0, 1fr); gap: 10px; padding: 16px 14px 10px; }
   .story-row .by-project > .by-name > :not(.mark-face), .by-project.big > .by-name > :not(.mark-face) { display: grid; grid-template-columns: auto minmax(0, 1fr); }
   .story-row .by-project > .by-name small, .by-project.big > .by-name small { grid-column: 1 / -1; margin-left: 0; }
-  .by-project > .by-name b, .story-row .by-project > .by-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .story-row .by-project > .by-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* a long name takes a second line instead */
   .story-row .story-big { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 0; padding: 10px 12px; }
   .story-row .story-topic { gap: 0; font-size: 0; } /* fits its box */
   .story-row .story-big .story-number { display: flex; align-items: center; gap: 10px; }

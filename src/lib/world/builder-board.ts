@@ -141,9 +141,14 @@ export function namedFirst<T extends { title: string }>(cards: T[], query: strin
   return [...cards].sort((a, b) => rank(a) - rank(b));
 }
 
-/** Two letters for a project without a logo: "Global Fishing Watch" is GF, "farmOS" is Fa. */
+/** Little words are not the name. */
+const LITTLE = new Set(["the", "of", "and", "for"]);
+
+/** Two letters for a project without a logo: "Global Fishing Watch" is GF, "farmOS" is Fa, "The Nature Conservancy" is NC. */
 export function initialsOf(title: string): string {
-  const words = title.split(/[\s\-_.,:;!?/&()'\"]+/).filter(Boolean);
+  const all = title.split(/[\s\-_.,:;!?/&()'\"]+/).filter(Boolean);
+  const named = all.filter((word) => !LITTLE.has(word.toLowerCase()));
+  const words = named.length ? named : all;
   if (!words.length) return "?";
   if (words.length > 1) return (Array.from(words[0])[0] + Array.from(words[1])[0]).toUpperCase();
   const [first, second = ""] = Array.from(words[0]);

@@ -344,6 +344,7 @@
     },
     "kakapo": {
       "does": "Looks after New Zealand's nature and wildlife",
+      "logo": "docgovtnz",
       "help": "https://www.doc.govt.nz/our-work/kakapo-recovery/get-involved/",
       "watch": "https://www.youtube.com/docgovtnz",
       "stats": [
@@ -636,6 +637,7 @@
     },
     "ecuador": {
       "does": "Protects land and water around the world",
+      "logo": "thenatureconservancy",
       "help": "https://www.nature.org/en-us/get-involved/how-to-help/",
       "watch": "https://www.youtube.com/user/natureconservancy",
       "stats": [
@@ -694,6 +696,7 @@
     },
     "reefseed": {
       "does": "Australia's research agency for tropical seas",
+      "logo": "open-AIMS",
       "help": "https://www.aims.gov.au/careers/internships",
       "watch": "https://www.youtube.com/@AustralianMarineScience",
       "stats": [

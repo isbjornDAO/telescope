@@ -39,6 +39,13 @@ export function NewsLine({ subject: s, said, own }: Line & { /** Under the proje
   );
 }
 
+/** The first few lines: each project's newest, then the newest of the rest, so a busy project does not fill them. */
+function fewOf(news: Line[]): Line[] {
+  const picked = new Set(news.filter(({ subject }, i) => news.findIndex((line) => line.subject.team.id === subject.team.id) === i).slice(0, FEW));
+  for (const line of news) if (picked.size < FEW) picked.add(line);
+  return news.filter((line) => picked.has(line));
+}
+
 /** "16 Dec". The year only when it is another one. */
 const thisYear = (date: string) => shortDate(date).replace(` ${new Date().getUTCFullYear()}`, "");
 
@@ -71,7 +78,7 @@ export function StoriesNews(filter: Pick<Filter, "board" | "teams" | "busy">) {
       {news.length > 0 && (
         <section>
           <h2>News</h2>
-          {list(all ? news : news.slice(0, FEW))}
+          {list(all ? news : fewOf(news))}
           {(all ? hasNextPage : news.length > FEW) && (
             <Button
               type="button"
