@@ -1190,6 +1190,9 @@ span.puppet-picture img { object-fit: cover; }
 .post-menu-list svg { width: 18px; height: 18px; }
 .words { margin-top: 5px; line-height: 1.5; overflow-wrap: anywhere; }
 .words > * + * { margin-top: .6em; }
+/* A long post folds in a list. Its last lines fade, so it reads as cut and not as finished. */
+.words[data-folded] { overflow: hidden; -webkit-mask: linear-gradient(#000 calc(100% - 48px), #0000); mask: linear-gradient(#000 calc(100% - 48px), #0000); }
+.words-more { display: block; padding-block: 6px; font-size: var(--type-1); font-weight: 600; color: var(--link); }
 .words a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 .words ul { list-style: disc; padding-left: 1.3em; }
 .words ol { list-style: decimal; padding-left: 1.5em; }
@@ -1981,7 +1984,7 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .said-name > :has(+ .tick) { padding-right: 20px; }
 .said-name > .tick { position: absolute; margin: 2px 0 0 -16px; }
 .said-facts { font-size: var(--type-1); line-height: 1.4; color: var(--quiet); overflow-wrap: anywhere; }
-.said-head a:hover, .answer-closed a:hover, .answers-all:hover, .said-source:hover { text-decoration: underline; text-underline-offset: 3px; }
+.said-head a:hover, .answer-closed a:hover, .answers-all:hover, .words-more:hover, .said-source:hover { text-decoration: underline; text-underline-offset: 3px; }
 .said-closed svg { display: inline; width: 13px; height: 13px; vertical-align: -.12em; }
 .said-head > .post-menu { min-height: var(--press); margin: calc((var(--face) - var(--press)) / 2) calc((var(--icon) * .75 - 40px) / 2) calc((var(--face) - var(--press)) / 2) 0; }
 

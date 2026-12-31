@@ -61,7 +61,7 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
     <article className="said">
       {team ? <TeamHead subject={team} /> : thread && <PostHead thread={thread} about={subject} />}
       <div className="said-in">
-        {team ? <News subject={team} /> : thread && first && <Body post={first} title={thread.subject} event={thread.event} />}
+        {team ? <News subject={team} /> : thread && first && <Body post={first} title={thread.subject} event={thread.event} whole={startOpen} />}
         {(team || first) && (
           <div className="said-actions">
             <Reactions target={team ? team.key : first!.id} from={team ? item.reactions : first!.reactions}>
@@ -338,12 +338,12 @@ function Answer({ post, threadId, signed }: { post: PostView; /** Only when this
 }
 
 /** What they wrote, then what it shows. A link that opens into a video or a card is not written out twice. */
-function Body({ post, title, event }: { post: PostView; title?: string | null; event?: ThreadView["event"] }) {
+function Body({ post, title, event, whole }: { post: PostView; title?: string | null; event?: ThreadView["event"]; /** On its own page, where nothing folds. */ whole?: boolean }) {
   const { media, text } = mediaIn(post.comment);
   return (
     <>
       {title && <h2>{title}</h2>}
-      {text && <Words>{text}</Words>}
+      {text && <Words whole={whole}>{text}</Words>}
       {media && <MediaCard media={media} />}
       {post.imageHash && <PostMedia src={post.imageHash} alt="Added to this post" className="said-picture" />}
       {event && (

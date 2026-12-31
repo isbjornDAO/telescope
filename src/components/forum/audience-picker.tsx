@@ -14,14 +14,16 @@ export interface AudienceOptions {
   factionName?: string | null;
   regionSlug?: string | null;
   regionName?: string | null;
+  /** The author is an Elder themself. */
+  elder?: boolean;
 }
 
-function choicesFor({ factionSlug, factionName, regionSlug, regionName }: AudienceOptions): { label: string; audience: Audience }[] {
+function choicesFor({ factionSlug, factionName, regionSlug, regionName, elder }: AudienceOptions): { label: string; audience: Audience }[] {
   return [
     { label: "Anyone", audience: EVERYONE },
     { label: "People verified in person", audience: { kind: "attributes", require: [{ attr: "nodeType", atLeast: "ANCHOR" }] } },
-    { label: "Elders", audience: { kind: "attributes", require: [{ attr: "nodeType", atLeast: "ELDER" }] } },
     // You can only hand out a key to a door you are behind yourself.
+    ...(elder ? [{ label: "Elders", audience: { kind: "attributes", require: [{ attr: "nodeType", atLeast: "ELDER" }] } as Audience }] : []),
     ...(factionSlug ? [{ label: factionName ?? factionSlug, audience: { kind: "attributes", require: [{ attr: "faction", slug: factionSlug }] } as Audience }] : []),
     ...(regionSlug ? [{ label: regionName ?? regionSlug, audience: { kind: "attributes", require: [{ attr: "region", slug: regionSlug }] } as Audience }] : []),
   ];

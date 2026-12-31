@@ -38,7 +38,7 @@ function Flags() {
           <p className="fine">
             Flagged {times(p.flags)}. Posted {ago(p.createdAt)}. <Link href={`/forum/thread/${p.threadId}`} className="underline">See it in place</Link>
           </p>
-          <Words>{p.comment}</Words>
+          <Words whole>{p.comment}</Words>
           {p.imageHash && <PostMedia src={p.imageHash} alt="Added to this post" className="said-picture" />}
           <p className="mt-4 flex gap-3">
             <button type="button" className="follow" disabled={settle.isPending} onClick={() => settle.mutate({ postId: p.id, keep: true })}>

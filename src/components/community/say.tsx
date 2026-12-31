@@ -39,6 +39,9 @@ interface SayProps {
   signed?: boolean;
 }
 
+/** The most one post holds. The server says the same. */
+const MOST = 10_000;
+
 const KINDS = [
   { id: "build", label: "Building", hint: "Tap if this is something you are building", Icon: Hammer },
 ] as const;
@@ -122,7 +125,7 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
           autoFocus={autoFocus}
           minRows={1}
           maxRows={14}
-          maxLength={10_000}
+          maxLength={MOST}
           placeholder={placeholder}
           aria-label={placeholder}
           onChange={(e) => setText(e.target.value)}
@@ -169,7 +172,7 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
               <AudienceDropdown
                 value={audience}
                 onChange={setAudience}
-                options={{ factionSlug: me?.faction?.slug, factionName: me?.faction?.name, regionSlug: me?.region?.slug, regionName: me?.region?.name }}
+                options={{ factionSlug: me?.faction?.slug, factionName: me?.faction?.name, regionSlug: me?.region?.slug, regionName: me?.region?.name, elder: me?.nodeType === "ELDER" }}
                 className="say-pick say-who"
               />
             </>
@@ -186,10 +189,16 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
             </Button>
           </span>
         </div>
-        {error && (
+        {error ? (
           <p role="alert" className="said-error">
             {error}
           </p>
+        ) : (
+          text.length >= MOST && (
+            <p role="status" className="said-error">
+              A post holds {MOST.toLocaleString("en")} characters. What came after did not fit.
+            </p>
+          )
         )}
       </div>
     </form>
