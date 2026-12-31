@@ -37,7 +37,7 @@ export function ProjectWindow({ project: p, mine, competing, onClose, onChanged 
     <Dialog open onOpenChange={(on) => !on && onClose()}>
       <DialogContent className="happening project-window">
         <div className="project-top">
-          <Mark title={p.title} tone={lookOf(p.topic).tone} owner={open?.owner} emoji={ours?.emoji} />
+          <Mark title={p.title} tone={lookOf(p.topic).tone} logo={open?.logo} owner={open?.owner} emoji={ours?.emoji} />
           <div>
             <DialogTitle>{p.title}</DialogTitle>
             <p className="fine">
@@ -52,7 +52,7 @@ export function ProjectWindow({ project: p, mine, competing, onClose, onChanged 
           <>
             <DialogDescription className="happening-text">{p.line}</DialogDescription>
             {ours?.videoUrl && <Player url={ours.videoUrl} title={`${p.title}, video`} />}
-            {open && <p className="fine">An open project anyone can join. It runs outside Telescope. Is it yours? List it, and it becomes your page.</p>}
+            {open && <p className="fine">It runs outside Telescope. Is it yours? List it, and it becomes your page.</p>}
             <div className="story-actions">
               {ours && mine && !competing && <Link href={`/tournaments?enter=${ours.id}`} className={buttonVariants()}>Enter the tournament</Link>}
               {ours?.threadId && <Link href={`/forum/thread/${ours.threadId}`} className={buttonVariants({ variant: mine && !competing ? "plain" : "sun" })}>Talk about it</Link>}

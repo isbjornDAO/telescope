@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Autosize from "react-textarea-autosize";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -49,7 +50,7 @@ export function Wall({ address, name, mine }: { address: string; name: string; m
               <div className="said-person">
                 <span className="said-face"><RetroPixelAvatar face={Boolean(m.authorAddress)} seed={m.authorAddress ?? m.id} size={46} alt="" /></span>
                 <div>
-                  <p className="said-by"><b>{m.authorName}</b><time dateTime={m.createdAt}>{ago(m.createdAt)}</time></p>
+                  <p className="said-by">{m.authorAddress ? <Link href={`/profile/${m.authorAddress}`}><b>{m.authorName}</b></Link> : <b>{m.authorName}</b>}<time dateTime={m.createdAt}>{ago(m.createdAt)}</time></p>
                   <p className="words whitespace-pre-wrap">{m.content}</p>
                 </div>
                 {(mine || account?.isAdmin || (me && m.authorAddress?.toLowerCase() === me.toLowerCase())) && (

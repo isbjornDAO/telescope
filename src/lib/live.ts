@@ -55,9 +55,6 @@ export function streamFrom(link: string | null | undefined, host = "localhost"):
   return null;
 }
 
-/** The first link in somebody's words that plays here. */
-export const videoIn = (words: string): string | undefined => (words.match(/https:\/\/[^\s<>()\[\]"']+/g) ?? []).find((link) => streamFrom(link)?.embed);
-
 export type Phase = "soon" | "live" | "over";
 
 export const phaseOf = (e: Pick<EventView, "startsAt" | "endsAt">, now = Date.now()): Phase =>
