@@ -83,11 +83,7 @@ export function useTalkPerTeam() {
   return data?.teams;
 }
 
-/** Organisations with a verified person here. Only these get the organisation tick. */
-export function useConfirmed() {
-  const { data } = useQuery({ queryKey: ["forum", "confirmed"], queryFn: () => worldFetch<{ teams: string[] }>("/api/forum/official"), staleTime: 5 * 60_000, retry: false });
-  return data?.teams;
-}
+export { useAgreed, useConfirmed, usePublicTeams } from "./use-partners";
 
 /** What verified people started lately. */
 export function useExperts(board?: string) {

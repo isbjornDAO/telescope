@@ -7,7 +7,7 @@ import { CommunityAbout, shortName, useCommunities } from "@/components/communit
 import { OrgTick } from "@/components/organisation/confirmed";
 import { TeamMark } from "@/components/mark";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
-import { useTalkPerTeam } from "@/hooks/use-forum";
+import { usePublicTeams, useTalkPerTeam } from "@/hooks/use-forum";
 import type { TeamTalk } from "@/lib/forum/busy";
 import type { Person } from "@/lib/forum/communities";
 import { satThumb } from "@/lib/sightings";
@@ -82,8 +82,11 @@ function TopStories({ talk, board }: { talk?: Record<string, TeamTalk>; board?: 
 
 /** Ranked by what was said and reacted here. Before anybody has, it says so: these have news, not activity. */
 function Active({ talk = {} }: { talk?: Record<string, TeamTalk> }) {
-  const busy = STORIES.filter((s) => talk[s.id]);
-  const rows = trendingStories(busy.length ? busy : STORIES, talk).slice(0, FEW);
+  const publicTeams = usePublicTeams();
+  const teams = STORIES.filter((s) => publicTeams.includes(s.id));
+  const busy = teams.filter((s) => talk[s.id]);
+  const rows = trendingStories(busy.length ? busy : teams, talk).slice(0, FEW);
+  if (!rows.length) return null;
   return (
     <section>
       <h2>{busy.length ? "Most active organisations" : "Organisations with news"}</h2>

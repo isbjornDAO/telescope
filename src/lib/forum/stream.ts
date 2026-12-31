@@ -2,6 +2,8 @@ import type { Post, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { RETIRED, boardTitle } from "@/lib/forum-boards";
 import { eventView } from "@/lib/live";
+import { publicTeams } from "@/lib/partner-list";
+import { waitsForYes } from "@/lib/partners";
 import type { Viewer } from "@/lib/world/audience";
 import { WorldError } from "@/lib/world/errors";
 import { canReadThread, readablePosts } from "@/lib/world/forum-access";
@@ -40,9 +42,12 @@ async function threadsBefore(where: Prisma.ThreadWhereInput, before: Date | null
   return found.slice(0, need);
 }
 
-/** Team news nobody has talked about yet. Items from one day are set a second apart, so a page never cuts between them. */
+/** News nobody has talked about yet, from teams that are public. Items from one day are set a second apart, so a page never cuts between them. */
 export async function quietUpdates(filter: { board?: string | null; teams?: string[] | null }, before: Date | null) {
-  const updates = [...teamUpdates({ ...filter, today: new Date().toISOString().slice(0, 10) }), ...(await linkedIn(filter))].sort((a, b) => subjectTime(b) - subjectTime(a));
+  const [linked, shown] = await Promise.all([linkedIn(filter), publicTeams()]);
+  const updates = [...teamUpdates({ ...filter, today: new Date().toISOString().slice(0, 10) }), ...linked]
+    .filter((s) => shown.includes(s.team.id))
+    .sort((a, b) => subjectTime(b) - subjectTime(a));
   const talkedAbout = await prisma.thread.findMany({
     where: { about: { in: updates.map((u) => u.key) }, NOT: { deleted: true } },
     select: { about: true },
@@ -213,7 +218,8 @@ export async function viewThreads(rows: Row[], viewer: Viewer): Promise<Map<stri
         id: t.id,
         at: t.bumpedAt.toISOString(),
         subject: titleOf(t, posts[i].start),
-        about: t.about ?? null,
+        // A post about an organisation that is not public here only stops pointing at it.
+        about: viewer.publicTeams && waitsForYes(t.about, viewer.publicTeams) ? null : t.about ?? null,
         board: { name: t.board.name, title: boardTitle(t.board) },
         pinned: Boolean(t.pinnedAt),
         posts: t._count.posts,

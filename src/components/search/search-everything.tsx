@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Command } from "cmdk";
 import { BookOpen, Building2, CalendarDays, Compass, FileText, Hammer, Hash, MessageCircle, Newspaper, Search, User, type LucideIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { usePublicTeams } from "@/hooks/use-forum";
 import { searchEntries, siteEntries, type Found, type Kind } from "@/lib/search";
 
 const ICONS: Record<Kind, LucideIcon> = {
@@ -53,7 +54,8 @@ export function SearchEverything() {
     return () => document.removeEventListener("keydown", key);
   }, []);
 
-  const entries = useMemo(() => siteEntries(new Date().toISOString().slice(0, 10)), []);
+  const publicTeams = usePublicTeams();
+  const entries = useMemo(() => siteEntries(new Date().toISOString().slice(0, 10), publicTeams), [publicTeams]);
   const here = useMemo(() => searchEntries(entries, q), [entries, q]);
   const live = useQuery<{ found: Found[] }>({
     queryKey: ["search", settled],

@@ -14,11 +14,11 @@ import { Stream } from "@/components/community/stream";
 import { StreamItem } from "@/components/community/stream-item";
 import { CommunityAbout, CommunityHead } from "@/components/community/communities";
 import { useActivityTracker } from "@/hooks/use-activity-tracker";
-import { useAbout, useConversation } from "@/hooks/use-forum";
+import { useAbout, useConversation, usePublicTeams } from "@/hooks/use-forum";
 import { findSubject } from "@/lib/forum/about";
 import type { PostKind } from "@/lib/forum/types";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
-import { findStory, type Story } from "@/lib/stories";
+import { findStory, storyBoard, type Story } from "@/lib/stories";
 
 /** One timeline: what people post and what organisations publish. The address picks a part of it. */
 export function Community() {
@@ -32,7 +32,9 @@ export function Community() {
   const building = ask.get("view") === "building" || feed === "build";
   const busy = feed === "busy";
   const view = building ? "building" : undefined;
+  const publicTeams = usePublicTeams();
   if (about) return <Subject about={about} />;
+  if (team && !publicTeams.includes(team.id)) return <Alone missing board={storyBoard(team)}>{null}</Alone>;
   if (team)
     return (
       <Frame team={team.id}>

@@ -2,6 +2,7 @@
 
 import { useCallback, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import { usePublicTeams } from "@/hooks/use-partners";
 import { logoOwnerOf } from "@/lib/organisations";
 import type { Story } from "@/lib/stories";
 import { TOPIC_COLOR } from "@/lib/topic-color";
@@ -37,7 +38,8 @@ export function Mark({ title, tone, owner, logo, emoji, src = logo ?? (owner && 
   );
 }
 
-/** The team behind a story. */
+/** The team behind a story. Its logo waits until it has agreed to be public here. */
 export function TeamMark({ team }: { team: Story }) {
-  return <Mark title={team.by} tone={TOPIC_COLOR[team.cat]} owner={logoOwnerOf(team.id)} src={team.by === "Isbjorn" ? "/logo.png" : undefined} />;
+  const shown = usePublicTeams().includes(team.id);
+  return <Mark title={team.by} tone={TOPIC_COLOR[team.cat]} owner={shown ? logoOwnerOf(team.id) : undefined} src={team.by === "Isbjorn" ? "/logo.png" : undefined} />;
 }

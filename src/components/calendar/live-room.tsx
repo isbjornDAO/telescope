@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { StreamItem } from "@/components/community/stream-item";
 import { CancelEvent, EventWindow } from "@/components/calendar/event-form";
 import { TeamMark } from "@/components/mark";
+import { OrgLink } from "@/components/organisation/org-link";
 import { Player } from "@/components/player";
 import { useConversation } from "@/hooks/use-forum";
 import type { EventView } from "@/lib/forum/types";
@@ -48,7 +49,7 @@ export function LiveRoom({ event, canHost, onChanged }: { event: EventView; canH
           </p>
           <h2 id="room">{event.title}</h2>
           <p className="room-who">
-            {team && <Link href={`/organisations/${team.id}`}><TeamMark team={team} /> {team.by}</Link>}
+            {team && <OrgLink id={team.id} className="room-team"><TeamMark team={team} /> {team.by}</OrgLink>}
             {event.guest && <span>With {event.guest}</span>}
             <time dateTime={event.startsAt}>{clockTime(event.startsAt)}</time>
           </p>

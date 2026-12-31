@@ -59,6 +59,8 @@ export interface Viewer {
   crewSlugs?: string[] | null;
   /** An admin checked that they work with an organisation. Says who may reply to official posts, never who may read. */
   verified?: boolean;
+  /** Organisations that are public here. The same for every reader: it travels along so that one check covers every way in. */
+  publicTeams?: string[];
 }
 
 const RANK: Record<NodeType, number> = { NODE: 0, ANCHOR: 1, ELDER: 2 };

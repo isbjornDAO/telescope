@@ -8,6 +8,7 @@ import { Stream } from "@/components/community/stream";
 import { ConnectDiscordButton } from "@/components/connect-discord-button";
 import { TeamMark } from "@/components/mark";
 import { OrgTick } from "@/components/organisation/confirmed";
+import { OrgLink } from "@/components/organisation/org-link";
 import { Badges, type ProfileBadge } from "@/components/profile/badges";
 import { Comments, useComments } from "@/components/profile/comments";
 import { EventRows } from "@/components/profile/events";
@@ -21,7 +22,7 @@ import { PhotoCredit, StoryPhoto } from "@/components/stories/story-photo";
 import { Tick } from "@/components/tick";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ErrorBlock } from "@/components/world/primitives";
-import { useStream } from "@/hooks/use-forum";
+import { usePublicTeams, useStream } from "@/hooks/use-forum";
 import { useWorldQuery, useWorldSession, WorldApiError } from "@/hooks/use-world";
 import type { Verified } from "@/lib/forum/authors";
 import type { Belongs } from "@/lib/forum/person";
@@ -117,6 +118,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
   const posts = useStream(said);
   const comments = useComments(address);
   const team = findStory(verified?.team ?? "");
+  const publicTeams = usePublicTeams();
   const opened = decodeURIComponent(String(useParams().address));
   /** A page opened by name moves with the name. */
   const saved = (handle: string) => (handle && !/^0x/i.test(opened) && handle !== opened.toLowerCase() ? router.replace(`/profile/${handle}`) : refetch());
@@ -166,7 +168,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
       face={<RetroPixelAvatar face avatarUrl={person.avatar} seed={address} size={FACE} alt="" />}
       name={name}
       mark={verified && <Tick kind="person" size={20} />}
-      line={verified ? <>{verified.role ? `${verified.role}, ` : "Works with "}<Link href={`/organisations/${verified.team}`}>{verified.name}</Link></> : bio || since}
+      line={verified ? <>{verified.role ? `${verified.role}, ` : "Works with "}<OrgLink id={verified.team}>{verified.name}</OrgLink></> : bio || since}
       more={verified && bio && <p>{bio}</p>}
       links={<><SocialLinks of={person.socials} name={name} />{own && <EditLinks socials={person.socials} onSaved={refetch} />}</>}
       actions={mine && (own ? <EditProfile profile={person} onSaved={saved} /> : <SignInButton>Sign in to edit</SignInButton>)}
@@ -174,7 +176,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
       tabs={posts.isLoading || comments.isLoading ? undefined : tabs}
       side={
         <>
-          {team && (
+          {team && publicTeams.includes(team.id) && (
             <Panel title="Works with" wide>
               <Link href={`/organisations/${team.id}`} className="profile-row"><TeamMark team={team} /> {team.by} <OrgTick id={team.id} /></Link>
             </Panel>
