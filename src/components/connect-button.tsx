@@ -19,7 +19,6 @@ import { Address } from "viem";
 import { clearWalletAddressCookie, setWalletAddressCookie } from "@/lib/cookies";
 import { useSignIn } from "@/components/sign-in/context";
 import { useWorldSession } from "@/hooks/use-world";
-import { getXpProgress } from "@/lib/xp";
 
 /**
  * Loading skeleton matching the exact footprint of the retro connection button.
@@ -33,7 +32,6 @@ function ConnectButtonSkeleton({ isReconnecting = false }: { isReconnecting?: bo
       >
         <div className="h-5 w-5 rounded-full bg-white/30 shrink-0" />
         <div className="hidden h-3 w-20 rounded bg-white/25 sm:block" />
-        <div className="w-8 h-4 rounded bg-black/15 shrink-0" />
         <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-40" />
       </div>
     );
@@ -56,7 +54,7 @@ export const ConnectButton = () => {
   const { open, leave, pending, label } = useSignIn();
   const world = useWorldSession();
   const { address, isConnected, status } = useAccount();
-  const { data: userStats, isLoading: isUserStatsLoading } = useUserStats(
+  const { data: userStats } = useUserStats(
     address as Address,
     isConnected
   );
@@ -92,11 +90,6 @@ export const ConnectButton = () => {
     );
   }
 
-  const account = {
-    level: userStats?.level || 1,
-    /** How far into this level, out of how many points the level takes. The line and the words say the same. */
-    progress: userStats?.progress || getXpProgress(userStats?.xp || 0),
-  };
   // The name they chose here comes first, then what they are called elsewhere.
   const name = world.me?.handle || discordUser?.username || userStats?.username || label || `${address.slice(0, 6)}…${address.slice(-4)}`;
 
@@ -113,7 +106,8 @@ export const ConnectButton = () => {
           type="button"
           className="gap-2"
         >
-          {/* Face and level ride on the button itself. The same face and ring as beside their posts. */}
+          {/* The face rides on the button itself: the same face and ring as beside their posts.
+              No level here. Trophies are the one rank; the points behind the old level are still kept. */}
           <span className="ringed" data-ring={world.me?.ring}>
             <RetroPixelAvatar face avatarUrl={discordUser?.avatar_url} seed={world.me?.address || address} size={20} alt="" />
           </span>
@@ -123,13 +117,6 @@ export const ConnectButton = () => {
           <span className="account-name hidden sm:inline max-w-[6rem] truncate">
             {name}
           </span>
-          <span className="account-level">
-            {isUserStatsLoading && !userStats ? (
-              <span className="inline-block w-6 h-2.5 bg-white/30 animate-pulse rounded" />
-            ) : (
-              `Lv ${account.level}`
-            )}
-          </span>
           <ChevronDown
             className={`h-3.5 w-3.5 flex-shrink-0 transition-transform ${
               isOpen ? "rotate-180" : ""
@@ -138,19 +125,6 @@ export const ConnectButton = () => {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="account-menu">
-        <DropdownMenuItem className="flex flex-col items-start">
-          <span className="font-medium">
-            Level {account.level}
-          </span>
-          <div className="level-line">
-            <div
-              style={{
-                width: `${(account.progress.currentProgress / account.progress.totalNeeded) * 100}%`,
-              }}
-            />
-          </div>
-          <span className="fine">{account.progress.currentProgress} of {account.progress.totalNeeded} points to the next</span>
-        </DropdownMenuItem>
         <DropdownMenuItem asChild><Link href="/profile" className="gap-2"><User aria-hidden="true" /> Your profile</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link href="/shop" className="gap-2"><Gift aria-hidden="true" /> Spend your coins</Link></DropdownMenuItem>
 
