@@ -130,7 +130,7 @@ html { scrollbar-gutter: auto; }
 .field:focus { border-color: var(--link); }
 
 /* ── Top bar ───────────────────────────────────────────── */
-.top-bar { position: relative; z-index: 40; display: flex; align-items: center; gap: 20px; padding: 14px var(--gutter); color: #fff; }
+.top-bar { position: relative; z-index: 40; display: flex; align-items: center; gap: 20px; min-height: 72px; padding: 14px var(--gutter); color: #fff; }
 .wordmark { flex: none; display: block; }
 .wordmark img { display: block; width: auto; height: 30px; }
 .top-nav { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
@@ -155,13 +155,14 @@ html { scrollbar-gutter: auto; }
 @media (min-width: 1024px) and (max-width: 1199px) { .top-nav .retro-subnav-item > svg:first-child, .top-nav .retro-subnav-item > span > svg:first-child { display: none; } }
 @media (max-width: 460px) { .wordmark img { width: 42px; height: 28px; object-fit: cover; object-position: left; } }
 @media (max-width: 540px) { .top-bar { gap: 8px; } .top-bar-tools { gap: 5px; } .top-bar-tools > .button { padding: 0 12px; font-size: var(--type-1); } .top-bar-tools > .button > svg { display: none; } }
-@media (max-width: 350px) { .top-bar { padding-inline: 14px; } .top-bar-tools > .button:has(> :nth-child(3)) > :nth-child(3) { display: none; } }
+@media (max-width: 350px) { .top-bar, .top-bar-tools { gap: 4px; } .top-bar-tools > .button:has(> :nth-child(3)) > :nth-child(3) { display: none; } }
 
 .menu-sheet { background: var(--panel); border: 0; color: var(--ink); overflow-y: auto; }
-.menu-group { padding: 12px 0; border-bottom: 1px solid var(--line); }
-.menu-group > a { display: block; font-size: var(--type-4); font-weight: 700; letter-spacing: var(--tight); padding: 5px 0; }
+.menu-group { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.menu-group > a { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: var(--type-4); font-weight: 700; letter-spacing: var(--tight); }
+.menu-group > a svg { width: 24px; height: 24px; flex: none; }
 .menu-group > a[aria-current] { color: var(--link); }
-.menu-group ul { display: flex; flex-wrap: wrap; column-gap: 18px; }
+.menu-group ul { display: flex; flex-wrap: wrap; column-gap: 20px; padding-left: 36px; }
 .menu-group li a { display: block; padding: 8px 0; color: var(--quiet); font-weight: 600; }
 
 /* ── Sky above inner pages ─────────────────────────────── */
@@ -171,7 +172,8 @@ html { scrollbar-gutter: auto; }
 .sky-strip .animate-moon-traverse { display: none; }
 /* The drift is drawn over the bear, so it sits in the snow. */
 .sky-strip .snow-edge { z-index: 11; height: clamp(30px, 3.4vw, 52px); }
-.sky-strip-bear { position: absolute; z-index: 10; inset: auto 0 clamp(17px, 2vw, 30px); padding: 0 calc(var(--gutter) + clamp(4px, 3vw, 44px)); pointer-events: none; }
+/* Lower as the page widens: the bear stays in line with the words, where the drift is lower. */
+.sky-strip-bear { position: absolute; z-index: 10; inset: auto 0 min(1.65vw, max(10px, 50px - 1.85vw)); padding: 0 calc(var(--gutter) + clamp(4px, 3vw, 44px)); pointer-events: none; }
 .sky-strip-bear a { display: block; width: 140px; margin-left: auto; pointer-events: auto; transform: scaleX(-1); }
 @media (max-width: 767px) { .sky-strip { min-height: 172px; } .sky-strip-bear a { width: 104px; } }
 
@@ -211,7 +213,7 @@ html { scrollbar-gutter: auto; }
 
 /* ── Homepage opening ──────────────────────────────────── */
 .home { overflow-x: clip; }
-.hero { position: relative; height: clamp(640px, 100svh, 980px); margin-top: -72px; background: var(--sky-top); color: #fff; overflow: hidden; }
+.hero { position: relative; height: max(640px, 100svh); margin-top: -72px; background: var(--sky-top); color: #fff; overflow: hidden; }
 .parallax-land { height: 60%; }
 .hero .parallax-stars { height: 52%; }
 .hero-earth { position: absolute; width: min(56vw, 88svh, 850px); right: max(-1vw, calc(50vw - 780px)); top: 50%; transform: translateY(-52%); pointer-events: none; }
@@ -222,7 +224,7 @@ html { scrollbar-gutter: auto; }
 .hero[data-zoomed] .hero-bear { left: max(24vw, calc(50vw - 380px)); }
 .snow-edge { display: block; position: absolute; left: 0; bottom: -1px; z-index: 5; width: 100%; height: clamp(54px, 8vw, 110px); fill: var(--ice); pointer-events: none; transition: fill 1.2s; }
 @media (max-width: 859px) {
-  .hero { height: auto; min-height: 100svh; padding: 92px 18px 0; display: flex; flex-direction: column; }
+  .hero { height: auto; min-height: 100svh; padding: 92px var(--gutter) 0; display: flex; flex-direction: column; }
   .hero-words { position: relative; left: 0; top: 0; width: auto; }
   .hero-words h1 { font-size: clamp(2.6rem, 12.4vw, 4.6rem); } /* fits its box */
   .hero-words > p { margin-top: 12px; }
@@ -230,7 +232,7 @@ html { scrollbar-gutter: auto; }
   .hero-earth { width: min(100vw, 620px); left: 50%; right: auto; top: auto; bottom: 150px; transform: translateX(-50%); }
   .hero-words { padding-bottom: calc(min(100vw, 620px) + 126px); }
   .parallax-land { height: 300px; }
-  .hero-bear { width: min(56vw, 340px); bottom: 20px; left: 8px; }
+  .hero-bear { width: min(56vw, 340px); bottom: 20px; }
   .sighting-number { font-size: clamp(3rem, 16vw, 4.6rem); } /* fits its box */
 }
 
@@ -269,7 +271,7 @@ html { scrollbar-gutter: auto; }
 .search-field svg { width: 21px; height: 21px; flex: none; color: var(--quiet); }
 .search-field input { width: 100%; height: 64px; background: none; outline: none; font-size: var(--type-2); font-weight: 500; }
 .search-field input::placeholder { color: var(--quiet); }
-.search-box > button { top: 20px; right: 20px; }
+.search-box > button { top: 10px; right: 10px; width: 44px; height: 44px; }
 .search-box [cmdk-list] { max-height: min(56vh, 480px); overflow-y: auto; padding: 8px; }
 .search-box [cmdk-group-heading] { padding: 12px 12px 5px; font-size: var(--type-1); font-weight: 600; color: var(--quiet); }
 .search-box [cmdk-item] { display: flex; align-items: center; gap: 13px; min-height: var(--control-l); padding: 7px 12px; border-radius: var(--round-s); cursor: pointer; }
@@ -533,6 +535,8 @@ html { scrollbar-gutter: auto; }
 .say-box.say { display: block; }
 
 .account-menu { width: 250px; padding: 8px; border-radius: var(--round-m); background: var(--panel); color: var(--ink); border-color: var(--line); }
+.account-menu [role="menuitem"] svg { width: 18px; height: 18px; color: var(--quiet); }
+.account-level { padding: 1px 8px; border-radius: var(--round-full); background: rgb(0 0 0 / .2); font-size: var(--type-1); font-weight: 700; font-variant-numeric: tabular-nums; }
 .account-menu [role="menuitem"] { min-height: var(--control); padding: 8px 12px; border-radius: var(--round-s); font-size: var(--type-2); font-weight: 600; cursor: pointer; }
 .level-line { width: 100%; height: 8px; margin: 6px 0; border-radius: var(--round-full); overflow: hidden; background: var(--sunk); }
 .level-line div { height: 100%; border-radius: var(--round-full); background: var(--sun); }
@@ -542,6 +546,9 @@ html { scrollbar-gutter: auto; }
 
 .waiting { display: block; min-height: 220px; border-radius: var(--round-l); background: color-mix(in srgb, var(--lagoon) 13%, var(--panel)); animation: waiting 1.6s ease-in-out infinite alternate; }
 @keyframes waiting { to { opacity: .45; } }
+/* A page with one thing to say. */
+.lost { display: grid; justify-items: start; gap: 14px; }
+.lost > .nothing, .lost > .waiting { justify-self: stretch; }
 .nothing { display: grid; justify-items: start; gap: 14px; padding: 26px; border-radius: var(--round-l); background: var(--panel); font-size: var(--type-2); font-weight: 600; }
 .feature { display: grid; justify-items: start; gap: 14px; padding: clamp(22px, 3.6vw, 44px); border-radius: var(--round-l); background: #1a2d5e; color: #fff; }
 .feature h1, .feature h2 { max-width: 20ch; font-size: var(--type-5); line-height: .98; font-weight: 700; letter-spacing: var(--tighter); }
@@ -1028,7 +1035,8 @@ button.player:hover > svg { transform: scale(1.06); }
 .person-main .said { padding: 14px 16px; }
 .person-main .said-person { grid-template-columns: 42px minmax(0, 1fr) auto; align-items: start; gap: 12px; }
 @media (max-width: 640px) { .person-main .said-person { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 11px; } .person-main .said-face > * { width: 34px !important; height: 34px !important; } }
-.site-footer nav svg { display: inline; width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+.site-footer nav a { display: grid; place-items: center; width: 44px; height: 44px; margin-inline: -12px; }
+.site-footer nav svg { width: 20px; height: 20px; }
 
 .fine details { margin-top: 6px; }
 .fine summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

@@ -45,7 +45,7 @@ export function Navbar() {
               {tabs.map(({ href, label, icon: Icon, match, submenu }) => (
                 <div key={href} className="menu-group">
                   <Link href={href} onClick={() => setIsOpen(false)} aria-current={match(pathname) ? "page" : undefined}>
-                    <Icon className="mr-3 inline h-6 w-6" aria-hidden="true" />
+                    <Icon aria-hidden="true" />
                     {label}
                     {href === "/calendar" && <OnAir />}
                   </Link>
@@ -69,7 +69,7 @@ export function Navbar() {
               {isConnected && (
                 <div className="menu-group">
                   <Link href={`/profile/${address}`} onClick={() => setIsOpen(false)}>
-                    <User className="mr-2 inline h-5 w-5" /> Profile
+                    <User aria-hidden="true" /> Profile
                   </Link>
                 </div>
               )}

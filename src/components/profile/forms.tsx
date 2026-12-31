@@ -9,9 +9,6 @@ import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { PLACES, SOCIAL_PLACES, type Socials } from "@/lib/socials";
 import { STORIES } from "@/lib/stories";
 
-/** The server names the field first ("socials.linkedin: That is not…"). People only need the sentence. */
-const plainly = (error: unknown) => (error as Error).message.replace(/(^|; )[a-z]+(\.[a-z0-9]+)*: /g, (_, start) => (start ? " " : "")) || "That did not save. Try again.";
-
 /** One small form in a window: opens from its button, saves, closes. */
 function FormWindow({ button, title, note, save, done, fields }: { button: string; title: string; note?: string; save: (form: FormData) => Promise<unknown>; done: (form: FormData) => void; fields: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -32,7 +29,7 @@ function FormWindow({ button, title, note, save, done, fields }: { button: strin
         <DialogDescription className="happening-text">{note}</DialogDescription>
         <form className="form form-bare" onSubmit={submit}>
           {fields}
-          {send.isError && <p role="alert" className="said-error form-wide">{plainly(send.error)}</p>}
+          {send.isError && <p role="alert" className="said-error form-wide">{(send.error as Error).message}</p>}
           <Button type="submit" disabled={send.isPending}>{send.isPending ? "Saving…" : "Save"}</Button>
         </form>
       </DialogContent>

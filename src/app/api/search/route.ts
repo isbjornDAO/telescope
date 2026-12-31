@@ -12,9 +12,10 @@ export const dynamic = "force-dynamic";
 const MOST = 6;
 const short = (text: string) => (text.length > 110 ? `${text.slice(0, 107)}...` : text);
 
-/** Topics, people and projects that match. A topic you may not read is never named, not even as a count. */
+/** Posts, people and projects that match. A conversation you may not read is never named, not even as a count. */
 export async function GET(req: NextRequest) {
-  const q = (req.nextUrl.searchParams.get("q") ?? "").trim().slice(0, 80);
+  // Names are shown as "@name", so that is how people type them.
+  const q = (req.nextUrl.searchParams.get("q") ?? "").trim().replace(/^@/, "").slice(0, 80);
   if (q.length < 2) return NextResponse.json({ found: [] });
   const like = { contains: q, mode: "insensitive" as const };
   try {
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
         where: { OR: [{ title: like }, { summary: like }] },
         orderBy: { updatedAt: "desc" },
         take: MOST,
-        select: { title: true, summary: true },
+        select: { id: true, title: true, summary: true },
       }),
     ]);
 
@@ -51,14 +52,14 @@ export async function GET(req: NextRequest) {
         const said = open.find((p) => p.comment.toLowerCase().includes(wanted));
         if (!said && !t.subject?.toLowerCase().includes(wanted)) return [];
         const title = t.subject || open[0]?.comment || "Untitled";
-        return [{ kind: "Topics", title: short(title), note: said && said.comment !== title ? short(said.comment) : boardTitle(t.board), href: `/forum/thread/${t.id}` }];
+        return [{ kind: "Posts", title: short(title), note: said && said.comment !== title ? short(said.comment) : boardTitle(t.board), href: `/forum/thread/${t.id}` }];
       })
       .slice(0, MOST);
 
     const found: Found[] = [
       ...topics,
       ...people.map((p): Found => ({ kind: "People", title: p.handle ? `@${p.handle}` : p.username ?? "", note: `Level ${p.level}`, href: `/profile/${p.address}` })),
-      ...projects.map((p): Found => ({ kind: "Projects", title: p.title, note: short(p.summary), href: "/projects" })),
+      ...projects.map((p): Found => ({ kind: "Projects", title: p.title, note: short(p.summary), href: `/projects?project=${p.id}` })),
     ];
     return NextResponse.json({ found }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {

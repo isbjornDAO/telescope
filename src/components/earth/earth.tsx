@@ -35,7 +35,9 @@ void main(){
   float rim=pow(1.-z,2.6);col=mix(col,halo,rim*.85);
   col=mix(vec3(.16,.33,.58),col,ready);
   float a=1.-smoothstep(1.-px/R,1.,max(r,edge));
-  gl_FragColor=vec4(col*a,a);
+  // The haze starts under the last pixels of the edge, or the sky shows between them as a thin dark ring.
+  float under=.55*max(0.,1.-(zoom-1.)*3.)*(1.-a);
+  gl_FragColor=vec4(col*a+halo*under,a+under);
 }`;
 
 const START: [number, number] = [38, -40];
@@ -175,7 +177,7 @@ export function Earth({ stories, picked, onPick, className }: EarthProps) {
         const pin = pins.current[i];
         if (!pin) return;
         const spot = project(SIGHTINGS[story.id].point, [v.lat, v.lon]);
-        const shown = spot.z > 0.12 && v.zoom < 1.15;
+        const shown = spot.z > 0.3 && v.zoom < 1.15;
         const r = (box / 2) * 0.84 * v.zoom;
         pin.style.transform = `translate(-50%,-50%) translate(${box / 2 + spot.x * r}px,${box / 2 - spot.y * r}px)`;
         pin.style.visibility = shown ? "visible" : "hidden";

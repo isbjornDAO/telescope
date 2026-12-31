@@ -20,8 +20,8 @@ export function Footer() {
         </p>
         <nav aria-label="Elsewhere">
           {LINKS.map(([place, href]) => (
-            <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-              <SocialIcon place={place} /> {PLACES[place].name}
+            <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={PLACES[place].name}>
+              <SocialIcon place={place} />
             </a>
           ))}
         </nav>

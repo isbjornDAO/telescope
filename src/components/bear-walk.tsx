@@ -188,7 +188,7 @@ export function BearWalk({
       )}
 
       <div
-        className="absolute bottom-0 select-none cursor-pointer"
+        className="absolute bottom-1.5 select-none cursor-pointer"
         style={{
           transform: patrolMode
             ? `translateX(${posX}px)`
