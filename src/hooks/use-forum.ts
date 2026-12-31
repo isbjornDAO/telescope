@@ -16,6 +16,8 @@ export interface Filter {
   teams?: string[];
   /** With `teams`, also everything in these communities: the ones they joined. */
   boards?: string[];
+  /** With `teams`, also what these people post under their own name: their addresses. */
+  people?: string[];
   place?: Place;
   /** What organisations and verified people put out, or posts tied to a project. */
   view?: "official" | "building";
@@ -29,12 +31,13 @@ export interface Filter {
 }
 
 const LIVE = 20_000;
-const asked = ({ board, team, teams, boards, place, view, kind, busy, top, by }: Filter) =>
+const asked = ({ board, team, teams, boards, people, place, view, kind, busy, top, by }: Filter) =>
   new URLSearchParams({
     ...(board && { board }),
     ...(team && { team }),
     ...(teams && { teams: teams.join(",") }),
     ...(boards?.length && { boards: boards.join(",") }),
+    ...(people?.length && { people: people.join(",") }),
     ...(place && { place }),
     ...(view && { view }),
     ...(kind && { kind }),

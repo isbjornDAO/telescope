@@ -59,7 +59,7 @@ export function Community() {
 
 /** All posts in one timeline: the liveliest first, or only what you follow. */
 function Everything({ following }: { following: boolean }) {
-  const teams = useFollowing().following;
+  const { following: teams, people } = useFollowing();
   const boards = useCommunities().flatMap((c) => (c.joined ? c.name : []));
   const here = (on: boolean) => (on ? "page" : undefined);
   return (
@@ -75,7 +75,7 @@ function Everything({ following }: { following: boolean }) {
       <PulseFold />
       <Recommended />
       {following ? (
-        <Stream key="following" teams={teams} boards={boards} empty={<p className="stream-note">Follow an organisation above, or join a community. What they post shows here.</p>} />
+        <Stream key="following" teams={teams} people={people} boards={boards} empty={<p className="stream-note">Follow somebody or join a community. What they post shows here.</p>} />
       ) : (
         <Stream key="top" top empty={<p className="stream-note">Quiet here. Be the first to post.</p>} />
       )}
