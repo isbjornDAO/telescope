@@ -460,7 +460,7 @@ html { scrollbar-gutter: auto; }
 
 .story-lens { overflow: hidden; border-radius: var(--round-l); }
 .story-lens .story-photo { height: clamp(210px, 27vw, 330px); }
-.story-view .photo-credit { padding: 10px 12px 0; }
+.story-view .photo-credit { padding-top: 10px; }
 /* The story on the left, who is behind it on the right. The same two columns as the list. */
 .story-both { display: grid; gap: 28px; margin-top: 26px; }
 .story-both > * { min-width: 0; }
@@ -553,7 +553,7 @@ html { scrollbar-gutter: auto; }
 .closer-map .ol-rotate { display: none; }
 .closer-words { position: absolute; left: 0; bottom: 0; right: 84px; padding: 70px 20px 20px; display: grid; gap: 3px; pointer-events: none; isolation: isolate; }
 /* Dark behind the words, and gone before the zoom buttons. */
-.closer-words::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent, rgb(10 20 52 / .74) 40%, rgb(10 20 52 / .88)); mask-image: linear-gradient(90deg, #000 calc(100% - 90px), transparent); }
+.closer-words::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent, rgb(10 20 52 / .74) 40%, rgb(10 20 52 / .88)); mask-image: linear-gradient(90deg, #000 calc(100% - min(90px, 12%)), transparent); }
 .closer-words b { font-size: var(--type-4); font-weight: 700; letter-spacing: var(--tight); line-height: 1.05; }
 .closer-words .photo-credit { color: #dcebfb; padding: 0; }
 .closer-shut { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--sun); color: #13224a; }
@@ -606,7 +606,7 @@ html { scrollbar-gutter: auto; }
 .sky-edge { min-height: 292px; }
 .sky-edge .sky-strip-bear { bottom: 90px; }
 .pictured-page { margin-top: -92px; padding-top: 0; }
-@media (max-width: 767px) { .sky-edge { min-height: 232px; } .sky-edge .sky-strip-bear { bottom: 72px; } .pictured-page { margin-top: -74px; padding: 0 16px 60px; } .story-view { margin-inline: -8px; } }
+@media (max-width: 767px) { .sky-edge { min-height: 232px; } .sky-edge .sky-strip-bear { bottom: 72px; } .pictured-page { margin-top: -74px; padding: 0 16px 60px; } }
 
 /* A small word about where something stands. */
 .mark { display: inline-flex; align-items: center; min-height: 26px; padding: 0 11px; border-radius: var(--round-full); background: var(--sunk); color: var(--ink); font-size: var(--type-1); font-weight: 700; white-space: nowrap; }
