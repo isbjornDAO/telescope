@@ -9,7 +9,7 @@ import { BUILDER_COLUMNS, BUILDER_KINDS, BUILDER_TOPICS, COLUMN_LABELS, KIND_LAB
 export const PROJECTS_URL = "/api/world/builder-projects";
 
 /** List a project, or change one of yours. */
-export function ProjectForm({ project, onDone }: { project?: BoardProject; onDone: (saved: BoardProject) => void }) {
+export function ProjectForm({ project, name, onDone }: { project?: BoardProject; /** What they already called it. */ name?: string; onDone: (saved: BoardProject) => void }) {
   const [emoji, setEmoji] = useState(project?.emoji ?? "");
   const save = useWorldMutation(async (body: Record<string, unknown>) => {
     onDone(await worldFetch<BoardProject>(project ? `${PROJECTS_URL}/${project.id}` : PROJECTS_URL, { method: project ? "PATCH" : "POST", body }));
@@ -29,7 +29,7 @@ export function ProjectForm({ project, onDone }: { project?: BoardProject; onDon
           {emoji && <span aria-hidden="true">{emoji}</span>}
           <EmojiButton label={emoji ? "Change its emoji" : "Pick an emoji for it"} onPick={setEmoji} />
         </span>
-        <label>Name<input name="title" required minLength={2} maxLength={120} defaultValue={project?.title} /></label>
+        <label>Name<input name="title" required minLength={2} maxLength={120} defaultValue={project?.title ?? name} /></label>
       </div>
       <label className="form-wide">What does it do for the climate?<textarea name="summary" required minLength={10} maxLength={800} rows={3} defaultValue={project?.summary} /></label>
       <fieldset className="form-wide choices">

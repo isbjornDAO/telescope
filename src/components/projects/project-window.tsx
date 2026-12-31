@@ -31,6 +31,7 @@ export function ProjectWindow({ project: p, mine, competing, onClose, onChanged 
     onClose();
   });
   const { ours, open } = p;
+  const film = ours?.videoUrl ?? open?.video;
   const who = ours && (ours.owner.handle || `${ours.owner.address.slice(0, 6)}…${ours.owner.address.slice(-4)}`);
 
   return (
@@ -42,6 +43,7 @@ export function ProjectWindow({ project: p, mine, competing, onClose, onChanged 
             <DialogTitle>{p.title}</DialogTitle>
             <p className="fine">
               {p.kind && `${KIND_LABELS[p.kind]} for `}{p.kind ? TOPIC_LABELS[p.topic].toLowerCase() : TOPIC_LABELS[p.topic]}
+              {p.home && ` from ${[p.home.town, p.home.country].filter(Boolean).join(", ")}`}
               {ours && <>, {COLUMN_LABELS[ours.column].toLowerCase()}. By <Link href={`/profile/${ours.owner.handle ?? ours.owner.address}`}>{who}</Link></>}
             </p>
           </div>
@@ -51,12 +53,18 @@ export function ProjectWindow({ project: p, mine, competing, onClose, onChanged 
         ) : (
           <>
             <DialogDescription className="happening-text">{p.line}</DialogDescription>
-            {ours?.videoUrl && <Player url={ours.videoUrl} title={`${p.title}, video`} />}
+            {p.fact && (
+              <p className="window-number">
+                <b>{p.fact.num}</b> {p.fact.unit} <a href={p.fact.src} target="_blank" rel="noreferrer">{p.fact.year ? `Source, ${p.fact.year}` : "Source"}</a>
+              </p>
+            )}
+            {film && <Player url={film} title={`${p.title}, video`} />}
             {open && <p className="fine">It runs outside Telescope. Is it yours? List it, and it becomes your page.</p>}
             <div className="story-actions">
               {ours && mine && !competing && <Link href={`/tournaments?enter=${ours.id}`} className={buttonVariants()}>Enter the tournament</Link>}
               {ours?.threadId && <Link href={`/forum/thread/${ours.threadId}`} className={buttonVariants({ variant: mine && !competing ? "plain" : "sun" })}>Talk about it</Link>}
               {(open?.url || ours?.liveUrl) && <a href={open?.url ?? ours!.liveUrl!} target="_blank" rel="noreferrer" className={buttonVariants({ variant: open ? "sun" : "plain" })}>Website</a>}
+              {open?.help && open.help !== open.url && <a href={open.help} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "plain" })}>Help out</a>}
               {(open?.code || ours?.repoUrl) && (open?.code ?? ours!.repoUrl) !== open?.url && <a href={open?.code ?? ours!.repoUrl!} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "plain" })}>{p.kind === "hardware" ? "Code and designs" : "Code"}</a>}
               {mine && <Button type="button" variant="plain" onClick={() => setEditing(true)}>Change it</Button>}
               {mine && <Button type="button" variant="plain" disabled={remove.isPending} onClick={() => (sure ? remove.mutate(undefined) : setSure(true))}>{sure ? "Tap again to remove it" : "Remove"}</Button>}

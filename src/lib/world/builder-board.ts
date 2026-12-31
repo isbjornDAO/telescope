@@ -10,10 +10,6 @@ export const BUILDER_TOPICS = ["energy", "oceans", "forests", "air", "wildlife",
 export const BUILDER_KINDS = ["software", "hardware"] as const;
 export const BUILDER_COLUMNS = ["EXPLORING", "BUILDING", "SHIPPING", "LIVE", "PAUSED"] as const;
 
-/** What a project is. The parts of the bar on each topic's card. "people" is anything listed by somebody here. */
-export const BUILDER_PARTS = ["data", "maps", "models", "apps", "sensors", "machines", "people"] as const;
-
-export type BuilderPart = (typeof BUILDER_PARTS)[number];
 export type BuilderTopic = (typeof BUILDER_TOPICS)[number];
 export type BuilderKind = (typeof BUILDER_KINDS)[number];
 export type BuilderColumn = (typeof BUILDER_COLUMNS)[number];
@@ -43,16 +39,6 @@ export const TOPIC_SHORT: Record<BuilderTopic, string> = {
   tech: "Tech",
   gov: "Policy",
   other: "Other",
-};
-
-export const PART_LABELS: Record<BuilderPart, string> = {
-  data: "Open data",
-  maps: "Maps",
-  models: "Models",
-  apps: "Apps",
-  sensors: "Sensors",
-  machines: "Machines",
-  people: "From people here",
 };
 
 export const KIND_LABELS: Record<BuilderKind, string> = { software: "Software", hardware: "Hardware" };
@@ -92,46 +78,28 @@ export function groupByTopic<T extends { topic: BuilderTopic }>(cards: T[]): Rec
   return out;
 }
 
-export interface Sorted { topic: BuilderTopic; part: BuilderPart }
-export interface TopicTile<T> { topic: BuilderTopic; count: number; parts: { part: BuilderPart; count: number }[]; cards: T[] }
+export interface Sorted { topic: BuilderTopic; sub: string }
+export interface Shelf<T> { sub: string; cards: T[] }
+export interface TopicTile<T> { topic: BuilderTopic; count: number; shelves: Shelf<T>[]; cards: T[] }
+
+/** What a topic is sorted into, fullest first. */
+export function shelvesOf<T extends { sub: string }>(cards: T[]): Shelf<T>[] {
+  const shelves = new Map<string, T[]>();
+  for (const card of cards) shelves.set(card.sub, [...(shelves.get(card.sub) ?? []), card]);
+  return Array.from(shelves, ([sub, on]) => ({ sub, cards: on })).sort((a, b) => b.cards.length - a.cards.length);
+}
 
 /** One tile for each topic that has something in it, biggest first. The counts are what is really there. */
 export function topicTiles<T extends Sorted>(cards: T[]): TopicTile<T>[] {
   const groups = groupByTopic(cards);
-  return BUILDER_TOPICS.map((topic) => ({
-    topic,
-    count: groups[topic].length,
-    parts: BUILDER_PARTS.map((part) => ({ part, count: groups[topic].filter((c) => c.part === part).length }))
-      .filter((p) => p.count)
-      .sort((a, b) => b.count - a.count),
-    cards: groups[topic],
-  }))
+  return BUILDER_TOPICS.map((topic) => ({ topic, count: groups[topic].length, shelves: shelvesOf(groups[topic]), cards: groups[topic] }))
     .filter((t) => t.count)
     .sort((a, b) => b.count - a.count);
 }
 
-/** Splits the tiles, in order, into rows of about the same total, so the map keeps true sizes on a phone. */
-export function mapRows<T extends { count: number }>(tiles: T[], rows: number): { count: number; tiles: T[] }[] {
-  const out: { count: number; tiles: T[] }[] = [];
-  let left = tiles.reduce((sum, t) => sum + t.count, 0);
-  let i = 0;
-  for (let row = rows; row > 0 && i < tiles.length; row--) {
-    const aim = left / row;
-    const here = { count: tiles[i].count, tiles: [tiles[i++]] };
-    // Take the next one only if that lands closer to an even share.
-    while (i < tiles.length && (row === 1 || Math.abs(here.count + tiles[i].count - aim) < Math.abs(here.count - aim))) {
-      here.count += tiles[i].count;
-      here.tiles.push(tiles[i++]);
-    }
-    left -= here.count;
-    out.push(here);
-  }
-  return out;
-}
-
 /** Every word has to be somewhere in what the project says about itself. */
-export function matchesProject(p: Sorted & { title: string; line: string; kind: BuilderKind | null }, query: string): boolean {
-  const text = [p.title, p.line, TOPIC_LABELS[p.topic], PART_LABELS[p.part], p.kind && KIND_LABELS[p.kind]].join(" ").toLowerCase();
+export function matchesProject(p: Sorted & { title: string; line: string; kind: BuilderKind | null; home?: { town?: string; country: string } }, query: string): boolean {
+  const text = [p.title, p.line, TOPIC_LABELS[p.topic], p.sub, p.kind && KIND_LABELS[p.kind], p.home?.town, p.home?.country].join(" ").toLowerCase();
   return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => text.includes(word));
 }
 
