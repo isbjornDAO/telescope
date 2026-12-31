@@ -79,6 +79,9 @@ export const ABOUT_NEWS = startingWith(["news:", "trip:", "story:"]);
 /** The same without stories, which Telescope writes itself. */
 export const ORG_NEWS = startingWith(["news:", "trip:"]);
 export const isUnderNews = (about: string | null) => /^(news|trip|story):/.test(about ?? "");
+/** The headline, or what whoever started it called it. That second one goes when their post goes. */
+export const titleOf = (thread: { subject: string | null; about: string | null }, first?: { removed?: string | null } | null) =>
+  first?.removed && !isUnderNews(thread.about) ? null : thread.subject?.trim() || null;
 
 /** One thread per subject, except a team: people can start as many as they like with a team. */
 export const isShared = (subject: Subject) => subject.kind !== "org";
