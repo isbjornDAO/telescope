@@ -43,6 +43,13 @@ function useAnswer() {
 }
 export const useCommunities = () => useAnswer()?.communities ?? [];
 
+/** Whether there is a community by this name: yes, no, or not known yet. */
+export function useOffered(board?: string): boolean | undefined {
+  const answer = useAnswer();
+  if (!board || FORUM_BOARDS.some((b) => b.name === board)) return true;
+  return answer && answer.communities.some((c) => c.name === board);
+}
+
 /** Everybody who helps run a community, once each. On an empty preview, made-up people in their place. */
 export function useOps(): { people: Helper[]; example: boolean } {
   const data = useAnswer();

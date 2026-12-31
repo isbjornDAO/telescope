@@ -151,6 +151,13 @@ describe("saying something", () => {
     expect(db.post.rows).toHaveLength(0);
   });
 
+  it("takes nothing new on an old blockchain board", async () => {
+    const res = await post(ANA, "defi", { comment: "gm" });
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toMatch(/closed/);
+    expect(db.thread.rows).toHaveLength(0);
+  });
+
   it("is anonymous unless the author says otherwise, and keeps closed words off Discord", async () => {
     await post(ANA, "energy", { comment: "open" });
     expect(db.post.rows[0]).toMatchObject({ anonymous: true, isOp: false });
