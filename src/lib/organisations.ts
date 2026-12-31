@@ -28,6 +28,9 @@ export const CHECKED = data.checked;
 
 export const teamOf = (id: string): Team => TEAMS[id] ?? {};
 
+/** The GitHub account whose picture is the team's logo, when it has one. */
+export const logoOwnerOf = (id: string) => teamOf(id).socials?.github?.match(/^https:\/\/github\.com\/([^/]+)$/)?.[1];
+
 /** "2026-12-08" is 8 Dec 2026, "2026-12" is Dec 2026. */
 export function shortDate(date: string): string {
   const [y, m, d] = date.split("-").map(Number);

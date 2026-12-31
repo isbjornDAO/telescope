@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, User } from "lucide-react";
+import { Lock, Menu, User } from "lucide-react";
 import { useAccount } from "wagmi";
 import type { Address } from "viem";
 
@@ -53,9 +53,13 @@ export function Navbar() {
                     <ul>
                       {submenu.slice(label === "Build" ? 0 : 1).map((item) => (
                         <li key={item.href}>
-                          <Link href={item.href} onClick={() => setIsOpen(false)}>
-                            {item.label}
-                          </Link>
+                          {item.locked ? (
+                            <span className="menu-locked"><Lock aria-hidden="true" /> {item.label}<span className="sr-only">, not open yet</span></span>
+                          ) : (
+                            <Link href={item.href} onClick={() => setIsOpen(false)}>
+                              {item.label}
+                            </Link>
+                          )}
                         </li>
                       ))}
                     </ul>

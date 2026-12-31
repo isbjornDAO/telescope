@@ -3,24 +3,30 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { Lock } from "lucide-react";
+import { BUILD_TABS } from "@/components/page-navigation";
 
-const SECTIONS = [
-  { href: "/projects", label: "Projects", also: [] },
-  { href: "/research", label: "Research", also: [], soon: true },
-  { href: "/tournaments", label: "Tournaments", also: ["/entries", "/rounds"] },
-];
+/** Tournament entries and rounds have pages of their own. */
+const ALSO: Record<string, string[]> = { "/tournaments": ["/entries", "/rounds"] };
 
-/** The three Build pages share one row of tabs, so any of them is one tap away. */
+/** The Build pages share one row of tabs, so any of them is one tap away. */
 export function BuildTabs() {
   const pathname = usePathname() ?? "";
   return (
     <nav className="page-tabs" aria-label="Build">
-      {SECTIONS.map(({ href, label, also, soon }) => (
-        <Link key={href} href={href} aria-current={[href, ...also].some((p) => pathname.startsWith(p)) ? "page" : undefined}>
-          {label}
-          {soon && <small>Soon</small>}
-        </Link>
-      ))}
+      {BUILD_TABS.map(({ href, label, icon: Icon, quiet, locked }) =>
+        locked ? (
+          <span key={href} data-locked="">
+            {Icon && <Icon aria-hidden="true" />} {label}
+            <Lock aria-hidden="true" />
+            <span className="sr-only">, not open yet</span>
+          </span>
+        ) : (
+          <Link key={href} href={href} data-quiet={quiet || undefined} aria-current={[href, ...(ALSO[href] ?? [])].some((p) => pathname.startsWith(p)) ? "page" : undefined}>
+            {Icon && <Icon aria-hidden="true" />} {label}
+          </Link>
+        ),
+      )}
     </nav>
   );
 }
