@@ -13,7 +13,7 @@ import { Recommended } from "@/components/community/recommended";
 import { Say } from "@/components/community/say";
 import { Stream } from "@/components/community/stream";
 import { StreamItem } from "@/components/community/stream-item";
-import { CommunityAbout, CommunityHead, useCommunities, useOffered } from "@/components/community/communities";
+import { CommunityAbout, CommunityHead, shortName, useCommunities, useOffered } from "@/components/community/communities";
 import { useActivityTracker } from "@/hooks/use-activity-tracker";
 import { useAbout, useConversation, usePublicTeams } from "@/hooks/use-forum";
 import { useFollowing } from "@/lib/follow";
@@ -116,7 +116,7 @@ function Alone({ children, missing, board }: { children: ReactNode; /** True, or
   return (
     <Frame board={board}>
       <Link href={board ? `/community?board=${board}` : "/community"} className="talk-back">
-        <ArrowLeft aria-hidden="true" /> {FORUM_BOARDS.find((b) => b.name === board)?.title ?? "Community"}
+        <ArrowLeft aria-hidden="true" /> {board ? shortName(board) : "Community"}
       </Link>
       {missing ? <p className="home-empty">{missing === true ? "This conversation is not here, or it is not open to you." : missing}</p> : children || <div className="home-waiting" aria-label="Loading"><span className="!h-64" /></div>}
     </Frame>

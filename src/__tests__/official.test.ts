@@ -11,7 +11,8 @@ process.env.WORLD_ENCRYPTION_KEY = "test-key-for-forum-tests-only";
 
 import { STORIES } from "@/lib/stories";
 import { EXAMPLE_PEOPLE } from "@/lib/forum/example-people";
-import { PASSED_ON } from "@/lib/forum/examples";
+import { examplePage, PASSED_ON } from "@/lib/forum/examples";
+import { topFirst } from "@/lib/forum/top";
 import type { Conversation, ThreadView } from "@/lib/forum/types";
 import { mediaIn } from "@/lib/post-media";
 import { teamOf } from "@/lib/organisations";
@@ -240,6 +241,15 @@ describe("examples", () => {
     process.env.VERCEL_ENV = "production";
     const live = JSON.stringify([await stream(""), await stream("place=people")]);
     for (const url of links) expect(live).not.toContain(url);
+  });
+
+  it("lead a preview's timeline with a post from X and then one from LinkedIn, at any hour of the day", () => {
+    for (const hour of [0, 5, 11, 17, 23]) {
+      jest.useFakeTimers().setSystemTime(Date.UTC(2027, 0, 4, hour, 40));
+      const [first, second] = topFirst(examplePage({}).items) as ThreadView[];
+      expect([hour, first.first?.comment.endsWith(PASSED_ON.ships), second.first?.comment.endsWith(PASSED_ON.power)]).toEqual([hour, true, true]);
+    }
+    jest.useRealTimers();
   });
 
   it("come once each, among the real news, however far you scroll", async () => {

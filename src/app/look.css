@@ -1336,7 +1336,9 @@ body, .retro-box { transition: background-color 1.2s; }
 iframe.player { padding: 0; }
 .player > svg { flex: none; width: 54px; height: 54px; padding: 15px; border-radius: 50%; background: var(--sun); color: #13224a; fill: currentColor; }
 button.player:hover > svg { transform: scale(1.06); }
-.player[data-post] { aspect-ratio: auto; height: 520px; background: #fff; }
+.player[data-post] { aspect-ratio: auto; height: 520px; background: #fff; color-scheme: light; }
+/* At night X draws its post dark, so the page shows round it. LinkedIn has one look only, and keeps its white sheet. */
+.dark .player[data-site="X"][data-post] { background: none; }
 .player-out { aspect-ratio: auto; padding: 20px; font-weight: 700; }
 .player-out > svg { fill: none; }
 
@@ -1558,7 +1560,7 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .link-card:hover { background: var(--sunk); }
 .link-card svg { width: 40px; height: 40px; padding: 10px; border-radius: var(--round-s); background: #000; color: #fff; }
 .link-card[data-site="linkedin"] svg { background: #0a66c2; }
-.link-card b { display: block; overflow: hidden; text-overflow: ellipsis; }
+.link-card b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .link-card small { font-size: var(--type-1); color: var(--quiet); }
 /* A post from X or LinkedIn: the card opens it underneath, the arrow goes to where it was written. */
 .link-opens { position: relative; }
@@ -2013,6 +2015,10 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .said-actions .tool .tool-lock { width: 13px; height: 13px; opacity: .8; }
 .said-actions .upvote svg { width: calc(var(--icon) + 3px); height: calc(var(--icon) + 3px); }
 .said-actions > .upvote { margin-left: calc(-8px - (var(--icon) + 3px) / 6); }
+/* On a wide screen each tool keeps its place from card to card: a count never moves the tool after it. A phone needs the room. */
+@media (min-width: 481px) {
+  .said > .said-in > .said-actions > :is(.upvote, .upvote + .tool) { min-width: 60px; justify-content: flex-start; }
+}
 .said-chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: calc((var(--icon) - 28px) / 2) 0 calc((var(--icon) - 28px) / 2) -8px; }
 .said-chips .reaction { position: relative; min-height: 28px; line-height: 1.25rem; }
 .said-chips .reaction::after { content: ""; position: absolute; inset: -8px 0; }

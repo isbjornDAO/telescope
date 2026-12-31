@@ -16,7 +16,7 @@ export const Art = ({ src, sizes, first }: { src: string; sizes: string; first?:
 
 export const MakerMark = ({ by }: { by: Maker }) => <Mark title={by.name} tone={lookOf(by.topic).tone} emoji={by.emoji} logo={by.logo} />;
 
-const STANDING = { waiting: "Waiting", refused: "Not in the shop", shown: null };
+const STANDING = { waiting: "Waiting", refused: "Refused", shown: null };
 
 /** A collection as its card: the cover, a few of its pictures, whose it is, and how many there are. */
 export function CardFace({ card: c }: { card: CollectionCard }) {
