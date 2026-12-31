@@ -66,6 +66,9 @@ model User {
   checkIns        EventCheckIn[]
   entriesAuthored Entry[]        @relation("EntryAuthor")
   tags            String[]       @default([])
+  // Set by an admin once this person has shown they work with a team. A team id from lib/stories.json.
+  verifiedTeam    String?
+  verifiedRole    String? // "Ocean scientist"
   badges          UserBadge[]
   builderProjects BuilderProject[]
 }
@@ -814,6 +817,8 @@ model Thread {
   ownerAddress String?
   // The team, news, trip or story it is about. See lib/forum/about.ts.
   about      String?
+  // "build": something they are building. "compete": something for a competition. Null: just talking.
+  kind       String?
 
   @@index([about])
   @@index([deleted, bumpedAt])
@@ -836,6 +841,8 @@ model Post {
   audience      Json?
   // Set when its author deleted it ("author") or a moderator took it down ("moderator").
   removed       String?
+  // The post in the same thread that this one answers. Null answers the thread.
+  replyTo       String?  @db.ObjectId
 
   @@index([threadId, createdAt])
 }
@@ -1021,6 +1028,44 @@ model BuilderProject {
   @@index([ownerId])
 }
 
+
+/// A live event on Telescope: an AMA, a stream, a talk. Its thread holds the questions and answers.
+model LiveEvent {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  title     String
+  text      String
+  startsAt  DateTime
+  endsAt    DateTime
+  /// Who is answering.
+  guest     String?
+  /// A team id from lib/stories.json.
+  team      String?
+  /// Where the stream is: YouTube, Twitch, Vimeo or X.
+  streamUrl String?
+  threadId  String   @db.ObjectId
+  createdBy String
+  cancelled Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([endsAt])
+}
+
+/// Something a team or one of its people published elsewhere, linked into Stories by an admin.
+model LinkedPost {
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// A team id from lib/stories.json.
+  team     String
+  title    String
+  url      String
+  /// Who wrote it, when it was a person: "Dr Ana Silva".
+  by       String?
+  postedAt DateTime
+  addedBy  String
+  removed  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([removed, postedAt])
+}
 
 /// One ranked vote per account per question. The choices are encrypted, and only totals ever leave the server.
 model RankedBallot {

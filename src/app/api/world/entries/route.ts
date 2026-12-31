@@ -4,6 +4,7 @@ import { webAddress } from "@/lib/world/web-address";
 import { prisma } from "@/lib/prisma";
 import { Tournament } from "@prisma/client";
 import { handle, ok, parseBody } from "@/lib/world/api";
+import { awardBadge, COMPETED } from "@/lib/world/badges";
 import { WorldError } from "@/lib/world/errors";
 import { requireWorldUser } from "@/lib/world/session";
 import { isCrewMember } from "@/lib/world/queries";
@@ -110,5 +111,7 @@ export const POST = handle(async (req: NextRequest) => {
       status: "SUBMITTED",
     },
   });
+  // Papers are read blind, and some people enter without their name. A badge would give both away.
+  if (tournament !== "RESEARCH_PAPERS" && entry.revealAuthorship) await awardBadge(user.id, COMPETED, entry.title);
   return ok({ id: entry.id, title: entry.title, tournament: entry.tournament, status: entry.status }, { status: 201 });
 });

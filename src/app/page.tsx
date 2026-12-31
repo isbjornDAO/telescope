@@ -1,12 +1,6 @@
 import { HomeHero } from "@/components/home/hero";
-import { StraightToCommunity } from "@/components/home/straight-to-community";
 
-/** One screen: what Telescope is, and the Earth to explore. Signed-in people go straight to the conversation. */
+/** One screen: what Telescope is, and the Earth to explore. The site frame sends people with an account on to Community. */
 export default function Home() {
-  return (
-    <>
-      <StraightToCommunity />
-      <HomeHero />
-    </>
-  );
+  return <HomeHero />;
 }

@@ -16,9 +16,12 @@ export interface Happening {
   going?: number;
   /** Where people talk about it here. */
   talk?: string;
+  /** Its own page here, with the stream and the questions. */
+  room?: string;
   /** Where to join, off Telescope. */
   join?: string;
   onNow?: boolean;
+  over?: boolean;
 }
 
 export interface DiscordEvent {

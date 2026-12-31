@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { isId, requireReadablePost } from "@/lib/forum/readable";
 import { wholeThread } from "@/lib/forum/stream";
 import { addReply, Say } from "@/lib/forum/write";
 import { handle, noStore, ok } from "@/lib/world/api";
@@ -11,7 +12,6 @@ import { viewerFromRequest } from "@/lib/world/viewer";
 export const dynamic = "force-dynamic";
 
 interface Where { params: { threadId: string } }
-const isId = (id: string) => /^[0-9a-f]{24}$/i.test(id);
 const gone = () => new WorldError("This conversation is not here.", 404);
 
 export const GET = handle(async (req: NextRequest, { params }: Where) => {
@@ -28,5 +28,7 @@ export const POST = handle(async (req: NextRequest, { params }: Where) => {
     : null;
   // Nobody writes into a conversation they may not read. Checked against the session, never the body.
   if (!thread || !canReadThread(thread, thread.board.audience, await viewerFromRequest(req)).allowed) throw gone();
+  // The same for the post they are answering.
+  if (say.replyTo) await requireReadablePost(req, say.replyTo);
   return ok(await addReply(actor, thread, say), noStore);
 });

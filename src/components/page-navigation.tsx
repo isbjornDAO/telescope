@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
-  Home,
   Users,
   Layers,
   Calendar,
@@ -34,19 +33,11 @@ export interface TabItem {
 }
 
 /**
- * Tabs: Home, Stories, Community, Build (Research · Projects · Tournaments), Calendar, Shop.
- * Signed-in people have no Home tab: they land in Community.
+ * Tabs: Stories, Community, Build (Projects · Research · Tournaments), Calendar, Shop.
+ * There is no Home tab: the logo goes home.
  * Submenus open on hover and on keyboard focus.
  */
 export const TABS: TabItem[] = [
-  {
-    href: "/",
-    label: "Home",
-    icon: Home,
-    badgeColor: "bg-[#40586F]",
-    textColor: "text-[#40586F] dark:text-[#8cb7df]",
-    match: (p: string) => p === "/",
-  },
   {
     href: "/stories",
     label: "Stories",
@@ -75,7 +66,7 @@ export const TABS: TabItem[] = [
     ],
   },
   {
-    href: "/research",
+    href: "/projects",
     label: "Build",
     icon: Layers,
     badgeColor: "bg-[#2689BF]",
@@ -87,8 +78,8 @@ export const TABS: TabItem[] = [
       p.startsWith("/entries") ||
       p.startsWith("/rounds"),
     submenu: [
-      { href: "/research", label: "Research" },
       { href: "/projects", label: "Projects" },
+      { href: "/research", label: "Research" },
       { href: "/tournaments", label: "Tournaments" },
     ],
   },
@@ -126,14 +117,14 @@ export const ADMIN_TAB: TabItem = {
 };
 
 /** The tabs this person sees. */
-export const tabsFor = (signedIn: boolean, isAdmin?: boolean) => [...TABS.filter((t) => !signedIn || t.href !== "/"), ...(isAdmin ? [ADMIN_TAB] : [])];
+export const tabsFor = (isAdmin?: boolean) => [...TABS, ...(isAdmin ? [ADMIN_TAB] : [])];
 
 export function PageNavigation() {
   const pathname = usePathname() ?? "/";
   const { address, isConnected } = useAccount();
   const { data: adminData } = useAdminStatus(address as Address, isConnected);
 
-  const tabs = tabsFor(isConnected, adminData?.isAdmin);
+  const tabs = tabsFor(adminData?.isAdmin);
 
   return (
     <nav className="top-nav" aria-label="Main">

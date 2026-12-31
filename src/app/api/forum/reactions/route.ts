@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { findSubject } from "@/lib/forum/about";
+import { subjectOf } from "@/lib/forum/linked";
 import { isEmoji, MAX_EACH, reactionsOn, reactorKey } from "@/lib/forum/reactions";
 import { requireReadablePost } from "@/lib/forum/readable";
 import { handle, noStore, ok, parseBody } from "@/lib/world/api";
@@ -16,7 +16,7 @@ const Body = z.object({ target: z.string().max(200), emoji: z.string().refine(is
 export const POST = handle(async (req: NextRequest) => {
   const user = await requireWorldUser(req);
   const { target, emoji, on } = await parseBody(req, Body);
-  if (!findSubject(target)) await requireReadablePost(req, target);
+  if (!(await subjectOf(target))) await requireReadablePost(req, target);
   const who = reactorKey(target, user.address);
   if (on) {
     if ((await prisma.reaction.count({ where: { target, who, NOT: { emoji } } })) >= MAX_EACH)

@@ -1,5 +1,5 @@
 import { CHECKED, teamOf } from "@/lib/organisations";
-import { STORIES, storyBoard, type Story } from "@/lib/stories";
+import { findStory, STORIES, storyBoard, type Story } from "@/lib/stories";
 
 /**
  * What a conversation is about, when it is about something a team did.
@@ -26,7 +26,12 @@ export interface Subject {
   line?: string;
   /** Name of a photo in public/sat. */
   photo: string;
+  /** The person who wrote it, when it was one person. */
+  by?: string;
 }
+
+/** A post an admin linked in from X, a team's blog and so on. It lives in the database, not in the source files. */
+export interface Linked { title: string; url: string; date: string; by: string | null }
 
 const lastPart = (url: string) => new URL(url).pathname.split("/").filter(Boolean).pop() ?? "page";
 
@@ -47,10 +52,30 @@ const SUBJECTS = new Map(STORIES.flatMap(subjectsOf).map((s) => [s.key, s]));
 
 export const findSubject = (key: unknown): Subject | undefined => (typeof key === "string" ? SUBJECTS.get(key) : undefined);
 
-/** Database filter for every thread about a team, including news that has since left the source files. */
-export const aboutTeam = (team: string) => ({
-  OR: [{ about: { in: [`org:${team}`, `story:${team}`] } }, { about: { startsWith: `news:${team}:` } }, { about: { startsWith: `trip:${team}:` } }],
+const LINKED = /^news:([\w-]+):([0-9a-f]{24})$/i;
+export const linkedKey = (team: string, id: string) => `news:${team}:${id}`;
+export const linkedId = (key: unknown) => (typeof key === "string" ? LINKED.exec(key)?.[2] ?? null : null);
+
+/** The same shape for a linked post, so everything that shows news shows it too. */
+export function linkedSubject(key: string, linked: Linked): Subject | undefined {
+  const team = findStory(LINKED.exec(key)?.[1] ?? "");
+  return team && { key, kind: "news", team, title: linked.title, date: linked.date, url: linked.url, board: storyBoard(team), photo: team.id, by: linked.by ?? undefined };
+}
+
+/** What one item in the stream is about. */
+export const subjectOfItem = (item: { type: "thread"; about: string | null; linked: Linked | null } | { type: "update"; key: string; linked: Linked | null }) => {
+  const key = item.type === "thread" ? item.about : item.key;
+  return findSubject(key) ?? (key && item.linked ? linkedSubject(key, item.linked) : undefined);
+};
+
+/** Database filter for every thread about these teams, including news that has since left the source files. */
+export const aboutTeams = (teams: string[]) => ({
+  OR: teams.flatMap((team) => [{ about: { in: [`org:${team}`, `story:${team}`] } }, { about: { startsWith: `news:${team}:` } }, { about: { startsWith: `trip:${team}:` } }]),
 });
+
+/** Database filter for conversations under something a team published, and the same check on one key. */
+export const ABOUT_NEWS = { OR: ["news:", "trip:", "story:"].map((kind) => ({ about: { startsWith: kind } })) };
+export const isUnderNews = (about: string | null) => /^(news|trip|story):/.test(about ?? "");
 
 /** One thread per subject, except a team: people can start as many as they like with a team. */
 export const isShared = (subject: Subject) => subject.kind !== "org";
@@ -59,9 +84,9 @@ export const isShared = (subject: Subject) => subject.kind !== "org";
 export const subjectTime = (s: Subject) => Date.parse(s.date.length === 7 ? `${s.date}-01` : s.date);
 
 /** News and coming trips, newest first: what the stream shows before anybody has said a word about it. */
-export function teamUpdates({ board, team, today }: { board?: string | null; team?: string | null; today: string }): Subject[] {
+export function teamUpdates({ board, teams, today }: { board?: string | null; teams?: string[] | null; today: string }): Subject[] {
   return Array.from(SUBJECTS.values())
     .filter((s) => s.kind === "news" || (s.kind === "trip" && s.key.slice(-10) > today))
-    .filter((s) => (!board || s.board === board) && (!team || s.team.id === team))
+    .filter((s) => (!board || s.board === board) && (!teams || teams.includes(s.team.id)))
     .sort((a, b) => subjectTime(b) - subjectTime(a) || a.key.localeCompare(b.key));
 }

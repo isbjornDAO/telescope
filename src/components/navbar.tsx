@@ -20,13 +20,13 @@ export function Navbar() {
   const pathname = usePathname() ?? "/";
   const { address, isConnected } = useAccount();
   const { data: adminData } = useAdminStatus(address as Address, isConnected);
-  const tabs = tabsFor(isConnected, adminData?.isAdmin);
+  const tabs = tabsFor(adminData?.isAdmin);
 
   return (
     <header className="top-bar">
-      <Link href="/" className="wordmark">
+      <Link href="/" className="wordmark" aria-label="Telescope, home">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logos/telescope-logo-dark.svg" alt="Telescope" width={156} height={30} />
+        <img src="/logos/telescope-logo-dark.svg" alt="" width={156} height={30} />
       </Link>
       <PageNavigation />
       <div className="top-bar-tools">

@@ -5,6 +5,7 @@ import { notifyNewReply, notifyNewThread } from "@/lib/discord/notify";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { resolveAttachment } from "@/lib/storage/media";
 import { isRestricted, parseAudience, serializeAudience, type Audience } from "@/lib/world/audience";
+import { stillBuilding } from "@/lib/world/badges";
 import { hmacHex } from "@/lib/world/crypto";
 import { WorldError } from "@/lib/world/errors";
 import { awardPostXP } from "@/lib/xp-system";
@@ -18,6 +19,10 @@ export const Say = z.object({
   imageHash: z.string().nullish(),
   /** Anonymous unless the author says otherwise. */
   anonymous: z.boolean().default(true),
+  /** The post in the same conversation that this one answers. */
+  replyTo: z.string().regex(/^[0-9a-f]{24}$/i).nullish(),
+  /** Something they are building, or something for a competition. */
+  kind: z.enum(["build", "compete"]).nullish(),
 });
 export type Say = z.infer<typeof Say> & { audience: Audience };
 
@@ -63,6 +68,7 @@ export async function startThread(actor: Actor, boardName: string, say: Say, abo
         audience: serializeAudience(audience) as never,
         ownerAddress: actor.address,
         about: about?.key ?? null,
+        kind: say.kind ?? null,
       },
     });
     const post = await tx.post.create({
@@ -79,6 +85,9 @@ export async function startThread(actor: Actor, boardName: string, say: Say, abo
     await tx.board.update({ where: { id: board.id }, data: { totalThreadsCreated: { increment: 1 } } });
     return { thread, post };
   });
+
+  // Only for a signed post: a new badge on a profile would say who wrote an anonymous one.
+  if (say.kind === "build" && !say.anonymous) await stillBuilding(actor.address);
 
   // Discord is public: only what everyone may read goes there, and a name only when it was signed.
   if (!isRestricted(audience) && !isRestricted(parseAudience(board.audience)))
@@ -97,8 +106,15 @@ export async function startThread(actor: Actor, boardName: string, say: Say, abo
 /** The caller has checked that this person may read the thread. */
 export async function addReply(actor: Actor, thread: Thread & { board: { name: string; audience: unknown } }, say: Say) {
   const imageUrl = attachmentOf(say);
+  const answered = say.replyTo ? await prisma.post.findFirst({ where: { id: say.replyTo, threadId: thread.id } }) : null;
+  if (say.replyTo && (!answered || answered.removed)) throw new WorldError("The post you are answering is not here any more.", 404);
+  // An answer to a post only some people can read stays with those people.
+  if (answered && !isRestricted(say.audience) && isRestricted(parseAudience(answered.audience))) say = { ...say, audience: parseAudience(answered.audience) };
   const xp = await awardPostXP(actor.address);
-  const own = thread.ownerAddress?.toLowerCase() === actor.address.toLowerCase();
+  // "Started this" only shows when they signed the first post too. Otherwise a signed reply would name an anonymous author.
+  const own =
+    thread.ownerAddress?.toLowerCase() === actor.address.toLowerCase() &&
+    Boolean(await prisma.post.findFirst({ where: { threadId: thread.id, isOp: true, anonymous: false }, select: { id: true } }));
 
   const [post] = await prisma.$transaction([
     prisma.post.create({
@@ -111,6 +127,7 @@ export async function addReply(actor: Actor, thread: Thread & { board: { name: s
         isOp: own && !say.anonymous,
         anonymous: say.anonymous,
         audience: serializeAudience(say.audience) as never,
+        replyTo: answered?.id ?? null,
       },
     }),
     prisma.thread.update({ where: { id: thread.id }, data: { bumpedAt: new Date(), replyCount: { increment: 1 } } }),

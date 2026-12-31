@@ -1,3 +1,4 @@
+import type { Linked } from "./about";
 import type { Author } from "./authors";
 import type { Reaction } from "./reactions";
 
@@ -13,6 +14,8 @@ export interface PostView {
   /** Written by whoever started the thread, and signed. */
   starter: boolean;
   mine: boolean;
+  /** The post in this conversation that it answers. */
+  replyTo: string | null;
   /** Set when only some people can read it. */
   audienceLabel: string | null;
   reactions: Reaction[];
@@ -41,6 +44,26 @@ export interface ThreadView {
   audienceLabel: string | null;
   /** On the news, trip or story itself. */
   reactions: Reaction[];
+  /** The live event this conversation belongs to. */
+  event: EventView | null;
+  kind: PostKind | null;
+  /** Filled in when `about` is a post an admin linked in. */
+  linked: Linked | null;
+}
+
+export type PostKind = "build" | "compete";
+
+/** A live event, as everyone sees it. */
+export interface EventView {
+  id: string;
+  title: string;
+  text: string;
+  startsAt: string;
+  endsAt: string;
+  guest: string | null;
+  team: string | null;
+  streamUrl: string | null;
+  threadId: string;
 }
 
 /** Something a team published that nobody has talked about yet. */
@@ -49,6 +72,7 @@ export interface UpdateView {
   key: string;
   at: string;
   reactions: Reaction[];
+  linked: Linked | null;
 }
 
 export type StreamItem = ThreadView | UpdateView;

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { findStory } from "@/lib/stories";
 
 /** What other people may know about whoever wrote a post. */
 export interface Author {
@@ -7,9 +8,21 @@ export interface Author {
   address: string | null;
   avatar: string | null;
   level: number | null;
+  /** Set when an admin has checked that this person works with a team. Never on an anonymous post. */
+  verified: Verified | null;
+  badges: { name: string; icon: string }[];
 }
 
-const NOBODY: Author = { name: "Anonymous", address: null, avatar: null, level: null };
+export interface Verified { team: string; name: string; role: string | null }
+
+/** A person's checked link to a team, ready to show. */
+export function verifiedAs(user: { verifiedTeam?: string | null; verifiedRole?: string | null }): Verified | null {
+  const team = findStory(user.verifiedTeam ?? "");
+  return team ? { team: team.id, name: team.by, role: user.verifiedRole || null } : null;
+}
+
+const NOBODY: Author = { name: "Anonymous", address: null, avatar: null, level: null, verified: null, badges: [] };
+const BADGES = 3;
 const KEEP = 15 * 60_000;
 const avatars = new Map<string, { url: string | null; until: number }>();
 
@@ -41,7 +54,7 @@ export async function authorsOf(posts: Written[]): Promise<(post: Written) => Au
   const users = addresses.length
     ? await prisma.user.findMany({
         where: { address: { in: addresses } },
-        select: { address: true, username: true, handle: true, discordId: true, level: true },
+        select: { address: true, username: true, handle: true, discordId: true, level: true, verifiedTeam: true, verifiedRole: true, badges: { orderBy: { awardedAt: "desc" }, take: BADGES, select: { badge: { select: { name: true, icon: true } } } } },
       })
     : [];
   const known = new Map(
@@ -53,6 +66,8 @@ export async function authorsOf(posts: Written[]): Promise<(post: Written) => Au
           address: u.address,
           avatar: u.discordId ? await discordAvatar(u.discordId) : null,
           level: u.level,
+          verified: verifiedAs(u),
+          badges: u.badges?.map((b) => b.badge) ?? [],
         },
       ])
     )
