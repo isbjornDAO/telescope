@@ -1061,6 +1061,10 @@ button.player:hover > svg { transform: scale(1.06); }
 .community-head .community-icon { width: 48px; height: 48px; }
 .community-head .community-icon svg { width: 26px; height: 26px; }
 .community-head p { margin-top: 4px; font-size: var(--type-1); color: var(--quiet); }
+.about-fold summary { display: flex; align-items: center; min-height: var(--control-s); font-size: var(--type-1); font-weight: 600; color: var(--link); cursor: pointer; }
+.about-fold[open] summary { margin-bottom: 8px; }
+.timeline > .about-fold { padding-block: 6px; }
+@media (min-width: 1120px) { .timeline > .about-fold { display: none; } }
 
 .recommended h2 { margin-bottom: 12px; font-size: var(--type-1); font-weight: 600; color: var(--quiet); }
 .recommended ul { display: flex; gap: 8px; margin: 0 -20px; padding: 4px 20px 0; overflow-x: auto; scrollbar-width: none; }
@@ -1096,6 +1100,11 @@ button.player:hover > svg { transform: scale(1.06); }
 .said-note svg { width: 14px; height: 14px; }
 .said h2 { margin-top: 4px; line-height: 1.3; }
 .said .words { margin-top: 4px; }
+.said .words, .said h2 { max-width: 68ch; }
+.said-actions .tool .tool-lock { width: 13px; height: 13px; opacity: .8; }
+.said > .answer-closed { margin-block: 6px 10px; }
+.answer-closed a { font-weight: 600; color: var(--link); }
+.answer-closed a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .said-team > div > p:not(.said-by) { margin-top: 4px; }
 .said-team .mark-face { aspect-ratio: 1; border-radius: 50%; }
 .said-team .mark-face i { font-size: var(--type-3); }

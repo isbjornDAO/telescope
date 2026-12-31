@@ -23,7 +23,7 @@ export function Stream({ short, empty = <p className="home-empty">Quiet here. Th
   const { items: loaded, data, isLoading: loading, isError: failed, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, waiting, showLatest } = useStream(filter);
   const [all, setAll] = useState(false);
   // Team news is part of the page itself, so it is there at once and stays when the forum does not answer.
-  const known = useMemo(() => ((filter.place === "news" ? loading || failed : failed && !filter.place && !filter.kind && !filter.busy) ? newsWeHave(filter) : []), [filter, loading, failed]);
+  const known = useMemo(() => ((filter.view === "official" ? loading || failed : failed && !filter.place && !filter.view && !filter.kind && !filter.busy) ? newsWeHave(filter) : []), [filter, loading, failed]);
   const items = known.length ? known : loaded;
   const [isLoading, isError] = known.length ? [false, false] : [loading, failed];
   const top = useRef<HTMLDivElement>(null);
@@ -66,7 +66,7 @@ export function Stream({ short, empty = <p className="home-empty">Quiet here. Th
         </button>
       )}
       {items.length === 0 && empty}
-      {failed && !filter.place && (
+      {failed && !filter.view && (
         <p className="stream-note">
           What people posted did not load. <button onClick={() => void refetch()}>Try again</button>
         </p>

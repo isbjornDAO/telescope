@@ -34,7 +34,7 @@ export default function OfficialPage({ searchParams }: { searchParams: { show?: 
         ) : (
           <>
             <Recommended />
-            <Stream place="news" />
+            <Stream view="official" />
           </>
         )}
       </Frame>

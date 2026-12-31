@@ -128,6 +128,8 @@ export function useReactions(target: string, from: Reaction[]) {
   const toggle = async (emoji: string) => {
     setError(null);
     const had = list;
+    // An example is not in the database. It still moves, so you can feel how it works.
+    if (target.startsWith("example-")) return setList(flip(had, emoji, !had.find((r) => r.emoji === emoji)?.mine));
     try {
       if (!(await ready())) return;
       const on = !had.find((r) => r.emoji === emoji)?.mine;

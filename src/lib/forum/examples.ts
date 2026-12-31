@@ -3,7 +3,7 @@ import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { WorldError } from "@/lib/world/errors";
 import { subjectTime, teamUpdates, type Subject } from "./about";
 import type { Author } from "./authors";
-import { updateView } from "./official";
+import { OURS, updateView } from "./official";
 import type { Place } from "./stream";
 import type { Conversation, PostKind, PostView, StreamItem, StreamPage, ThreadView } from "./types";
 
@@ -59,7 +59,16 @@ const EXAMPLES: Example[] = [
   { by: "kelp", board: "oceans", ago: 230, says: "A short one on how ships are tracked.\n\nGlobal Fishing Watch on Vessel Tracking\nhttps://www.youtube.com/watch?v=R8KyteEpbKs", about: "org:fishing", likes: [["🌊", 16]] },
 ];
 
-const authorOf = (who: Who): Author => ({ name: PEOPLE[who][0], address: null, avatar: `/puppets/images/${PEOPLE[who][1]}.png`, level: null, verified: null, badges: [] });
+/** The one who shows what the blue tick looks like. The words beside it say it is an example. */
+const SCIENTIST: Who = "moss";
+const authorOf = (who: Who): Author => ({
+  name: PEOPLE[who][0],
+  address: null,
+  avatar: `/puppets/images/${PEOPLE[who][1]}.png`,
+  level: null,
+  verified: who === SCIENTIST ? { team: OURS[0], name: "Isbjorn", role: "Example scientist" } : null,
+  badges: [],
+});
 
 function threadView(e: Example, i: number, today: number): { thread: ThreadView; posts: PostView[] } {
   const id = `example-${i + 1}`;
@@ -95,7 +104,7 @@ function threadView(e: Example, i: number, today: number): { thread: ThreadView;
       event: null,
       kind: e.kind ?? null,
       linked: null,
-      official: false,
+      official: e.by === SCIENTIST,
       confirmed: false,
       canReply: false,
       example: true,
@@ -110,11 +119,11 @@ const conversations = () => EXAMPLES.map((e, i) => threadView(e, i, startOfToday
 export interface Ask { board?: string | null; teams?: string[] | null; place?: Place | null; kind?: PostKind | null; building?: boolean; before?: Date | null }
 
 const talk = ({ board, teams, place, kind, building }: Ask): StreamItem[] =>
-  place === "news" || place === "official" || place === "experts"
+  place === "news" || place === "experts"
     ? []
     : conversations()
         .map(({ thread }) => thread)
-        .filter((t) => (!board || t.board.name === board) && (!teams || teams.includes(t.about?.split(":")[1] ?? "")) && (!kind || t.kind === kind) && (!building || t.kind === "build"));
+        .filter((t) => (place !== "official" || t.official) && (!board || t.board.name === board) && (!teams || teams.includes(t.about?.split(":")[1] ?? "")) && (!kind || t.kind === kind) && (!building || t.kind === "build"));
 
 /** One real piece of news with nothing around it, for when there is no database to ask. */
 export const exampleNews = (s: Subject) => ({ ...updateView(s, subjectTime(s), [], {}, new Set()), canReply: false, example: true as const });

@@ -309,7 +309,7 @@ describe("communities and their mods", () => {
     await join(ANA);
     await join(ANA, "energy", { ask: true });
     expect(await energy(BEN)).toEqual({ name: "energy", members: 1, mods: [], joined: false, mod: false, asked: false });
-    expect((await energy(ADMIN)).asking).toEqual([{ name: "ana", address: ANA }]);
+    expect((await energy(ADMIN)).asking).toEqual([{ name: "ana", address: ANA, avatar: null }]);
   });
 
   it("lets only an admin choose a mod, and nobody make themselves one", async () => {
@@ -317,7 +317,7 @@ describe("communities and their mods", () => {
     expect((await chooseMod(as(ANA, { board: "energy", address: ANA, mod: true }))).status).toBe(403);
     expect((await energy(ANA)).mod).toBe(false);
     expect((await chooseMod(as(ADMIN, { board: "energy", address: ANA, mod: true }))).status).toBe(200);
-    expect((await energy(null)).mods).toEqual([{ name: "ana", address: ANA }]);
+    expect((await energy(null)).mods).toEqual([{ name: "ana", address: ANA, avatar: null }]);
   });
 
   it("lets a mod pin and take down in their own community, and only what they may read", async () => {

@@ -10,7 +10,7 @@ import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { shortName } from "@/components/community/communities";
 import { Reactions } from "@/components/community/emoji";
 import { MediaCard } from "@/components/community/media";
-import { OrgTick } from "@/components/community/org-tick";
+import { OrgTick } from "@/components/organisation/confirmed";
 import { PostMenu } from "@/components/community/post-menu";
 import { Say } from "@/components/community/say";
 import { Words } from "@/components/community/words";
@@ -46,7 +46,10 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
   const answers = (thread?.posts ?? 0) - (team ? 0 : 1);
   const preview = [...(team && first ? [first] : []), ...(thread?.latest ?? [])].slice(-2);
   const link = team ? `/community?about=${encodeURIComponent(team.key)}` : `/forum/thread/${thread?.id}`;
+  // Drawn before the server has answered, it says nothing about replying, and that means no.
+  const may = item.canReply === true;
   const show = () => {
+    if (!may) return setOpen(!open);
     setOpen(true);
     setAnswer(true);
     if (answer) box.current?.focus();
@@ -58,18 +61,18 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
       {(team || first) && (
         <div className="said-actions">
           <Reactions target={team ? team.key : first!.id} from={team ? item.reactions : first!.reactions}>
-            <Button type="button" variant="quiet" onClick={show} title="Reply" aria-label={answers > 0 ? `${answers} ${answers === 1 ? "comment" : "comments"}. Write one` : "Reply"}>
-              <MessageCircle aria-hidden="true" /> {answers > 0 && answers}
+            <Button type="button" variant="quiet" onClick={show} title={may ? "Reply" : "Comments"} aria-expanded={may ? undefined : open} aria-label={`${answers > 0 ? `${answers} ${answers === 1 ? "comment" : "comments"}. ` : ""}${may ? "Write one" : item.example ? "Read them" : "Verified people reply here"}`}>
+              <MessageCircle aria-hidden="true" /> {answers > 0 && answers} {!may && !item.example && <Lock className="tool-lock" aria-hidden="true" />}
             </Button>
           </Reactions>
           <Button type="button" variant="quiet" aria-label="Share" title="Share" onClick={() => share(link)}>
             <Share aria-hidden="true" />
           </Button>
-          {!team && first && thread && <PostMenu postId={first.id} mine={first.mine} thread={{ id: thread.id, pinned: thread.pinned, board: thread.board.name }} />}
+          {!team && !item.example && first && thread && <PostMenu postId={first.id} mine={first.mine} thread={{ id: thread.id, pinned: thread.pinned, board: thread.board.name }} />}
         </div>
       )}
       {open && (thread || posts) ? (
-        <Answers threadId={thread?.id} posts={posts} skip={team ? undefined : first?.id} />
+        <Answers threadId={thread?.id} posts={posts} skip={team ? undefined : first?.id} may={may} />
       ) : (
         preview.length > 0 && (
           <div className="answers">
@@ -79,14 +82,26 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
               </button>
             )}
             {preview.map((p) => (
-              <Answer key={p.id} post={p} threadId={thread?.id} />
+              <Answer key={p.id} post={p} threadId={may ? thread?.id : undefined} signed={item.official} />
             ))}
           </div>
         )
       )}
-      {answer && (
+      {open && !may && (
+        <p className="answer-closed">
+          {item.example ? (
+            "An example, so you can see how it looks. Real posts can be answered."
+          ) : (
+            <>
+              <Lock aria-hidden="true" /> Verified people reply here. <Link href={team ? `/community?team=${team.team.id}` : `/community?board=${thread?.board.name}`}>Write your own post</Link>
+            </>
+          )}
+        </p>
+      )}
+      {answer && may && (
         <Say
           ref={box}
+          signed={item.official}
           place={thread ? { thread: thread.id } : { about: team!.key }}
           placeholder={team ? "What do you think?" : "Write a reply"}
           button="Reply"
@@ -128,6 +143,7 @@ function PersonPost({ thread, about }: { thread: ThreadView; about?: Subject }) 
         <By author={first.author} label={thread.audienceLabel}>
           {about ? <Link href={`/community?team=${about.team.id}`} className="said-where">{about.team.by}</Link> : <Link href={`/community?board=${board.name}`} className="said-where">{shortName(board.name)}</Link>}
           <Link href={`/forum/thread/${thread.id}`} className="said-when">{ago(first.createdAt)}</Link>
+          {thread.example && <span className="said-where">Example</span>}
         </By>
         {subject && <h2>{subject}</h2>}
         <Body post={first} />
@@ -195,7 +211,7 @@ export function Talk({ about }: { about: string }) {
       <div className="said-actions">
         <Reactions target={about} from={data?.item.reactions ?? NONE} />
       </div>
-      <Answers threadId={data?.item.type === "thread" ? data.item.id : undefined} posts={data?.posts ?? NONE} />
+      <Answers threadId={data?.item.type === "thread" ? data.item.id : undefined} posts={data?.posts ?? NONE} may />
       <Say place={{ about }} placeholder="Say something about this story" />
     </section>
   );
@@ -216,7 +232,7 @@ const when = (starts: string, ends: string, now = Date.now()) =>
   now < Date.parse(starts) ? `starts in ${until(starts, now)}` : now < Date.parse(ends) ? "is on now" : "has ended. Watch it back";
 
 /** Everything said, in order. An answer to an answer sits under it. */
-function Answers({ threadId, posts, skip }: { threadId?: string; posts?: AnyPost[]; skip?: string }) {
+function Answers({ threadId, posts, skip, may }: { threadId?: string; posts?: AnyPost[]; skip?: string; /** This reader may reply. */ may: boolean }) {
   const { data, isLoading, isError } = useConversation(posts ? undefined : threadId);
   const all = (posts ?? data?.posts ?? []).filter((p) => p.id !== skip);
   if (isLoading) return <p className="answers fine">Loading the replies</p>;
@@ -231,7 +247,7 @@ function Answers({ threadId, posts, skip }: { threadId?: string; posts?: AnyPost
       </p>
     ) : (
       <Fragment key={p.id}>
-        <Answer post={p} threadId={threadId} />
+        <Answer post={p} threadId={may ? threadId : undefined} signed={data?.thread.official} />
         <Under posts={under(p.id)} show={show} deep={deep} />
       </Fragment>
     );
@@ -242,7 +258,7 @@ function Answers({ threadId, posts, skip }: { threadId?: string; posts?: AnyPost
 const Under = ({ posts, show, deep }: { posts: AnyPost[]; show: (p: AnyPost, deep: number) => ReactNode; deep: number }) =>
   posts.length > 0 && <div className={deep < 3 ? "answers-under" : "answers-more"}>{posts.map((p) => show(p, deep + 1))}</div>;
 
-function Answer({ post, threadId }: { post: PostView; threadId?: string }) {
+function Answer({ post, threadId, signed }: { post: PostView; /** Only when this reader may reply. */ threadId?: string; signed?: boolean }) {
   const [answering, setAnswering] = useState(false);
   return (
     <div className="answer">
@@ -261,9 +277,9 @@ function Answer({ post, threadId }: { post: PostView; threadId?: string }) {
               </Button>
             )}
           </Reactions>
-          <PostMenu postId={post.id} mine={post.mine} />
+          {!post.id.startsWith("example-") && <PostMenu postId={post.id} mine={post.mine} />}
         </div>
-        {answering && threadId && <Say place={{ thread: threadId, replyTo: post.id }} placeholder={`Reply to ${post.author.name}`} button="Reply" autoFocus onSaid={() => setAnswering(false)} />}
+        {answering && threadId && <Say place={{ thread: threadId, replyTo: post.id }} placeholder={`Reply to ${post.author.name}`} button="Reply" autoFocus signed={signed} onSaid={() => setAnswering(false)} />}
       </div>
     </div>
   );
