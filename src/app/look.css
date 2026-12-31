@@ -607,10 +607,16 @@ html { scrollbar-gutter: auto; }
 /* Everything else: straight onto the ice. A page that opens with a picture reaches up into the sky. */
 /* Every page starts on the same line as the logo. */
 .plain-page { position: relative; z-index: 20; flex: 1; width: 100%; margin: 0 auto; padding: 22px var(--gutter) 80px; }
-.sky-edge { min-height: 292px; }
-.sky-edge .sky-strip-bear { bottom: 90px; }
-.pictured-page { margin-top: -92px; padding-top: 0; }
-@media (max-width: 767px) { .sky-edge { min-height: 232px; } .sky-edge .sky-strip-bear { bottom: 72px; } .pictured-page { margin-top: -74px; padding: 0 16px 60px; } .story-view { margin-inline: -8px; } }
+/* Without such a story, team or person there is no picture to sit on. Then these pages are like any other. */
+.sky-edge:not(:has(+ main .lost)) { min-height: 292px; }
+.sky-edge:not(:has(+ main .lost)) .sky-strip-bear { bottom: 90px; }
+.pictured-page:not(:has(.lost)) { margin-top: -92px; padding-top: 0; }
+@media (max-width: 767px) {
+  .sky-edge:not(:has(+ main .lost)) { min-height: 232px; }
+  .sky-edge:not(:has(+ main .lost)) .sky-strip-bear { bottom: 72px; }
+  .pictured-page:not(:has(.lost)) { margin-top: -74px; padding: 0 16px 60px; }
+  .story-view { margin-inline: -8px; }
+}
 
 /* A small word about where something stands. */
 .mark { display: inline-flex; align-items: center; min-height: 26px; padding: 0 11px; border-radius: var(--round-full); background: var(--sunk); color: var(--ink); font-size: var(--type-1); font-weight: 700; white-space: nowrap; }
