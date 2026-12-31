@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { isAdmin, isAdminWallet } from "@/lib/auth";
 import { hmacHex, randomToken, safeEqualHex } from "@/lib/world/crypto";
 import { WorldError } from "@/lib/world/errors";
+import { createUser } from "@/lib/world/new-user";
 
 const ADMIN_DISCORD_IDS = ["808694504726724628", "1078316901953966132"] as const;
 
@@ -145,8 +146,7 @@ export async function findOrCreateByAddress(address: string) {
   const existing =
     (await prisma.user.findUnique({ where: { address: lower } })) ??
     (await prisma.user.findFirst({ where: { address: { equals: lower, mode: "insensitive" } } }));
-  if (existing) return existing;
-  return prisma.user.create({ data: { address: lower } });
+  return existing ?? createUser({ address: lower });
 }
 
 export function worldAdminAddresses(): string[] {

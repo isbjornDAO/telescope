@@ -5,6 +5,7 @@ import { subjectOf } from "@/lib/forum/linked";
 import { isEmoji, MAX_EACH, reactionsOn, reactorKey } from "@/lib/forum/reactions";
 import { requireReadablePost } from "@/lib/forum/readable";
 import { handle, noStore, ok, parseBody } from "@/lib/world/api";
+import { pace } from "@/lib/world/pace";
 import { requireWorldUser, WorldError } from "@/lib/world/session";
 
 // Never executed at build time: this route touches the database.
@@ -19,6 +20,7 @@ export const POST = handle(async (req: NextRequest) => {
   if (!(await subjectOf(target))) await requireReadablePost(req, target);
   const who = reactorKey(target, user.address);
   if (on) {
+    await pace(user, "reactions");
     if ((await prisma.reaction.count({ where: { target, who, NOT: { emoji } } })) >= MAX_EACH)
       throw new WorldError(`${MAX_EACH} emoji each is the most.`, 409);
     const key = { target, emoji, who };

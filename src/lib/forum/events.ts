@@ -1,14 +1,11 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { eventView, streamFrom } from "@/lib/live";
+import { EVENT_KEPT, eventView, streamFrom } from "@/lib/live";
 import { findStory, storyBoard } from "@/lib/stories";
 import { WorldError } from "@/lib/world/errors";
 import { isPlatformAdmin, requireWorldUser } from "@/lib/world/session";
 import { startThread } from "./write";
-
-const HOUR = 3_600_000;
-const KEEP = 60 * 24 * HOUR;
 
 export const EventBody = z.object({
   title: z.string().trim().min(3, "Give it a name.").max(120),
@@ -43,9 +40,9 @@ const fields = (body: EventBody) => ({
   streamUrl: body.streamUrl || null,
 });
 
-/** Coming, on now, and the last two months for anyone who missed one. */
+/** Coming, on now, and the ones that ended lately. */
 export async function listEvents() {
-  const events = await prisma.liveEvent.findMany({ where: { cancelled: false, endsAt: { gte: new Date(Date.now() - KEEP) } }, orderBy: { startsAt: "asc" } });
+  const events = await prisma.liveEvent.findMany({ where: { cancelled: false, endsAt: { gte: new Date(Date.now() - EVENT_KEPT) } }, orderBy: { startsAt: "asc" } });
   return events.map(eventView);
 }
 

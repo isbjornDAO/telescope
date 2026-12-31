@@ -75,15 +75,12 @@ export function table(rows: Row[], extend: (row: Row, include: Row) => Row = (r)
 export function forumDb() {
   const post = table([], (p, inc) => (inc.thread ? { ...p, thread: joined(p.threadId) } : p));
   const board = table([]);
+  const postsIn = (id: string) => post.rows.filter((p) => p.threadId === id).sort((a, b) => a.createdAt - b.createdAt);
   const joined = (id: string) => {
     const t = thread.rows.find((r) => r.id === id)!;
-    return { ...t, board: board.rows.find((b) => b.id === t.boardId) };
+    return { ...t, board: board.rows.find((b) => b.id === t.boardId), _count: { posts: postsIn(id).length } };
   };
-  const thread = table([], (t) => ({
-    ...joined(t.id),
-    posts: post.rows.filter((p) => p.threadId === t.id).sort((a, b) => a.createdAt - b.createdAt),
-    _count: { posts: post.rows.filter((p) => p.threadId === t.id).length },
-  }));
+  const thread = table([], (t) => ({ ...joined(t.id), posts: postsIn(t.id) }));
   const db: Row = { board, thread, post, reaction: table([]), postFlag: table([], undefined, { settled: false }), user: table([]), builderProject: table([]), linkedPost: table([]), liveEvent: table([]), impactEntry: table([]), rankedBallot: table([]), badge: table([]), userBadge: table([]), boardMember: table([], undefined, { mod: false, asked: false }), chatMessage: table([], undefined, { removed: false }) };
   db.$transaction = async (work: any) => (typeof work === "function" ? work(db) : Promise.all(work));
   return db as Row & Record<"board" | "thread" | "post" | "reaction" | "postFlag" | "user" | "builderProject" | "boardMember" | "liveEvent" | "impactEntry" | "rankedBallot" | "chatMessage", ReturnType<typeof table>>;

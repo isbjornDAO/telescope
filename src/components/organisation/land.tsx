@@ -151,7 +151,7 @@ export default function Land({ id, stretch, point, label }: { id: string; stretc
             });
             topLight.needsUpdate = edgeLight.needsUpdate = true;
             height = sunHeight;
-            el.closest<HTMLElement>(".org-top")?.style.setProperty("background", skyBehind(sunHeight));
+            el.closest<HTMLElement>(".profile-cover")?.style.setProperty("background", skyBehind(sunHeight));
             if (clock.current) clock.current.textContent = `${sunTime(when, lon)}, ${sunWords(sunHeight)}`;
           };
           shine(Date.now());

@@ -23,11 +23,14 @@ export function missingBoards(existing: string[]) {
   return FORUM_BOARDS.filter((b) => !existing.includes(b.name));
 }
 
+/** What to call a board on the page. The oldest rows in the database have no title of their own. */
+export const boardTitle = (board: { name: string; title?: string | null }) => FORUM_BOARDS.find((b) => b.name === board.name)?.title ?? board.title ?? board.name;
+
 /** Drop retired boards, use the current titles, and keep the order above. Boards added by admins go last. */
-export function presentBoards<T extends { name: string; title: string; description: string }>(rows: T[]): T[] {
+export function presentBoards<T extends { name: string; title: string | null; description: string | null }>(rows: T[]) {
   const order = new Map(FORUM_BOARDS.map((b, i) => [b.name, i]));
   return rows
     .filter((r) => !RETIRED.has(r.name))
-    .map((r) => ({ ...r, ...FORUM_BOARDS.find((b) => b.name === r.name) }))
+    .map((r) => ({ ...r, title: boardTitle(r), description: FORUM_BOARDS.find((b) => b.name === r.name)?.description ?? r.description ?? "" }))
     .sort((a, b) => (order.get(a.name) ?? 99) - (order.get(b.name) ?? 99));
 }
