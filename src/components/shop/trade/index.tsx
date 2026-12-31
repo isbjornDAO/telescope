@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { CHAIN_ID, STEP, WAVAX } from "@/lib/market/config";
 import { avax } from "@/lib/market/money";
 import { nameOf } from "@/lib/market/puppets";
-import { isMine, listingOf, nameOfOwner, offersBy, offersFor, ownerOf } from "@/lib/market/read";
+import { isMine, listingOf, nameOfOwner, offersBy, offersFor, offersTrades, ownerOf } from "@/lib/market/read";
 import type { MarketView, Price } from "@/lib/market/types";
 import { AllDown, Buy, Down, Offer, PlainMoney, SayYes, Sell, TakeBack } from "./panels";
 import { Row } from "./parts";
@@ -70,15 +70,17 @@ function OnePuppet({ id, view, me }: One) {
     if (running?.do === "money") return <PlainMoney {...common} most={running.most} />;
   }
 
-  // Nobody knows whose it is yet, so there is nothing to press.
-  if (!ownerOf(view, id)) return <div className="trade" ref={root} />;
+  const may = offersTrades(view);
+  const own = offersBy(view, me).find((o) => o.id === id);
+  // Nobody knows whose it is yet, or trading is off and there is nothing of yours to take back.
+  if (!ownerOf(view, id) || (!may && !own && !(yours && price))) return <div className="trade" ref={root} />;
   if (yours) {
-    const offers = offersFor(view, id);
+    const offers = may ? offersFor(view, id) : [];
     return (
       <div className="trade" ref={root}>
         {price && <Row label="For sale">until {until(price.endsAt)}</Row>}
         <div className="trade-do">
-          <Button type="button" variant={price ? "plain" : "sun"} data-do="sell " onClick={() => press({ do: "sell" })}>{price ? "Change price" : "Sell"}</Button>
+          {may && <Button type="button" variant={price ? "plain" : "sun"} data-do="sell " onClick={() => press({ do: "sell" })}>{price ? "Change price" : "Sell"}</Button>}
           {price && <Button type="button" variant="plain" data-do="down " onClick={() => press({ do: "down" })}>Take it down</Button>}
         </div>
         {offers.length > 0 && (
@@ -99,10 +101,9 @@ function OnePuppet({ id, view, me }: One) {
       </div>
     );
   }
-  const own = offersBy(view, me).find((o) => o.id === id);
   return (
     <div className="trade" ref={root}>
-      {(price || !own) && (
+      {may && (price || !own) && (
         <div className="trade-do">
           {price && <Button type="button" data-do="buy " onClick={() => press({ do: "buy" })}>Buy for {avax(price.price)}</Button>}
           {!own && <Button type="button" variant={price ? "plain" : "sun"} data-do="offer " onClick={() => press({ do: "offer" })}>Make an offer</Button>}

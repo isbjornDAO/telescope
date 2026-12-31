@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Mark } from "@/components/mark";
 import { OrgTick } from "@/components/organisation/confirmed";
 import { Profile } from "@/components/profile/layout";
-import { ISBJORN_ORG } from "@/components/shop/front";
+import { Facts, ISBJORN_ORG } from "@/components/shop/front";
 import { Money } from "@/components/shop/puppet";
 import { PuppetWindow } from "@/components/shop/puppet-window";
 import { Shelf } from "@/components/shop/shelf";
@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { SUPPLY } from "@/lib/market/config";
 import { avax } from "@/lib/market/money";
 import { isPuppet } from "@/lib/market/puppets";
-import { numbersOf } from "@/lib/market/read";
+import { numbersOf, offersTrades } from "@/lib/market/read";
 import { askFor, lastSales, pricesOf } from "@/lib/shelf";
 
 /** The puppets' own page: what they go for, the one thing to press, and all 1,000. `open` is whether people can trade, known before the market answers. */
@@ -42,13 +42,13 @@ export function Puppets({ open }: { open: boolean }) {
 
   const { from, topOffer, lastSale, owners, forSale } = numbersOf(view);
   const cheapest = Array.from(prices.keys())[0];
-  const facts: [ReactNode, string][] = [
-    [from && <Money wei={from.price} usd={view.usd} />, "lowest price"],
-    [topOffer && <Money wei={topOffer.price} usd={view.usd} />, "top offer"],
-    [lastSale && <Money wei={lastSale.price} usd={view.usd} />, "last sale"],
-    [forSale > 0 && <b>{forSale}</b>, "for sale"],
-    [<b key="all">{SUPPLY.toLocaleString("en-GB")}</b>, "puppets"],
-    [owners && <b>{owners}</b>, "owners"],
+  const facts: [string, ReactNode][] = [
+    ["Lowest price", from && <Money wei={from.price} usd={view.usd} />],
+    ["Top offer", topOffer && <Money wei={topOffer.price} usd={view.usd} />],
+    ["Last sale", lastSale && <Money wei={lastSale.price} usd={view.usd} />],
+    ["For sale", forSale > 0 && <b>{forSale}</b>],
+    ["Items", <b key="items">{SUPPLY.toLocaleString("en-GB")}</b>],
+    ["Owners", owners && <b>{owners}</b>],
   ];
   return (
     <SignInContext.Provider value={signIn}>
@@ -60,7 +60,7 @@ export function Puppets({ open }: { open: boolean }) {
           mark={<OrgTick id={ISBJORN_ORG} size={20} />}
           line={<>By <Link href={`/organisations/${ISBJORN_ORG}`}>Isbjorn</Link></>}
           actions={
-            waiting ? <i className="waiting" aria-hidden="true" /> : (
+            waiting ? <i className="waiting" aria-hidden="true" /> : offersTrades(view) && (
               <>
                 {mine.length > 0 ? <Button type="button" variant="plain" onClick={() => { ask({ show: "yours" }); toShelf(); }}>Sell yours</Button>
                   : from && <Button type="button" variant="plain" onClick={offer}>Make an offer</Button>}
@@ -71,7 +71,7 @@ export function Puppets({ open }: { open: boolean }) {
           }
           foot={
             <>
-              <ul className="profile-counts">{facts.filter(([value]) => value).map(([value, what]) => <li key={what}>{value} {what}</li>)}</ul>
+              <Facts of={facts.filter(([, value]) => value)} />
               {!loading && !view.checkedAt ? <p>Prices did not load. <Button type="button" variant="link" onClick={() => void queries.invalidateQueries({ queryKey: MARKET_KEY })}>Try again</Button></p>
                 : !(loading ? open : view.open) && <p>Trading opens soon.</p>}
             </>

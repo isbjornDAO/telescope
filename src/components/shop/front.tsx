@@ -14,22 +14,28 @@ import { dayOf } from "@/lib/shelf";
 /** Isbjorn among the organisations. */
 export const ISBJORN_ORG = "map";
 
+/** The numbers of a collection: the word above, the number under it. A dash holds the place of one that did not load. */
+export const Facts = ({ of }: { of: [label: string, value: ReactNode][] }) => (
+  <dl className="shop-facts">
+    {of.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || <span aria-label="Not known yet">–</span>}</dd></div>)}
+  </dl>
+);
+
 /** The big window: the puppets, and what they go for. */
 export function Feature({ view }: { view: MarketView }) {
   const { from, lastSale, owners } = numbersOf(view);
   const price = from ?? lastSale;
-  const facts: [string, ReactNode][] = [
-    [from ? "From" : "Last sale", price && <Money wei={price.price} usd={view.usd} />],
-    ["Items", <b key="items">{SUPPLY.toLocaleString("en-GB")}</b>],
-    ["Owners", owners && <b>{owners}</b>],
-  ];
   return (
     <Link href="/shop/puppets" className="shop-feature">
       <Image src="/shop/puppets.webp" alt="" fill priority sizes="(min-width: 1024px) 800px, 100vw" />
       <span className="feature-name"><b>Puppets <OrgTick id={ISBJORN_ORG} size={20} /></b>By Isbjorn</span>
-      <dl>
-        {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || <span aria-label="Not known yet">–</span>}</dd></div>)}
-      </dl>
+      <Facts
+        of={[
+          [from ? "From" : "Last sale", price && <Money wei={price.price} usd={view.usd} />],
+          ["Items", <b key="items">{SUPPLY.toLocaleString("en-GB")}</b>],
+          ["Owners", owners && <b>{owners}</b>],
+        ]}
+      />
     </Link>
   );
 }

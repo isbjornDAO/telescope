@@ -695,6 +695,11 @@ html { scrollbar-gutter: auto; }
 :where(.shop, .shop-over, .create) small { font-size: var(--type-1); font-weight: 400; color: var(--quiet); }
 :where(.shop, .shop-over) b + small { margin-left: 7px; }
 
+/* The numbers of a collection. */
+.shop-facts { display: flex; flex-wrap: wrap; gap: 10px 32px; }
+.shop-facts dt { font-size: var(--type-1); color: var(--quiet); }
+.shop-facts dd { white-space: nowrap; }
+
 /* The front: the puppets in the big window, coins and last sales beside it, all in the same three columns as the cards. */
 .shop-front { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .shop-feature { position: relative; isolation: isolate; display: grid; align-content: end; gap: 12px; min-height: 360px; padding: 16px; border-radius: var(--round-l); overflow: hidden; color: #fff; }
@@ -702,11 +707,10 @@ html { scrollbar-gutter: auto; }
 .shop-feature:hover img { transform: scale(1.03); }
 .shop-feature::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 36%, rgb(10 22 60 / .82)); }
 .feature-name b { display: flex; align-items: center; gap: 8px; font-size: var(--type-5); line-height: 1.15; font-weight: 700; letter-spacing: var(--tighter); }
-.shop-feature dl { display: flex; padding: 10px 0; border-radius: var(--round-m); background: rgb(10 22 60 / .5); backdrop-filter: blur(12px); }
-.shop-feature dl > div { flex: 1 1 auto; padding: 0 16px; }
-.shop-feature dl > div + div { border-left: 1px solid rgb(255 255 255 / .22); }
-.shop-feature dt, .shop-feature small { font-size: var(--type-1); color: rgb(255 255 255 / .82); }
-.shop-feature dd { white-space: nowrap; }
+.shop-feature .shop-facts { flex-wrap: nowrap; gap: 0; padding: 10px 0; border-radius: var(--round-m); background: rgb(10 22 60 / .5); backdrop-filter: blur(12px); }
+.shop-feature .shop-facts > div { flex: 1 1 auto; padding: 0 16px; }
+.shop-feature .shop-facts > div + div { border-left: 1px solid rgb(255 255 255 / .22); }
+.shop-feature :is(dt, small) { color: rgb(255 255 255 / .82); }
 .shop-side { padding: 14px 16px 10px; border-radius: var(--round-l); background: var(--panel); }
 .shop-side header { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 24px; margin-bottom: 6px; }
 .shop-side h2 { font-size: var(--type-3); }
@@ -751,7 +755,7 @@ a.card:hover .card-cover > img { transform: scale(1.05); }
 .shelf-find { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; height: var(--control); padding: 0 16px; }
 .shelf-find:focus-within { border-color: var(--link); }
 .shelf-find svg { flex: none; width: 18px; height: 18px; color: var(--quiet); }
-.shelf-find input { flex: 1; min-width: 0; height: 100%; background: none; outline: none; font-size: 16px; } /* fits its box */
+.shelf-find input { flex: 1; min-width: 0; height: 100%; background: none; outline: none; font-size: 16px; text-overflow: ellipsis; } /* fits its box */
 .shelf-find input::placeholder { color: var(--quiet); }
 .shelf-traits { display: none; }
 .shelf-pick { gap: 6px; width: auto; height: auto; min-height: var(--control); padding: 0 12px; border: 0; border-radius: var(--round-full); background: none; box-shadow: none; color: var(--quiet); font-size: var(--type-2); font-weight: 600; }
@@ -791,8 +795,8 @@ a.card:hover .card-cover > img { transform: scale(1.05); }
 .shop .profile-face .mark-face img { width: 100%; padding: 0; border-radius: 0; object-fit: cover; }
 .shop .profile-face .mark-face i[data-emoji] { font-size: 2.75rem; } /* fits its box */
 .shop .profile-acts .waiting { width: 160px; min-height: var(--control); border-radius: var(--round-full); }
+.shop .profile-foot { align-items: end; }
 .shop .profile-foot p { font-size: var(--type-1); color: var(--quiet); }
-.profile-counts small { margin: 0 2px; font-size: var(--type-1); }
 span.puppet-picture { position: relative; overflow: hidden; background: var(--sunk); }
 span.puppet-picture img { object-fit: cover; }
 
@@ -847,6 +851,13 @@ span.puppet-picture img { object-fit: cover; }
 .puppet-sales li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: baseline; padding: 6px 0; font-size: var(--type-1); }
 .puppet-sales b { font-weight: 600; }
 
+@media (max-width: 639px) {
+  .shop .profile-who { grid-template: "face ." auto "words words" auto "foot foot" auto "acts acts" auto / auto minmax(0, 1fr); }
+  .shop .profile-acts { margin-top: 14px; }
+  .shop .profile-acts > * { flex: 1 1 auto; padding: 0 12px; }
+  .shop .profile-foot .shop-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; width: 100%; }
+  .shop .profile-foot dd small { display: block; margin: 0; }
+}
 @media (max-width: 767px) {
   .happening.puppet-window { inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0 16px 24px; border-radius: 0 !important; transform: none; }
   .puppet-window > header { top: 0; margin: 0 -16px; padding: 8px 8px 8px 16px; }

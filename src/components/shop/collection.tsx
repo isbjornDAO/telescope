@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Profile } from "@/components/profile/layout";
 import { Art, COLLECTIONS_KEY, MakerMark } from "@/components/shop/collections";
+import { Facts } from "@/components/shop/front";
 import { Over, walkTo } from "@/components/shop/over";
 import { ask, closeOver, openOver, toCard, useAddress } from "@/components/shop/use-address";
 import { Button } from "@/components/ui/button";
 import { useWorldMutation, worldFetch } from "@/hooks/use-world";
-import { inPieces, type Collection, type Maker } from "@/lib/collections";
+import type { Collection, Maker } from "@/lib/collections";
 
 const By = ({ by }: { by: Maker }) => <>By {by.href ? <Link href={by.href}>{by.name}</Link> : by.name}</>;
 
@@ -26,7 +27,7 @@ export function CollectionPage({ collection: c }: { collection: Collection }) {
         line={<By by={c.by} />}
         more={<p>{c.line}</p>}
         actions={!c.example && (c.yours || c.checks) && <Tend collection={c} />}
-        foot={<><ul className="profile-counts"><li><b>{c.count}</b> {inPieces(c.count).split(" ")[1]}</li></ul><p>{noteOn(c)}</p></>}
+        foot={<><Facts of={[["Items", <b key="items">{c.count}</b>]]} /><p>{noteOn(c)}</p></>}
       />
       <ul className="puppets">
         {c.pieces.map((p, i) => (
@@ -57,8 +58,8 @@ export function CollectionPage({ collection: c }: { collection: Collection }) {
 const noteOn = ({ example, status, checks }: Collection) =>
   example ? "This one is an example."
     : status === "shown" ? "Not for sale yet."
-    : status === "refused" ? "Not in the shop. Only you can see this page."
-    : checks ? "Waiting for your check." : "Only you can see this until we have checked it.";
+    : status === "waiting" ? checks ? "Waiting for your check." : "Only you can see this until we have checked it."
+    : checks ? "Not in the shop. Its maker can still see this page." : "Not in the shop. Only you can see this page.";
 
 /** For whoever made it, and for whoever checks it. */
 function Tend({ collection: { slug, status, checks } }: { collection: Collection }) {
