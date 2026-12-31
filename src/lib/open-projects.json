@@ -492,6 +492,7 @@
     {
       "id": "enroads",
       "title": "En-ROADS",
+      "owner": "climateinteractive",
       "topic": "gov",
       "sub": "Testing policies",
       "kind": "software",
@@ -519,6 +520,7 @@
     {
       "id": "sepal",
       "title": "SEPAL",
+      "owner": "openforis",
       "topic": "forests",
       "sub": "Watching forests",
       "kind": "software",
@@ -595,6 +597,7 @@
     {
       "id": "reefcloud",
       "title": "ReefCloud",
+      "owner": "ReefCloud",
       "topic": "oceans",
       "sub": "Reefs and coasts",
       "kind": "software",
@@ -657,6 +660,7 @@
     {
       "id": "ifixit",
       "title": "iFixit",
+      "owner": "iFixit",
       "topic": "waste",
       "sub": "Repair",
       "kind": "software",
@@ -705,7 +709,7 @@
       "help": "https://energysparks.uk/support/categories/joining-energy-sparks/how-to-enrol",
       "video": "https://www.youtube.com/watch?v=vYoBT2KhP5U",
       "home": {"town": "Bath", "country": "UK", "at": [51.38, -2.36]},
-      "fact": {"num": "8,100 tonnes", "n": 8100000, "unit": "of CO₂ saved by schools", "year": 2026, "src": "https://energysparks.uk/our-impact"}
+      "fact": {"num": "8,100 tonnes", "n": 8100000, "unit": "of CO₂ schools saved in 2025/26", "year": 2026, "src": "https://energysparks.uk/our-impact"}
     },
     {
       "id": "mapyourgrid",
@@ -1054,6 +1058,7 @@
     {
       "id": "plastic-odyssey",
       "title": "Plastic Odyssey",
+      "owner": "Plastic-Odyssey",
       "topic": "waste",
       "sub": "Plastic",
       "kind": "hardware",

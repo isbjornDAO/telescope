@@ -21,6 +21,7 @@ import { useWorldSession } from "@/hooks/use-world";
 import { guide, onNow, spanOf, watchEvent } from "@/lib/guide";
 import { clockTime, dayByDay, dayKey, type Happening } from "@/lib/happenings";
 import { shortDate } from "@/lib/organisations";
+import { SIGHTINGS } from "@/lib/sightings";
 import { glide } from "@/lib/utils";
 import { channelOf, videoIn, type Watch } from "@/lib/videos";
 
@@ -150,7 +151,7 @@ function Calendar() {
                 {open.join && <a href={open.join} target="_blank" rel="noreferrer" className={buttonVariants({ variant: open.kind === "event" ? "sun" : "plain" })}>{open.kind === "event" ? "Join on Discord" : "Read more"}</a>}
                 <Button type="button" variant="plain" onClick={() => save(open)}><Bell aria-hidden="true" /> Remind me</Button>
               </div>
-              {open.photo && !open.stream && <PhotoCredit story={{ id: open.photo }} />}
+              {open.photo && !open.stream && SIGHTINGS[open.photo] && <PhotoCredit story={{ id: open.photo }} />}
             </>
           )}
         </DialogContent>
