@@ -1,18 +1,36 @@
 "use client";
 
-import { Fragment, useEffect, useRef, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowUp } from "lucide-react";
 import { StreamItem } from "@/components/community/stream-item";
 import { useStream, type Filter } from "@/hooks/use-forum";
+import { subjectTime, teamUpdates } from "@/lib/forum/about";
+import type { StreamItem as Item } from "@/lib/forum/types";
 
 /** After this many pages the next one waits for a tap, so the end of the page can be reached. */
 const BY_ITSELF = 4;
+/** How many a short stream starts with. look.css hides the rest. */
+const FEW = 5;
 
-export function Stream({ board, team, between }: Filter & { /** Shown a little way down when there is no side column. */ between?: ReactNode }) {
-  const { items, data, isLoading, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, waiting, showLatest } = useStream({ board, team });
+interface Props extends Filter {
+  /** Shown a little way down when there is no side column. */
+  between?: ReactNode;
+  /** Beside something else: a few items, and more only when asked. */
+  short?: boolean;
+  /** What stands here when nothing has been said. */
+  empty?: ReactNode;
+}
+
+export function Stream({ between, short, empty = <p className="home-empty">Quiet here. The first word is yours.</p>, ...filter }: Props) {
+  const { items: loaded, data, isLoading: loading, isError: failed, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, waiting, showLatest } = useStream(filter);
+  const [all, setAll] = useState(false);
+  // Team news is part of the page itself, so it is there at once and stays when the forum does not answer.
+  const known = useMemo(() => (filter.place === "news" && (loading || failed) ? newsWeHave(filter) : []), [filter, loading, failed]);
+  const items = known.length ? known : loaded;
+  const [isLoading, isError] = known.length ? [false, false] : [loading, failed];
   const top = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLDivElement>(null);
-  const byItself = hasNextPage && !isFetchingNextPage && (data?.pages.length ?? 0) < BY_ITSELF;
+  const byItself = !short && hasNextPage && !isFetchingNextPage && (data?.pages.length ?? 0) < BY_ITSELF;
 
   useEffect(() => {
     if (!byItself || !end.current) return;
@@ -36,7 +54,7 @@ export function Stream({ board, team, between }: Filter & { /** Shown a little w
       </p>
     );
   return (
-    <div className="stream" ref={top}>
+    <div className="stream" ref={top} data-short={short && !all ? "" : undefined}>
       {waiting > 0 && (
         <button
           type="button"
@@ -49,7 +67,7 @@ export function Stream({ board, team, between }: Filter & { /** Shown a little w
           <ArrowUp aria-hidden="true" /> {waiting === 1 ? "New reply or post" : `${waiting} new`}
         </button>
       )}
-      {items.length === 0 && <p className="home-empty">Quiet here. The first word is yours.</p>}
+      {items.length === 0 && empty}
       {items.map((item, i) => (
         <Fragment key={item.type === "thread" ? item.id : item.key}>
           <StreamItem item={item} />
@@ -57,11 +75,28 @@ export function Stream({ board, team, between }: Filter & { /** Shown a little w
         </Fragment>
       ))}
       <div ref={end} />
-      {hasNextPage && !byItself && (
-        <button type="button" className="follow" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
+      {((hasNextPage && !byItself) || (short && !all && items.length > FEW)) && (
+        <button
+          type="button"
+          className="follow"
+          disabled={isFetchingNextPage}
+          onClick={() => {
+            if (hasNextPage && (all || !short)) void fetchNextPage();
+            setAll(true);
+          }}
+        >
           {isFetchingNextPage ? "Loading" : "Show more"}
         </button>
       )}
     </div>
   );
 }
+
+const newsWeHave = ({ board, team, teams }: Filter): Item[] =>
+  teamUpdates({ board, teams: team ? [team] : teams, today: new Date().toISOString().slice(0, 10) }).map((s) => ({
+    type: "update",
+    key: s.key,
+    at: new Date(subjectTime(s)).toISOString(),
+    reactions: [],
+    linked: null,
+  }));

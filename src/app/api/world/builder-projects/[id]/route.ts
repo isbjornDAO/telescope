@@ -4,7 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { handle, ok, parseBody } from "@/lib/world/api";
 import { WorldError } from "@/lib/world/errors";
 import { requireWorldUser } from "@/lib/world/session";
-import { cardView, isBuilderColumn, isBuilderTopic, type BuilderColumn } from "@/lib/world/builder-board";
+import { isEmoji } from "@/lib/forum/reactions";
+import { streamFrom } from "@/lib/live";
+import { BUILDER_KINDS, cardView, isBuilderColumn, isBuilderTopic, type BuilderColumn } from "@/lib/world/builder-board";
 import { webAddress } from "@/lib/world/web-address";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +20,9 @@ const updateSchema = z.object({
   column: z.string().refine(isBuilderColumn, "Pick a stage from the list.").optional(),
   repoUrl: webAddress.optional().nullable().or(z.literal("")),
   liveUrl: webAddress.optional().nullable().or(z.literal("")),
+  kind: z.enum(BUILDER_KINDS).optional(),
+  emoji: z.string().refine(isEmoji, "Pick one emoji.").optional().or(z.literal("")),
+  videoUrl: z.string().trim().refine((link) => !link || !!streamFrom(link)?.embed, "Use a video link from YouTube, Twitch or Vimeo, or a post on X.").optional(),
 });
 
 /** Owner updates their own card. */
@@ -37,6 +42,9 @@ export const PATCH = handle(async (req: NextRequest, ctx: Ctx) => {
       column: body.column as BuilderColumn | undefined,
       repoUrl: body.repoUrl === "" ? null : body.repoUrl === undefined ? undefined : body.repoUrl,
       liveUrl: body.liveUrl === "" ? null : body.liveUrl === undefined ? undefined : body.liveUrl,
+      kind: body.kind,
+      emoji: body.emoji === "" ? null : body.emoji,
+      videoUrl: body.videoUrl === "" ? null : body.videoUrl,
     },
     include: {
       owner: { select: { handle: true, address: true } },
@@ -53,6 +61,7 @@ export const DELETE = handle(async (req: NextRequest, ctx: Ctx) => {
   const existing = await prisma.builderProject.findUnique({ where: { id: ctx.params.id } });
   if (!existing) throw new WorldError("No such project.", 404);
   if (existing.ownerId !== user.id) throw new WorldError("Only the owner can remove this card.", 403);
+  await prisma.impactEntry.deleteMany({ where: { projectId: existing.id } });
   await prisma.builderProject.delete({ where: { id: existing.id } });
   return ok({ deleted: true });
 });

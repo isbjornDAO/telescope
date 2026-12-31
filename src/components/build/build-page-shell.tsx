@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { PageHead } from "@/components/page-head";
 
 const SECTIONS = [
   { href: "/projects", label: "Projects", also: [] },
-  { href: "/research", label: "Research", also: [] },
+  { href: "/research", label: "Research", also: [], soon: true },
   { href: "/tournaments", label: "Tournaments", also: ["/entries", "/rounds"] },
 ];
 
@@ -16,20 +15,25 @@ export function BuildTabs() {
   const pathname = usePathname() ?? "";
   return (
     <nav className="page-tabs" aria-label="Build">
-      {SECTIONS.map(({ href, label, also }) => (
+      {SECTIONS.map(({ href, label, also, soon }) => (
         <Link key={href} href={href} aria-current={[href, ...also].some((p) => pathname.startsWith(p)) ? "page" : undefined}>
           {label}
+          {soon && <small>Soon</small>}
         </Link>
       ))}
     </nav>
   );
 }
 
-export function BuildPageShell({ title, description, actions, children }: { title: string; description: ReactNode; actions?: ReactNode; children: ReactNode }) {
+/** The tabs already say which page this is, so its name is only read out loud. */
+export function BuildPageShell({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
   return (
     <div className="build">
-      <PageHead title={title} line={description}>{actions}</PageHead>
-      <BuildTabs />
+      <h1 className="sr-only">{title}</h1>
+      <div className="page-bar">
+        <BuildTabs />
+        {actions}
+      </div>
       {children}
     </div>
   );

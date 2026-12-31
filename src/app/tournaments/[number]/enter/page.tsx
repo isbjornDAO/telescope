@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { Pick } from "@/components/explore/category-board";
+import { Pick } from "@/components/pick";
 import { WorldGate } from "@/components/world/world-gate";
 import { useDraft } from "@/hooks/use-draft";
 import { useWorldMutation, worldFetch } from "@/hooks/use-world";

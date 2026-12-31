@@ -11,10 +11,11 @@ export function TourButton() {
       showProgress: true,
       animate: !matchMedia("(prefers-reduced-motion: reduce)").matches,
       steps: [
-        { element: "[data-tour=views]", popover: { title: "Change how you explore", description: "Same stories, six ways: a list, a globe, a web, a timeline, a magazine or a little desktop." } },
+        { element: "[data-tour=views]", popover: { title: "Change how you explore", description: "Same stories, five ways: a list, a globe, a web, a timeline or a magazine." } },
+        { element: "[data-tour=feed]", popover: { title: "Latest, trending, following", description: "Trending is what people talk about now. Following is only the projects you follow." } },
         { element: "[data-tour=topics]", popover: { title: "Pick a topic", description: "Every view follows the topic you choose." } },
         { element: "[data-tour=search]", popover: { title: "Search", description: "Spelling does not have to be right." } },
-        { element: "[data-tour=stories]", popover: { title: "Open one", description: "Each story has its source, and a button to talk about it in the forum." } },
+        { element: "[data-tour=stories]", popover: { title: "Open one", description: "Every story names its project. Follow it, or talk about it right there." } },
       ],
     }).drive();
   };

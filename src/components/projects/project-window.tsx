@@ -1,0 +1,67 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Player } from "@/components/player";
+import { ProjectForm, PROJECTS_URL } from "@/components/projects/project-form";
+import { Mark, type AnyProject } from "@/components/projects/tile";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useWorldMutation, worldFetch } from "@/hooks/use-world";
+import { COLUMN_LABELS, KIND_LABELS, TOPIC_LABELS } from "@/lib/world/builder-board";
+
+interface Props {
+  project: AnyProject;
+  mine: boolean;
+  /** Its owner has already signed it up. */
+  competing: boolean;
+  onClose: () => void;
+  onChanged: () => void;
+}
+
+/** Everything about one project, over the board. */
+export function ProjectWindow({ project: p, mine, competing, onClose, onChanged }: Props) {
+  const [editing, setEditing] = useState(false);
+  const [sure, setSure] = useState(false);
+  const remove = useWorldMutation(async () => {
+    await worldFetch(`${PROJECTS_URL}/${p.id}`, { method: "DELETE" });
+    onChanged();
+    onClose();
+  });
+  const { ours, open } = p;
+  const who = ours && (ours.owner.handle || `${ours.owner.address.slice(0, 6)}…${ours.owner.address.slice(-4)}`);
+
+  return (
+    <Dialog open onOpenChange={(on) => !on && onClose()}>
+      <DialogContent className="happening project-window">
+        <div className="project-top">
+          <Mark title={p.title} topic={p.topic} owner={open?.owner} emoji={ours?.emoji} />
+          <div>
+            <DialogTitle>{p.title}</DialogTitle>
+            <p className="fine">
+              {p.kind && `${KIND_LABELS[p.kind]} for `}{p.kind ? TOPIC_LABELS[p.topic].toLowerCase() : TOPIC_LABELS[p.topic]}
+              {ours && <>, {COLUMN_LABELS[ours.column].toLowerCase()}. By <Link href={`/profile/${ours.owner.handle ?? ours.owner.address}`}>{who}</Link></>}
+            </p>
+          </div>
+        </div>
+        {editing && ours ? (
+          <ProjectForm project={ours} onDone={() => { setEditing(false); onChanged(); }} />
+        ) : (
+          <>
+            <DialogDescription className="happening-text">{p.line}</DialogDescription>
+            {ours?.videoUrl && <Player url={ours.videoUrl} title={`${p.title}, video`} />}
+            {open && <p className="fine">An open project anyone can join. It runs outside Telescope. Is it yours? List it, and it becomes your page.</p>}
+            <div className="story-actions">
+              {ours && mine && !competing && <Link href={`/tournaments?enter=${ours.id}`} className="sun-button">Enter the tournament</Link>}
+              {ours?.threadId && <Link href={`/forum/thread/${ours.threadId}`} className={mine && !competing ? "retro-btn retro-btn-gray" : "sun-button"}>Talk about it</Link>}
+              {(open?.url || ours?.liveUrl) && <a href={open?.url ?? ours!.liveUrl!} target="_blank" rel="noreferrer" className={open ? "sun-button" : "retro-btn retro-btn-gray"}>Website</a>}
+              {(open?.code || ours?.repoUrl) && (open?.code ?? ours!.repoUrl) !== open?.url && <a href={open?.code ?? ours!.repoUrl!} target="_blank" rel="noreferrer" className="retro-btn retro-btn-gray">{p.kind === "hardware" ? "Code and designs" : "Code"}</a>}
+              {mine && <button type="button" className="retro-btn retro-btn-gray" onClick={() => setEditing(true)}>Change it</button>}
+              {mine && <button type="button" className="retro-btn retro-btn-gray" disabled={remove.isPending} onClick={() => (sure ? remove.mutate(undefined) : setSure(true))}>{sure ? "Tap again to remove it" : "Remove"}</button>}
+            </div>
+            {remove.isError && <p role="alert" className="said-error">{(remove.error as Error).message}</p>}
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

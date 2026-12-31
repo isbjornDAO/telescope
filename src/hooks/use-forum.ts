@@ -5,18 +5,37 @@ import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from "@
 import { useSignIn } from "@/components/sign-in/context";
 import { useWorldSession, worldFetch } from "@/hooks/use-world";
 import type { Reaction } from "@/lib/forum/reactions";
-import type { AboutView, Conversation, StreamPage } from "@/lib/forum/types";
+import type { TeamTalk } from "@/lib/forum/busy";
+import type { Place } from "@/lib/forum/stream";
+import type { AboutView, Conversation, PostKind, StreamPage } from "@/lib/forum/types";
 
-export interface Filter { board?: string; team?: string }
+export interface Filter {
+  board?: string;
+  team?: string;
+  /** Only these teams: the ones a visitor follows. */
+  teams?: string[];
+  place?: Place;
+  kind?: PostKind;
+  /** What people talked about lately comes first. */
+  busy?: boolean;
+}
 
 const LIVE = 20_000;
-const streamUrl = ({ board, team }: Filter, before: string | null) =>
-  `/api/forum/feed?${new URLSearchParams({ ...(board && { board }), ...(team && { team }), ...(before && { before }) })}`;
+const asked = ({ board, team, teams, place, kind, busy }: Filter) =>
+  new URLSearchParams({
+    ...(board && { board }),
+    ...(team && { team }),
+    ...(teams && { teams: teams.join(",") }),
+    ...(place && { place }),
+    ...(kind && { kind }),
+    ...(busy && { sort: "busy" }),
+  }).toString();
+const streamUrl = (filter: Filter, before: string | null) => `/api/forum/feed?${asked(filter)}${before ? `&before=${encodeURIComponent(before)}` : ""}`;
 
 /** The stream, page by page, and how many conversations moved since it was loaded. */
 export function useStream(filter: Filter) {
   const qc = useQueryClient();
-  const key = ["forum", "stream", filter.board ?? "", filter.team ?? ""];
+  const key = ["forum", "stream", asked(filter)];
   const stream = useInfiniteQuery({
     queryKey: key,
     queryFn: ({ pageParam }) => worldFetch<StreamPage>(streamUrl(filter, pageParam)),
@@ -51,6 +70,12 @@ export const useConversation = (id: string | undefined) =>
     refetchInterval: LIVE / 2,
     retry: false,
   });
+
+/** How much people talked about each team lately. Nothing until it answers, and nothing if it does not. */
+export function useTalkPerTeam() {
+  const { data } = useQuery({ queryKey: ["forum", "trending"], queryFn: () => worldFetch<{ teams: Record<string, TeamTalk> }>("/api/forum/trending"), staleTime: 5 * 60_000, retry: false });
+  return data?.teams;
+}
 
 export const useAbout = (about: string | null) =>
   useQuery({

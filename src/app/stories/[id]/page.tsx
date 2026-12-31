@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Link } from "next-view-transitions";
 import { notFound } from "next/navigation";
-import { FollowButton } from "@/components/community/follow-button";
 import { Talk } from "@/components/community/stream-item";
 import { StorySticker } from "@/components/explore/story-sticker";
+import { ByProject } from "@/components/stories/by-project";
 import { StoryLens } from "@/components/stories/story-lens";
 import { StoryPhoto } from "@/components/stories/story-photo";
 import { StoryMeta, StoryNumber } from "@/components/stories/story-row";
@@ -37,21 +37,18 @@ export default function StoryPage({ params }: Props) {
     <article className="story">
       <StoryLens story={story} />
       <header className="story-head">
-        <StoryMeta story={story} />
+        <ByProject story={story} size={44} />
         <h1>{story.head}</h1>
         <p>{story.dek}</p>
+        <StoryMeta story={story} />
       </header>
       <div className="story-main">
         <aside>
           <StoryNumber story={story} />
           <p>
-            Source: {story.src}. By{" "}
-            <Link href={`/organisations/${story.id}`} className="underline underline-offset-4">
-              {story.by}
-            </Link>
-            . Status: {story.stage.toLowerCase()}.
+            Source: {story.src}. Status: {story.stage.toLowerCase()}.
           </p>
-          <FollowButton id={story.id} name={story.by} />
+          <p>Telescope wrote this from {story.by}&rsquo;s own pages.</p>
         </aside>
         <div className="story-body">
           {story.body.map((p) => (

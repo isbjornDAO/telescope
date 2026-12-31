@@ -4,7 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { handle, ok, parseBody } from "@/lib/world/api";
 import { WorldError } from "@/lib/world/errors";
 import { requireWorldUser } from "@/lib/world/session";
-import { cardView, isBuilderColumn, isBuilderTopic, type BuilderColumn } from "@/lib/world/builder-board";
+import { isEmoji } from "@/lib/forum/reactions";
+import { startThread } from "@/lib/forum/write";
+import { streamFrom } from "@/lib/live";
+import { boardOf, BUILDER_KINDS, cardView, isBuilderColumn, isBuilderTopic, type BuilderColumn, type BuilderTopic } from "@/lib/world/builder-board";
 import { webAddress } from "@/lib/world/web-address";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +33,11 @@ const createSchema = z.object({
   liveUrl: webAddress.optional().or(z.literal("")),
   researchEntryId: z.string().optional(),
   tournamentEntryId: z.string().optional(),
+  kind: z.enum(BUILDER_KINDS).optional(),
+  emoji: z.string().refine(isEmoji, "Pick one emoji.").optional().or(z.literal("")),
+  videoUrl: z.string().trim().refine((link) => !link || !!streamFrom(link)?.embed, "Use a video link from YouTube, Twitch or Vimeo, or a post on X.").optional(),
+  /** Also say it in Community, under their own name. */
+  tell: z.boolean().default(false),
   crewSlug: z.string().optional(),
 });
 
@@ -45,6 +53,16 @@ export const POST = handle(async (req: NextRequest) => {
     crewId = crew.id;
   }
 
+  const { threadId } = body.tell
+    ? await startThread(user, boardOf(body.topic as BuilderTopic), {
+        subject: body.title,
+        comment: [body.summary, body.videoUrl || body.liveUrl || body.repoUrl].filter(Boolean).join("\n\n"),
+        anonymous: false,
+        kind: "build",
+        audience: { kind: "everyone" },
+      })
+    : { threadId: null };
+
   const project = await prisma.builderProject.create({
     data: {
       ownerId: user.id,
@@ -54,6 +72,10 @@ export const POST = handle(async (req: NextRequest) => {
       column: (body.column as BuilderColumn | undefined) ?? "EXPLORING",
       repoUrl: body.repoUrl || null,
       liveUrl: body.liveUrl || null,
+      kind: body.kind,
+      emoji: body.emoji || null,
+      videoUrl: body.videoUrl || null,
+      threadId,
       researchEntryId: body.researchEntryId,
       tournamentEntryId: body.tournamentEntryId,
       crewId,

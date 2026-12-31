@@ -69,6 +69,8 @@ model User {
   // Set by an admin once this person has shown they work with a team. A team id from lib/stories.json.
   verifiedTeam    String?
   verifiedRole    String? // "Ocean scientist"
+  // Their own accounts elsewhere: { x: "https://x.com/name", ... }. See lib/socials.ts.
+  socials         Json?
   badges          UserBadge[]
   builderProjects BuilderProject[]
 }
@@ -1013,6 +1015,13 @@ model BuilderProject {
   summary            String
   /// A Community topic (energy, oceans...). Older cards only have `category`.
   topic              String?
+  /// "software" or "hardware".
+  kind               String?
+  /// Stands for the project where others show a logo.
+  emoji              String?
+  videoUrl           String?
+  /// Its post in Community.
+  threadId           String?                @db.ObjectId
   category           BuilderProjectCategory @default(OTHER)
   column             BuilderProjectColumn   @default(EXPLORING)
   repoUrl            String?
@@ -1028,6 +1037,37 @@ model BuilderProject {
   @@index([ownerId])
 }
 
+
+/// A project taking part in an impact tournament. One number, where it started, and every update with its proof.
+model ImpactEntry {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  tournament String
+  projectId  String   @db.ObjectId
+  ownerId    String   @db.ObjectId
+  /// A kind of impact from lib/impact.ts.
+  impact     String
+  goal       String
+  start      Float
+  /// [{ value, proof, note, at }], oldest first.
+  updates    Json[]
+  createdAt  DateTime @default(now())
+
+  @@unique([tournament, projectId])
+  @@index([ownerId])
+}
+
+/// Somebody who wants to sponsor, judge, host or hear when it starts. No account needed.
+model TournamentSignup {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  kind              String
+  name              String
+  email             String
+  note              String?
+  shareWithSponsors Boolean  @default(false)
+  createdAt         DateTime @default(now())
+
+  @@index([createdAt])
+}
 
 /// A live event on Telescope: an AMA, a stream, a talk. Its thread holds the questions and answers.
 model LiveEvent {

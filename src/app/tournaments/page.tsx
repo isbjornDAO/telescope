@@ -1,97 +1,85 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useAccount } from "wagmi";
 import { BuildPageShell } from "@/components/build/build-page-shell";
-import { PhotoPanel } from "@/components/photo-panel";
-import { useWorldQuery } from "@/hooks/use-world";
+import { Climb } from "@/components/tournament/climb";
+import { EntryCard } from "@/components/tournament/entry-card";
+import { EnterWindow, HelpWindow, UpdateWindow } from "@/components/tournament/forms";
+import { ImpactGuide, Judging } from "@/components/tournament/impact-guide";
+import { useEntries } from "@/hooks/use-entries";
+import { worldFetch } from "@/hooks/use-world";
+import { stageOf, TOURNAMENT as T, type EntryView } from "@/lib/impact";
 import { shortDate } from "@/lib/organisations";
+import { HELP, TOURNAMENT_HELP, type Help } from "@/lib/tournament-signups";
 
-interface Season {
-  number: number;
-  name: string;
-  theme: string;
-  startsAt: string;
-  phase: string;
-  week: number;
-  entries: number;
-  poolAmount?: number;
-  victor: { title: string; crew: { name: string } | null } | null;
-}
-interface Journey { name: string; story: string; howItMaps: string }
-
-const STEPS = [
-  { name: "Write", text: "A question opens. The best paper answers it.", href: "/research", link: "Go to Research" },
-  { name: "Plan", text: "That paper becomes a plan a community could use. A panel picks the strongest." },
-  { name: "Build", text: "Teams ship a working tool from it. The community votes, round by round, until one is left." },
-];
+const WHEN = {
+  open: T.starts ? `Starts ${shortDate(T.starts.slice(0, 10))}. Sign up now.` : "Sign-ups are open. The start date comes next.",
+  running: `Running until ${shortDate((T.ends ?? "").slice(0, 10) || "2000-01-01")}.`,
+  over: "It has ended. See what changed.",
+};
 
 export default function TournamentsPage() {
-  const { data, isPending, isError, refetch } = useWorldQuery<Season[]>(["seasons"], "/api/world/seasons");
-  const { data: journeys } = useWorldQuery<Journey[]>(["conservation"], "/api/world/conservation");
-  const live = data?.find((s) => s.phase === "building" || s.phase === "voting");
-  const past = (data ?? []).filter((s) => s !== live && s.victor);
-  const journey = journeys?.[0];
+  const router = useRouter();
+  const wanted = useSearchParams().get("enter");
+  const { address } = useAccount();
+  const { entries, refetch } = useEntries();
+  const [entering, setEntering] = useState(false);
+  const [updating, setUpdating] = useState<EntryView | null>(null);
+  const [help, setHelp] = useState<Help | null>(null);
+  const stage = stageOf(T);
+  const mine = (e: EntryView) => Boolean(address && e.owner.address.toLowerCase() === address.toLowerCase());
+  const done = () => {
+    setEntering(false);
+    setUpdating(null);
+    if (wanted) router.replace("/tournaments", { scroll: false });
+    void refetch();
+  };
+  const enter = stage === "over" ? undefined : () => setEntering(true);
 
   return (
-    <BuildPageShell title="Tournaments" description="Teams build climate tools against each other. The community picks the winner.">
-      {isPending && <i className="waiting" aria-label="Loading the season" />}
-      {isError && (
-        <div className="nothing">
-          <p>The season did not load.</p>
-          <button type="button" className="retro-btn retro-btn-gray" onClick={() => refetch()}>Try again</button>
+    <BuildPageShell title="Tournaments">
+      <section className="race">
+        <div className="race-words">
+          <h2>Make the most good happen in {T.weeks} weeks</h2>
+          <p>Enter a project. Pick one number, like kWh saved. The project that changes the most, with proof, wins.</p>
+          {enter && <button type="button" className="sun-button" onClick={enter}>Enter your project</button>}
+          <p className="race-when">{WHEN[stage]}</p>
         </div>
-      )}
-
-      {live && (
-        <section className="feature">
-          <p>{live.name}, {live.phase === "voting" ? "voting now" : `week ${Math.max(live.week, 0)} of 6`}</p>
-          <h2>{live.theme}</h2>
-          <dl>
-            {!!live.poolAmount && <div><dt>Prize</dt><dd>${live.poolAmount.toLocaleString("en-GB")}</dd></div>}
-            <div><dt>Teams in</dt><dd>{live.entries}</dd></div>
-          </dl>
-          <Link href={`/tournaments/${live.number}`} className="sun-button">{live.phase === "voting" ? "Vote" : "Take part"}</Link>
-        </section>
-      )}
-      {data && !live && (
-        <PhotoPanel photo="map">
-          <h2>The next season is not set yet</h2>
-          <p>What should teams build for? Say it in Community, and it can become the theme.</p>
-          <Link href="/community?board=tech" className="sun-button">Suggest a theme</Link>
-        </PhotoPanel>
-      )}
-
-      <section className="steps" aria-labelledby="steps">
-        <h2 id="steps">How a season runs</h2>
-        <ol>
-          {STEPS.map((s) => (
-            <li key={s.name}>
-              <b>{s.name}</b>
-              <p>{s.text}</p>
-              {s.href && <Link href={s.href} className="more-link">{s.link}</Link>}
-            </li>
-          ))}
-        </ol>
+        <Climb tournament={T} entries={entries} onEnter={enter} />
       </section>
 
-      <section className="lines">
-        <h2>{journey?.name ?? "Where it leads"}</h2>
-        <p>{journey ? `${journey.story} ${journey.howItMaps}` : "Winners go north, on a trip with the people looking after the Arctic."}</p>
-      </section>
-
-      {past.length > 0 && (
-        <section className="lines">
-          <h2>Winners so far</h2>
-          <ul>
-            {past.map((s) => (
-              <li key={s.number}>
-                <Link href={`/tournaments/${s.number}`}><b>{s.victor!.title}</b></Link>
-                <span>{s.victor!.crew && `${s.victor!.crew.name}, `}{s.theme}, {shortDate(s.startsAt.slice(0, 10))}</span>
-              </li>
+      {entries.length > 0 && (
+        <section className="entries" aria-labelledby="entries">
+          <h2 id="entries">{entries.length === 1 ? "1 project is in" : `${entries.length} projects are in`}</h2>
+          <div>
+            {entries.map((e) => (
+              <EntryCard
+                key={e.id}
+                entry={e}
+                onUpdate={mine(e) && stage === "running" ? () => setUpdating(e) : undefined}
+                onWithdraw={mine(e) && stage !== "over" ? () => void worldFetch(`/api/impact/${e.id}`, { method: "DELETE" }).then(done) : undefined}
+              />
             ))}
-          </ul>
+          </div>
         </section>
       )}
+
+      <ImpactGuide />
+      <Judging />
+      <section className="help-out" aria-labelledby="help">
+        <h2 id="help">No project? You can still be part of it</h2>
+        <div>
+          {TOURNAMENT_HELP.map((k) => (
+            <button key={k} type="button" className="retro-btn retro-btn-gray" onClick={() => setHelp(k)}>{HELP[k]}</button>
+          ))}
+        </div>
+      </section>
+
+      {(entering || (wanted && enter)) && <EnterWindow projectId={wanted} entered={entries.map((e) => e.project.id)} onClose={done} onDone={done} />}
+      {updating && <UpdateWindow entry={updating} onClose={() => setUpdating(null)} onDone={done} />}
+      {help && <HelpWindow kind={help} onClose={() => setHelp(null)} />}
     </BuildPageShell>
   );
 }

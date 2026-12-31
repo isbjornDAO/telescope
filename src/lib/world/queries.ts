@@ -1,3 +1,7 @@
+import { verifiedAs } from "@/lib/forum/authors";
+import { impactEntriesOf } from "@/lib/impact-entries";
+import { Socials } from "@/lib/socials";
+import { cardView } from "@/lib/world/builder-board";
 import { prisma } from "@/lib/prisma";
 import { AllianceStatus, EntryStatus, NodeType, type Season, type User } from "@prisma/client";
 import { WorldError } from "@/lib/world/errors";
@@ -76,7 +80,7 @@ export async function alliedFactionIds(factionId: string | null, seasonNumber: n
 
 /** The three-layer public profile. Aggregates and proofs, never names unless chosen. */
 export async function publicProfile(user: User, opts: { owner?: boolean } = {}) {
-  const [aggregates, proofs, crews, faction, region, intents, entries, standingEvents, userBadges] = await Promise.all([
+  const [aggregates, proofs, crews, faction, region, intents, entries, standingEvents, projects, impact, userBadges] = await Promise.all([
     loadTrustAggregates(user.id, user.trustScore),
     prisma.proof.findMany({
       where: { userId: user.id },
@@ -99,6 +103,8 @@ export async function publicProfile(user: User, opts: { owner?: boolean } = {}) 
       orderBy: { createdAt: "desc" },
     }),
     prisma.standingEvent.findMany({ where: { targetType: "USER", targetId: user.id }, orderBy: { createdAt: "desc" }, take: 20 }),
+    prisma.builderProject.findMany({ where: { ownerId: user.id }, orderBy: { updatedAt: "desc" }, include: { owner: { select: { handle: true, address: true } }, crew: { select: { name: true, slug: true } } } }),
+    impactEntriesOf(user.id),
     prisma.userBadge.findMany({
       where: { userId: user.id },
       include: { badge: true },
@@ -115,6 +121,10 @@ export async function publicProfile(user: User, opts: { owner?: boolean } = {}) 
     standing: user.standing,
     level: user.level ?? 1,
     tags: user.tags ?? [],
+    verified: verifiedAs(user),
+    socials: Socials.catch({}).parse(user.socials ?? {}),
+    projects: projects.map(cardView),
+    impact,
     badges: userBadges.map((ub) => ({
       id: ub.badge.id,
       title: ub.badge.name,

@@ -1,5 +1,6 @@
 import { Link } from "next-view-transitions";
 import { Tilt } from "@/components/explore/tilt";
+import { ByProject } from "@/components/stories/by-project";
 import { StoryPhoto } from "@/components/stories/story-photo";
 import { TOPIC_COLOR } from "@/lib/topic-color";
 import type { Story } from "@/lib/stories";
@@ -22,31 +23,40 @@ export function StoryNumber({ story }: { story: Story }) {
   );
 }
 
-export function StoryRow({ story }: { story: Story }) {
+interface Props { story: Story; /** Why it is trending. */ why?: string }
+
+/** The headline's link covers the whole row. The project's name and Follow sit above it. */
+export function StoryRow({ story, why }: Props) {
   return (
-    <Link href={`/stories/${story.id}`} className="story-row">
+    <article className="story-row">
       <StoryPhoto story={story} sizes="(min-width: 640px) 220px, 112px" grow />
-      <span className="min-w-0">
-        <StoryMeta story={story} />
-        <span className="story-title">{story.head}</span>
-      </span>
+      <div className="min-w-0">
+        <ByProject story={story} />
+        <h2 className="story-title">
+          <Link href={`/stories/${story.id}`} className="story-open">{story.head}</Link>
+        </h2>
+        {why ? <span className="story-why">{why}</span> : <StoryMeta story={story} />}
+      </div>
       <StoryNumber story={story} />
-    </Link>
+    </article>
   );
 }
 
-export function StoryLead({ story }: { story: Story }) {
+export function StoryLead({ story, why }: Props) {
   return (
-    <Link href={`/stories/${story.id}`} className="story-lead">
+    <article className="story-lead">
       <Tilt>
         <StoryPhoto story={story} sizes="(min-width: 1024px) 640px, 100vw" priority grow />
       </Tilt>
-      <span className="story-lead-text">
-        <StoryMeta story={story} />
-        <span className="story-title">{story.head}</span>
+      <div className="story-lead-text">
+        <ByProject story={story} size={38} />
+        <h2 className="story-title">
+          <Link href={`/stories/${story.id}`} className="story-open">{story.head}</Link>
+        </h2>
         <span className="text-muted-foreground">{story.dek}</span>
+        {why && <span className="story-why">{why}</span>}
         <StoryNumber story={story} />
-      </span>
-    </Link>
+      </div>
+    </article>
   );
 }

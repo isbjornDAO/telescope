@@ -1,0 +1,263 @@
+{
+  "checked": "2026-12-31",
+  "projects": [
+    {
+      "id": "planktoscope",
+      "title": "PlanktoScope",
+      "owner": "fairscope",
+      "topic": "oceans",
+      "kind": "hardware",
+      "line": "A microscope you can build that photographs the plankton in a jar of seawater.",
+      "url": "https://fairscope.github.io/PlanktoScope/",
+      "code": "https://github.com/fairscope/PlanktoScope"
+    },
+    {
+      "id": "openctd",
+      "title": "OpenCTD",
+      "owner": "OceanographyforEveryone",
+      "topic": "oceans",
+      "kind": "hardware",
+      "line": "Reads salt, temperature and depth near the coast, at a price a school can pay.",
+      "url": "https://www.southernfriedscience.com/the-openctd-open-source-oceanography-for-everyone/",
+      "code": "https://github.com/OceanographyforEveryone/OpenCTD"
+    },
+    {
+      "id": "audiomoth",
+      "title": "AudioMoth",
+      "owner": "OpenAcousticDevices",
+      "topic": "wildlife",
+      "kind": "hardware",
+      "line": "A pocket-size recorder that listens for animals in wild places.",
+      "url": "https://www.openacousticdevices.info/audiomoth",
+      "code": "https://github.com/OpenAcousticDevices"
+    },
+    {
+      "id": "snappergps",
+      "title": "SnapperGPS",
+      "owner": "SnapperGPS",
+      "topic": "wildlife",
+      "kind": "hardware",
+      "line": "A tiny, low-power tag that shows where an animal has been.",
+      "url": "https://snappergps.info/",
+      "code": "https://github.com/SnapperGPS"
+    },
+    {
+      "id": "sensorcommunity",
+      "title": "Sensor.Community",
+      "owner": "opendata-stuttgart",
+      "topic": "air",
+      "kind": "hardware",
+      "line": "Build an air sensor, hang it outside, and your street joins a world map.",
+      "url": "https://sensor.community/en/",
+      "code": "https://github.com/opendata-stuttgart"
+    },
+    {
+      "id": "airgradient",
+      "title": "AirGradient",
+      "owner": "airgradienthq",
+      "topic": "air",
+      "kind": "hardware",
+      "line": "An air monitor with open designs that you can build from a kit.",
+      "url": "https://www.airgradient.com/",
+      "code": "https://github.com/airgradienthq/arduino"
+    },
+    {
+      "id": "openenergymonitor",
+      "title": "OpenEnergyMonitor",
+      "owner": "openenergymonitor",
+      "topic": "energy",
+      "kind": "hardware",
+      "line": "Sensors that show where a home's power goes: sockets, solar and heat pump.",
+      "url": "https://openenergymonitor.org/",
+      "code": "https://github.com/openenergymonitor"
+    },
+    {
+      "id": "libresolar",
+      "title": "Libre Solar",
+      "owner": "LibreSolar",
+      "topic": "energy",
+      "kind": "hardware",
+      "line": "Open designs for solar chargers and battery control.",
+      "url": "https://libre.solar",
+      "code": "https://github.com/LibreSolar"
+    },
+    {
+      "id": "fieldkit",
+      "title": "FieldKit",
+      "owner": "fieldkit",
+      "topic": "tech",
+      "kind": "hardware",
+      "line": "Weatherproof stations that send readings from rivers, soil and sky.",
+      "url": "https://www.fieldkit.org/",
+      "code": "https://github.com/fieldkit"
+    },
+    {
+      "id": "mayfly",
+      "title": "Mayfly",
+      "owner": "EnviroDIY",
+      "topic": "tech",
+      "kind": "hardware",
+      "line": "A small board that logs stream and weather sensors for months.",
+      "url": "https://www.envirodiy.org/mayfly/hardware/",
+      "code": "https://github.com/EnviroDIY"
+    },
+    {
+      "id": "preciousplastic",
+      "title": "Precious Plastic",
+      "owner": "ONEARMY",
+      "topic": "waste",
+      "kind": "hardware",
+      "line": "Plans for machines that turn plastic waste into new things.",
+      "url": "https://www.preciousplastic.com/",
+      "code": "https://github.com/ONEARMY"
+    },
+    {
+      "id": "farmbot",
+      "title": "FarmBot",
+      "owner": "FarmBot",
+      "topic": "food",
+      "kind": "hardware",
+      "line": "A robot that plants, waters and weeds a vegetable bed.",
+      "url": "https://farm.bot",
+      "code": "https://github.com/FarmBot"
+    },
+    {
+      "id": "oursci",
+      "title": "Our Sci Reflectometer",
+      "owner": "our-sci",
+      "topic": "food",
+      "kind": "hardware",
+      "line": "A handheld meter for soil health and how nourishing a crop is.",
+      "url": "https://www.our-sci.net/reflectometer/"
+    },
+    {
+      "id": "orcahello",
+      "title": "OrcaHello",
+      "owner": "orcasound",
+      "topic": "oceans",
+      "kind": "software",
+      "line": "Listens to live underwater sound and warns when endangered orcas are near.",
+      "url": "https://en.reset.org/open-source-ai-orcahello-listens-to-whales-to-protect-them-better/",
+      "code": "https://github.com/orcasound"
+    },
+    {
+      "id": "treetracker",
+      "title": "Treetracker",
+      "owner": "Greenstand",
+      "topic": "forests",
+      "kind": "software",
+      "line": "Follows each planted tree with a photo and a place, so growers can be paid.",
+      "url": "https://greenstand.org/",
+      "code": "https://github.com/Greenstand"
+    },
+    {
+      "id": "deepforest",
+      "title": "DeepForest",
+      "owner": "weecology",
+      "topic": "forests",
+      "kind": "software",
+      "line": "Finds every tree crown, and many birds, in photos from the air.",
+      "url": "https://github.com/weecology/DeepForest",
+      "code": "https://github.com/weecology/DeepForest"
+    },
+    {
+      "id": "opendronemap",
+      "title": "OpenDroneMap",
+      "owner": "OpenDroneMap",
+      "topic": "forests",
+      "kind": "software",
+      "line": "Turns photos from a drone, a balloon or a kite into maps and 3D land.",
+      "url": "https://opendronemap.org/",
+      "code": "https://github.com/OpenDroneMap/ODM"
+    },
+    {
+      "id": "codecarbon",
+      "title": "CodeCarbon",
+      "owner": "mlco2",
+      "topic": "air",
+      "kind": "software",
+      "line": "Counts the carbon your code gives off while it runs.",
+      "url": "https://codecarbon.io/",
+      "code": "https://github.com/mlco2/codecarbon"
+    },
+    {
+      "id": "airqo",
+      "title": "AirQo",
+      "owner": "airqo-platform",
+      "topic": "air",
+      "kind": "software",
+      "line": "Live air quality for cities across Africa, from monitors built there.",
+      "url": "https://airqo.net",
+      "code": "https://github.com/airqo-platform"
+    },
+    {
+      "id": "pypsaearth",
+      "title": "PyPSA-Earth",
+      "owner": "pypsa-meets-earth",
+      "topic": "energy",
+      "kind": "software",
+      "line": "A model of the energy system of any country, for planning a clean one.",
+      "url": "https://github.com/pypsa-meets-earth/pypsa-earth",
+      "code": "https://github.com/pypsa-meets-earth/pypsa-earth"
+    },
+    {
+      "id": "oed",
+      "title": "Open Energy Dashboard",
+      "owner": "OpenEnergyDashboard",
+      "topic": "energy",
+      "kind": "software",
+      "line": "Shows everyone in a building how much power it uses.",
+      "url": "https://github.com/OpenEnergyDashboard/OED",
+      "code": "https://github.com/OpenEnergyDashboard/OED"
+    },
+    {
+      "id": "pudl",
+      "title": "PUDL",
+      "owner": "catalyst-cooperative",
+      "topic": "energy",
+      "kind": "software",
+      "line": "Turns messy US energy reports into clean data anyone can use.",
+      "url": "https://github.com/catalyst-cooperative/pudl",
+      "code": "https://github.com/catalyst-cooperative/pudl"
+    },
+    {
+      "id": "klimatkollen",
+      "title": "Klimatkollen",
+      "owner": "Klimatbyran",
+      "topic": "gov",
+      "kind": "software",
+      "line": "Shows if Swedish towns and companies are keeping their climate promises.",
+      "url": "https://github.com/Klimatbyran/klimatkollen",
+      "code": "https://github.com/Klimatbyran/klimatkollen"
+    },
+    {
+      "id": "openfood",
+      "title": "Open Food Network",
+      "owner": "openfoodfoundation",
+      "topic": "food",
+      "kind": "software",
+      "line": "An online market that connects local farmers with the people nearby.",
+      "url": "https://github.com/openfoodfoundation/openfoodnetwork",
+      "code": "https://github.com/openfoodfoundation/openfoodnetwork"
+    },
+    {
+      "id": "openlittermap",
+      "title": "OpenLitterMap",
+      "owner": "OpenLitterMap",
+      "topic": "waste",
+      "kind": "software",
+      "line": "Photograph litter where it lies and it joins an open map.",
+      "url": "https://openlittermap.com",
+      "code": "https://github.com/OpenLitterMap/openlittermap-web"
+    },
+    {
+      "id": "karrot",
+      "title": "Karrot",
+      "owner": "karrot-dev",
+      "topic": "waste",
+      "kind": "software",
+      "line": "Helps local groups run pickups together, like saving food from the bin.",
+      "url": "https://karrot.world"
+    }
+  ]
+}

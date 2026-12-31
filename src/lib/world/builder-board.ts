@@ -6,10 +6,12 @@
  * nearest topic, and new cards store `topic`.
  */
 
-export const BUILDER_TOPICS = ["energy", "oceans", "forests", "air", "wildlife", "tech", "gov", "other"] as const;
+export const BUILDER_TOPICS = ["energy", "oceans", "forests", "air", "wildlife", "food", "waste", "tech", "gov", "other"] as const;
+export const BUILDER_KINDS = ["software", "hardware"] as const;
 export const BUILDER_COLUMNS = ["EXPLORING", "BUILDING", "SHIPPING", "LIVE", "PAUSED"] as const;
 
 export type BuilderTopic = (typeof BUILDER_TOPICS)[number];
+export type BuilderKind = (typeof BUILDER_KINDS)[number];
 export type BuilderColumn = (typeof BUILDER_COLUMNS)[number];
 
 export const TOPIC_LABELS: Record<BuilderTopic, string> = {
@@ -18,10 +20,17 @@ export const TOPIC_LABELS: Record<BuilderTopic, string> = {
   forests: "Forests and land",
   air: "Air and carbon",
   wildlife: "Wildlife",
+  food: "Food and farming",
+  waste: "Waste and reuse",
   tech: "Tech and data",
   gov: "Policy",
   other: "Everything else",
 };
+
+export const KIND_LABELS: Record<BuilderKind, string> = { software: "Software", hardware: "Hardware" };
+
+/** Where a project's own post goes in Community. */
+export const boardOf = (topic: BuilderTopic) => ({ food: "forests", waste: "gen", other: "gen" } as Partial<Record<BuilderTopic, string>>)[topic] ?? topic;
 
 export const COLUMN_LABELS: Record<BuilderColumn, string> = {
   EXPLORING: "Exploring",
@@ -42,6 +51,7 @@ const FROM_CATEGORY: Record<string, BuilderTopic> = {
 };
 
 export const isBuilderTopic = (v: unknown): v is BuilderTopic => (BUILDER_TOPICS as readonly unknown[]).includes(v);
+export const isBuilderKind = (v: unknown): v is BuilderKind => (BUILDER_KINDS as readonly unknown[]).includes(v);
 export const isBuilderColumn = (v: unknown): v is BuilderColumn => (BUILDER_COLUMNS as readonly unknown[]).includes(v);
 
 export const topicOf = (p: { topic?: string | null; category: string }): BuilderTopic =>
@@ -59,6 +69,10 @@ interface Row {
   title: string;
   summary: string;
   topic?: string | null;
+  kind?: string | null;
+  emoji?: string | null;
+  videoUrl?: string | null;
+  threadId?: string | null;
   category: string;
   column: string;
   repoUrl: string | null;
@@ -75,6 +89,10 @@ export const cardView = (p: Row) => ({
   title: p.title,
   summary: p.summary,
   topic: topicOf(p),
+  kind: isBuilderKind(p.kind) ? p.kind : p.repoUrl || p.liveUrl ? ("software" as const) : null,
+  emoji: p.emoji ?? null,
+  videoUrl: p.videoUrl ?? null,
+  threadId: p.threadId ?? null,
   column: isBuilderColumn(p.column) ? p.column : ("EXPLORING" as const),
   repoUrl: p.repoUrl,
   liveUrl: p.liveUrl,
@@ -83,3 +101,5 @@ export const cardView = (p: Row) => ({
   owner: { handle: p.owner.handle, address: p.owner.address },
   crew: p.crew,
 });
+
+export type BoardProject = ReturnType<typeof cardView>;
