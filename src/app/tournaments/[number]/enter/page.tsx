@@ -1,216 +1,71 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Sparkles, Trophy, Landmark, FileText, Send } from "lucide-react";
-import { useWorldMutation, worldFetch } from "@/hooks/use-world";
-import { WorldPage, RetroBox } from "@/components/world/primitives";
-import { WorldGate } from "@/components/world/world-gate";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Pick } from "@/components/pick";
+import { WorldGate } from "@/components/world/world-gate";
+import { useDraft } from "@/hooks/use-draft";
+import { useWorldMutation, worldFetch } from "@/hooks/use-world";
 
-const KINDS = [
-  {
-    v: "GTM",
-    l: "GTM: Something I built (Working Product)",
-    hint: "A working product. Default deploy is Avalanche (C-Chain, L1, or Iggy); Chainlink, Midnight, and other destinations are welcome. Trust-weighted community vote.",
-    icon: Trophy,
-    color: "blue" as const,
-  },
-  {
-    v: "LOCAL_SYSTEMS",
-    l: "Local Systems: An idea for my community",
-    hint: "A governance & architectural design, not a build. An appointed panel of Elders judges it.",
-    icon: Landmark,
-    color: "gold" as const,
-  },
-  {
-    v: "RESEARCH_PAPERS",
-    l: "Research Papers: A piece of writing",
-    hint: "Deep research advancing a live research question. Prefer the Research tab for continuous bounties; double-blind reviewed without your name.",
-    icon: FileText,
-    color: "purple" as const,
-  },
-];
+const TRACKS = ["GTM", "LOCAL_SYSTEMS", "RESEARCH_PAPERS"] as const;
+type Track = (typeof TRACKS)[number];
+const NAMES: Record<Track, string> = { GTM: "A tool we built", LOCAL_SYSTEMS: "A plan for a community", RESEARCH_PAPERS: "A paper" };
+const HOW: Record<Track, string> = {
+  GTM: "It has to work, on any platform. The community votes.",
+  LOCAL_SYSTEMS: "An idea worked out on paper, no code needed. A named panel judges it.",
+  RESEARCH_PAPERS: "Reviewers read it without your name on it.",
+};
+const PLACES = ["Web", "Mobile", "Hardware", "Other"] as const;
+const PLACE_NAMES: Record<(typeof PLACES)[number], string> = { Web: "On the web", Mobile: "On a phone", Hardware: "Out in the field", Other: "Somewhere else" };
 
 export default function EnterPage() {
   const router = useRouter();
-  const params = useParams();
-  const seasonNumber = params.number as string;
+  const { number } = useParams();
+  const [track, setTrack] = useState<Track>("GTM");
+  const [place, setPlace] = useState<(typeof PLACES)[number]>("Web");
+  const [body, setBody] = useDraft(`entry:${number}:${track}`);
 
-  const [tournament, setTournament] = useState("GTM");
-  const [title, setTitle] = useState("");
-  const [summary, setSummary] = useState("");
-  const [url, setUrl] = useState("");
-  const [body, setBody] = useState("");
-  const [deployedOn, setDeployedOn] = useState("Avalanche");
-
-  const submit = useWorldMutation(async () => {
-    const res = await worldFetch<{ id: string }>("/api/world/entries", {
-      method: "POST",
-      body: {
-        tournament,
-        title,
-        summary,
-        url: url || undefined,
-        body: body || undefined,
-        deployedOn: tournament === "GTM" ? deployedOn : undefined,
-      },
-    });
-    router.push(`/entries/${res.id}`);
+  const enter = useWorldMutation(async (entry: Record<string, unknown>) => {
+    const { id } = await worldFetch<{ id: string }>("/api/world/entries", { method: "POST", body: entry });
+    setBody("");
+    router.push(`/entries/${id}`);
   });
-
-  const kind = KINDS.find((k) => k.v === tournament) || KINDS[0];
-  const Icon = kind.icon;
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const text = (name: string) => String(form.get(name) ?? "").trim() || undefined;
+    enter.mutate({ tournament: track, title: text("title"), summary: text("summary"), url: text("url"), body: body || undefined, deployedOn: track === "GTM" ? place : undefined });
+  };
 
   return (
-    <WorldPage>
-      <div className="max-w-2xl mx-auto space-y-4">
-        {/* Back Link */}
-        <Link
-          href={`/tournaments/${seasonNumber}`}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Season Arena
-        </Link>
-
-        <WorldGate message="Sign in with your wallet to enter the tournament.">
-          <RetroBox
-            title="Enter Seasonal Tournament"
-            icon={<Icon className="h-5 w-5 drop-shadow-sm" />}
-            iconColor={kind.color}
-          >
-            <div className="space-y-4 pt-1">
-              <div>
-                <Label className="text-xs uppercase font-bold tracking-wider text-muted-foreground">
-                  Select Tournament Track
-                </Label>
-                <Select value={tournament} onValueChange={setTournament}>
-                  <SelectTrigger className="mt-1 font-medium">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {KINDS.map((k) => (
-                      <SelectItem key={k.v} value={k.v} className="text-xs">
-                        {k.l}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <div className="retro-subtitle p-2.5 mt-2 text-xs text-muted-foreground flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-sky-500 shrink-0" />
-                  <span>{kind.hint}</span>
-                </div>
-              </div>
-
-              <div>
-                <Label className="text-xs uppercase font-bold tracking-wider text-muted-foreground">
-                  Project Title / Name
-                </Label>
-                <Input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. GlacierPay, ArcticLedger"
-                  className="mt-1"
-                />
-              </div>
-
-              <div>
-                <Label className="text-xs uppercase font-bold tracking-wider text-muted-foreground">
-                  One-line Summary
-                </Label>
-                <Textarea
-                  value={summary}
-                  onChange={(e) => setSummary(e.target.value)}
-                  placeholder="What does it do and what community does it serve?"
-                  rows={2}
-                  className="mt-1 text-xs"
-                />
-                <span className="text-[10px] text-muted-foreground font-mono">
-                  Minimum 10 characters ({summary.length}/10)
-                </span>
-              </div>
-
-              {tournament === "GTM" && (
-                <>
-                  <div>
-                    <Label className="text-xs uppercase font-bold tracking-wider text-muted-foreground">
-                      Product URL / Demo Link
-                    </Label>
-                    <Input
-                      value={url}
-                      onChange={(e) => setUrl(e.target.value)}
-                      placeholder="https://myproduct.xyz"
-                      className="mt-1"
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-xs uppercase font-bold tracking-wider text-muted-foreground">
-                      Destination
-                    </Label>
-                    <Select value={deployedOn} onValueChange={setDeployedOn}>
-                      <SelectTrigger className="mt-1">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Avalanche">Avalanche (default)</SelectItem>
-                        <SelectItem value="C-Chain">Avalanche C-Chain</SelectItem>
-                        <SelectItem value="L1">Avalanche L1</SelectItem>
-                        <SelectItem value="Iggy">Iggy L1</SelectItem>
-                        <SelectItem value="Chainlink">Chainlink</SelectItem>
-                        <SelectItem value="Midnight">Midnight</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </>
-              )}
-
-              {tournament !== "GTM" && (
-                <div>
-                  <Label className="text-xs uppercase font-bold tracking-wider text-muted-foreground">
-                    {tournament === "RESEARCH_PAPERS"
-                      ? "Paper Submission / Abstract"
-                      : "Governance Architecture & Design Spec"}
-                  </Label>
-                  <Textarea
-                    value={body}
-                    onChange={(e) => setBody(e.target.value)}
-                    placeholder="Draft your proposal or paste your markdown outline..."
-                    rows={8}
-                    className="mt-1 text-xs font-mono"
-                  />
-                </div>
-              )}
-
-              {submit.error && (
-                <div className="p-2.5 rounded bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-600 dark:text-red-400">
-                  {(submit.error as Error).message}
-                </div>
-              )}
-
-              <div className="pt-2 flex items-center justify-between gap-4 border-t border-zinc-100 dark:border-zinc-800">
-                <span className="text-[11px] text-muted-foreground">
-                  You can update and enrich details while the building phase runs.
-                </span>
-                <button
-                  className="retro-btn-blue text-xs px-5 py-2 font-bold shrink-0 flex items-center gap-1.5"
-                  onClick={() => submit.mutate(undefined)}
-                  disabled={submit.isPending || !title || summary.length < 10}
-                >
-                  <Send className="h-3.5 w-3.5" />
-                  {submit.isPending ? "Submitting…" : "Enter Tournament"}
-                </button>
-              </div>
-            </div>
-          </RetroBox>
-        </WorldGate>
-      </div>
-    </WorldPage>
+    <div>
+      <Link href={`/tournaments/${number}`} className="talk-back"><ArrowLeft aria-hidden /> Back to the season</Link>
+      <h1 className="page-title mt-3">Enter the tournament</h1>
+      <WorldGate message="Sign in to enter.">
+        <form className="form" onSubmit={submit}>
+          <label className="form-wide">
+            What are you entering?
+            <Pick value={track} options={TRACKS} names={NAMES} onPick={setTrack} />
+            <small>{HOW[track]}</small>
+          </label>
+          <label className="form-wide">Name<input name="title" required minLength={3} maxLength={120} /></label>
+          <label className="form-wide">What does it do, and for whom?<textarea name="summary" required minLength={10} rows={2} /></label>
+          {track === "GTM" ? (
+            <>
+              <label>Where can people try it?<input name="url" type="url" required placeholder="https://" /></label>
+              <label>Where does it run?<Pick value={place} options={PLACES} names={PLACE_NAMES} onPick={setPlace} /></label>
+            </>
+          ) : (
+            <label className="form-wide">{track === "LOCAL_SYSTEMS" ? "The plan" : "The paper"}<textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={12} /></label>
+          )}
+          {enter.isError && <p role="alert" className="said-error form-wide">{(enter.error as Error).message || "That did not send. Try again."}</p>}
+          <Button type="submit" disabled={enter.isPending}>{enter.isPending ? "Entering…" : "Enter"}</Button>
+          <p className="fine self-center">You can change it until entries close.</p>
+        </form>
+      </WorldGate>
+    </div>
   );
 }

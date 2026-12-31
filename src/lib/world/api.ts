@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ZodError, type ZodSchema } from "zod";
+import { ZodError, defaultErrorMap, type ZodIssue, type ZodSchema } from "zod";
 import { WorldError } from "@/lib/world/errors";
 
 export function ok<T>(data: T, init?: ResponseInit) {
@@ -8,6 +8,24 @@ export function ok<T>(data: T, init?: ResponseInit) {
 
 export function fail(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status });
+}
+
+/** "videoUrl" as people say it: "video link". */
+function fieldName(path: (string | number)[]) {
+  const last = path.filter((p) => typeof p === "string").pop();
+  return typeof last === "string" ? last.replace(/([A-Z])/g, " $1").toLowerCase().replace(/\burl\b/, "link").trim() : "";
+}
+
+/** One sentence for one problem. A message we wrote ourselves is kept; Zod's own are for programmers. */
+export function inWords(issue: ZodIssue): string {
+  const ours = issue.message !== "Required" && issue.message !== defaultErrorMap(issue, { data: undefined, defaultError: "" }).message;
+  const name = fieldName(issue.path);
+  if (ours) return /[.?!]$/.test(issue.message) ? issue.message : `${issue.message}.`;
+  if (!name) return "Something is missing. Check what you filled in.";
+  if (issue.code === "too_small" && issue.type === "string" && Number(issue.minimum) > 1) return `The ${name} needs at least ${issue.minimum} characters.`;
+  if (issue.code === "too_small" || issue.message === "Required") return `Add the ${name}.`;
+  if (issue.code === "too_big" && issue.type === "string") return `Keep the ${name} under ${Number(issue.maximum) + 1} characters.`;
+  return `Check the ${name}.`;
 }
 
 /** Wrap a route handler so WorldError and Zod errors become clean JSON. */
@@ -20,10 +38,10 @@ export function handle<T extends unknown[]>(
     } catch (err) {
       if (err instanceof WorldError) return fail(err.message, err.status);
       if (err instanceof ZodError) {
-        return fail(err.errors.map((e) => `${e.path.join(".")}: ${e.message}`).join("; "), 422);
+        return fail(Array.from(new Set(err.issues.map(inWords))).join(" "), 422);
       }
       console.error("world api error", err);
-      return fail("Something broke in the world. Try again.", 500);
+      return fail("That did not work. Try again.", 500);
     }
   };
 }

@@ -4,60 +4,27 @@ import { prisma } from "@/lib/prisma";
 import { handle, ok, parseBody } from "@/lib/world/api";
 import { WorldError } from "@/lib/world/errors";
 import { requireWorldUser } from "@/lib/world/session";
-import {
-  CATEGORY_LABELS,
-  COLUMN_LABELS,
-  isBuilderCategory,
-  isBuilderColumn,
-  type BuilderCategory,
-  type BuilderColumn,
-} from "@/lib/world/builder-board";
+import { isEmoji } from "@/lib/forum/reactions";
+import { streamFrom } from "@/lib/live";
+import { isCountry } from "@/lib/countries";
+import { BUILDER_KINDS, cardView, isBuilderColumn, isBuilderTopic, type BuilderColumn } from "@/lib/world/builder-board";
+import { webAddress } from "@/lib/world/web-address";
 
 export const dynamic = "force-dynamic";
 
 type Ctx = { params: { id: string } };
 
-function serialize(p: {
-  id: string;
-  title: string;
-  summary: string;
-  category: string;
-  column: string;
-  repoUrl: string | null;
-  liveUrl: string | null;
-  researchEntryId: string | null;
-  tournamentEntryId: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-  owner: { handle: string | null; address: string };
-  crew: { name: string; slug: string } | null;
-}) {
-  return {
-    id: p.id,
-    title: p.title,
-    summary: p.summary,
-    category: p.category,
-    categoryLabel: CATEGORY_LABELS[p.category as BuilderCategory] ?? p.category,
-    column: p.column,
-    columnLabel: COLUMN_LABELS[p.column as BuilderColumn] ?? p.column,
-    repoUrl: p.repoUrl,
-    liveUrl: p.liveUrl,
-    researchEntryId: p.researchEntryId,
-    tournamentEntryId: p.tournamentEntryId,
-    createdAt: p.createdAt.toISOString(),
-    updatedAt: p.updatedAt.toISOString(),
-    owner: { handle: p.owner.handle, address: p.owner.address },
-    crew: p.crew,
-  };
-}
-
 const updateSchema = z.object({
   title: z.string().min(2).max(120).optional(),
   summary: z.string().min(10).max(800).optional(),
-  category: z.string().refine(isBuilderCategory, "Invalid category").optional(),
-  column: z.string().refine(isBuilderColumn, "Invalid column").optional(),
-  repoUrl: z.string().url().optional().nullable().or(z.literal("")),
-  liveUrl: z.string().url().optional().nullable().or(z.literal("")),
+  topic: z.string().refine(isBuilderTopic, "Pick a topic from the list.").optional(),
+  column: z.string().refine(isBuilderColumn, "Pick a stage from the list.").optional(),
+  repoUrl: webAddress.optional().nullable().or(z.literal("")),
+  liveUrl: webAddress.optional().nullable().or(z.literal("")),
+  kind: z.enum(BUILDER_KINDS).optional(),
+  emoji: z.string().refine(isEmoji, "Pick one emoji.").optional().or(z.literal("")),
+  videoUrl: z.string().trim().refine((link) => !link || !!streamFrom(link)?.embed, "Use a video link from YouTube, Twitch or Vimeo, or a post on X.").optional(),
+  country: z.string().refine(isCountry, "Pick a country from the list.").optional().or(z.literal("")),
 });
 
 /** Owner updates their own card. */
@@ -73,10 +40,14 @@ export const PATCH = handle(async (req: NextRequest, ctx: Ctx) => {
     data: {
       title: body.title,
       summary: body.summary,
-      category: body.category as BuilderCategory | undefined,
+      topic: body.topic,
       column: body.column as BuilderColumn | undefined,
       repoUrl: body.repoUrl === "" ? null : body.repoUrl === undefined ? undefined : body.repoUrl,
       liveUrl: body.liveUrl === "" ? null : body.liveUrl === undefined ? undefined : body.liveUrl,
+      kind: body.kind,
+      emoji: body.emoji === "" ? null : body.emoji,
+      videoUrl: body.videoUrl === "" ? null : body.videoUrl,
+      country: body.country === "" ? null : body.country,
     },
     include: {
       owner: { select: { handle: true, address: true } },
@@ -84,7 +55,7 @@ export const PATCH = handle(async (req: NextRequest, ctx: Ctx) => {
     },
   });
 
-  return ok(serialize(project));
+  return ok(cardView(project));
 });
 
 /** Owner removes their card. */
@@ -93,6 +64,7 @@ export const DELETE = handle(async (req: NextRequest, ctx: Ctx) => {
   const existing = await prisma.builderProject.findUnique({ where: { id: ctx.params.id } });
   if (!existing) throw new WorldError("No such project.", 404);
   if (existing.ownerId !== user.id) throw new WorldError("Only the owner can remove this card.", 403);
+  await prisma.impactEntry.deleteMany({ where: { projectId: existing.id } });
   await prisma.builderProject.delete({ where: { id: existing.id } });
   return ok({ deleted: true });
 });

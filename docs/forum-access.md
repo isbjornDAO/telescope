@@ -8,7 +8,8 @@ that paper, and what each one means here.
 thing. There is no administrator bypass anywhere in `evaluate` — an admin
 who wants to read a withheld post has to hold the attribute like everyone
 else. Admins keep the platform running; that is a different job from
-reading it.
+reading it. Flagging follows the same rule: a moderator sees that a closed
+post was flagged, and only one who may read it can take it down.
 
 **Policies name attributes, never people.** You cannot pick a reader. The
 `Requirement` type has four shapes — node type, faction, region, crew — and

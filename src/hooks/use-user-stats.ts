@@ -24,10 +24,6 @@ export function useUserStats(address: Address, isConnected: boolean) {
       }
 
       const { xp, coins, discordId, username } = await response.json();
-      console.log("🎮 xp", xp);
-      console.log("🎮 coins", coins);
-      console.log("🎮 discordId", discordId);
-      console.log("🎮 username", username);
       return {
         xp,
         coins,

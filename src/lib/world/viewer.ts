@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getWorldSession } from "@/lib/world/session";
+import { isVerified } from "@/lib/forum/official";
+import { publicTeams } from "@/lib/partner-list";
 import { type Viewer } from "@/lib/world/audience";
 
 /**
@@ -18,6 +20,11 @@ import { type Viewer } from "@/lib/world/audience";
  * whole forum by default.
  */
 export async function viewerFromRequest(req: NextRequest): Promise<Viewer> {
+  const [reader, teams] = await Promise.all([readerFrom(req), publicTeams()]);
+  return { ...reader, publicTeams: teams };
+}
+
+async function readerFrom(req: NextRequest): Promise<Viewer> {
   const session = getWorldSession(req);
   if (!session) return {};
 
@@ -27,6 +34,7 @@ export async function viewerFromRequest(req: NextRequest): Promise<Viewer> {
     select: {
       address: true,
       nodeType: true,
+      verifiedTeam: true,
       faction: { select: { slug: true } },
       region: { select: { slug: true } },
       crewMemberships: { where: { leftAt: null }, select: { crew: { select: { slug: true } } } },
@@ -43,5 +51,6 @@ export async function viewerFromRequest(req: NextRequest): Promise<Viewer> {
     factionSlug: user.faction?.slug ?? null,
     regionSlug: user.region?.slug ?? null,
     crewSlugs: user.crewMemberships.map((m) => m.crew.slug),
+    verified: isVerified(user),
   };
 }

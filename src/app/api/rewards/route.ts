@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { missingGoods } from "@/lib/shop";
 
 // Never executed at build time: this route touches the database.
 export const dynamic = "force-dynamic";
@@ -37,20 +38,24 @@ export async function GET(request: NextRequest) {
     }
 
     // Transform to include available count and claimed status
-    const rewardsWithAvailability = rewards.map((reward) => {
+    // Who claimed what stays here; only the count leaves.
+    const rewardsWithAvailability = rewards.map(({ claims, ...reward }) => {
       const hasClaimed = user
-        ? reward.claims.some(claim => claim.userId === user.id)
+        ? claims.some(claim => claim.userId === user.id)
         : false;
 
       return {
         ...reward,
         available: reward.totalAvailable - reward.claimed,
-        claimCount: reward.claims.length,
+        claimCount: claims.length,
         hasClaimed,
       };
     });
 
-    return NextResponse.json(rewardsWithAvailability);
+    // An item an admin switched off stays off: it is still in the database, only not listed.
+    const known = await prisma.reward.findMany({ select: { name: true } });
+    const unsold = missingGoods(known.map((r) => r.name)).map((g) => ({ ...g, claimed: 0, active: true, available: g.totalAvailable, claimCount: 0, hasClaimed: false }));
+    return NextResponse.json([...rewardsWithAvailability, ...unsold].sort((a, b) => a.xpRequired - b.xpRequired));
   } catch (error) {
     console.error("Error fetching rewards:", error);
     return NextResponse.json(

@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
-import { useAccount, useSignMessage } from "wagmi";
+import { useAccount } from "wagmi";
+import { useSignIn } from "@/components/sign-in/context";
 
 export class WorldApiError extends Error {
   status: number;
@@ -21,9 +22,12 @@ export async function worldFetch<T = unknown>(
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
     credentials: "same-origin",
     cache: "no-store",
+  }).catch(() => {
+    // The browser says "Failed to fetch" here, which tells nobody what to do.
+    throw new WorldApiError("No connection. Check your internet and try again.", 503);
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new WorldApiError((data as { error?: string }).error || `Request failed (${res.status})`, res.status);
+  if (!res.ok) throw new WorldApiError((data as { error?: string }).error || "That did not work. Try again.", res.status);
   return data as T;
 }
 
@@ -33,6 +37,8 @@ export function useWorldQuery<T>(key: unknown[], url: string | null, options?: P
     queryFn: () => worldFetch<T>(url as string),
     enabled: !!url && (options?.enabled ?? true),
     staleTime: 10_000,
+    // "Not here" and "not yours" are answers. Asking again only keeps people waiting.
+    retry: (times, error) => times < 2 && !(error instanceof WorldApiError && error.status < 500),
     ...options,
   });
 }
@@ -48,6 +54,8 @@ export interface WorldMe {
   faction?: { name: string; slug: string } | null;
   region?: { name: string; slug: string } | null;
   isAdmin?: boolean;
+  /** The project this person was checked to work for. */
+  verifiedTeam?: string | null;
   isElder?: boolean;
   scoutBudget?: { remaining: number; dailyRemaining: number; perSeason: number; used: number; extra: number };
   pendingOffers?: number;
@@ -58,7 +66,7 @@ export interface WorldMe {
 /** One signature proves the wallet and nothing else. Session lives in an httpOnly cookie. */
 export function useWorldSession() {
   const { address, isConnected } = useAccount();
-  const { signMessageAsync } = useSignMessage();
+  const { signMessage } = useSignIn();
   const qc = useQueryClient();
 
   const me = useQuery<WorldMe>({
@@ -72,9 +80,9 @@ export function useWorldSession() {
 
   const signIn = useMutation({
     mutationFn: async () => {
-      if (!address) throw new WorldApiError("Connect a wallet first.", 400);
+      if (!address) throw new WorldApiError("Connect first.", 400);
       const { message } = await worldFetch<{ message: string }>(`/api/world/auth/nonce?address=${address}`);
-      const signature = await signMessageAsync({ message });
+      const signature = await signMessage(message);
       await worldFetch("/api/world/auth/verify", { method: "POST", body: { address, message, signature } });
       await qc.invalidateQueries({ queryKey: ["world"] });
     },

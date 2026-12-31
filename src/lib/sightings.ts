@@ -1,0 +1,44 @@
+/**
+ * What the telescope sees for each story: a real satellite photo.
+ * Copernicus Sentinel-2, 10 m per pixel, free and open licence. Brightness and
+ * contrast are adjusted; nothing is added or removed. `date` is the day it was taken.
+ */
+export interface Sighting {
+  what: string;
+  date: string;
+  /** Where the photo was taken: latitude, longitude. */
+  point: [lat: number, lon: number];
+}
+
+export const SIGHTINGS: Record<string, Sighting> = {
+  ember: { what: "Bhadla Solar Park, India", date: "2025-12-30", point: [27.49, 71.96] },
+  ocf: { what: "Thames Estuary, England", date: "2026-04-07", point: [51.6, 1.1] },
+  emaps: { what: "Copenhagen and the Øresund", date: "2026-05-25", point: [55.62, 12.72] },
+  watttime: { what: "Salt ponds, San Francisco Bay", date: "2025-06-17", point: [37.5, -122.07] },
+  pypsa: { what: "Wadden Sea islands, Germany", date: "2026-05-26", point: [53.7, 7.35] },
+  trace: { what: "Port of Rotterdam, Netherlands", date: "2025-04-04", point: [51.95, 4.1] },
+  openaq: { what: "Patna on the Ganges, India", date: "2024-03-17", point: [25.65, 85.17] },
+  carbonplan: { what: "Forests around Mount Shasta, California", date: "2025-10-18", point: [41.41, -122.19] },
+  fishing: { what: "Banc d'Arguin, Mauritania", date: "2026-03-27", point: [19.85, -16.47] },
+  coral: { what: "Great Barrier Reef, Australia", date: "2024-08-19", point: [-20.04, 150.14] },
+  moana: { what: "Marlborough Sounds, Aotearoa New Zealand", date: "2025-03-28", point: [-41.12, 174.05] },
+  forest: { what: "Cleared forest in Rondônia, Brazil", date: "2025-07-03", point: [-9.9, -63.3] },
+  rfcx: { what: "A river bend in the western Amazon, Brazil", date: "2025-07-14", point: [-6.12, -67.87] },
+  restor: { what: "Dry forest coast, Guanacaste, Costa Rica", date: "2025-02-26", point: [10.85, -85.61] },
+  species: { what: "Okavango Delta, Botswana", date: "2024-08-17", point: [-19.35, 22.85] },
+  map: { what: "Ice breaking up at Churchill, Hudson Bay", date: "2026-06-23", point: [58.85, -93.9] },
+};
+
+/** 1600 x 1000. */
+export const satUrl = (id: string) => `/sat/${id}.webp`;
+/** 480 x 300, for small pictures drawn by scripts. */
+export const satThumb = (id: string) => `/sat/small/${id}.webp`;
+
+export function sightingDate(sighting: Sighting): string {
+  return new Date(`${sighting.date}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}

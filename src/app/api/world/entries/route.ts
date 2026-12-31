@@ -1,9 +1,12 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { webAddress } from "@/lib/world/web-address";
 import { prisma } from "@/lib/prisma";
 import { Tournament } from "@prisma/client";
 import { handle, ok, parseBody } from "@/lib/world/api";
+import { awardBadge, COMPETED } from "@/lib/world/badges";
 import { WorldError } from "@/lib/world/errors";
+import { pace } from "@/lib/world/pace";
 import { requireWorldUser } from "@/lib/world/session";
 import { isCrewMember } from "@/lib/world/queries";
 import { getCurrentSeason, submissionsOpen } from "@/lib/world/seasons";
@@ -18,9 +21,9 @@ const schema = z.object({
   title: z.string().min(3).max(120),
   summary: z.string().min(10).max(600),
   body: z.string().max(60000).optional(),
-  url: z.string().url().optional(),
-  repoUrl: z.string().url().optional(),
-  deployedOn: z.enum(["Avalanche", "C-Chain", "L1", "Iggy", "Chainlink", "Midnight", "Other"]).optional(),
+  url: webAddress.optional(),
+  repoUrl: webAddress.optional(),
+  deployedOn: z.enum(["Web", "Mobile", "Hardware", "Blockchain", "Avalanche", "C-Chain", "L1", "Iggy", "Chainlink", "Midnight", "Other"]).optional(),
   researchEventId: z.string().optional(),
   crewSlug: z.string().optional(),
   regionSlug: z.string().optional(),
@@ -85,6 +88,7 @@ export const POST = handle(async (req: NextRequest) => {
     allianceId = alliance.id;
   }
 
+  await pace(user, "works");
   const entry = await prisma.entry.create({
     data: {
       seasonId: season.id,
@@ -109,5 +113,7 @@ export const POST = handle(async (req: NextRequest) => {
       status: "SUBMITTED",
     },
   });
+  // Papers are read blind, and some people enter without their name. A badge would give both away.
+  if (tournament !== "RESEARCH_PAPERS" && entry.revealAuthorship) await awardBadge(user.id, COMPETED, entry.title);
   return ok({ id: entry.id, title: entry.title, tournament: entry.tournament, status: entry.status }, { status: 201 });
 });

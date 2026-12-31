@@ -1,5 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // So the browser knows whether this is the live site: see src/lib/live-site.ts.
+  env: { NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? "" },
+  webpack(config) {
+    // Optional extras of the sign-in library that this site does not use.
+    config.resolve.alias["@farcaster/mini-app-solana"] = false;
+    return config;
+  },
   experimental: {
     serverComponentsExternalPackages: ["@aws-sdk/client-s3", "@aws-sdk/s3-request-presigner"],
   },
@@ -11,6 +18,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      { source: '/forum', destination: '/community', permanent: false },
+      { source: '/vote', destination: '/community/vote', permanent: false },
       {
         source: '/claim',
         destination: '/shop',
@@ -71,6 +80,21 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: 'cdn.discordapp.com',
+      },
+      // The still picture of a YouTube video, fetched by us so YouTube sees nobody until they press play.
+      {
+        protocol: 'https',
+        hostname: 'i.ytimg.com',
+        pathname: '/vi/**',
+      },
+      // Logos of the open projects on /projects.
+      {
+        protocol: 'https',
+        hostname: 'github.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'avatars.githubusercontent.com',
       },
     ],
   },

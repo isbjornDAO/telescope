@@ -6,6 +6,10 @@ export function setWalletAddressCookie(address: string) {
   document.cookie = `${WALLET_ADDRESS_COOKIE}=${address}; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax`;
 }
 
+export function clearWalletAddressCookie() {
+  document.cookie = `${WALLET_ADDRESS_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
+}
+
 export function getWalletAddressCookie(request: Request): string | undefined {
   const cookieHeader = request.headers.get("cookie");
   if (!cookieHeader) return undefined;

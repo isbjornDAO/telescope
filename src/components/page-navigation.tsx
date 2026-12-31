@@ -1,27 +1,33 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
-  Home,
-  MessageSquare,
+  BookOpen,
+  Users,
   Layers,
+  Boxes,
   Calendar,
-  Gift,
-  ChevronDown,
-  Search,
+  FlaskConical,
   ShieldCheck,
+  ShoppingBag,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAccount } from "wagmi";
 import { Address } from "viem";
+import { useOnAir } from "@/hooks/use-happenings";
 import { useAdminStatus } from "@/hooks/use-admin-status";
 
 export interface SubmenuItem {
   href: string;
   label: string;
+  icon?: LucideIcon;
+  /** Shown in grey: there, but not the main thing yet. */
+  quiet?: boolean;
+  /** Not open yet: grey, with a lock, and not a link. */
+  locked?: boolean;
 }
 
 export interface TabItem {
@@ -35,43 +41,35 @@ export interface TabItem {
 }
 
 /**
- * Retro subnav navigation bar:
- * - 44px height, continuous container attached to the top of the main card
- * - 3px top cyan accent bar (#12BDE7) on hover and active states
- * - Vertical border dividers between items
- * - Clean icons with opacity transition
- * - Dropdown submenus on hover
- * - Integrated search bar on the right
- *
- * Tabs: Home, Forum, Build (Research · Projects · Tournaments), Calendar, Shop.
+ * Tabs: Stories, Community, Build (Projects · Tournaments · Research), Calendar, Shop.
+ * There is no Home tab: the logo goes home.
+ * The bar has no drop-downs: each page carries its own tabs. `submenu` fills the phone menu, and the tabs on the Build pages.
  */
 export const TABS: TabItem[] = [
   {
-    href: "/",
-    label: "Home",
-    icon: Home,
+    href: "/stories",
+    label: "Stories",
+    icon: BookOpen,
     badgeColor: "bg-[#40586F]",
     textColor: "text-[#40586F] dark:text-[#8cb7df]",
-    match: (p: string) => p === "/",
+    match: (p: string) => p.startsWith("/stories"),
   },
   {
-    href: "/forum",
-    label: "Forum",
-    icon: MessageSquare,
+    href: "/community",
+    label: "Community",
+    icon: Users,
     badgeColor: "bg-[#40586F]",
     textColor: "text-[#40586F] dark:text-[#8cb7df]",
-    match: (p: string) => p.startsWith("/forum"),
+    match: (p: string) => p.startsWith("/community") || p.startsWith("/forum") || p.startsWith("/organisations"),
     submenu: [
-      { href: "/forum", label: "All Topics" },
-      { href: "/forum/gen", label: "General" },
-      { href: "/forum/tech", label: "Tech" },
-      { href: "/forum/defi", label: "DeFi" },
-      { href: "/forum/eco", label: "Ecosystem" },
-      { href: "/forum/gov", label: "Governance" },
+      { href: "/community", label: "All posts" },
+      { href: "/community/organisations", label: "Official" },
+      { href: "/community?view=building", label: "Building" },
+      { href: "/community#competing", label: "Competing", locked: true },
     ],
   },
   {
-    href: "/research",
+    href: "/projects",
     label: "Build",
     icon: Layers,
     badgeColor: "bg-[#2689BF]",
@@ -83,9 +81,9 @@ export const TABS: TabItem[] = [
       p.startsWith("/entries") ||
       p.startsWith("/rounds"),
     submenu: [
-      { href: "/research", label: "Research" },
-      { href: "/projects", label: "Projects" },
-      { href: "/tournaments", label: "Tournaments" },
+      { href: "/projects", label: "Projects", icon: Boxes },
+      { href: "/tournaments", label: "Tournaments", icon: Trophy, quiet: true },
+      { href: "/research", label: "Research", icon: FlaskConical, locked: true },
     ],
   },
   {
@@ -99,7 +97,7 @@ export const TABS: TabItem[] = [
   {
     href: "/shop",
     label: "Shop",
-    icon: Gift,
+    icon: ShoppingBag,
     badgeColor: "bg-[#54C301]",
     textColor: "text-[#47a601] dark:text-[#8ae446]",
     match: (p: string) => p.startsWith("/shop"),
@@ -117,32 +115,32 @@ export const ADMIN_TAB: TabItem = {
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/projects", label: "Projects" },
     { href: "/admin/claims", label: "Claims" },
+    { href: "/admin/flags", label: "Flagged posts" },
   ],
 };
 
+export const BUILD_TABS = TABS.find((t) => t.label === "Build")!.submenu!;
+
+/** The tabs this person sees. */
+export const tabsFor = (isAdmin?: boolean) => [...TABS, ...(isAdmin ? [ADMIN_TAB] : [])];
+
+/** Shows on the Calendar tab while something is live. */
+export function OnAir() {
+  return useOnAir() ? <i className="on-air"><span className="sr-only">Live now</span></i> : null;
+}
+
 export function PageNavigation() {
   const pathname = usePathname() ?? "/";
-  const router = useRouter();
-  const [searchQuery, setSearchQuery] = useState("");
   const { address, isConnected } = useAccount();
   const { data: adminData } = useAdminStatus(address as Address, isConnected);
 
-  const tabs = adminData?.isAdmin ? [...TABS, ADMIN_TAB] : TABS;
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/?search=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  };
+  const tabs = tabsFor(adminData?.isAdmin);
 
   return (
-    <nav className="retro-subnav relative z-30 flex items-center justify-between w-full">
-      <ul className="retro-subnav-list flex items-center h-full overflow-x-auto sm:overflow-visible scrollbar-none flex-1">
-        {tabs.map(({ href, label, icon: Icon, match, submenu }, index) => {
+    <nav className="top-nav" aria-label="Main">
+      <ul className="top-nav-list">
+        {tabs.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
-          const hasSubmenu = Boolean(submenu && submenu.length > 0);
-          const isLast = index === tabs.length - 1;
 
           return (
             <li
@@ -157,61 +155,14 @@ export function PageNavigation() {
                   active && "active"
                 )}
               >
-                <Icon className="retro-subnav-icon h-4 w-4" />
+                <Icon className="tab-icon" aria-hidden="true" />
                 <span>{label}</span>
-                {hasSubmenu && (
-                  <ChevronDown className="retro-subnav-chevron h-3 w-3" />
-                )}
+                {href === "/calendar" && <OnAir />}
               </Link>
-
-              {hasSubmenu && submenu && (
-                <div
-                  className={cn(
-                    "retro-submenu",
-                    isLast ? "right-0 left-auto" : "left-0"
-                  )}
-                >
-                  <ul className="flex flex-col py-1">
-                    {submenu.map((subItem) => (
-                      <li key={subItem.href}>
-                        <Link
-                          href={subItem.href}
-                          className="retro-submenu-item"
-                        >
-                          {subItem.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </li>
           );
         })}
       </ul>
-
-      {/* Integrated Search Bar */}
-      <form
-        onSubmit={handleSearch}
-        className="flex items-center px-2.5 sm:px-4 shrink-0"
-      >
-        <div className="relative flex items-center">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search Telescope..."
-            className="w-28 sm:w-44 md:w-52 h-7 pl-2.5 pr-7 text-[11px] sm:text-[12px] rounded bg-white dark:bg-[#1c212a] border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 outline-none focus:border-[#4f8aae] focus:ring-1 focus:ring-[#4f8aae]/40 transition-all shadow-sm"
-          />
-          <button
-            type="submit"
-            className="absolute right-1 w-5 h-5 flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
-            aria-label="Search"
-          >
-            <Search className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </form>
     </nav>
   );
 }

@@ -23,7 +23,6 @@ export async function POST(
     throw error;
   }
 
-  console.log("🔵 Vote request received", { projectId: params.projectId });
 
   // === Voting Lock Start ===
   const votingLocked = false; // Set to true to lock voting. Comment out or set to false to unlock.
@@ -42,7 +41,6 @@ export async function POST(
       const { type } = voteSchema.parse(body);
 
       const user = actor;
-      console.log("🔵 User found/created:", { userId: user.id });
 
       // Verify user has Discord connected
       if (!user.discordId) {
@@ -170,11 +168,6 @@ export async function POST(
         },
       });
 
-      console.log("✅ Vote successfully recorded", {
-        userId: user.id,
-        projectId: params.projectId,
-        type,
-      });
 
       return NextResponse.json(
         { message: `${type.charAt(0).toUpperCase() + type.slice(1)} successfully recorded.` },

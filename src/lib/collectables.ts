@@ -31,7 +31,6 @@ export async function awardCollectable(userId: string, collectableId: string) {
     });
 
     if (existing) {
-      console.log(`User ${userId} already has ${collectableId}`);
       return null;
     }
 
@@ -46,7 +45,6 @@ export async function awardCollectable(userId: string, collectableId: string) {
       }
     });
 
-    console.log(`✅ Awarded ${collectable.name} to user ${userId}`);
     return userCollectable;
   } catch (error) {
     console.error('Error awarding collectable:', error);

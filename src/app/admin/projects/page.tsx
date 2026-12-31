@@ -1,4 +1,8 @@
+import { cookies } from "next/headers";
+import { buttonVariants } from "@/components/ui/button";
 import { prisma } from "@/lib/prisma";
+import { hasPlatformAdminSession } from "@/lib/world/session";
+import { AdminDenied } from "@/components/admin/AdminDenied";
 import { ArrowLeftIcon, PlusIcon, FolderGit2 } from "lucide-react";
 import Link from "next/link";
 import { AdminWrapper } from "@/components/admin/AdminWrapper";
@@ -46,6 +50,10 @@ async function getProjects(): Promise<Project[]> {
 }
 
 export default async function ProjectsPage() {
+  // The data must not be loaded for anyone else: whatever this component
+  // passes down is in the response, even if AdminWrapper hides it.
+  if (!(await hasPlatformAdminSession({ cookies: cookies() }))) return <AdminDenied />;
+
   const projects = await getProjects();
 
   return (
@@ -56,7 +64,7 @@ export default async function ProjectsPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/admin"
-              className="retro-btn retro-btn-gray px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1"
+              className={buttonVariants({ variant: "plain", size: "sm" })}
             >
               <ArrowLeftIcon className="h-3 w-3" />
               Admin

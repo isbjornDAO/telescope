@@ -1,11 +1,15 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { handle } from "@/lib/world/api";
+import { requirePlatformAdmin } from "@/lib/world/session";
 
 // Never executed at build time: this route touches the database.
 export const dynamic = "force-dynamic";
 
-// GET /api/leaderboard - Fetch top users by XP
-export async function GET(request: NextRequest) {
+// GET /api/leaderboard - Top users by XP, with wallets and Discord ids. Admin only.
+export const GET = handle(async (request) => {
+  await requirePlatformAdmin(request);
+
   try {
     const { searchParams } = new URL(request.url);
     const limit = parseInt(searchParams.get("limit") || "50", 10);
@@ -34,4 +38,4 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

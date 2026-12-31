@@ -26,10 +26,14 @@ export const env = createEnv({
     R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
     R2_BUCKET_NAME: z.string().min(1).optional(),
     R2_PUBLIC_URL: z.string().url().optional(),
+    // Puppets can be bought and sold only while this is exactly "true".
+    MARKET_OPEN: z.string().optional(),
+    AVALANCHE_RPC_URL: z.string().url().optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.string().url().optional(),
     NEXT_PUBLIC_ENVIRONMENT: z.string().min(3).optional(),
+    NEXT_PUBLIC_PRIVY_APP_ID: z.string().min(1).optional(),
     NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID: z.string().min(1).optional(),
   },
   runtimeEnv: {
@@ -43,8 +47,11 @@ export const env = createEnv({
     R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,
     R2_BUCKET_NAME: process.env.R2_BUCKET_NAME,
     R2_PUBLIC_URL: process.env.R2_PUBLIC_URL,
+    MARKET_OPEN: process.env.MARKET_OPEN,
+    AVALANCHE_RPC_URL: process.env.AVALANCHE_RPC_URL,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_ENVIRONMENT: process.env.NEXT_PUBLIC_ENVIRONMENT,
+    NEXT_PUBLIC_PRIVY_APP_ID: process.env.NEXT_PUBLIC_PRIVY_APP_ID,
     NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID:
       process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID,
   },
@@ -70,11 +77,13 @@ export function serverFeatures() {
       !!env.R2_SECRET_ACCESS_KEY &&
       !!env.R2_BUCKET_NAME &&
       !!env.R2_PUBLIC_URL,
+    marketOpen: env.MARKET_OPEN === "true",
   } as const;
 }
 
 /** Safe to read anywhere: these are NEXT_PUBLIC, so they exist in the browser. */
 export const clientFeatures = {
+  googleAndEmail: !!env.NEXT_PUBLIC_PRIVY_APP_ID,
   walletConnect: !!env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID,
 } as const;
 
@@ -86,6 +95,7 @@ export function missingEnvSummary(): string[] {
   if (!env.NEXTAUTH_SECRET) missing.push("NEXTAUTH_SECRET — sessions and world encryption");
   if (!f.discordLogin) missing.push("DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET — Discord sign-in");
   if (!f.discordBot) missing.push("DISCORD_BOT_TOKEN — Discord events and notifications");
+  if (!clientFeatures.googleAndEmail) missing.push("NEXT_PUBLIC_PRIVY_APP_ID — Google and email sign-in; wallets only without it");
   if (!clientFeatures.walletConnect) missing.push("NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID — WalletConnect wallets");
   if (!f.mediaStorage) missing.push("R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY / R2_BUCKET_NAME / R2_PUBLIC_URL — image and video uploads");
   return missing;

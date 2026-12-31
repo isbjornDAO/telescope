@@ -66,6 +66,11 @@ model User {
   checkIns        EventCheckIn[]
   entriesAuthored Entry[]        @relation("EntryAuthor")
   tags            String[]       @default([])
+  // Set by an admin once this person has shown they work with a team. A team id from lib/stories.json.
+  verifiedTeam    String?
+  verifiedRole    String? // "Ocean scientist"
+  // Their own accounts elsewhere: { x: "https://x.com/name", ... }. See lib/socials.ts.
+  socials         Json?
   badges          UserBadge[]
   builderProjects BuilderProject[]
 }
@@ -785,8 +790,10 @@ model CoffeeDonation {
 model Board {
   id                  String   @id @default(auto()) @map("_id") @db.ObjectId
   name                String   @unique // e.g., "gen", "meme", "defi"
-  title               String // e.g., "General AVAX"
-  description         String
+  // Optional because some of the oldest boards were saved without them, and one missing title used to
+  // stop every read of that board. Show boardTitle() from lib/forum-boards.ts, not this.
+  title               String?
+  description         String?
   createdAt           DateTime @default(now())
   totalThreadsCreated Int      @default(0) // All-time thread count for unlock tracking
   threads             Thread[]
@@ -812,9 +819,21 @@ model Thread {
   // The author, so they can always read and narrow their own thread. Never
   // sent to a client that has not proven it owns it.
   ownerAddress String?
+  // The team, news, trip or story it is about. See lib/forum/about.ts.
+  about      String?
+  // Kept at the top of its community by a mod.
+  pinnedAt   DateTime?
+  // "build": something they are building. "compete": something for a competition. Null: just talking.
+  kind       String?
 
+  @@index([about])
   @@index([deleted, bumpedAt])
   @@index([boardId, deleted, bumpedAt])
+  @@index([bumpedAt])
+  @@index([boardId, bumpedAt])
+  @@index([kind, bumpedAt])
+  @@index([ownerAddress, bumpedAt])
+  @@index([createdAt])
 }
 
 model Post {
@@ -831,8 +850,55 @@ model Post {
   // Who may read this post, set by its author. Narrows the thread above it
   // and can never widen it. Null is open.
   audience      Json?
+  // Set when its author deleted it ("author") or a moderator took it down ("moderator").
+  removed       String?
+  // The post in the same thread that this one answers. Null answers the thread.
+  replyTo       String?  @db.ObjectId
 
   @@index([threadId, createdAt])
+  @@index([walletAddress, createdAt])
+  @@index([createdAt])
+}
+
+/// One person asking the moderators to look at a post. `who` is a keyed hash: moderators see how many, not who.
+/// Somebody who joined a community. Only the count is public, and who its mods are.
+model BoardMember {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  board     String
+  address   String
+  mod       Boolean  @default(false)
+  /// Asked to help run it. An admin says yes.
+  asked     Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([board, address])
+  @@index([address])
+}
+
+model PostFlag {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  postId    String   @db.ObjectId
+  who       String
+  /// Looked at and left up.
+  settled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([postId, who])
+  @@index([settled])
+  @@index([createdAt])
+}
+
+/// One emoji from one person on a post, or on something a team published.
+/// `who` is a keyed hash, so the row does not say which account it was.
+model Reaction {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  target    String // Post id, or a subject key from lib/forum/about.ts
+  emoji     String
+  who       String
+  createdAt DateTime @default(now())
+
+  @@unique([target, emoji, who])
+  @@index([createdAt])
 }
 
 model Reward {
@@ -899,6 +965,7 @@ model WallMessage {
   createdAt      DateTime @default(now())
 
   @@index([profileAddress])
+  @@index([createdAt])
 }
 
 model Badge {
@@ -974,6 +1041,17 @@ model BuilderProject {
   owner              User                   @relation(fields: [ownerId], references: [id])
   title              String
   summary            String
+  /// A Community topic (energy, oceans...). Older cards only have `category`.
+  topic              String?
+  /// "software" or "hardware".
+  kind               String?
+  /// Stands for the project where others show a logo.
+  emoji              String?
+  videoUrl           String?
+  /// A name from lib/countries.json. It puts the project on the map.
+  country            String?
+  /// Its post in Community.
+  threadId           String?                @db.ObjectId
   category           BuilderProjectCategory @default(OTHER)
   column             BuilderProjectColumn   @default(EXPLORING)
   repoUrl            String?
@@ -989,3 +1067,189 @@ model BuilderProject {
   @@index([ownerId])
 }
 
+
+/// A project taking part in an impact tournament. One number, where it started, and every update with its proof.
+model ImpactEntry {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  tournament String
+  projectId  String   @db.ObjectId
+  ownerId    String   @db.ObjectId
+  /// A kind of impact from lib/impact.ts.
+  impact     String
+  goal       String
+  /// What the project had already done when it entered, a link that shows it, and the day it was true.
+  start      Float
+  proof      String
+  provenAt   DateTime
+  /// "waiting" until an admin has opened the proof, then "in" or "more". Only "in" shows and takes votes.
+  check      String   @default("waiting")
+  checkNote  String?
+  /// [{ value, proof, note, at }], oldest first.
+  updates    Json[]
+  createdAt  DateTime @default(now())
+
+  @@unique([tournament, projectId])
+  @@index([ownerId])
+}
+
+/// Somebody who wants to sponsor, judge, host or hear when it starts. No account needed.
+model TournamentSignup {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  kind              String
+  name              String
+  email             String
+  note              String?
+  shareWithSponsors Boolean  @default(false)
+  createdAt         DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// A live event on Telescope: an AMA, a stream, a talk. Its thread holds the questions and answers.
+model LiveEvent {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  title     String
+  text      String
+  startsAt  DateTime
+  endsAt    DateTime
+  /// Who is answering.
+  guest     String?
+  /// A team id from lib/stories.json.
+  team      String?
+  /// Where the stream is: YouTube, Twitch, Vimeo or X.
+  streamUrl String?
+  threadId  String   @db.ObjectId
+  createdBy String
+  cancelled Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([endsAt])
+  @@index([threadId])
+}
+
+/// Something a team or one of its people published elsewhere, linked into Stories by an admin.
+model LinkedPost {
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// A team id from lib/stories.json.
+  team     String
+  title    String
+  url      String
+  /// Who wrote it, when it was a person: "Dr Ana Silva".
+  by       String?
+  postedAt DateTime
+  addedBy  String
+  removed  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([removed, postedAt])
+}
+
+/// One ranked vote per account per question. The choices are encrypted, and only totals ever leave the server.
+model RankedBallot {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  questionId String
+  voterKey   String
+  ciphertext String
+  createdAt  DateTime @default(now())
+
+  @@unique([questionId, voterKey])
+}
+
+/// One line in the live chat beside the calendar's player. Kept for a week.
+model ChatMessage {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// "guide", or "event:<id>" for a live event.
+  room      String
+  address   String
+  text      String
+  anonymous Boolean  @default(true)
+  removed   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([room, createdAt])
+}
+
+/// A price somebody signed for a puppet: a listing, or an offer. The signature is the promise. The puppet and the money stay in their own wallets until Seaport swaps them.
+model MarketOrder {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  /// Seaport's own name for the order.
+  hash      String    @unique
+  /// "listing" or "offer".
+  kind      String
+  /// Null for an offer on any puppet.
+  tokenId   Int?
+  maker     String
+  /// Who bought, or who said yes.
+  taker     String?
+  /// In wei.
+  price     String
+  order     Json
+  signature String
+  startsAt  DateTime
+  endsAt    DateTime
+  /// "open", "sold" or "cancelled".
+  status    String    @default("open")
+  txHash    String?
+  closedAt  DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([kind, status, tokenId])
+  @@index([maker])
+}
+
+/// How somebody feels about the climate on one day: 0 is deep worry, 4 is high hope. `who` is a keyed hash made for
+/// that day, so the row does not say which account it was, and only totals ever leave the server.
+model PulseVote {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// 2026-12-31, the same day everywhere.
+  day       String
+  who       String
+  feel      Int
+  createdAt DateTime @default(now())
+
+  @@unique([day, who])
+}
+
+/// Whether an organisation in lib/stories.json agreed to be public here. No row means nobody has asked it yet.
+model Partner {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  /// A team id from lib/stories.json.
+  team      String    @unique
+  /// On the live site its page, news and trips show only when this is on.
+  public    Boolean   @default(false)
+  /// "new", "asked", "yes" or "no". Only "yes" can be public: see lib/partners.ts.
+  status    String    @default("new")
+  /// Who to write to, and what was said. Only admins ever see these two.
+  contact   String?
+  note      String?
+  /// The admin who last changed the switch or the answer, and when.
+  changedBy String?
+  changedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+/// A set of pictures that one project made for the shop. An admin looks at it before others see it. No prices and no trades in here.
+model ShopCollection {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  /// Its address: /shop/<slug>.
+  slug      String    @unique
+  /// The BuilderProject it belongs to, and the User who made it.
+  projectId String    @db.ObjectId
+  ownerId   String    @db.ObjectId
+  name      String
+  /// One sentence.
+  line      String
+  cover     String
+  /// A list of { name, picture }, in order.
+  items     Json
+  /// Its address on Avalanche, once it has one.
+  contract  String?
+  /// "waiting", "shown" or "refused".
+  status    String    @default("waiting")
+  checkedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([status, createdAt])
+  @@index([projectId])
+}

@@ -1,17 +1,32 @@
 # Telescope
 
-Two products share the name. **Telescope Community** is the site in this folder.
-**Telescope Magazine** is the climate news engine in `engine/`. Use the full
-label in titles, headers and footers; plain "Telescope" is fine in running text.
+One product, called Telescope: climate solutions to read about, talk about and
+build. The site in this folder now carries the magazine's stories. `engine/` is
+the original standalone magazine (Rust), kept as the source of its map and art.
 
-Tabs: **Home**, **Forum**, **Build**, **Calendar**, **Shop**.
+Tabs: **Stories**, **Community**, **Build**, **Calendar**, **Shop**. The logo goes to Home. Signed-in people skip Home and land in Community.
 
-Build’s submenu is Research · Projects · Tournaments (routes stay
-`/research`, `/projects`, `/tournaments`).
+Community (`/community`) is one page and the heart of the site: people's posts and
+teams' news and trips share one stream, and everything opens, reacts and gets
+answered in place. `?board=`, `?team=` and `?about=` filter it. News never sends
+people away: it is talked about here, with the source as a small link. Each topic is a
+community you join, with mods, rules and pinned posts. Verified people look
+clearly different from everyone else.
+`/community/vote` holds the open question and the treasury’s books.
 
-Home is the strategic vision page. Forum is where you land to talk — no
+Build and Calendar are the engine. Build’s submenu is Projects · Tournaments ·
+Research (locked, not a link) (routes stay `/research`, `/projects`, `/tournaments`). A
+project enters a tournament only with a recent result and a link that proves it;
+an admin checks it, then people vote. No judges’ points.
+
+When asked to refine, fix and cut. Do not add.
+
+Home is one screen: the bear, the Earth and two buttons. Nothing goes below it. Community is where you land to talk — no
 onboarding, no preamble before posting. If a change adds a step before someone
 can post or enter, it is the wrong change.
+
+Read `docs/design-brief.md` before you change how anything looks or reads, and
+check against it before you finish.
 
 Background on the tournament rules lives in `docs/`. Read it when you touch
 scoring or voting; you do not need it for anything else.
@@ -20,17 +35,50 @@ scoring or voting; you do not need it for anything else.
 
 - Next.js 14 app router, TypeScript, Tailwind, shadcn/ui (`src/components/ui`).
 - Prisma + MongoDB (`prisma/schema.prisma`). Schema changes: `npx prisma db push`, then `npx prisma generate`.
-- wagmi + RainbowKit for wallets (Avalanche C-Chain). next-auth for Discord.
+- Sign-in is `src/components/sign-in/`: Privy (Google, email, wallet) when `NEXT_PUBLIC_PRIVY_APP_ID` is set, RainbowKit wallets when it is not. Use `useSignIn()`, never either library directly. next-auth for Discord.
 - Tests: Jest (`npm test`), files under `src/__tests__/*.test.ts`.
 
 ## Where things are
 
 - `src/components/page-navigation.tsx` — `TABS` is the single source of truth for navigation. The navbar reads it too.
-- `src/app/page.tsx` — vision homepage. `/forum` is the conversation (composer first).
-- `src/app/research/` — continuous research bounties, paper archive, ACP shelf.
-- `src/app/projects/` — public builder kanban (not the shop/admin Project directory).
+- `src/app/page.tsx` — homepage, one screen.
+- `src/components/community/` — the Community page. `community.tsx` lays it out, `stream-item.tsx` is one post or one piece of team news, `say.tsx` is every box you type in, `emoji.tsx` the reactions. Text goes through `words.tsx` (react-markdown, no HTML or outside pictures).
+- `src/lib/forum/` — the forum on the server. `about.ts` names what a conversation can be about (`org:`, `story:`, `news:`, `trip:`), `stream.ts` reads, `write.ts` writes, `reactions.ts` counts. `src/hooks/use-forum.ts` is the browser's side.
+- `src/lib/forum/official.ts` — what is official (organisations' news and trips, and what verified people sign) and who may reply to it: verified people, under their own name. Stories and live events stay open. An organisation gets its tick once somebody who works there is verified.
+- `src/lib/forum/examples.ts` — made-up posts that fill an empty preview. Never on the live site, never beside a real post, never saved.
+- `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — joining, mods, pins. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
+- `src/lib/impact.ts`, `src/lib/impact-entries.ts`, `src/app/api/impact/` — the impact tournament: dates, prizes, proof, one vote per account, totals hidden until the end.
+- `src/lib/live.ts` — live events that play on the calendar. Only known video sites go in a frame.
+- `src/lib/shop.ts` — what the shop always sells. `src/lib/socials.ts` — links on profiles.
+- `src/components/search/`, `src/lib/search.ts`, `src/app/api/search/` — one search for everything. It never names a closed conversation.
+- `src/lib/stories.json` — the stories. Every number needs a source. `src/app/stories/` shows them.
+- `src/components/explore/`, `src/lib/explore/` — other ways to see the stories (globe, web, timeline, magazine), stickers and faces. Each library loads only when its view opens.
+- `src/app/look.css` — the look: colours, type, panels, homepage, stories. Loaded after `globals.css` and overrides the older `retro-*` classes. Change the look here. Sizes, weights, corners and heights come only from the scale at the top; `src/__tests__/look.test.ts` checks it. Buttons only from `src/components/ui/button.tsx`. Archivo is the only typeface, one width, no serif. The logos are drawn files in `public/logos/`: Telescope in the bars, Isbjorn (Iggy) beside "Made by Isbjorn".
+- `src/components/earth/`, `src/lib/earth.ts` — the Earth the bear looks at (plain WebGL, no library). `src/components/site-frame.tsx` puts every page under the same sky.
+- `src/lib/sightings.ts`, `public/sat/` — a real satellite photo for each story, with what it shows and the date. A new story needs one: `scripts/satellite.py`.
+- `src/lib/places.{ts,json}`, `scripts/places.py` — the archive photo behind each story, its land heights and its timelapse frames. `src/components/stories/story-lens.tsx` swipes through time, `closer-look.tsx` zooms.
+- `blood/` — small pieces in the Blood language, built to `public/blood/*.wasm` and committed. `land/` works out the real sun and shadows on the 3D land (`src/lib/land-light.ts`). Blood is pre-alpha: browser sums only, never anything private, and the page must work without it. See `blood/README.md`.
+- `src/app/organisations/[id]/` — an organisation and its landscape in 3D. The 3D land is only for these pages.
+- `src/lib/organisations.{json,ts}` — what each team says on its own pages: plans, trips, news, numbers, each with its link. Update `checked` when you re-read them. Nobody is called verified or a partner until they confirm.
+- `src/lib/partners.ts`, `src/lib/partner-list.ts`, `src/app/admin/organisations/` — which organisations agreed to partner, switched on by an admin. Until then the live site shows no page, logo, news, trip or follow button of theirs; the story stays, as our own writing. Ask `usePublicTeams()` in the browser and `publicTeams()` on the server, and link with `OrgLink`. Previews show everybody. A finished build on your own computer counts as live (`src/lib/live-site.ts`): build and start it with `VERCEL_ENV=preview` to see the rest.
+- `src/lib/vote.ts` — the open question; each option points at news people can talk about. `src/lib/ranked.ts` counts it. While it is open only the number of votes is shown. `src/lib/treasury.json` — money in and out, one line each with a receipt.
+- `src/lib/follow.ts` — teams you follow, kept on the visitor's own device.
+- `src/lib/sky-time.ts`, `src/components/sky-clock.tsx` — sky, hills, stars and the page itself follow the visitor's clock: dark at night, warm at dawn and dusk. The time sits in the top bar. There is no light or dark switch, on purpose.
+- `public/sw.js`, `src/app/manifest.ts` — the installable web app. It never stores the forum, profiles or API answers.
+- `src/lib/forum-boards.ts` — the forum boards, and the retired ones that are hidden but not deleted.
+- `src/components/site-frame.tsx` puts pages in one of four places: Home, Community, plain pages under the sky, and pages that open with a picture (one story, team or person). No page sits on a white sheet.
+- `src/lib/badge-claims.ts`, `src/app/api/world/me/badges/` — badges people claim themselves: "Here in <month>" and "Avalanche since <year>" (first transaction, asked from Routescan in `src/lib/avalanche-age.ts`; its free API requires the credit under the badges).
+- `src/lib/trophies.ts` — the trophies on a profile and what bronze, silver and gold take. Counted from public or checked work as the page loads (`trophies-db.ts`), so nothing is stored. Only add one that real data can back.
+- `src/components/profile/`, `src/app/profile/[address]/` — a person. Notes on a profile are signed with the session's own name.
+- `src/app/research/` — continuous research bounties, paper archive.
+- `src/app/projects/` — what is being built, by topic: a map, a card for each topic, and `?topic=` for its list. Counting is in `src/lib/world/builder-board.ts`; the real projects and teams, each with the page it was checked against, are in `src/lib/open-projects.json`. Not the shop/admin Project directory.
 - `src/app/tournaments/` — seasons, brackets, entries (GTM + Local Systems; Research links out).
-- `src/app/calendar/`, `src/app/shop/` — unchanged legacy surfaces.
+- `src/app/calendar/`, `src/components/calendar/` — day by day, with the month on the left. Today opens with the screen (`live-room.tsx`: what is on now, live chat beside it) and the TV guide (`guide.tsx`), then each day (`days.tsx`). What plays sits in the address: `?event=`, `?video=`.
+- `src/lib/guide.ts` — the TV guide, worked out from the clock alone, so everybody sees the same thing at the same time. Telescope's own picks are in `src/lib/videos.json`. A video somebody shares is an ordinary Community post (`src/lib/forum/videos.ts`). A visitor's browser asks YouTube for nothing until they press play: still pictures come through `/api/videos/picture`.
+- `src/lib/forum/chat.ts` — the live chat. The same answer for everyone, kept for a week; an anonymous line never carries its writer's address.
+- `src/lib/happenings.ts`, `src/lib/climate-days.json`, `src/lib/ics.ts` — live events, trips, world days and Discord events as one list. It still works when Discord does not answer.
+- `src/app/shop/`, `src/components/shop/`, `src/lib/collections/` — the shop: the Puppets, two things for coins earned in Community, and collections that projects make themselves (`/shop/new`). An admin says yes on the collection's own page before others see it. Made-up examples fill a preview only.
+- `src/lib/market/`, `src/app/api/market/` — the Puppets' real past sales, and trading them for AVAX between people's own wallets (Seaport). Trading is off unless `MARKET_OPEN` is exactly `true`: only Bear says when.
 - `src/lib/world/config.ts` — every tunable number for tournaments. Change numbers here only.
 - `src/lib/world/{trust,voting,retention,scout,research}.ts` — scoring / succession engines, pure functions with tests.
 - `src/lib/world/{audience,forum-access}.ts` — who can read a post. Pure, tested.
@@ -39,11 +87,10 @@ scoring or voting; you do not need it for anything else.
 
 ## Product thesis
 
-Telescope is the homepage for a strategic development vision: philosophical and
-technical. Topics can be communication, data infrastructure, privacy, local
-systems, governance, finance. You do not need to care about Avalanche to write
-or build. Team1 funds prizes; inspired tools become real on Avalanche,
-Chainlink, Midnight, or elsewhere. Missions and tournaments lead to Arctic
+Telescope is about climate solutions: what is working, who is building it, and
+what to build next. Topics are energy, oceans, forests and land, air and carbon,
+wildlife, open tech and policy. Wallets and wallet voting exist but are never
+the point, and nothing should assume a blockchain. Missions and tournaments lead to Arctic
 conservation journeys — the bear is the reason, not the pitch.
 
 ## Rules for changes

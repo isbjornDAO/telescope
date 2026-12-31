@@ -9,7 +9,8 @@ interface AdminResponse {
 
 export function useAdminStatus(address: Address | undefined, isConnected: boolean) {
   return useQuery<AdminResponse>({
-    queryKey: ["adminStatus", address],
+    // Under "world", so signing in or out asks again.
+    queryKey: ["world", "admin", address],
     queryFn: async () => {
       if (!address) throw new Error("No address provided");
       

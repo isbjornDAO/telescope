@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { WorldError } from "@/lib/world/errors";
+import { pace } from "@/lib/world/pace";
 import { getWorldSession, isWorldAdmin } from "@/lib/world/session";
 
 export const dynamic = "force-dynamic";
 
 const postSchema = z.object({
-  content: z.string().trim().min(1, "Message cannot be empty").max(500, "Message cannot exceed 500 characters"),
-  authorName: z.string().trim().max(40).optional(),
-  authorAddress: z.string().trim().optional(),
+  content: z.string().trim().min(1, "Write something first.").max(500, "Keep it under 500 characters."),
 });
 
 export async function GET(
@@ -39,23 +39,16 @@ export async function POST(
     const json = await req.json();
     const body = postSchema.parse(json);
 
+    // The name comes from the session, never from the request, so nobody can write as somebody else.
     const session = getWorldSession(req);
-    let authorAddress: string | null = null;
-    let authorName = body.authorName || "Guest Visitor";
-
-    if (session) {
-      authorAddress = session.address.toLowerCase();
-      const user = await prisma.user.findFirst({
-        where: { address: { equals: session.address, mode: "insensitive" } },
-        select: { handle: true },
-      });
-      authorName = user?.handle ? `@${user.handle}` : `${authorAddress.slice(0, 6)}...${authorAddress.slice(-4)}`;
-    } else if (body.authorAddress && body.authorAddress.startsWith("0x")) {
-      authorAddress = body.authorAddress.toLowerCase();
-      if (!body.authorName) {
-        authorName = `${authorAddress.slice(0, 6)}...${authorAddress.slice(-4)}`;
-      }
-    }
+    if (!session) return NextResponse.json({ error: "Sign in to leave a note." }, { status: 401 });
+    const authorAddress = session.address.toLowerCase();
+    const user = await prisma.user.findFirst({
+      where: { address: { equals: session.address, mode: "insensitive" } },
+      select: { handle: true, discordId: true },
+    });
+    await pace({ address: authorAddress, discordId: user?.discordId }, "notes");
+    const authorName = user?.handle ? `@${user.handle}` : `${authorAddress.slice(0, 6)}...${authorAddress.slice(-4)}`;
 
     const message = await prisma.wallMessage.create({
       data: {
@@ -71,8 +64,9 @@ export async function POST(
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.errors[0]?.message || "Invalid input" }, { status: 400 });
     }
+    if (error instanceof WorldError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Failed to post wall message:", error);
-    return NextResponse.json({ error: "Failed to post wall message" }, { status: 500 });
+    return NextResponse.json({ error: "That did not post. Try again." }, { status: 500 });
   }
 }
 

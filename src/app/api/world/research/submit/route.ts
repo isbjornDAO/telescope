@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { handle, ok, parseBody } from "@/lib/world/api";
 import { WorldError } from "@/lib/world/errors";
+import { pace } from "@/lib/world/pace";
 import { requireWorldUser, isWorldAdmin } from "@/lib/world/session";
 import { getCurrentSeason } from "@/lib/world/seasons";
 import { meetsMinWordCount, wordCount } from "@/lib/world/research";
@@ -44,6 +45,7 @@ export const POST = handle(async (req: NextRequest) => {
     seasonId = season.id;
   }
 
+  await pace(user, "works");
   const entry = await prisma.entry.create({
     data: {
       seasonId,

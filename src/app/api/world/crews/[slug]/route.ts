@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { webAddress } from "@/lib/world/web-address";
 import { prisma } from "@/lib/prisma";
 import { handle, ok, parseBody, noStore } from "@/lib/world/api";
 import { WorldError } from "@/lib/world/errors";
@@ -47,7 +48,7 @@ export const GET = handle(async (req: NextRequest, { params }: { params: { slug:
   );
 });
 
-const patch = z.object({ description: z.string().max(400).optional(), avatar: z.string().url().optional() });
+const patch = z.object({ description: z.string().max(400).optional(), avatar: webAddress.optional() });
 
 export const PATCH = handle(async (req: NextRequest, { params }: { params: { slug: string } }) => {
   const user = await requireWorldUser(req);

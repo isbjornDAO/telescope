@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { AdminWrapper } from "@/components/admin/AdminWrapper";
 import { formatDistanceToNow } from "date-fns";
 import { Trophy, Gift, Users, ArrowLeft } from "lucide-react";
@@ -88,7 +89,7 @@ export default function AdminClaimsPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/admin"
-              className="retro-btn retro-btn-gray px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1"
+              className={buttonVariants({ variant: "plain", size: "sm" })}
             >
               <ArrowLeft className="h-3 w-3" />
               Admin

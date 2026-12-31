@@ -48,27 +48,17 @@ interface DiscordScheduledEvent {
 }
 
 export async function GET() {
-  console.log("\n=== DISCORD EVENTS API ROUTE ===");
-  console.log("📍 Route: /api/discord/events [GET]");
-  console.log("⏰ Timestamp:", new Date().toISOString());
 
   try {
     // Check cache first
     const now = Date.now();
     if (cachedEvents && (now - cacheTimestamp) < CACHE_DURATION) {
-      console.log("✅ Returning cached events (age: " + Math.round((now - cacheTimestamp) / 1000) + "s)");
       return NextResponse.json(cachedEvents);
     }
-    console.log("🔄 Cache miss or expired, fetching fresh data...");
     // Get the current session (optional for this endpoint now)
     const session = await getServerSession(authOptions);
-    console.log("🎮 Session data:", {
-      hasSession: !!session,
-      discordId: session?.discordUser?.id,
-    });
 
     // Fetch ALL guilds where the bot is present
-    console.log("🤖 Fetching all bot guilds...");
     const botGuildsResponse = await fetch(`${DISCORD_API_URL}/users/@me/guilds`, {
       headers: {
         Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
@@ -76,15 +66,12 @@ export async function GET() {
     });
 
     if (!botGuildsResponse.ok) {
-      console.error("❌ Failed to fetch bot guilds:", botGuildsResponse.status);
-      return NextResponse.json(
-        { error: "Failed to fetch bot guilds" },
-        { status: botGuildsResponse.status }
-      );
+      // No Discord is not a broken calendar: the trips still show. The log says why.
+      console.error("Discord did not list the bot's servers:", botGuildsResponse.status);
+      return NextResponse.json({ events: [], guildsCount: 0 });
     }
 
     const botGuilds: DiscordGuild[] = await botGuildsResponse.json();
-    console.log(`🤖 Bot is in ${botGuilds.length} guilds`);
 
     // Fetch events from ALL guilds where the bot is present
     // Add delay helper to avoid rate limiting
@@ -95,7 +82,6 @@ export async function GET() {
       const guild = botGuilds[i];
 
       try {
-        console.log(`📅 Fetching events from ${guild.name}...`);
         const eventsResponse = await fetch(
           `${DISCORD_API_URL}/guilds/${guild.id}/scheduled-events?with_user_count=true`,
           {
@@ -107,7 +93,6 @@ export async function GET() {
 
         if (eventsResponse.ok) {
           const guildEvents: DiscordScheduledEvent[] = await eventsResponse.json();
-          console.log(`✅ Found ${guildEvents.length} events in ${guild.name}`);
 
           // Add guild info to each event
           allEvents.push(
@@ -121,7 +106,6 @@ export async function GET() {
           // Rate limited - get retry after time
           const retryAfter = eventsResponse.headers.get('Retry-After');
           const waitTime = retryAfter ? parseFloat(retryAfter) * 1000 : 1000;
-          console.log(`⏳ Rate limited, waiting ${waitTime}ms...`);
           await delay(waitTime);
           // Retry this guild
           i--;
@@ -137,7 +121,6 @@ export async function GET() {
       }
     }
 
-    console.log(`✅ Total events found: ${allEvents.length}`);
 
     // Fetch invite links for each guild (with rate limit handling)
     const guildInvites = new Map<string, string>();
@@ -166,7 +149,6 @@ export async function GET() {
           // Rate limited
           const retryAfter = invitesResponse.headers.get('Retry-After');
           const waitTime = retryAfter ? parseFloat(retryAfter) * 1000 : 1000;
-          console.log(`⏳ Rate limited on invites, waiting ${waitTime}ms...`);
           await delay(waitTime);
           i--;
           continue;
@@ -177,7 +159,6 @@ export async function GET() {
           await delay(300);
         }
       } catch {
-        console.log(`⚠️ Could not fetch invites for ${guild.name}`);
       }
     }
 
@@ -215,7 +196,6 @@ export async function GET() {
     // Update cache
     cachedEvents = response;
     cacheTimestamp = Date.now();
-    console.log("💾 Events cached successfully");
 
     return NextResponse.json(response);
 

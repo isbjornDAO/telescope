@@ -2,6 +2,7 @@
 
 import React from "react";
 import { User } from "lucide-react";
+import { useFace } from "@/components/explore/face";
 
 export interface RetroPixelAvatarProps {
   seed?: string;
@@ -12,6 +13,11 @@ export interface RetroPixelAvatarProps {
   size?: number;
   alt?: string;
   pixelArtFallback?: boolean;
+  /**
+   * Draw a face from the seed when there is no picture. Leave it off for anonymous
+   * posts: the same seed gives the same face, which would link them together.
+   */
+  face?: boolean;
 }
 
 /**
@@ -229,6 +235,7 @@ export function RetroPixelAvatar({
   size = 24,
   alt = "User avatar",
   pixelArtFallback = false,
+  face = false,
 }: RetroPixelAvatarProps) {
   const [imageFailed, setImageFailed] = React.useState(false);
 
@@ -244,16 +251,17 @@ export function RetroPixelAvatar({
     return avatarUrl;
   }, [avatarUrl]);
 
-  const showImage = Boolean(formattedUrl && !imageFailed);
+  const drawnFace = useFace(face && (!formattedUrl || imageFailed) ? seed : null);
+  const imageUrl = formattedUrl && !imageFailed ? formattedUrl : drawnFace;
 
-  if (showImage) {
+  if (imageUrl) {
     return (
       <div
         className={`retro-avatar relative flex items-center justify-center rounded-[4px] bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/90 dark:border-zinc-700/80 overflow-hidden shrink-0 shadow-[0_1px_1px_rgba(0,0,0,0.06)] ${className}`}
         style={{ width: size, height: size }}
       >
         <img
-          src={formattedUrl!}
+          src={imageUrl}
           alt={alt}
           className="w-full h-full object-cover rounded-[4px]"
           onError={() => setImageFailed(true)}
@@ -273,7 +281,7 @@ export function RetroPixelAvatar({
           height: size,
           imageRendering: "pixelated",
         }}
-        aria-label="Avatar placeholder"
+        aria-hidden="true"
       >
         {renderAvatarHead(avatarIndex)}
       </div>
@@ -286,7 +294,7 @@ export function RetroPixelAvatar({
     <div
       className={`retro-avatar relative flex items-center justify-center rounded-[4px] bg-gradient-to-b from-zinc-100 to-zinc-200 dark:from-zinc-800 dark:to-zinc-900 border border-zinc-300/80 dark:border-zinc-700/80 overflow-hidden shrink-0 shadow-[0_1px_1px_rgba(0,0,0,0.06)] ${className}`}
       style={{ width: size, height: size }}
-      aria-label="Avatar placeholder"
+      aria-hidden="true"
     >
       <User
         className="text-zinc-400 dark:text-zinc-500 stroke-[2]"

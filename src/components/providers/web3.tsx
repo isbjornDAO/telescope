@@ -1,128 +1,34 @@
 "use client";
 
-import * as React from "react";
-import { useState, useEffect } from "react";
-import {
-  RainbowKitProvider,
-  getDefaultConfig,
-  darkTheme,
-} from "@rainbow-me/rainbowkit";
-import {
-  rainbowWallet,
-  metaMaskWallet,
-  coinbaseWallet,
-  argentWallet,
-  trustWallet,
-  ledgerWallet,
-  coreWallet,
-} from "@rainbow-me/rainbowkit/wallets";
-import { avalanche, avalancheFuji } from "wagmi/chains";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  createStorage,
-  WagmiProvider,
-  Config,
-  createConfig,
-  http,
-} from "wagmi";
-
-interface BaseStorage {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-  removeItem(key: string): void;
-}
-
-import { env } from "@/env";
-import { siteConfig } from "@/lib/site";
+import { useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { QueryClient } from "@tanstack/react-query";
 import { SessionProvider } from "next-auth/react";
+import { env } from "@/env";
 
-export const noopStorage: BaseStorage = {
-  getItem: () => null,
-  setItem: () => { },
-  removeItem: () => { },
-};
+// Only the one in use is downloaded.
+const PrivySignIn = dynamic(() => import("@/components/sign-in/privy-sign-in"));
+const WalletSignIn = dynamic(() => import("@/components/sign-in/wallet-sign-in"));
 
-const singularEnv =
-  env.NEXT_PUBLIC_ENVIRONMENT === "PRODUCTION" ? "prod" : "dev";
+const privyAppId = env.NEXT_PUBLIC_PRIVY_APP_ID;
 
-export const storage =
-  typeof window !== "undefined" && window.localStorage
-    ? createStorage({
-      key: `telescope-${singularEnv}`,
-      storage: window.localStorage,
-    })
-    : null;
-
-function buildConfig(): Config {
-  const projectId = env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID;
-
-  if (!projectId) {
-    return createConfig({
-      chains: [avalanche, avalancheFuji],
-      transports: {
-        [avalanche.id]: http("https://avalanche-c-chain-rpc.publicnode.com"),
-        [avalancheFuji.id]: http("https://avalanche-fuji-c-chain-rpc.publicnode.com"),
-      },
-      storage,
-      ssr: true,
-    });
-  }
-
-  return getDefaultConfig({
-    appName: siteConfig.name,
-    projectId,
-    wallets: [
-      {
-        groupName: "Most used",
-        wallets: [coreWallet, metaMaskWallet, rainbowWallet],
-      },
-      {
-        groupName: "Other",
-        wallets: [
-          coinbaseWallet,
-          argentWallet,
-          trustWallet,
-          ledgerWallet,
-          coinbaseWallet,
-        ],
-      },
-    ],
-    chains: [avalanche, avalancheFuji],
-    transports: {
-      [avalanche.id]: http("https://avalanche-c-chain-rpc.publicnode.com"),
-      [avalancheFuji.id]: http(
-        "https://avalanche-fuji-c-chain-rpc.publicnode.com"
-      ),
-    },
-    storage,
-    ssr: true,
-  });
-}
-
-export const web3Config = buildConfig();
-
-export function Web3Provider({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(
+export function Web3Provider({ children }: { children: ReactNode }) {
+  const [client] = useState(
     () =>
       new QueryClient({
-        defaultOptions: {
-          queries: {
-            staleTime: 60 * 1000,
-            refetchOnWindowFocus: false,
-          },
-        },
+        defaultOptions: { queries: { staleTime: 60 * 1000, refetchOnWindowFocus: false } },
       })
   );
 
   return (
     <SessionProvider refetchInterval={0} refetchOnWindowFocus={false}>
-      <WagmiProvider config={web3Config}>
-        <QueryClientProvider client={queryClient}>
-          <RainbowKitProvider modalSize="compact" theme={darkTheme()}>
-            {children}
-          </RainbowKitProvider>
-        </QueryClientProvider>
-      </WagmiProvider>
+      {privyAppId ? (
+        <PrivySignIn appId={privyAppId} client={client}>
+          {children}
+        </PrivySignIn>
+      ) : (
+        <WalletSignIn client={client}>{children}</WalletSignIn>
+      )}
     </SessionProvider>
   );
 }

@@ -1,0 +1,74 @@
+/* What the three libraries draw, dressed in the site's own colours, sizes and corners. */
+.explore-web .float-tooltip-kap, .explore-timeline .vis-tooltip { z-index: 5; width: max-content; max-width: 240px; padding: 8px 12px; border: 0; border-radius: var(--round-s); background: var(--sunk); color: var(--ink); font-family: inherit; font-size: var(--type-1); font-weight: 500; line-height: 1.35; white-space: normal; box-shadow: var(--lift-2); }
+@media (hover: none) { .explore-web .float-tooltip-kap, .explore-timeline .vis-tooltip { display: none !important; } }
+/* A line fades where it passes behind a name. */
+.explore-web b, .explore-timeline b { text-shadow: 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 3px var(--panel); }
+
+/* The web: a picture of lines, with the real list laid over it. */
+.explore-web { position: relative; }
+.explore-web > div { position: absolute; inset: 0; }
+.explore-web canvas { touch-action: pan-y !important; }
+.explore-web ul { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.explore-web li { position: absolute; }
+.explore-web li[data-over] b { text-decoration: underline; text-underline-offset: 3px; }
+.explore-topic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--tone); color: #13224a; font-size: var(--type-1); font-weight: 700; line-height: 1.1; text-align: center; text-wrap: balance; }
+.explore-hub { width: 52px; height: 52px; background: var(--sunk); }
+@media (max-width: 767px) {
+  .explore-web { margin: 0 calc(8px - var(--edge)); }
+  .explore-web .explore-node { max-width: 80px; }
+  .explore-web .explore-node .mark-face { width: 34px; }
+  .explore-topic { width: 54px; height: 54px; font-weight: 600; }
+  .explore-hub { width: 40px; height: 40px; }
+  .explore-hub img { width: 26px; }
+}
+/* With only a few in view, each can be bigger. */
+.explore-few .explore-node { max-width: 140px; font-size: var(--type-2); }
+.explore-few .explore-node .mark-face { width: 60px; }
+.explore-few .explore-node .mark-face i { font-size: var(--type-4); }
+.explore-few .explore-topic:not(.explore-hub) { width: 84px; height: 84px; font-size: var(--type-2); }
+@media (max-width: 767px) { .explore-few .explore-node { max-width: 104px; } }
+
+/* The timeline. Long selectors, because the library's own styles may load later. */
+.explore-timeline { min-height: 0; margin: 0 calc(var(--edge) * -1); }
+@media (min-width: 768px) { .explore-timeline { margin-bottom: calc((var(--tall) - 400px) / 2); } } /* two rows do not need a tall panel */
+.explore-timeline .vis-timeline, .explore-timeline .vis-timeline .vis-panel { border: 0; }
+.explore-timeline .vis-timeline .vis-panel.vis-center { border-bottom: 1px solid #ffffff80; }
+.explore-timeline .vis-timeline .vis-item { border: 0; background: none; color: inherit; }
+.explore-timeline .vis-timeline .vis-item-content { padding: 0; white-space: normal; }
+.explore-timeline .vis-timeline .vis-line { border-left: 1px solid #ffffff4d; }
+.explore-timeline .vis-timeline .vis-dot { border: 4px solid #fff; }
+.explore-timeline .vis-timeline .vis-box { cursor: pointer; }
+.explore-timeline .vis-box:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.explore-timeline .explore-node { pointer-events: none; }
+.explore-timeline .vis-time-axis .vis-text { padding: 6px 8px; color: var(--quiet); font-size: var(--type-1); }
+.explore-timeline .vis-time-axis .vis-grid.vis-minor { border-color: transparent; }
+.explore-timeline .vis-time-axis .vis-grid.vis-major { border-color: var(--line); }
+
+/* The magazine. Its pages are paper, so they follow the clock like every other panel. */
+.explore-book { position: relative; min-height: 0; touch-action: pan-y pinch-zoom; }
+.explore-book > div { position: absolute; inset: 0; }
+.explore-page { overflow: hidden; border-radius: var(--round-s); background: var(--panel); color: var(--ink); }
+.explore-page::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(270deg, rgb(8 18 50 / .14), transparent 24px); }
+.explore-page.--right::after { background: linear-gradient(90deg, rgb(8 18 50 / .14), transparent 24px); }
+.explore-page a > *, .explore-page button > * { pointer-events: none; } /* the library turns the page unless a link itself is hit */
+.explore-story, .explore-cover { display: flex; flex-direction: column; height: 100%; padding: 22px 24px; }
+.explore-story > .explore-who { align-self: start; font-size: var(--type-3); }
+.explore-story > .explore-who .mark-face { width: 40px; }
+.explore-number { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; margin: 14px 0 16px; padding: 14px 16px; border-radius: var(--round-m); background: var(--tone); color: #13224a; font-size: var(--type-2); font-weight: 500; line-height: 1.3; }
+.explore-number b { font-size: var(--type-5); font-weight: 700; line-height: 1.1; letter-spacing: var(--tighter); }
+.explore-story h3 { font-size: var(--type-4); font-weight: 700; line-height: 1.15; letter-spacing: var(--tight); text-wrap: balance; }
+.explore-story > p:not(.explore-number) { margin-top: 8px; color: var(--quiet); line-height: 1.4; text-wrap: pretty; }
+.explore-story > .button { align-self: start; margin-top: 8px; }
+@media (min-width: 768px) and (max-height: 840px) { .explore-story > p:not(.explore-number) { display: none; } }
+.explore-cover { --sunk: rgb(255 255 255 / .16); gap: 14px; background: linear-gradient(var(--sky-top), var(--sky-middle)); color: #fff; }
+.explore-cover h2 { margin-bottom: auto; font-size: var(--type-5); font-weight: 700; line-height: 1.05; letter-spacing: var(--tighter); text-wrap: balance; }
+.explore-cover > .button { align-self: start; }
+@media (min-width: 768px) {
+  .explore-page.--left { border-radius: var(--round-s) 0 0 var(--round-s); }
+  .explore-page.--right { border-radius: 0 var(--round-s) var(--round-s) 0; }
+}
+@media (max-width: 999px) { .explore-cover .explore-who { font-size: var(--type-1); } }
+@media (max-width: 767px) {
+  .explore-story, .explore-cover { padding: 18px; }
+  .explore-story h3 { font-size: var(--type-3); }
+}

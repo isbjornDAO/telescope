@@ -18,6 +18,7 @@ import {
   Sparkles,
   Search,
 } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { RetroBox, Stat, NodeBadge, fmtDate, fmtDateTime } from "@/components/world/primitives";
 import { VoteLockSwitch } from "@/components/admin/vote-lock-switch";
@@ -268,7 +269,7 @@ export function AdminDashboard({
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="retro-btn retro-btn-gray px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1"
+            className={buttonVariants({ variant: "plain", size: "sm" })}
           >
             Home
           </Link>
@@ -308,6 +309,12 @@ export function AdminDashboard({
             <Link href="/admin/projects" className="snow-button-secondary text-xs gap-1.5 inline-flex">
               <FolderGit2 className="h-3.5 w-3.5" />
               Projects
+            </Link>
+            <Link href="/admin/flags" className="snow-button-secondary text-xs gap-1.5 inline-flex">
+              Flagged posts
+            </Link>
+            <Link href="/admin/organisations" className="snow-button-secondary text-xs gap-1.5 inline-flex">
+              Organisations
             </Link>
             <Link href="/admin/claims" className="snow-button-secondary text-xs gap-1.5 inline-flex">
               <Gift className="h-3.5 w-3.5" />

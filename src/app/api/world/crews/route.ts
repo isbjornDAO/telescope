@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { handle, ok, parseBody, slugify } from "@/lib/world/api";
 import { WorldError } from "@/lib/world/errors";
+import { pace } from "@/lib/world/pace";
 import { requireWorldUser } from "@/lib/world/session";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +58,7 @@ export const POST = handle(async (req: NextRequest) => {
     if (!r) throw new WorldError("No such region.", 404);
     regionId = r.id;
   }
+  await pace(user, "works");
   const crew = await prisma.crew.create({
     data: {
       name: body.name,

@@ -1,29 +1,27 @@
 import type { Metadata } from "next";
-// import localFont from "next/font/local";
+import localFont from "next/font/local";
+import { FIRST_LOOK, TIME_KEY } from "@/lib/sky-time";
 
 import "./globals.css";
-import "@rainbow-me/rainbowkit/styles.css";
+import "./look.css";
 
 import { siteConfig } from "@/lib/site";
 import { ThemeProvider } from "next-themes";
 import { Web3Provider } from "@/components/providers/web3";
 import { Toaster } from "@/components/ui/toaster";
-import { Navbar } from "@/components/navbar";
-import { PageNavigation } from "@/components/page-navigation";
-import { ParallaxBanner } from "@/components/parallax-banner";
-import { Footer } from "@/components/footer";
+import { SkyClock } from "@/components/sky-clock";
+import { OfflineReady } from "@/components/offline-ready";
+import { SiteFrame } from "@/components/site-frame";
+import { ViewTransitions } from "next-view-transitions";
 import { Analytics } from "@vercel/analytics/react"
 
-// const geistSans = localFont({
-//   src: "./fonts/GeistVF.woff",
-//   variable: "--font-geist-sans",
-//   weight: "100 900",
-// });
-// const geistMono = localFont({
-//   src: "./fonts/GeistMonoVF.woff",
-//   variable: "--font-geist-mono",
-//   weight: "100 900",
-// });
+// Only for headlines you read: story titles, story numbers and the homepage title.
+const archivo = localFont({
+  src: "./fonts/archivo.woff2",
+  variable: "--font-archivo",
+  weight: "100 900",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url.base),
@@ -69,6 +67,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/favicon.ico",
+    apple: "/icons/192.png",
   },
 };
 
@@ -78,36 +77,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    <ViewTransitions>
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`antialiased`}
+        className={`${archivo.variable} antialiased`}
       >
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <script dangerouslySetInnerHTML={{ __html: FIRST_LOOK }} />
+        <ThemeProvider attribute="class" storageKey={TIME_KEY} defaultTheme="light" enableSystem={false}>
+          <SkyClock />
           <Web3Provider>
-            <div className="flex flex-col min-h-screen">
-              <div className="bg relative overflow-hidden flex flex-col justify-between">
-                <ParallaxBanner />
-                <div className="relative z-10 flex flex-col justify-between flex-1 h-full">
-                  <Navbar />
-                </div>
-              </div>
-              <main className="flex-1 -mt-4 sm:-mt-8 relative z-20 pb-16 sm:pb-20">
-                <div className="w-full max-w-screen-lg mx-auto px-2.5 sm:px-4">
-                  <div className="retro-shell overflow-hidden min-h-[650px] flex flex-col">
-                    <PageNavigation />
-                    <div className="p-2.5 sm:p-4 flex-1">
-                      {children}
-                    </div>
-                    <Footer />
-                  </div>
-                </div>
-              </main>
-            </div>
+            <SiteFrame>{children}</SiteFrame>
             <Toaster />
           </Web3Provider>
         </ThemeProvider>
+        <OfflineReady />
         <Analytics />
       </body>
     </html>
+    </ViewTransitions>
   );
 }

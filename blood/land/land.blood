@@ -1,0 +1,126 @@
+/// The sun over a piece of land: where it stands, what it lights, and what lies in shadow.
+///
+/// The land is a square of `n` by `n` heights, row by row from north to south, west to east.
+/// Directions are x east, y up, z south.
+namespace telescope.land
+
+const DEG: f64 = 0.017453292519943295
+/// Days from 1970 to noon on 1 January 2000, where the sun's formulas start.
+const J2000: f64 = 10957.5
+
+@derive(Copy, Show)
+pub struct Vec3 { x: f32, y: f32, z: f32 }
+
+/// The direction to the sun, good to about a hundredth of a degree this century.
+/// Low-precision formulas from the Astronomical Almanac.
+pub fn sun_at(lat: f64, lon: f64, unix: f64) -> Vec3 {
+    let day: f64 = unix / 86400.0 - J2000
+    let mean: f64 = 280.460 + 0.9856474 * day
+    let anomaly: f64 = (357.528 + 0.9856003 * day) * DEG
+    let along: f64 = (mean + 1.915 * std.f64.sin(anomaly) + 0.020 * std.f64.sin(2.0 * anomaly)) * DEG
+    let tilt: f64 = (23.439 - 0.0000004 * day) * DEG
+    // The sun as a direction in the sky's own axes, then turned with the Earth.
+    let sx: f64 = std.f64.cos(along)
+    let sy: f64 = std.f64.cos(tilt) * std.f64.sin(along)
+    let sz: f64 = std.f64.sin(tilt) * std.f64.sin(along)
+    let turned: f64 = ((18.697374558 + 24.06570982441908 * day) * 15.0 + lon) * DEG
+    let (st, ct) = std.f64.sin_cos(turned)
+    let (sl, cl) = std.f64.sin_cos(lat * DEG)
+    let out: f64 = sx * ct + sy * st
+    let east: f64 = sy * ct - sx * st
+    let up: f64 = cl * out + sl * sz
+    let north: f64 = cl * sz - sl * out
+    Vec3 { x: east.to_f32(), y: up.to_f32(), z: (0.0 - north).to_f32() }
+}
+
+fn smooth(lo: f32, hi: f32, x: f32) -> f32 {
+    let t: f32 = std.f32.clamp((x - lo) / (hi - lo), 0.0, 1.0)
+    t * t * (3.0 - 2.0 * t)
+}
+
+fn mix(a: Vec3, b: Vec3, t: f32) -> Vec3 {
+    Vec3 { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t }
+}
+
+/// Far below any land, so nothing outside the square casts a shadow.
+const NOTHING: f32 = -1000000.0
+
+/// How high the shadow reaches above each point, worked out in one sweep away from the sun.
+/// Each point asks the neighbour on its sunny side: is it, or the shadow already on it, higher?
+pub fn shadows(up: [f32], n: u64, cell: f32, sun: Vec3, mut line: [f32]) {
+    let flat: f32 = std.f32.sqrt(sun.x * sun.x + sun.z * sun.z)
+    let by_column: bool = std.f32.abs(sun.x) >= std.f32.abs(sun.z)
+    let main: f32 = if by_column { sun.x } else { sun.z }
+    let side: f32 = if by_column { sun.z } else { sun.x }
+    // Straight overhead there is nothing to sweep.
+    if flat < 0.0001 {
+        for i in 0..n * n { line[i] = NOTHING }
+        return
+    }
+    let lean: f32 = side / std.f32.abs(main)
+    let drop: f32 = cell * std.f32.sqrt(1.0 + lean * lean) * sun.y / flat
+    for step in 0..n {
+        // Start at the edge nearest the sun.
+        let a: u64 = if main > 0.0 { n - 1 - step } else { step }
+        for b in 0..n {
+            let here: u64 = if by_column { b * n + a } else { a * n + b }
+            let from: f32 = b.to_f32() + lean
+            if step == 0 || from < 0.0 || from > (n - 1).to_f32() {
+                line[here] = NOTHING
+                continue
+            }
+            let past: u64 = if main > 0.0 { a + 1 } else { a - 1 }
+            let low: u64 = std.num.min(std.f32.floor(from).to_u64(), n - 2)
+            let part: f32 = from - low.to_f32()
+            let p: u64 = if by_column { low * n + past } else { past * n + low }
+            let q: u64 = if by_column { p + n } else { p + 1 }
+            let high: f32 = std.f32.max(line[p], up[p]) * (1.0 - part) + std.f32.max(line[q], up[q]) * part
+            line[here] = high - drop
+        }
+    }
+}
+
+const SUN_HIGH: Vec3 = Vec3 { x: 1.0, y: 0.95, z: 0.86 }
+const SUN_LOW: Vec3 = Vec3 { x: 1.0, y: 0.5, z: 0.2 }
+const SKY_DAY: Vec3 = Vec3 { x: 0.68, y: 0.79, z: 1.0 }
+const SKY_NIGHT: Vec3 = Vec3 { x: 0.18, y: 0.25, z: 0.5 }
+
+/// The colour of the light at every point, three numbers each, to multiply the photo with.
+pub fn light(up: [f32], n: u64, cell: f32, sun: Vec3, mut line: [f32], mut rgb: [f32]) {
+    shadows(up, n, cell, sun, mut line)
+    let day: f32 = smooth(-0.14, 0.2, sun.y)
+    let strength: f32 = 2.9 * smooth(-0.02, 0.16, sun.y)
+    let colour: Vec3 = mix(SUN_LOW, SUN_HIGH, smooth(0.0, 0.42, sun.y))
+    let sky: Vec3 = mix(SKY_NIGHT, SKY_DAY, day)
+    let soft: f32 = cell * 0.4
+    for row in 0..n {
+        for col in 0..n {
+            let i: u64 = row * n + col
+            let west: f32 = up[if col > 0 { i - 1 } else { i }]
+            let east: f32 = up[if col + 1 < n { i + 1 } else { i }]
+            let north: f32 = up[if row > 0 { i - n } else { i }]
+            let south: f32 = up[if row + 1 < n { i + n } else { i }]
+            let nx: f32 = (west - east) / (2.0 * cell)
+            let nz: f32 = (north - south) / (2.0 * cell)
+            let len: f32 = std.f32.sqrt(nx * nx + nz * nz + 1.0)
+            let facing: f32 = std.f32.max(0.0, (nx * sun.x + sun.y + nz * sun.z) / len)
+            // Ground level with its own neighbours is lit. Only what lies below the line fades.
+            let clear: f32 = smooth(0.0 - soft, 0.0, up[i] - line[i])
+            let direct: f32 = strength * facing * clear
+            let open: f32 = 0.6 + 0.4 / len
+            rgb[i * 3] = sky.x * open + colour.x * direct
+            rgb[i * 3 + 1] = sky.y * open + colour.y * direct
+            rgb[i * 3 + 2] = sky.z * open + colour.z * direct
+        }
+    }
+}
+
+/// What the website calls. Returns how high the sun stands: 1 overhead, 0 on the horizon, below 0 at night.
+@export("land_light")
+pub fn land_light(up: [f32], n: u32, cell: f32, lat: f64, lon: f64, unix: f64, mut line: [f32], mut rgb: [f32]) -> f32 {
+    let side: u64 = n.to_u64()
+    assert side > 1 && up.len == side * side && line.len == up.len && rgb.len == up.len * 3
+    let sun: Vec3 = sun_at(lat, lon, unix)
+    light(up, side, cell, sun, mut line, mut rgb)
+    sun.y
+}

@@ -1,0 +1,78 @@
+{
+ "scenes": {
+  "ember": "sentinel-s2-l2a-cogs/42/R/YR/2025/12/S2C_42RYR_20251230_0_L2A/",
+  "ocf": "sentinel-s2-l2a-cogs/31/U/CT/2026/4/S2A_31UCT_20260407_1_L2A/",
+  "emaps": "sentinel-s2-l2a-cogs/33/U/UB/2026/5/S2A_33UUB_20260525_1_L2A/",
+  "watttime": "sentinel-s2-l2a-cogs/10/S/EG/2025/6/S2C_10SEG_20250617_0_L2A/",
+  "pypsa": "sentinel-s2-l2a-cogs/32/U/LE/2026/5/S2C_32ULE_20260526_0_L2A/",
+  "trace": "sentinel-s2-l2a-cogs/31/U/ET/2025/4/S2C_31UET_20250404_0_L2A/",
+  "openaq": "sentinel-s2-l2a-cogs/45/R/UJ/2024/3/S2B_45RUJ_20240317_0_L2A/",
+  "carbonplan": "sentinel-s2-l2a-cogs/10/T/EL/2025/10/S2C_10TEL_20251018_0_L2A/",
+  "fishing": "sentinel-s2-l2a-cogs/28/Q/CG/2026/3/S2B_28QCG_20260327_0_L2A/",
+  "coral": "sentinel-s2-l2a-cogs/56/K/KC/2024/8/S2A_56KKC_20240819_0_L2A/",
+  "moana": "sentinel-s2-l2a-cogs/60/G/TV/2025/3/S2B_60GTV_20250328_0_L2A/",
+  "forest": "sentinel-s2-l2a-cogs/20/L/MQ/2025/7/S2C_20LMQ_20250703_0_L2A/",
+  "rfcx": "sentinel-s2-l2a-cogs/19/M/FP/2025/7/S2A_19MFP_20250714_1_L2A/",
+  "restor": "sentinel-s2-l2a-cogs/16/P/FS/2025/2/S2C_16PFS_20250226_0_L2A/",
+  "species": "sentinel-s2-l2a-cogs/34/K/FD/2024/8/S2B_34KFD_20240817_0_L2A/",
+  "map": "sentinel-s2-l2a-cogs/15/V/VF/2026/6/S2B_15VVF_20260623_0_L2A/"
+ },
+ "relief": {
+  "ember": 88,
+  "ocf": 20,
+  "emaps": 47,
+  "watttime": 576,
+  "pypsa": 18,
+  "trace": 22,
+  "openaq": 22,
+  "carbonplan": 3175,
+  "fishing": 19,
+  "coral": 0,
+  "moana": 1064,
+  "forest": 202,
+  "rfcx": 61,
+  "restor": 434,
+  "species": 13,
+  "map": 30
+ },
+ "series": {
+  "map": [
+   "2025-03-23",
+   "2025-04-22",
+   "2025-05-22",
+   "2025-06-13",
+   "2025-07-11",
+   "2025-08-27",
+   "2025-09-29",
+   "2025-10-01"
+  ],
+  "ember": [
+   "2017-12-17",
+   "2018-12-22",
+   "2019-12-02",
+   "2020-12-01",
+   "2021-12-21",
+   "2022-12-31",
+   "2024-12-05",
+   "2025-12-30"
+  ]
+ },
+ "landDay": {
+  "ember": "2025-12-30",
+  "ocf": "2026-04-07",
+  "emaps": "2026-05-25",
+  "watttime": "2025-06-17",
+  "pypsa": "2026-05-26",
+  "trace": "2025-04-04",
+  "openaq": "2024-03-17",
+  "carbonplan": "2025-10-18",
+  "fishing": "2026-03-27",
+  "coral": "2024-08-19",
+  "moana": "2025-03-28",
+  "forest": "2025-07-03",
+  "rfcx": "2025-07-14",
+  "restor": "2025-02-26",
+  "species": "2024-08-17",
+  "map": "2026-06-23"
+ }
+}

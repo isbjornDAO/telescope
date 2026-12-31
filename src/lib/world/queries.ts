@@ -1,3 +1,9 @@
+import { discordAvatar, verifiedAs } from "@/lib/forum/authors";
+import { trophiesFor } from "@/lib/trophies-db";
+import { communitiesOf, eventsBy } from "@/lib/forum/person";
+import { impactEntriesOf } from "@/lib/impact-entries";
+import { Socials } from "@/lib/socials";
+import { cardView } from "@/lib/world/builder-board";
 import { prisma } from "@/lib/prisma";
 import { AllianceStatus, EntryStatus, NodeType, type Season, type User } from "@prisma/client";
 import { WorldError } from "@/lib/world/errors";
@@ -21,7 +27,7 @@ export async function findNode(handleOrAddress: string): Promise<User | null> {
 
 export async function requireNode(handleOrAddress: string): Promise<User> {
   const u = await findNode(handleOrAddress);
-  if (!u) throw new WorldError("No such node in the world.", 404);
+  if (!u) throw new WorldError("There is nobody with that name.", 404);
   return u;
 }
 
@@ -76,7 +82,7 @@ export async function alliedFactionIds(factionId: string | null, seasonNumber: n
 
 /** The three-layer public profile. Aggregates and proofs, never names unless chosen. */
 export async function publicProfile(user: User, opts: { owner?: boolean } = {}) {
-  const [aggregates, proofs, crews, faction, region, intents, entries, standingEvents, userBadges] = await Promise.all([
+  const [aggregates, proofs, crews, faction, region, intents, entries, standingEvents, projects, impact, userBadges, communities, events, avatar, trophies] = await Promise.all([
     loadTrustAggregates(user.id, user.trustScore),
     prisma.proof.findMany({
       where: { userId: user.id },
@@ -99,22 +105,37 @@ export async function publicProfile(user: User, opts: { owner?: boolean } = {}) 
       orderBy: { createdAt: "desc" },
     }),
     prisma.standingEvent.findMany({ where: { targetType: "USER", targetId: user.id }, orderBy: { createdAt: "desc" }, take: 20 }),
+    prisma.builderProject.findMany({ where: { ownerId: user.id }, orderBy: { updatedAt: "desc" }, include: { owner: { select: { handle: true, address: true } }, crew: { select: { name: true, slug: true } } } }),
+    impactEntriesOf(user.id),
     prisma.userBadge.findMany({
       where: { userId: user.id },
       include: { badge: true },
       orderBy: { awardedAt: "desc" },
     }),
+    communitiesOf(user.address),
+    eventsBy(user.address),
+    user.discordId ? discordAvatar(user.discordId) : null,
+    trophiesFor(user),
   ]);
 
   return {
     handle: user.handle,
-    name: displayName(user),
+    // The name their posts carry.
+    name: user.handle || user.username || displayName(user),
+    avatar,
     bio: user.bio,
     nodeType: user.nodeType,
     band: aggregates.band,
     standing: user.standing,
     level: user.level ?? 1,
     tags: user.tags ?? [],
+    verified: verifiedAs(user),
+    socials: Socials.catch({}).parse(user.socials ?? {}),
+    projects: projects.map(cardView),
+    impact,
+    communities,
+    events,
+    trophies,
     badges: userBadges.map((ub) => ({
       id: ub.badge.id,
       title: ub.badge.name,

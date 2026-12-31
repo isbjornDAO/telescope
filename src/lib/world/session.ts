@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { isAdmin, isAdminWallet } from "@/lib/auth";
 import { hmacHex, randomToken, safeEqualHex } from "@/lib/world/crypto";
 import { WorldError } from "@/lib/world/errors";
+import { createUser } from "@/lib/world/new-user";
 
 const ADMIN_DISCORD_IDS = ["808694504726724628", "1078316901953966132"] as const;
 
@@ -21,7 +22,8 @@ export const WORLD_NONCE_COOKIE = "world_nonce";
 const SESSION_DAYS = 30;
 const NONCE_MINUTES = 10;
 
-const isProd = process.env.NEXT_PUBLIC_ENVIRONMENT === "production";
+/** Vercel serves every address over https, the previews too. */
+const secure = Boolean(process.env.VERCEL) || process.env.NEXT_PUBLIC_ENVIRONMENT === "production";
 
 const publicClient = createPublicClient({
   chain: avalanche,
@@ -71,7 +73,7 @@ export function issueNonce(res: NextResponse): string {
   res.cookies.set(WORLD_NONCE_COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isProd,
+    secure,
     path: "/",
     maxAge: NONCE_MINUTES * 60,
   });
@@ -103,7 +105,7 @@ export function setSession(res: NextResponse, address: Address) {
   res.cookies.set(WORLD_SESSION_COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isProd,
+    secure,
     path: "/",
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });
@@ -114,7 +116,12 @@ export function clearSession(res: NextResponse) {
   res.cookies.set(WORLD_SESSION_COOKIE, "", { path: "/", maxAge: 0 });
 }
 
-export function getWorldSession(req: NextRequest): WorldSession | null {
+/** Anything that can read a cookie: a route's request, or `{ cookies: cookies() }` in a server component. */
+export interface CookieSource {
+  cookies: { get(name: string): { value: string } | undefined };
+}
+
+export function getWorldSession(req: CookieSource): WorldSession | null {
   const raw = req.cookies.get(WORLD_SESSION_COOKIE)?.value;
   if (!raw) return null;
   const [payload, sig] = raw.split(".");
@@ -129,7 +136,7 @@ export { WorldError };
 /** Resolve the signed-in wallet to a User row, creating it on first contact. */
 export async function requireWorldUser(req: NextRequest) {
   const session = getWorldSession(req);
-  if (!session) throw new WorldError("Sign in with your wallet to act in the world.", 401);
+  if (!session) throw new WorldError("Sign in first.", 401);
   const address = session.address;
   return findOrCreateByAddress(address);
 }
@@ -140,8 +147,7 @@ export async function findOrCreateByAddress(address: string) {
   const existing =
     (await prisma.user.findUnique({ where: { address: lower } })) ??
     (await prisma.user.findFirst({ where: { address: { equals: lower, mode: "insensitive" } } }));
-  if (existing) return existing;
-  return prisma.user.create({ data: { address: lower } });
+  return existing ?? createUser({ address: lower });
 }
 
 export function worldAdminAddresses(): string[] {
@@ -166,6 +172,23 @@ export async function requireWorldAdmin(req: NextRequest) {
 /** Signed session plus an admin wallet, world-admin address, or admin Discord id. */
 export function isPlatformAdmin(user: { address: string; discordId?: string | null }): boolean {
   return isWorldAdmin(user) || isAdminWallet(user.address) || isAdmin(user.discordId ?? undefined);
+}
+
+/** Who is looking, or null. Never creates a user, never throws for a visitor. */
+export async function sessionUser(req: CookieSource) {
+  const session = getWorldSession(req);
+  return session && prisma.user.findFirst({ where: { address: { equals: session.address, mode: "insensitive" } } });
+}
+
+/** Read-only yes/no for pages: never creates a user, never throws for a visitor. */
+export async function hasPlatformAdminSession(req: CookieSource): Promise<boolean> {
+  const session = getWorldSession(req);
+  if (!session) return false;
+  const user = await prisma.user.findFirst({
+    where: { address: { equals: session.address, mode: "insensitive" } },
+    select: { address: true, discordId: true },
+  });
+  return isPlatformAdmin(user ?? { address: session.address });
 }
 
 export async function requirePlatformAdmin(req: NextRequest) {

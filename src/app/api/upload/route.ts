@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { presignMediaUpload } from "@/lib/storage/r2";
 import { WorldError } from "@/lib/world/errors";
+import { pace } from "@/lib/world/pace";
 import { requireWorldUser } from "@/lib/world/session";
 
 // Signs a direct upload. Stays dynamic so a missing R2 key is a runtime miss, not a build failure.
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
-    await requireWorldUser(request);
+    await pace(await requireWorldUser(request), "uploads");
   } catch (error) {
     if (error instanceof WorldError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
