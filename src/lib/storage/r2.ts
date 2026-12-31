@@ -63,7 +63,8 @@ export async function presignMediaUpload(input: {
       ContentType: input.contentType,
       ContentLength: input.size,
     }),
-    { expiresIn: 120 }
+    // The type is signed too. Otherwise a browser could send anything under a picture's name.
+    { expiresIn: 120, signableHeaders: new Set(["content-type"]) }
   );
 
   return {

@@ -130,7 +130,7 @@ export const PACE = {
   flags: { most: 20, minutes: 60 },
   /** Notes on people's walls */
   notes: { most: 20, minutes: 60 },
-  /** Links to upload to, counted by the pictures and videos already posted */
+  /** Links to upload to, counted one by one, posted or not */
   uploads: { most: 30, minutes: 60 },
   /** Projects, crews, entries, proofs and scout intents, counted together. Starting value. */
   works: { most: 20, minutes: 60 },
