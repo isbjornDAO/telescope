@@ -1139,3 +1139,17 @@ model RankedBallot {
 
   @@unique([questionId, voterKey])
 }
+
+/// One line in the live chat beside the calendar's player. Kept for a week.
+model ChatMessage {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// "guide", or "event:<id>" for a live event.
+  room      String
+  address   String
+  text      String
+  anonymous Boolean  @default(true)
+  removed   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([room, createdAt])
+}

@@ -84,7 +84,7 @@ export function forumDb() {
     posts: post.rows.filter((p) => p.threadId === t.id).sort((a, b) => a.createdAt - b.createdAt),
     _count: { posts: post.rows.filter((p) => p.threadId === t.id).length },
   }));
-  const db: Row = { board, thread, post, reaction: table([]), postFlag: table([], undefined, { settled: false }), user: table([]), builderProject: table([]), linkedPost: table([]), liveEvent: table([]), impactEntry: table([]), rankedBallot: table([]), badge: table([]), userBadge: table([]), boardMember: table([], undefined, { mod: false, asked: false }) };
+  const db: Row = { board, thread, post, reaction: table([]), postFlag: table([], undefined, { settled: false }), user: table([]), builderProject: table([]), linkedPost: table([]), liveEvent: table([]), impactEntry: table([]), rankedBallot: table([]), badge: table([]), userBadge: table([]), boardMember: table([], undefined, { mod: false, asked: false }), chatMessage: table([], undefined, { removed: false }) };
   db.$transaction = async (work: any) => (typeof work === "function" ? work(db) : Promise.all(work));
-  return db as Row & Record<"board" | "thread" | "post" | "reaction" | "postFlag" | "user" | "builderProject" | "boardMember" | "liveEvent" | "impactEntry" | "rankedBallot", ReturnType<typeof table>>;
+  return db as Row & Record<"board" | "thread" | "post" | "reaction" | "postFlag" | "user" | "builderProject" | "boardMember" | "liveEvent" | "impactEntry" | "rankedBallot" | "chatMessage", ReturnType<typeof table>>;
 }
