@@ -1,4 +1,4 @@
-export const STORY_VIEWS = ["list", "globe", "web", "timeline", "magazine"] as const;
+export const STORY_VIEWS = ["list", "web", "timeline", "magazine"] as const;
 export type StoryView = (typeof STORY_VIEWS)[number];
 
 export function toStoryView(value: unknown): StoryView {
@@ -7,7 +7,6 @@ export function toStoryView(value: unknown): StoryView {
 
 /** The other ways to look, in the order they are offered. */
 export const VIEW_NAMES: { id: Exclude<StoryView, "list">; label: string }[] = [
-  { id: "globe", label: "Globe" },
   { id: "web", label: "Web" },
   { id: "timeline", label: "Timeline" },
   { id: "magazine", label: "Magazine" },

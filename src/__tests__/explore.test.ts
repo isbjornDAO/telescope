@@ -32,7 +32,7 @@ describe("story views", () => {
   });
 
   it("ignores unknown views", () => {
-    expect(toStoryView("globe")).toBe("globe");
+    expect(toStoryView("web")).toBe("web");
     expect(toStoryView("nope")).toBe("list");
     expect(toStoryView(undefined)).toBe("list");
   });
