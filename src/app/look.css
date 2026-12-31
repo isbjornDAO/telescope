@@ -2016,6 +2016,10 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .said-actions .tool .tool-lock { width: 13px; height: 13px; opacity: .8; }
 .said-actions .upvote svg { width: calc(var(--icon) + 3px); height: calc(var(--icon) + 3px); }
 .said-actions > .upvote { margin-left: calc(-8px - (var(--icon) + 3px) / 6); }
+/* On a wide screen each tool keeps its place from card to card: a count never moves the tool after it. A phone needs the room. */
+@media (min-width: 481px) {
+  .said > .said-in > .said-actions > :is(.upvote, .upvote + .tool) { min-width: 60px; justify-content: flex-start; }
+}
 .said-chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: calc((var(--icon) - 28px) / 2) 0 calc((var(--icon) - 28px) / 2) -8px; }
 .said-chips .reaction { position: relative; min-height: 28px; line-height: 1.25rem; }
 .said-chips .reaction::after { content: ""; position: absolute; inset: -8px 0; }
