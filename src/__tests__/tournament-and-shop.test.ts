@@ -26,7 +26,7 @@ process.env.WORLD_ADMIN_ADDRESSES = "0x00000000000000000000000000000000000000cc"
 
 import { worldDays } from "@/lib/happenings";
 import { streamFrom, videoIn } from "@/lib/live";
-import { GOODS } from "@/lib/shop";
+import { buyState, GOODS } from "@/lib/shop";
 import { socialLink } from "@/lib/socials";
 import { setSession } from "@/lib/world/session";
 import { GET as list, POST as enter } from "@/app/api/impact/route";
@@ -120,6 +120,18 @@ describe("the shop", () => {
     expect((await buy(BEN, key.id)).status).toBe(400);
     expect(db.user.rows[1].coins).toBe(100);
     expect((await buy(BEN, "f".repeat(24))).status).toBe(404);
+  });
+});
+
+describe("the buy button", () => {
+  const good = { xpRequired: 10, available: 1, hasClaimed: false };
+  it("says what stands between you and the thing", () => {
+    expect(buyState(good, false, null)).toEqual({ label: "Connect to buy", can: true });
+    expect(buyState(good, true, null).can).toBe(false);
+    expect(buyState(good, true, 4)).toEqual({ label: "6 more to go", can: false });
+    expect(buyState(good, true, 10)).toEqual({ label: "Buy", can: true });
+    expect(buyState({ ...good, available: 0 }, true, 10).label).toBe("Sold out");
+    expect(buyState({ ...good, available: 0, hasClaimed: true }, true, 0).label).toBe("Yours");
   });
 });
 
