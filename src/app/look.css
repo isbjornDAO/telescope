@@ -714,7 +714,8 @@ html { scrollbar-gutter: auto; }
 .talk-back svg { width: 19px; height: 19px; }
 .talk-here { margin-top: 44px; }
 .talk-here h2 { font-size: var(--type-3); margin-bottom: 4px; }
-.talk-here > .say { margin-top: 12px; padding: 14px 16px; border-radius: var(--round-l); background: var(--panel); }
+.talk-here > .say { padding: 16px; border-radius: var(--round-l); background: var(--panel); }
+.talk-here:not(.talk) > .say { margin-top: 16px; }
 .story-main aside .follow { margin-top: 14px; }
 .team-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 18px; }
 .team-head > div { flex: 1 1 300px; }
@@ -722,15 +723,8 @@ html { scrollbar-gutter: auto; }
 
 .dark i.community-icon:not([style]) { color: var(--ink); }
 
-.say { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; }
-.say > .retro-avatar, .say > img, .said-face > * { border-radius: 50%; overflow: hidden; }
-.say-box { min-width: 0; }
-.say textarea { display: block; width: 100%; padding: 9px 2px; background: none; outline: none; resize: none; font-size: var(--type-2); line-height: 1.45; }
 .say textarea:focus { box-shadow: 0 2px 0 var(--sun); }
 .say textarea::placeholder { color: var(--quiet); }
-.say-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: -56px; }
-.say-tools .sun-button { margin-left: auto; }
-.say-tools .say-pick { display: inline-flex; align-items: center; gap: 6px; width: auto; height: auto; min-height: var(--control-s); max-width: 210px; padding: 0 11px; border: 1px solid var(--line); border-radius: var(--round-full); background: none; box-shadow: none; color: var(--ink); font-size: var(--type-1); font-weight: 600; }
 .say-tools .say-pick:hover { border-color: var(--link); background: none; }
 .say-list { background: var(--panel); color: var(--ink); border-color: var(--line); border-radius: var(--round-m); max-height: min(420px, 60vh); }
 .say-list [role="option"] { min-height: var(--control-s); border-radius: var(--round-s); cursor: pointer; }
@@ -745,23 +739,15 @@ html { scrollbar-gutter: auto; }
 
 .stream-new { position: sticky; top: 12px; z-index: 20; justify-self: center; display: inline-flex; align-items: center; gap: 7px; min-height: var(--control); margin-bottom: -4px; padding: 0 18px; border-radius: var(--round-full); background: var(--ink); color: var(--ice); font-weight: 700; box-shadow: var(--lift-2); }
 .stream-new svg { width: 17px; height: 17px; }
-/* One post on its own: a visitor note, the talk beside a live event. In a timeline they share one sheet. */
-.said { min-width: 0; padding: 20px 20px 12px; border-radius: var(--round-l); background: var(--panel); }
-.said-verified { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 7px; border-radius: var(--round-full); background: var(--sun); color: #13224a; font-size: var(--type-1); font-weight: 700; }
-.said-verified svg { width: 16px; height: 16px; flex: none; }
-.said-event { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 13px 16px; border-radius: var(--round-m); background: var(--sunk); }
 .said-event b { display: block; }
 .said-event svg { width: 24px; height: 24px; flex: none; }
 .answers-more { display: contents; }
 .say-kind[aria-pressed="true"] { background: var(--ink) !important; color: var(--ice) !important; }
 .say-pick svg { width: 16px; height: 16px; }
 @media (max-width: 640px) { .say-tools .say-kind { padding: 0 10px; } .say-kind span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-.said h2 { margin-top: 5px; font-size: var(--type-3); line-height: 1.16; }
 .post-menu-list { padding: 5px; border-radius: var(--round-m); background: var(--panel); color: var(--ink); border-color: var(--line); }
 .post-menu-list [role="menuitem"] { display: flex; align-items: center; gap: 10px; min-height: var(--control); padding: 0 13px; border-radius: var(--round-s); font-weight: 600; cursor: pointer; }
 .post-menu-list svg { width: 18px; height: 18px; }
-.said-closed { display: inline-flex; align-items: center; gap: 4px; }
-.said-closed svg { width: 13px; height: 13px; }
 .words { margin-top: 5px; line-height: 1.5; overflow-wrap: anywhere; }
 .words > * + * { margin-top: .6em; }
 .words a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
@@ -773,11 +759,8 @@ html { scrollbar-gutter: auto; }
 .said-picture { margin-top: 12px; max-width: 100%; max-height: 520px; border-radius: var(--round-m); }
 .said-error { padding: 6px 0; font-size: var(--type-1); font-weight: 600; color: #b3261e; }
 .dark .said-error { color: #ffb4ab; }
-.said > .say { margin: 10px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 
 
-.answer-closed { display: flex; align-items: center; gap: 7px; font-size: var(--type-1); color: var(--quiet); }
-.answer-closed svg { width: 15px; height: 15px; }
 
 .emoji-pop { border-radius: var(--round-l); background: var(--panel); color: var(--ink); box-shadow: var(--lift-3); }
 .emoji-quick { display: flex; padding: 6px; }
@@ -796,18 +779,9 @@ html { scrollbar-gutter: auto; }
 
 
 @media (max-width: 480px) {
-  .say { grid-template-columns: 34px minmax(0, 1fr); gap: 9px; }
-  .say-tools { margin-left: -43px; gap: 3px; }
-  .say-tools > button { min-width: 34px; padding: 0 8px !important; }
-  .say-tools > .sun-button, .say-tools > :last-child { padding: 0 13px !important; }
-  .say-tools > [aria-label="Add an emoji"] { display: none; }
-  .say-tools .say-pick { max-width: 86px; gap: 3px; }
-  .say-who span, .say-who svg:last-child { display: none; }
-  .say > .retro-avatar, .say > img { width: 34px !important; height: 34px !important; }
   .story-row:not(.story-lead) .follow.small { width: 38px; min-height: var(--control-s); padding: 0; font-size: 0; } /* fits its box */
   .story-row:not(.story-lead) { grid-template-columns: 100px minmax(0, 1fr); gap: 14px; }
   .by-project > a b { white-space: nowrap; }
-  .said h2 { font-size: var(--type-2); }
 }
 @media (min-width: 820px) {
   .community { grid-template-columns: 208px minmax(0, 1fr); gap: 28px; }
@@ -1026,18 +1000,9 @@ button.player:hover > svg { transform: scale(1.06); }
 .fine summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .fine summary:hover { color: var(--link); }
 
-/* The smallest phones. */
-@media (max-width: 374px) {
-  .say-tools { gap: 2px; }
-  .say-tools > button:first-child { width: 34px; padding: 0 !important; }
-  .say-tools > :last-child { padding: 0 10px !important; }
-  .say-tools .say-pick { max-width: 80px; }
-}
-
 /* Official: ticks on person and organisation pages. */
 .ticked .tick { display: inline; vertical-align: -.08em; }
 .person-org { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 374px) { .say-tools > button:only-child { width: auto; padding: 0 16px !important; } }
 
 /* ── Community: the menu, the timeline, what to know ───── */
 .rail { position: relative; }
@@ -1055,23 +1020,23 @@ button.player:hover > svg { transform: scale(1.06); }
 .tick { display: inline-block; flex: none; vertical-align: -.18em; }
 
 .timeline { gap: 0; border-radius: var(--round-l); background: var(--panel); }
-.timeline > * { min-width: 0; padding: 16px 20px; }
+.timeline > * { min-width: 0; padding: 16px; }
 .timeline > * + :not(.sr-only), .timeline .stream > * + .said { border-top: 1px solid var(--line); }
 .timeline > .sr-only + * { border-top: 0; }
 .timeline > .stream { padding: 0; background: none; border-radius: 0; }
-.timeline > .said { padding-block: 20px 12px; border-radius: 0; background: none; }
-.timeline > .talk-back { padding-block: 0; min-height: var(--control-l); }
+.timeline > .talk-back { gap: 0; padding-block: 0; min-height: var(--control-l); }
+.timeline > .talk-back svg { margin: 0 36px 0 -3px; }
 .timeline > .fine { padding-block: 12px; }
 .official-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .official-head a, .side-more { font-size: var(--type-1); font-weight: 600; color: var(--link); }
 .official-head a:hover, .side-more:hover { text-decoration: underline; text-underline-offset: 3px; }
 .stream { display: grid; min-width: 0; border-radius: var(--round-l); background: var(--panel); }
 .stream > .follow { justify-self: center; margin: 14px 0 18px; }
-.stream > .said { background: none; border-radius: 0; }
+.timeline > .said, .stream > .said { background: none; border-radius: 0; }
 .stream > .said + .said { border-top: 1px solid var(--line); }
 .stream-new { margin-top: 12px; }
-.stream.home-waiting { padding: 20px !important; }
-.stream-note { padding: 24px 20px; color: var(--quiet); }
+.stream.home-waiting { padding: 16px !important; }
+.stream-note { padding: 24px 16px; color: var(--quiet); }
 .stream-note button { color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .community-head { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .community-head .community-icon { width: 48px; height: 48px; }
@@ -1080,10 +1045,11 @@ button.player:hover > svg { transform: scale(1.06); }
 .about-fold summary { display: flex; align-items: center; min-height: var(--control-s); font-size: var(--type-1); font-weight: 600; color: var(--link); cursor: pointer; }
 .about-fold[open] summary { margin-bottom: 8px; }
 .timeline > .about-fold { padding-block: 6px; }
+.timeline > .about-fold[open] { padding-bottom: 16px; }
 @media (min-width: 1120px) { .timeline > .about-fold { display: none; } }
 
 .recommended h2 { margin-bottom: 12px; font-size: var(--type-1); font-weight: 600; color: var(--quiet); }
-.recommended ul { display: flex; gap: 8px; margin: 0 -20px; padding: 4px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.recommended ul { display: flex; gap: 8px; margin: 0 -16px; padding: 4px 16px 0; overflow-x: auto; scrollbar-width: none; }
 .recommended ul::-webkit-scrollbar { display: none; }
 .recommended li { flex: 0 0 84px; display: grid; justify-items: center; align-content: start; min-width: 0; text-align: center; font-size: var(--type-1); line-height: 1.3; }
 .recommended a { display: grid; justify-items: center; gap: 8px; width: 100%; border-radius: var(--round-m); }
@@ -1098,37 +1064,6 @@ button.player:hover > svg { transform: scale(1.06); }
 .recommended small { overflow: hidden; font-weight: 400; color: var(--quiet); text-overflow: ellipsis; white-space: nowrap; }
 .recommended button[aria-pressed="true"] { color: var(--quiet); }
 
-/* One post: face, a line saying who, the words, what they show, and one quiet row to answer in. */
-.said { --face: 44px; --gap: 12px; }
-.said-person, .said-team { display: grid; grid-template-columns: var(--face) minmax(0, 1fr); gap: var(--gap); align-items: start; }
-.said-person:has(> :nth-child(3)) { grid-template-columns: var(--face) minmax(0, 1fr) auto; }
-.said-person > .said-face > * { width: var(--face) !important; height: var(--face) !important; }
-.said-by { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: var(--type-1); line-height: 1.4; color: var(--quiet); white-space: nowrap; }
-.said-by > * { flex: none; }
-.said-by > :has(> b), .said-by > b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.said-by b { font-size: var(--type-2); font-weight: 700; color: var(--ink); }
-.said-by > .said-role { flex: 0 9 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.said-by > .said-where, .said-by > .said-when, .said-by > time { display: inline-flex; gap: 5px; }
-.said-by > .said-where::before, .said-by > .said-when::before, .said-by > time::before { content: "·"; }
-.said-by a:hover { text-decoration: underline; }
-.said-note { display: flex; gap: 12px; margin-bottom: 4px; font-size: var(--type-1); font-weight: 600; color: var(--quiet); }
-.said-note span { display: inline-flex; align-items: center; gap: 5px; }
-.said-note svg { width: 14px; height: 14px; }
-.said h2 { margin-top: 4px; line-height: 1.3; }
-.said .words { margin-top: 4px; }
-.said .words, .said h2 { max-width: 68ch; }
-.said-actions .tool .tool-lock { width: 13px; height: 13px; opacity: .8; }
-.said > .answer-closed { margin-block: 6px 10px; }
-.answer-closed a { font-weight: 600; color: var(--link); }
-.answer-closed a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.said-team > div > p:not(.said-by) { margin-top: 4px; }
-.said-team .mark-face { aspect-ratio: 1; border-radius: 50%; }
-.said-team .mark-face i { font-size: var(--type-3); }
-.said-team .mark-face img { width: 100%; padding: 0; border-radius: 50%; box-shadow: none; }
-.said-source { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; min-height: var(--control-s); font-size: var(--type-1); font-weight: 600; color: var(--quiet); }
-.said-source:hover { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
-.said-source svg { width: 14px; height: 14px; }
-.said .player, .said-picture, .said-place, .link-card { margin-top: 12px; }
 .said-place .story-photo { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--round-m); overflow: hidden; }
 .said-place figcaption { margin-top: 6px; font-size: var(--type-1); line-height: 1.4; color: var(--quiet); }
 .link-card { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--round-m); line-height: 1.3; }
@@ -1142,32 +1077,13 @@ button.player:hover > svg { transform: scale(1.06); }
 .player[data-film] > svg { position: relative; }
 .player[data-film] > span { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--round-full); background: rgb(8 18 50 / .72); font-size: var(--type-1); font-weight: 600; }
 .player[data-film] > span svg { width: 16px; height: 16px; color: #ff3b3b; }
-.said-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; }
-.said-team + .said-actions { margin-top: 2px; }
-.said-actions .tool { gap: 6px; padding: 0 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.said-actions .tool svg { width: 19px; height: 19px; }
-.said-actions > .upvote { margin-left: -11px; }
-.said-actions .upvote svg { width: 23px; height: 23px; }
 .upvote:hover { color: var(--link); }
 .upvote[aria-pressed="true"] { color: var(--link); }
 .upvote[aria-pressed="true"] svg { fill: currentColor; }
-.said-chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .reaction { display: inline-flex; align-items: center; gap: 5px; min-height: var(--control-s); padding: 0 8px; border-radius: var(--round-full); font-size: var(--type-1); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--quiet); }
 .reaction span { font-size: var(--type-2); line-height: 1; }
 .reaction:hover { background: var(--sunk); }
 .reaction[aria-pressed="true"] { background: var(--sunk); color: var(--ink); }
-.said > .said-actions, .said > .answers, .said > .answer-closed, .timeline .said > .say { margin-left: calc(var(--face) + var(--gap)); }
-.said > .say { margin-block: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
-.answers { display: grid; gap: 14px; margin-block: 10px 8px; }
-.answers-all { justify-self: start; min-height: var(--control-s); font-size: var(--type-1); font-weight: 600; color: var(--link); }
-.answers-all:hover { text-decoration: underline; }
-.answers-under { display: grid; gap: 14px; margin-left: 15px; padding-left: 16px; border-left: 1px solid var(--line); }
-.answer { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; }
-.answer .words { margin-top: 0; }
-.answer .said-actions { margin-top: 2px; }
-.answer .tool { min-width: 34px; min-height: var(--control-s); }
-.answer .said-actions .tool svg { width: 17px; height: 17px; }
-.answer .said-actions .upvote svg { width: 20px; height: 20px; }
 
 .community-side { display: none; }
 .community-side h2 { margin-bottom: 8px; font-size: var(--type-2); font-weight: 700; line-height: 1.3; }
@@ -1194,14 +1110,6 @@ button.player:hover > svg { transform: scale(1.06); }
   .rail a, .rail-locked { gap: 8px; min-height: var(--control-s); padding: 0 12px; background: var(--panel); }
   .rail a[aria-current] { background: var(--ink); color: var(--ice); }
   .rail a > small { display: none; }
-}
-@media (max-width: 480px) {
-  .said { --face: 38px; --gap: 10px; }
-  .timeline > *, .stream > .said { padding-inline: 14px; }
-  .recommended ul { margin: 0 -14px; padding-inline: 14px; }
-  .said-actions { column-gap: 2px; }
-  .said-actions .tool { min-width: 36px; }
-  .said-chips { order: 1; flex-basis: 100%; margin-left: -8px; }
 }
 @media (min-width: 820px) {
   .rail { position: sticky; top: 14px; align-self: start; max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: none; }
@@ -1297,3 +1205,88 @@ button.player:hover > svg { transform: scale(1.06); }
   .page-tabs svg { width: 16px; height: 16px; }
 }
 @media (max-width: 374px) { .page-tabs a, .page-tabs > span { padding: 0 9px; } .page-tabs :is(a, span) > svg:first-of-type:not(:last-of-type), .page-tabs a > svg { display: none; } }
+
+/* ── The timeline card ─────────────────────────────────── */
+/* 16px, a 40px picture, 12px, then one line where words, pictures and icons start. A reply has a 32px picture and its own line.
+   Space is measured to what you see: an icon, not the button around it. */
+.said, .say, .talk-here { --face: 40px; --gap: 12px; --press: var(--control); --icon: 20px; }
+.answer, .said .say { --face: 32px; }
+.answer { --press: var(--control-s); --icon: 18px; }
+.said { min-width: 0; padding: 16px; border-radius: var(--round-l); background: var(--panel); }
+
+.said-head { display: flex; align-items: flex-start; gap: var(--gap); }
+.said-head > div { flex: 1; min-width: 0; align-self: center; }
+.said-face { flex: none; }
+.said-face > *, .say > .retro-avatar { width: var(--face) !important; height: var(--face) !important; border-radius: 50%; overflow: hidden; }
+.said-face .mark-face { aspect-ratio: 1; }
+.said-face .mark-face i { font-size: var(--type-3); }
+.said-face .mark-face img { width: 100%; padding: 0; border-radius: 50%; box-shadow: none; }
+.said-name { font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+/* The tick lies in space that belongs to the name, so it never wraps onto a line by itself. */
+.said-name > :has(+ .tick) { padding-right: 20px; }
+.said-name > .tick { position: absolute; margin: 2px 0 0 -16px; }
+.said-facts { font-size: var(--type-1); line-height: 1.4; color: var(--quiet); overflow-wrap: anywhere; }
+.said-head a:hover, .answer-closed a:hover, .answers-all:hover, .said-source:hover { text-decoration: underline; text-underline-offset: 3px; }
+.said-closed svg { display: inline; width: 13px; height: 13px; vertical-align: -.12em; }
+.said-head > .post-menu { min-height: var(--press); margin: calc((var(--face) - var(--press)) / 2) calc((var(--icon) * .75 - 40px) / 2) calc((var(--face) - var(--press)) / 2) 0; }
+
+.said-in { margin-left: calc(var(--face) + var(--gap)); overflow-wrap: anywhere; }
+.said-in > h2, .said-in > p, .said-in > .words { max-width: 68ch; margin-top: 4px; line-height: 1.5; }
+.said-in > h2 { font-size: var(--type-3); line-height: 1.35; }
+.said-in > :is(.player, .link-card, .said-picture, .said-place, .said-event) { margin-top: 12px; }
+.said-event { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--round-m); background: var(--sunk); }
+.said-event b { display: block; }
+.said-event svg { width: 24px; height: 24px; flex: none; }
+.said-source { display: inline-flex; align-items: center; gap: 4px; margin-block: 1px -7px; padding-block: 7px; font-size: var(--type-1); font-weight: 600; color: var(--quiet); }
+.said-source:hover { color: var(--link); }
+.said-source svg { flex: none; width: 14px; height: 14px; }
+
+.said-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 12px; margin-top: 8px; }
+.said-actions .tool { gap: 6px; min-width: 0; min-height: var(--press); margin-block: calc((var(--icon) - var(--press)) / 2); padding: 0 8px; font-weight: 600; line-height: 1.25rem; font-variant-numeric: tabular-nums; }
+.said-actions .tool svg { width: var(--icon); height: var(--icon); }
+.said-actions .tool .tool-lock { width: 13px; height: 13px; opacity: .8; }
+.said-actions .upvote svg { width: calc(var(--icon) + 3px); height: calc(var(--icon) + 3px); }
+.said-actions > .upvote { margin-left: calc(-8px - (var(--icon) + 3px) / 6); }
+.said-chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: calc((var(--icon) - 28px) / 2) 0 calc((var(--icon) - 28px) / 2) -8px; }
+.said-chips .reaction { position: relative; min-height: 28px; line-height: 1.25rem; }
+.said-chips .reaction::after { content: ""; position: absolute; inset: -8px 0; }
+
+.answers { display: grid; gap: 16px; margin-top: 16px; }
+.answers-all { justify-self: start; margin-block: -6px; padding-block: 6px; font-size: var(--type-1); font-weight: 600; color: var(--link); }
+.answers-under { display: grid; gap: 16px; min-width: 0; margin-left: 15px; padding-left: 16px; border-left: 1px solid var(--line); }
+.answer { min-width: 0; }
+.answer-closed { display: flex; align-items: center; gap: 8px; font-size: var(--type-1); color: var(--quiet); }
+.answer-closed svg { flex: none; width: 15px; height: 15px; }
+.answer-closed a { font-weight: 600; color: var(--link); }
+.said-in > .answer-closed, .said-in > .say { margin-top: 16px; }
+
+.say { display: grid; grid-template-columns: var(--face) minmax(0, 1fr); gap: var(--gap); }
+.say-box { min-width: 0; }
+.say textarea { display: block; width: 100%; padding: calc((var(--face) - 1.45em) / 2) 0; background: none; outline: none; resize: none; font-size: var(--type-2); line-height: 1.45; }
+.say-tools, .say-end { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; }
+.say-tools > .tool { min-width: 0; padding: 0 8px; }
+.say-tools > .tool:first-child { margin-left: calc(-8px - 20px / 12); }
+.say-tools { margin-top: 6px; }
+.say-end { flex: 1 0 auto; max-width: 100%; }
+.say-tools [type="submit"] { margin-left: auto; }
+.say-tools .say-pick { display: inline-flex; align-items: center; gap: 5px; width: auto; height: auto; min-height: var(--control-s); max-width: 210px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--round-full); background: none; box-shadow: none; color: var(--ink); font-size: var(--type-1); font-weight: 600; line-height: 1.5rem; white-space: nowrap; }
+.say-pick > span { overflow: hidden; text-overflow: ellipsis; }
+/* A reply to a reply already sits under a picture. */
+.answer .say { display: block; }
+.answer .say > .retro-avatar { display: none; }
+
+/* The notes on a profile and on an entry have one line above the words. */
+.said-person { display: grid; grid-template-columns: var(--face) minmax(0, 1fr) auto; gap: var(--gap); align-items: start; }
+.said-by { font-size: var(--type-1); line-height: 1.4; color: var(--quiet); }
+.said-by b { font-size: var(--type-2); font-weight: 700; color: var(--ink); }
+.said-by time::before { content: " · "; }
+
+@media (max-width: 480px) {
+  .said-in > h2 { font-size: var(--type-2); }
+  .said-actions { column-gap: 2px; }
+  /* A phone's own keyboard has the emoji. */
+  .say-tools > [aria-label="Add an emoji"], .say-who span, .say-who svg:last-child { display: none; }
+  .say-tools .say-pick { gap: 4px; max-width: 150px; padding: 0 9px; }
+  .say-tools [type="submit"] { padding: 0 16px; }
+  .answers-under { margin-left: 0; padding-left: 12px; }
+}

@@ -1,8 +1,8 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Children, Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, Hammer, Lock, MessageCircle, Pin, Share, Trophy } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Lock, MessageCircle, Share } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TeamMark } from "@/components/mark";
 import { PostMedia } from "@/components/forum/post-media";
@@ -20,8 +20,7 @@ import { useAbout, useConversation } from "@/hooks/use-forum";
 import { toast } from "@/hooks/use-toast";
 import { ago } from "@/lib/ago";
 import { isShared, subjectOfItem, type Subject } from "@/lib/forum/about";
-import type { Author } from "@/lib/forum/authors";
-import type { PostKind, PostView, StreamItem as Item, ThreadView, WithheldView } from "@/lib/forum/types";
+import type { PostView, StreamItem as Item, ThreadView, WithheldView } from "@/lib/forum/types";
 import { until } from "@/lib/live";
 import { mediaFrom, mediaIn } from "@/lib/post-media";
 import { SIGHTINGS, sightingDate } from "@/lib/sightings";
@@ -57,57 +56,62 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
 
   return (
     <article className="said">
-      {team ? <TeamPost subject={team} /> : thread && <PersonPost thread={thread} about={subject} />}
-      {(team || first) && (
-        <div className="said-actions">
-          <Reactions target={team ? team.key : first!.id} from={team ? item.reactions : first!.reactions}>
-            <Button type="button" variant="quiet" onClick={show} title={may ? "Reply" : "Comments"} aria-expanded={may ? undefined : open} aria-label={`${answers > 0 ? `${answers} ${answers === 1 ? "comment" : "comments"}. ` : ""}${may ? "Write one" : item.example ? "Read them" : "Verified people reply here"}`}>
-              <MessageCircle aria-hidden="true" /> {answers > 0 && answers} {!may && !item.example && <Lock className="tool-lock" aria-hidden="true" />}
-            </Button>
-          </Reactions>
-          <Button type="button" variant="quiet" aria-label="Share" title="Share" onClick={() => share(link)}>
-            <Share aria-hidden="true" />
-          </Button>
-          {!team && !item.example && first && thread && <PostMenu postId={first.id} mine={first.mine} thread={{ id: thread.id, pinned: thread.pinned, board: thread.board.name }} />}
-        </div>
-      )}
-      {open && (thread || posts) ? (
-        <Answers threadId={thread?.id} posts={posts} skip={team ? undefined : first?.id} may={may} />
-      ) : (
-        preview.length > 0 && (
-          <div className="answers">
-            {answers > preview.length && (
-              <button type="button" className="answers-all" onClick={() => setOpen(true)}>
-                See all {answers} replies
-              </button>
-            )}
-            {preview.map((p) => (
-              <Answer key={p.id} post={p} threadId={may ? thread?.id : undefined} signed={item.official} />
-            ))}
+      {team ? <TeamHead subject={team} /> : thread && <PostHead thread={thread} about={subject} />}
+      <div className="said-in">
+        {team ? <News subject={team} /> : thread && first && <Body post={first} title={thread.subject} event={thread.event} />}
+        {(team || first) && (
+          <div className="said-actions">
+            <Reactions target={team ? team.key : first!.id} from={team ? item.reactions : first!.reactions}>
+              <Button type="button" variant="quiet" onClick={show} title={may ? "Reply" : "Comments"} aria-expanded={may ? undefined : open} aria-label={`${answers > 0 ? `${answers} ${answers === 1 ? "comment" : "comments"}. ` : ""}${may ? "Write one" : item.example ? "Read them" : "Verified people reply here"}`}>
+                <MessageCircle aria-hidden="true" /> {answers > 0 && answers} {!may && !item.example && <Lock className="tool-lock" aria-hidden="true" />}
+              </Button>
+              <Button type="button" variant="quiet" aria-label="Share" title="Share" onClick={() => share(link)}>
+                <Share aria-hidden="true" />
+              </Button>
+            </Reactions>
           </div>
-        )
-      )}
-      {open && !may && (
-        <p className="answer-closed">
-          {item.example ? (
-            "An example, so you can see how it looks. Real posts can be answered."
-          ) : (
-            <>
-              <Lock aria-hidden="true" /> Verified people reply here. <Link href={team ? `/community?team=${team.team.id}` : `/community?board=${thread?.board.name}`}>Write your own post</Link>
-            </>
-          )}
-        </p>
-      )}
-      {answer && may && (
-        <Say
-          ref={box}
-          signed={item.official}
-          place={thread ? { thread: thread.id } : { about: team!.key }}
-          placeholder={team ? "What do you think?" : "Write a reply"}
-          button="Reply"
-          onSaid={() => setOpen(true)}
-        />
-      )}
+        )}
+        {open && (thread || posts) ? (
+          <Answers threadId={thread?.id} posts={posts} skip={team ? undefined : first?.id} may={may} />
+        ) : (
+          preview.length > 0 && (
+            <div className="answers">
+              {answers > preview.length && (
+                <button type="button" className="answers-all" onClick={() => setOpen(true)}>
+                  See all {answers} replies
+                </button>
+              )}
+              {preview.map((p) => (
+                <Answer key={p.id} post={p} threadId={may ? thread?.id : undefined} signed={item.official} />
+              ))}
+            </div>
+          )
+        )}
+        {open && !may && (
+          <p className="answer-closed">
+            {item.example ? (
+              "An example, so you can see how it looks. Real posts can be answered."
+            ) : (
+              <>
+                <Lock aria-hidden="true" />
+                <span>
+                  Verified people reply here. <Link href={team ? `/community?team=${team.team.id}` : `/community?board=${thread?.board.name}`}>Write your own post</Link>
+                </span>
+              </>
+            )}
+          </p>
+        )}
+        {answer && may && (
+          <Say
+            ref={box}
+            signed={item.official}
+            place={thread ? { thread: thread.id } : { about: team!.key }}
+            placeholder={team ? "What do you think?" : "Write a reply"}
+            button="Reply"
+            onSaid={() => setOpen(true)}
+          />
+        )}
+      </div>
     </article>
   );
 }
@@ -127,78 +131,113 @@ async function share(path: string) {
   }
 }
 
-function PersonPost({ thread, about }: { thread: ThreadView; about?: Subject }) {
-  const { first, board, subject } = thread;
-  if (!first) return <p className="answer-closed">The first post here was taken down or deleted.</p>;
+/** A time or a date stays on one line. */
+const whole = (words: string) => words.replace(/ /g, "\u00a0");
+
+/** Who it is from, the same on every post, reply and piece of news: the name and its tick, then the rest in small grey. */
+function Head({ face, name, href, tick, menu, children }: { face: ReactNode; name: string; href?: string | null; tick?: ReactNode; menu?: ReactNode; children: ReactNode }) {
   return (
-    <div className="said-person">
-      <Face author={first.author} seed={first.seed} size={44} />
+    <header className="said-head">
+      {face}
       <div>
-        {(thread.pinned || thread.kind) && (
-          <p className="said-note">
-            {thread.pinned && <span><Pin aria-hidden="true" /> Pinned</span>}
-            {thread.kind && <Kind kind={thread.kind} />}
-          </p>
-        )}
-        <By author={first.author} label={thread.audienceLabel}>
-          {about ? <Link href={`/community?team=${about.team.id}`} className="said-where">{about.team.by}</Link> : <Link href={`/community?board=${board.name}`} className="said-where">{shortName(board.name)}</Link>}
-          <Link href={`/forum/thread/${thread.id}`} className="said-when">{ago(first.createdAt)}</Link>
-          {thread.example && <span className="said-where">Example</span>}
-        </By>
-        {subject && <h2>{subject}</h2>}
-        <Body post={first} />
-        {thread.event && (
-          <Link href={`/calendar?event=${thread.event.id}`} className="said-event">
-            <CalendarDays aria-hidden="true" />
-            <span>
-              <b>{thread.event.title}</b> {when(thread.event.startsAt, thread.event.endsAt)}
-            </span>
-          </Link>
-        )}
+        <p className="said-name">
+          {href ? <Link href={href}>{name}</Link> : <span>{name}</span>}
+          {tick}
+        </p>
+        <p className="said-facts">
+          {Children.toArray(children).map((fact, i) => (
+            <Fragment key={i}>
+              {i > 0 && "\u00a0· "}
+              {fact}
+            </Fragment>
+          ))}
+        </p>
       </div>
-    </div>
+      {menu}
+    </header>
   );
 }
 
-function TeamPost({ subject }: { subject: Subject }) {
-  const { team, kind, title, line, url, date, by, photo } = subject;
+function PersonHead({ post: { author, seed, audienceLabel }, closed = audienceLabel, menu, size, children }: { post: PostView; /** Who can read it, when that is not everyone. */ closed?: string | null; menu?: ReactNode; size: number; children: ReactNode }) {
+  const face = <RetroPixelAvatar face={Boolean(author.address)} avatarUrl={author.avatar} seed={seed} size={size} alt="" />;
+  const profile = author.address && `/profile/${author.address}`;
+  const { verified } = author;
+  return (
+    <Head
+      face={profile ? <Link href={profile} className="said-face" tabIndex={-1} aria-hidden="true">{face}</Link> : <span className="said-face">{face}</span>}
+      name={author.name}
+      href={profile}
+      tick={verified && <Tick kind="person" />}
+      menu={menu}
+    >
+      {verified && <Link href={`/organisations/${verified.team}`}>{verified.role ? `${verified.role}, ${verified.name}` : verified.name}</Link>}
+      {children}
+      {closed && (
+        <span className="said-closed">
+          <Lock aria-hidden="true" /> {closed}
+        </span>
+      )}
+    </Head>
+  );
+}
+
+const KINDS = { build: "Building", compete: "Competing" };
+
+function PostHead({ thread, about }: { thread: ThreadView; about?: Subject }) {
+  const { first, board, pinned, kind } = thread;
+  if (!first) return <p className="answer-closed">The first post here was taken down or deleted.</p>;
+  return (
+    <PersonHead post={first} closed={thread.audienceLabel} size={40} menu={!thread.example && <PostMenu postId={first.id} mine={first.mine} thread={{ id: thread.id, pinned, board: board.name }} />}>
+      {pinned && "Pinned"}
+      {kind && KINDS[kind]}
+      {about ? <Link href={`/community?team=${about.team.id}`}>{about.team.by}</Link> : <Link href={`/community?board=${board.name}`}>{shortName(board.name)}</Link>}
+      <Link href={`/forum/thread/${thread.id}`}>{whole(ago(first.createdAt))}</Link>
+      {thread.example && "Example"}
+    </PersonHead>
+  );
+}
+
+function TeamHead({ subject: { team, kind, date, board } }: { subject: Subject }) {
+  const visit = kind === "trip" ? teamOf(team.id).visit : undefined;
+  const page = `/organisations/${team.id}`;
+  return (
+    <Head
+      face={<Link href={page} className="said-face" tabIndex={-1} aria-hidden="true"><TeamMark team={team} /></Link>}
+      name={visit?.host ?? team.by}
+      href={page}
+      tick={!visit?.host && <OrgTick id={team.id} />}
+    >
+      {!visit && <Link href={`/community?board=${board}`}>{shortName(board)}</Link>}
+      {visit ? `${whole(shortDate(visit.from))} to ${whole(shortDate(visit.to))}` : kind === "news" ? whole(shortDate(date)) : "Story"}
+    </Head>
+  );
+}
+
+function News({ subject: { team, kind, title, line, url, by, photo } }: { subject: Subject }) {
   const media = url ? mediaFrom(url) : null;
   const visit = kind === "trip" ? teamOf(team.id).visit : undefined;
   return (
-    <div className="said-team" data-kind={kind}>
-      <Link href={`/organisations/${team.id}`} className="team-mark" tabIndex={-1} aria-hidden="true">
-        <TeamMark team={team} />
-      </Link>
-      <div>
-        <p className="said-by">
-          <Link href={`/organisations/${team.id}`}>
-            <b>{visit?.host ?? team.by}</b>
-          </Link>
-          {!visit?.host && <OrgTick id={team.id} />}
-          {!visit && <Link href={`/community?board=${subject.board}`} className="said-where">{shortName(subject.board)}</Link>}
-          <span className="said-when">{visit ? `${shortDate(visit.from)} to ${shortDate(visit.to)}` : kind === "news" ? shortDate(date) : "Story"}</span>
-        </p>
-        <h2>{title}</h2>
-        {line && <p>{line}</p>}
-        {visit && <p>{visit.price}.</p>}
-        {(kind === "story" || visit) && SIGHTINGS[photo] && (
-          <figure className="said-place">
-            <StoryPhoto story={{ ...team, id: photo }} sizes="(max-width: 767px) 100vw, 560px" />
-            <figcaption>{SIGHTINGS[photo].what}, {sightingDate(SIGHTINGS[photo])}. Contains modified Copernicus Sentinel data.</figcaption>
-          </figure>
-        )}
-        {media && <MediaCard media={media} />}
-        {kind === "story" ? (
-          <Link href={`/stories/${team.id}`} className="said-source">
-            Read the story
-          </Link>
-        ) : media?.site ? null : (
-          <a href={url} target="_blank" rel="noopener noreferrer" className="said-source">
-            {visit ? "Book with them" : `Source: ${by ?? team.by}`} <ArrowUpRight aria-hidden="true" />
-          </a>
-        )}
-      </div>
-    </div>
+    <>
+      <h2>{title}</h2>
+      {line && <p>{line}</p>}
+      {visit && <p>{visit.price}.</p>}
+      {(kind === "story" || visit) && SIGHTINGS[photo] && (
+        <figure className="said-place">
+          <StoryPhoto story={{ ...team, id: photo }} sizes="(max-width: 767px) 100vw, 560px" />
+          <figcaption>{SIGHTINGS[photo].what}, {sightingDate(SIGHTINGS[photo])}. Contains modified Copernicus Sentinel data.</figcaption>
+        </figure>
+      )}
+      {media && <MediaCard media={media} />}
+      {kind === "story" ? (
+        <Link href={`/stories/${team.id}`} className="said-source">
+          Read the story
+        </Link>
+      ) : media?.site ? null : (
+        <a href={url} target="_blank" rel="noopener noreferrer" className="said-source">
+          {visit ? "Book with them" : `Source: ${by ?? team.by}`} <ArrowUpRight aria-hidden="true" />
+        </a>
+      )}
+    </>
   );
 }
 
@@ -214,17 +253,6 @@ export function Talk({ about }: { about: string }) {
       <Answers threadId={data?.item.type === "thread" ? data.item.id : undefined} posts={data?.posts ?? NONE} may />
       <Say place={{ about }} placeholder="Say something about this story" />
     </section>
-  );
-}
-
-const KINDS = { build: { label: "Building", Icon: Hammer }, compete: { label: "Competing", Icon: Trophy } };
-
-function Kind({ kind }: { kind: PostKind }) {
-  const { label, Icon } = KINDS[kind];
-  return (
-    <span>
-      <Icon aria-hidden="true" /> {label}
-    </span>
   );
 }
 
@@ -262,12 +290,11 @@ function Answer({ post, threadId, signed }: { post: PostView; /** Only when this
   const [answering, setAnswering] = useState(false);
   return (
     <div className="answer">
-      <Face author={post.author} seed={post.seed} size={32} />
-      <div>
-        <By author={post.author} label={post.audienceLabel}>
-          {post.starter && <span className="said-where">Started this</span>}
-          <span className="said-when">{ago(post.createdAt)}</span>
-        </By>
+      <PersonHead post={post} size={32} menu={!post.id.startsWith("example-") && <PostMenu postId={post.id} mine={post.mine} />}>
+        {post.starter && whole("Started this")}
+        <time dateTime={post.createdAt}>{whole(ago(post.createdAt))}</time>
+      </PersonHead>
+      <div className="said-in">
         <Body post={post} />
         <div className="said-actions">
           <Reactions target={post.id} from={post.reactions}>
@@ -277,7 +304,6 @@ function Answer({ post, threadId, signed }: { post: PostView; /** Only when this
               </Button>
             )}
           </Reactions>
-          {!post.id.startsWith("example-") && <PostMenu postId={post.id} mine={post.mine} />}
         </div>
         {answering && threadId && <Say place={{ thread: threadId, replyTo: post.id }} placeholder={`Reply to ${post.author.name}`} button="Reply" autoFocus signed={signed} onSaid={() => setAnswering(false)} />}
       </div>
@@ -286,52 +312,22 @@ function Answer({ post, threadId, signed }: { post: PostView; /** Only when this
 }
 
 /** What they wrote, then what it shows. A link that opens into a video or a card is not written out twice. */
-function Body({ post }: { post: PostView }) {
+function Body({ post, title, event }: { post: PostView; title?: string | null; event?: ThreadView["event"] }) {
   const { media, text } = mediaIn(post.comment);
   return (
     <>
+      {title && <h2>{title}</h2>}
       {text && <Words>{text}</Words>}
       {media && <MediaCard media={media} />}
       {post.imageHash && <PostMedia src={post.imageHash} alt="Added to this post" className="said-picture" />}
-    </>
-  );
-}
-
-function Face({ author, seed, size }: { author: Author; seed: string; size: number }) {
-  const face = <RetroPixelAvatar face={Boolean(author.address)} avatarUrl={author.avatar} seed={seed} size={size} alt="" />;
-  return author.address ? (
-    <Link href={`/profile/${author.address}`} className="said-face" aria-label={author.name}>
-      {face}
-    </Link>
-  ) : (
-    <span className="said-face">{face}</span>
-  );
-}
-
-function By({ author, label, children }: { author: Author; label: string | null; children: ReactNode }) {
-  return (
-    <p className="said-by">
-      {author.address ? (
-        <Link href={`/profile/${author.address}`}>
-          <b>{author.name}</b>
+      {event && (
+        <Link href={`/calendar?event=${event.id}`} className="said-event">
+          <CalendarDays aria-hidden="true" />
+          <span>
+            <b>{event.title}</b> {when(event.startsAt, event.endsAt)}
+          </span>
         </Link>
-      ) : (
-        <b>{author.name}</b>
       )}
-      {author.verified && (
-        <>
-          <Tick kind="person" />
-          <Link href={`/organisations/${author.verified.team}`} className="said-role">
-            {author.verified.role ? `${author.verified.role}, ${author.verified.name}` : author.verified.name}
-          </Link>
-        </>
-      )}
-      {children}
-      {label && (
-        <span className="said-closed">
-          <Lock aria-hidden="true" /> {label}
-        </span>
-      )}
-    </p>
+    </>
   );
 }
