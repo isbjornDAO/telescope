@@ -1,7 +1,5 @@
 import { Link } from "next-view-transitions";
-import { Tilt } from "@/components/explore/tilt";
 import { ByProject } from "@/components/stories/by-project";
-import { StoryPhoto } from "@/components/stories/story-photo";
 import { TOPIC_COLOR } from "@/lib/topic-color";
 import type { Story } from "@/lib/stories";
 
@@ -14,7 +12,7 @@ export function StoryMeta({ story }: { story: Story }) {
   );
 }
 
-export function StoryNumber({ story }: { story: Story }) {
+export function StoryNumber({ story }: { story: Pick<Story, "num" | "unit"> }) {
   return (
     <span className={story.num.length > 6 ? "story-number long" : "story-number"}>
       <b>{story.num}</b>
@@ -23,40 +21,43 @@ export function StoryNumber({ story }: { story: Story }) {
   );
 }
 
-interface Props { story: Story; /** Why it is trending. */ why?: string }
+interface Props { story: Story; /** Why it is trending. */ why?: string; /** On the project's own page, which already says whose it is. */ plain?: boolean }
 
 /** The headline's link covers the whole row. The project's name and Follow sit above it. */
-export function StoryRow({ story, why }: Props) {
+export function StoryRow({ story, why, plain }: Props) {
   return (
     <article className="story-row">
-      <StoryPhoto story={story} sizes="(min-width: 640px) 220px, 112px" grow />
+      <Big story={story} />
       <div className="min-w-0">
-        <ByProject story={story} />
+        {!plain && <ByProject story={story} />}
         <h2 className="story-title">
           <Link href={`/stories/${story.id}`} className="story-open">{story.head}</Link>
         </h2>
-        {why ? <span className="story-why">{why}</span> : <StoryMeta story={story} />}
+        {plain ? <p>{story.dek}</p> : why ? <span className="story-why">{why}</span> : <StoryMeta story={story} />}
       </div>
-      <StoryNumber story={story} />
     </article>
   );
 }
 
 export function StoryLead({ story, why }: Props) {
   return (
-    <article className="story-lead">
-      <Tilt>
-        <StoryPhoto story={story} sizes="(min-width: 1024px) 640px, 100vw" priority grow />
-      </Tilt>
-      <div className="story-lead-text">
-        <ByProject story={story} size={38} />
+    <article className="story-row story-lead">
+      <Big story={story} />
+      <div className="min-w-0">
+        <ByProject story={story} big />
         <h2 className="story-title">
           <Link href={`/stories/${story.id}`} className="story-open">{story.head}</Link>
         </h2>
-        <span className="text-muted-foreground">{story.dek}</span>
-        {why && <span className="story-why">{why}</span>}
-        <StoryNumber story={story} />
+        <p>{story.dek}</p>
+        {why ? <span className="story-why">{why}</span> : <StoryMeta story={story} />}
       </div>
     </article>
   );
 }
+
+/** The number is the picture, on its topic's colour. */
+const Big = ({ story }: { story: Story }) => (
+  <div className="story-big" style={{ background: TOPIC_COLOR[story.cat] }}>
+    <StoryNumber story={story} />
+  </div>
+);

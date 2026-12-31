@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Lock, MessageCircle, Share2 } from "lucide-react";
+import { TeamMark } from "@/components/mark";
 import { PostMedia } from "@/components/forum/post-media";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { Reactions } from "@/components/community/emoji";
@@ -17,7 +17,6 @@ import { findSubject, isShared, type Subject } from "@/lib/forum/about";
 import type { Author } from "@/lib/forum/authors";
 import type { PostView, StreamItem as Item, ThreadView, WithheldView } from "@/lib/forum/types";
 import { shortDate, teamOf } from "@/lib/organisations";
-import { satThumb, satUrl } from "@/lib/sightings";
 
 type AnyPost = PostView | WithheldView;
 
@@ -121,16 +120,16 @@ function PersonPost({ thread, about }: { thread: ThreadView; about?: Subject }) 
 }
 
 function TeamPost({ subject }: { subject: Subject }) {
-  const { team, kind, title, line, url, photo, date } = subject;
+  const { team, kind, title, line, url, date } = subject;
   const visit = kind === "trip" ? teamOf(team.id).visit : undefined;
   return (
     <div className="said-team" data-kind={kind}>
-      <span className="said-photo">
-        <Image src={kind === "news" ? satThumb(photo) : satUrl(photo)} alt="" fill sizes={kind === "news" ? "120px" : "640px"} />
-      </span>
+      <Link href={`/organisations/${team.id}`} className="team-mark" tabIndex={-1} aria-hidden="true">
+        <TeamMark team={team} />
+      </Link>
       <div>
         <p className="said-by">
-          <Link href={`/community?team=${team.id}`}>
+          <Link href={`/organisations/${team.id}`}>
             <b>{visit?.host ?? team.by}</b>
           </Link>
           <span>{visit ? `${shortDate(visit.from)} to ${shortDate(visit.to)}` : kind === "news" ? shortDate(date) : "Story"}</span>

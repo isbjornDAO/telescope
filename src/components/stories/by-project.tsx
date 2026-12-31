@@ -2,17 +2,16 @@
 
 import { Link } from "next-view-transitions";
 import { FollowButton } from "@/components/community/follow-button";
+import { TeamMark } from "@/components/mark";
 import { useFollowing } from "@/lib/follow";
-import { satThumb } from "@/lib/sightings";
 import { STORIES, type Story } from "@/lib/stories";
 
 /** Whose story it is, and one tap to keep up with them. */
-export function ByProject({ story, size = 30 }: { story: Story; size?: number }) {
+export function ByProject({ story, big }: { story: Story; big?: boolean }) {
   return (
-    <span className="by-project">
+    <span className={big ? "by-project big" : "by-project"}>
       <Link href={`/organisations/${story.id}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={satThumb(story.id)} alt="" width={size} height={size} loading="lazy" />
+        <TeamMark team={story} />
         <b>{story.by}</b>
       </Link>
       <FollowButton id={story.id} name={story.by} small />
@@ -31,7 +30,7 @@ export function PickProjects() {
       <ul>
         {rest.map((s) => (
           <li key={s.id}>
-            <ByProject story={s} size={44} />
+            <ByProject story={s} big />
           </li>
         ))}
       </ul>

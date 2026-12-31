@@ -37,7 +37,7 @@ export default function StoryPage({ params }: Props) {
     <article className="story">
       <StoryLens story={story} />
       <header className="story-head">
-        <ByProject story={story} size={44} />
+        <ByProject story={story} big />
         <h1>{story.head}</h1>
         <p>{story.dek}</p>
         <StoryMeta story={story} />

@@ -47,7 +47,7 @@ export function OneThread({ id }: { id: string }) {
 export function TeamTalk({ team }: { team: Story }) {
   return (
     <section className="talk talk-here">
-      <h2>What people say, and what they did lately</h2>
+      <h2>News, and what people say</h2>
       <Say place={{ pick: `org:${team.id}` }} placeholder={`Say something about ${team.by}`} />
       <Stream team={team.id} />
     </section>

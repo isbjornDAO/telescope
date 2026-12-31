@@ -34,7 +34,6 @@
     {
       "id": "snappergps",
       "title": "SnapperGPS",
-      "owner": "SnapperGPS",
       "topic": "wildlife",
       "kind": "hardware",
       "line": "A tiny, low-power tag that shows where an animal has been.",
@@ -124,7 +123,6 @@
     {
       "id": "oursci",
       "title": "Our Sci Reflectometer",
-      "owner": "our-sci",
       "topic": "food",
       "kind": "hardware",
       "line": "A handheld meter for soil health and how nourishing a crop is.",
@@ -243,7 +241,6 @@
     {
       "id": "openlittermap",
       "title": "OpenLitterMap",
-      "owner": "OpenLitterMap",
       "topic": "waste",
       "kind": "software",
       "line": "Photograph litter where it lies and it joins an open map.",

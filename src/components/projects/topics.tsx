@@ -13,3 +13,6 @@ export const TOPIC_LOOK: Record<BuilderTopic, { Icon: LucideIcon; tone: string }
   gov: { Icon: Landmark, tone: "#f4b6cf" },
   other: { Icon: Sparkles, tone: "#cfdcea" },
 };
+
+/** Also for a topic that has since been retired. */
+export const lookOf = (topic: string) => TOPIC_LOOK[topic as BuilderTopic] ?? TOPIC_LOOK.other;

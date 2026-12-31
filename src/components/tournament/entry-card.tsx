@@ -3,7 +3,8 @@
 import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Mark } from "@/components/projects/tile";
+import { Mark } from "@/components/mark";
+import { lookOf } from "@/components/projects/topics";
 import { IMPACT_ICONS } from "@/components/tournament/impact-guide";
 import { amount, findImpact, moved, nowAt, type EntryView } from "@/lib/impact";
 import { shortDate } from "@/lib/organisations";
@@ -20,7 +21,7 @@ export function EntryCard({ entry: e, onUpdate, onWithdraw }: { entry: EntryView
   return (
     <article className="entry" style={{ "--tone": impact.tone } as CSSProperties}>
       <header>
-        <Mark title={e.project.title} topic={e.project.topic} emoji={e.project.emoji} />
+        <Mark title={e.project.title} tone={lookOf(e.project.topic).tone} emoji={e.project.emoji} />
         <div>
           <h3><Link href={`/projects?project=${e.project.id}`}>{e.project.title}</Link></h3>
           <p>By <Link href={`/profile/${e.owner.address}`}>{e.owner.name}</Link></p>

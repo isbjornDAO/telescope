@@ -1,44 +1,126 @@
 {
-  "checked": "2026-12-30",
+  "checked": "2026-12-31",
   "teams": {
     "ember": {
       "help": "https://ember-energy.org/careers/",
       "watch": "https://www.youtube.com/@Emberenergy",
       "news": [
-        { "date": "2026-12-16", "title": "Five energy trends our data revealed in 2026", "url": "https://ember-energy.org/latest-insights/embers-year-in-graphics-five-energy-trends-our-data-revealed-in-2026" },
-        { "date": "2026-12-15", "title": "Singapore and the electrotech revolution", "url": "https://ember-energy.org/latest-insights/singapore-and-the-electrotech-revolution" },
-        { "date": "2026-12-08", "title": "Measuring coal mine methane in Indonesia", "url": "https://ember-energy.org/latest-insights/beyond-emission-factors-advancing-coal-mine-methane-measurement-in-indonesia" }
-      ]
+        {
+          "date": "2026-12-16",
+          "title": "Five energy trends our data revealed in 2026",
+          "url": "https://ember-energy.org/latest-insights/embers-year-in-graphics-five-energy-trends-our-data-revealed-in-2026"
+        },
+        {
+          "date": "2026-12-15",
+          "title": "Singapore and the electrotech revolution",
+          "url": "https://ember-energy.org/latest-insights/singapore-and-the-electrotech-revolution"
+        },
+        {
+          "date": "2026-12-08",
+          "title": "Measuring coal mine methane in Indonesia",
+          "url": "https://ember-energy.org/latest-insights/beyond-emission-factors-advancing-coal-mine-methane-measurement-in-indonesia"
+        }
+      ],
+      "socials": {
+        "x": "https://x.com/ember_energy",
+        "instagram": "https://www.instagram.com/emberenergyresearch",
+        "linkedin": "https://www.linkedin.com/company/emberenergyresearch",
+        "youtube": "https://www.youtube.com/@Emberenergy",
+        "github": "https://github.com/ember-climate"
+      }
     },
-    "emaps": { "help": "https://github.com/electricitymaps/electricitymaps-contrib" },
+    "emaps": {
+      "help": "https://github.com/electricitymaps/electricitymaps-contrib",
+      "socials": {
+        "github": "https://github.com/electricitymaps"
+      }
+    },
     "watttime": {
       "help": "https://watttime.org/about-us/support-our-work/",
-      "stats": [{ "num": "200+", "unit": "countries and territories covered", "src": "https://watttime.org/" }],
+      "stats": [
+        {
+          "num": "200+",
+          "unit": "countries and territories covered",
+          "src": "https://watttime.org/"
+        }
+      ],
       "news": [
-        { "date": "2026-09-01", "title": "Making renewable certificates matter again", "url": "https://watttime.org/news-and-insights/making-recs-matter-again-how-ever-green-bakes-additionality-and-climate-impact-into-every-mwh/" },
-        { "date": "2026-04-23", "title": "Why hydro grids can have surprisingly high marginal emissions", "url": "https://watttime.org/news-and-insights/why-hydro-dominated-grids-can-have-surprisingly-high-marginal-emissions-rates/" }
-      ]
+        {
+          "date": "2026-09-01",
+          "title": "Making renewable certificates matter again",
+          "url": "https://watttime.org/news-and-insights/making-recs-matter-again-how-ever-green-bakes-additionality-and-climate-impact-into-every-mwh/"
+        },
+        {
+          "date": "2026-04-23",
+          "title": "Why hydro grids can have surprisingly high marginal emissions",
+          "url": "https://watttime.org/news-and-insights/why-hydro-dominated-grids-can-have-surprisingly-high-marginal-emissions-rates/"
+        }
+      ],
+      "socials": {
+        "x": "https://x.com/watttime",
+        "linkedin": "https://www.linkedin.com/company/watttime",
+        "bluesky": "https://bsky.app/profile/watttime.org"
+      }
     },
     "trace": {
       "help": "https://climatetrace.org/contact",
       "stats": [
-        { "num": "9,000", "unit": "cities covered", "src": "https://climatetrace.org/" }
+        {
+          "num": "9,000",
+          "unit": "cities covered",
+          "src": "https://climatetrace.org/"
+        }
       ],
       "news": [
-        { "date": "2026-12", "title": "October 2026 emissions data released", "url": "https://climatetrace.org/news/climate-trace-releases-october-2026-emissions-data" },
-        { "date": "2026-09", "title": "Cleaning up the air around Zambia's copper mines", "url": "https://climatetrace.org/news/cleaning-up-the-copperbelt-tracking-and-reducing-emissions-and-air-pollution-from-zambia-s-mining-sector" },
-        { "date": "2026-08", "title": "A century-old Canadian steel mill goes electric", "url": "https://climatetrace.org/news/green-steel-in-the-great-white-north-after-a-century-canada-s-algoma-steel-bets-on-eaf" }
-      ]
+        {
+          "date": "2026-12",
+          "title": "October 2026 emissions data released",
+          "url": "https://climatetrace.org/news/climate-trace-releases-october-2026-emissions-data"
+        },
+        {
+          "date": "2026-09",
+          "title": "Cleaning up the air around Zambia's copper mines",
+          "url": "https://climatetrace.org/news/cleaning-up-the-copperbelt-tracking-and-reducing-emissions-and-air-pollution-from-zambia-s-mining-sector"
+        },
+        {
+          "date": "2026-08",
+          "title": "A century-old Canadian steel mill goes electric",
+          "url": "https://climatetrace.org/news/green-steel-in-the-great-white-north-after-a-century-canada-s-algoma-steel-bets-on-eaf"
+        }
+      ],
+      "socials": {
+        "x": "https://x.com/climatetrace",
+        "instagram": "https://www.instagram.com/climate.trace",
+        "linkedin": "https://www.linkedin.com/company/climate-trace",
+        "bluesky": "https://bsky.app/profile/climatetrace.org"
+      }
     },
     "openaq": {
       "help": "https://openaq.org/about/sponsor",
-      "plan": { "url": "https://openaq.org/platform/roadmap/", "items": [] }
+      "plan": {
+        "url": "https://openaq.org/platform/roadmap/",
+        "items": []
+      },
+      "socials": {
+        "linkedin": "https://www.linkedin.com/company/openaq",
+        "youtube": "https://www.youtube.com/@openaq4768",
+        "bluesky": "https://bsky.app/profile/openaq.org",
+        "github": "https://github.com/openaq"
+      }
     },
     "carbonplan": {
       "help": "https://carbonplan.org/donate",
       "news": [
-        { "date": "2026-05-07", "title": "Modeling Bytes, a series on enhanced weathering", "url": "https://carbonplan.org/research/modeling-bytes-series" },
-        { "date": "2026-02-10", "title": "Open Climate Risk, open wildfire risk estimates for the US", "url": "https://carbonplan.org/research/climate-risk" }
+        {
+          "date": "2026-05-07",
+          "title": "Modeling Bytes, a series on enhanced weathering",
+          "url": "https://carbonplan.org/research/modeling-bytes-series"
+        },
+        {
+          "date": "2026-02-10",
+          "title": "Open Climate Risk, open wildfire risk estimates for the US",
+          "url": "https://carbonplan.org/research/climate-risk"
+        }
       ]
     },
     "fishing": {
@@ -47,15 +129,40 @@
       "plan": {
         "url": "https://globalfishingwatch.org/2030-strategy/",
         "items": [
-          { "by": "2030", "what": "Protect the rights of 1 million small-scale fishers" },
-          { "by": "2030", "what": "30 countries run their seas in the open" }
+          {
+            "by": "2030",
+            "what": "Protect the rights of 1 million small-scale fishers"
+          },
+          {
+            "by": "2030",
+            "what": "30 countries run their seas in the open"
+          }
         ]
       },
       "news": [
-        { "date": "2026-12-08", "title": "How Brazil protects a South Atlantic hotspot", "url": "https://globalfishingwatch.org/fact-sheet/albardao-how-brazil-protects-a-south-atlantic-hotspot-with-marine-manager/" },
-        { "date": "2026-12-08", "title": "How open data can help deliver the High Seas Treaty", "url": "https://globalfishingwatch.org/article/monitoring-the-ocean-from-space-how-open-data-can-help-deliver-the-high-seas-treaty/" },
-        { "date": "2026-11-04", "title": "How data is changing fishing in Panama", "url": "https://globalfishingwatch.org/news-story/a-new-course-for-panama-how-data-is-transforming-fisheries-management/" }
-      ]
+        {
+          "date": "2026-12-08",
+          "title": "How Brazil protects a South Atlantic hotspot",
+          "url": "https://globalfishingwatch.org/fact-sheet/albardao-how-brazil-protects-a-south-atlantic-hotspot-with-marine-manager/"
+        },
+        {
+          "date": "2026-12-08",
+          "title": "How open data can help deliver the High Seas Treaty",
+          "url": "https://globalfishingwatch.org/article/monitoring-the-ocean-from-space-how-open-data-can-help-deliver-the-high-seas-treaty/"
+        },
+        {
+          "date": "2026-11-04",
+          "title": "How data is changing fishing in Panama",
+          "url": "https://globalfishingwatch.org/news-story/a-new-course-for-panama-how-data-is-transforming-fisheries-management/"
+        }
+      ],
+      "socials": {
+        "x": "https://x.com/GlobalFishWatch",
+        "instagram": "https://www.instagram.com/globalfishingwatch",
+        "linkedin": "https://www.linkedin.com/company/global-fishing-watch",
+        "youtube": "https://www.youtube.com/channel/UCFMjCB4uesIrCmO2G5II5zw",
+        "bluesky": "https://bsky.app/profile/globalfishingwatch.org"
+      }
     },
     "moana": {
       "help": "https://www.moanaproject.org/get-involved",
@@ -73,11 +180,23 @@
         "price": "$990 a person, flights not included",
         "url": "https://rfcx.org/dominican-republic-expedition",
         "photo": "aguilas"
+      },
+      "socials": {
+        "x": "https://x.com/rainforestcx",
+        "instagram": "https://www.instagram.com/rainforestcx",
+        "linkedin": "https://www.linkedin.com/company/rainforestcx",
+        "youtube": "https://www.youtube.com/user/RfcxOrg"
       }
     },
     "restor": {
       "help": "https://restor.eco/sign-up/",
-      "watch": "https://www.youtube.com/channel/UCEUzYW1u2V6fmwrkWGeJqQA"
+      "watch": "https://www.youtube.com/channel/UCEUzYW1u2V6fmwrkWGeJqQA",
+      "socials": {
+        "x": "https://x.com/Restor_eco",
+        "instagram": "https://www.instagram.com/restor.eco",
+        "linkedin": "https://www.linkedin.com/company/restor-eco",
+        "youtube": "https://www.youtube.com/channel/UCEUzYW1u2V6fmwrkWGeJqQA"
+      }
     },
     "map": {
       "visit": {
@@ -88,6 +207,40 @@
         "what": "Help run a research station on Hudson Bay in polar bear season. For people 19 and older.",
         "price": "CA$975 a week, travel not included",
         "url": "https://churchillscience.ca/visit/volunteer/"
+      },
+      "socials": {
+        "x": "https://x.com/IsbjornDAO"
+      }
+    },
+    "ocf": {
+      "socials": {
+        "linkedin": "https://www.linkedin.com/company/open-climate-fix",
+        "bluesky": "https://bsky.app/profile/openclimatefix.org",
+        "github": "https://github.com/openclimatefix"
+      }
+    },
+    "pypsa": {
+      "socials": {
+        "github": "https://github.com/PyPSA"
+      }
+    },
+    "coral": {
+      "socials": {
+        "x": "https://x.com/allencoralatlas",
+        "instagram": "https://www.instagram.com/allencoralatlas",
+        "linkedin": "https://www.linkedin.com/company/allen-coral-atlas"
+      }
+    },
+    "forest": {
+      "socials": {
+        "x": "https://x.com/globalforests"
+      },
+      "note": "It is now called Global Nature Watch.",
+      "noteUrl": "https://globalnaturewatch.org/"
+    },
+    "species": {
+      "socials": {
+        "github": "https://github.com/google/cameratrapai"
       }
     }
   }

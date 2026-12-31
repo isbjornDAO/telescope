@@ -1,0 +1,330 @@
+{
+  "ember": {
+    "peopleUrl": "https://ember-energy.org/about/people/"
+  },
+  "emaps": {
+    "peopleUrl": "https://www.electricitymaps.com/company",
+    "people": [
+      {
+        "name": "Olivier Corradi",
+        "role": "Founder and CEO"
+      }
+    ]
+  },
+  "watttime": {
+    "peopleUrl": "https://watttime.org/about-us/meet-the-team/",
+    "people": [
+      {
+        "name": "Gavin McCormick",
+        "role": "Founder and Executive Director"
+      },
+      {
+        "name": "Sasha Shahidi",
+        "role": "VP Operations"
+      },
+      {
+        "name": "Eric Nguyen",
+        "role": "Chief Product Officer"
+      },
+      {
+        "name": "David Younan-Montgomery",
+        "role": "Director of Partnerships"
+      },
+      {
+        "name": "Chiel Borenstein",
+        "role": "Director of External Engagement"
+      },
+      {
+        "name": "Christy Lewis",
+        "role": "Deputy Director, Climate TRACE"
+      }
+    ]
+  },
+  "trace": {
+    "peopleUrl": "https://climatetrace.org/team",
+    "people": [
+      {
+        "name": "Gavin McCormick",
+        "role": "Co-founder, WattTime"
+      },
+      {
+        "name": "Al Gore",
+        "role": "Co-founder"
+      }
+    ],
+    "members": [
+      "Carbon Yield",
+      "CREATE Lab",
+      "CTrees",
+      "Duke University",
+      "Earth Genome",
+      "Global Energy Monitor",
+      "Johns Hopkins APL",
+      "OceanMind",
+      "RMI",
+      "TransitionZero",
+      "WattTime"
+    ]
+  },
+  "openaq": {
+    "peopleUrl": "https://openaq.org/about/people/",
+    "people": [
+      {
+        "name": "Chris Hagerbaumer",
+        "role": "Executive Director"
+      },
+      {
+        "name": "Colleen Rosales",
+        "role": "Strategic Partnerships Director"
+      },
+      {
+        "name": "Russ Biggs",
+        "role": "Director of Technology"
+      },
+      {
+        "name": "Jacob Fenton",
+        "role": "Software Developer"
+      },
+      {
+        "name": "Matt Lane",
+        "role": "Marketing Communications Volunteer"
+      }
+    ]
+  },
+  "carbonplan": {
+    "peopleUrl": "https://carbonplan.org/team",
+    "people": [
+      {
+        "name": "Becky Hurst",
+        "role": "Operations Lead"
+      },
+      {
+        "name": "Freya Chay",
+        "role": "Program Lead"
+      },
+      {
+        "name": "Kata Martin",
+        "role": "Technology Lead"
+      },
+      {
+        "name": "Grayson Badgley",
+        "role": "Research Scientist"
+      },
+      {
+        "name": "Claire Zarakas",
+        "role": "Research Scientist"
+      },
+      {
+        "name": "Anderson Banihirwe",
+        "role": "Software Engineer"
+      },
+      {
+        "name": "Chris Allen",
+        "role": "Policy Analyst"
+      }
+    ]
+  },
+  "fishing": {
+    "peopleUrl": "https://globalfishingwatch.org/experts/",
+    "people": [
+      {
+        "name": "Courtney Farthing",
+        "role": "Director of International Policy"
+      },
+      {
+        "name": "Adel Heenan",
+        "role": "Head of Applied Research and Capacity Development Transfer"
+      },
+      {
+        "name": "Monica Espinoza Miralles",
+        "role": "Head of Latin America"
+      },
+      {
+        "name": "Tyler Clavelle",
+        "role": "Senior Data Scientist"
+      },
+      {
+        "name": "Rocio Joo",
+        "role": "Senior Data Scientist"
+      },
+      {
+        "name": "Mariagrazia Graziano",
+        "role": "Senior Manager"
+      },
+      {
+        "name": "Edaysi Bucio Bustos",
+        "role": "Senior Manager"
+      }
+    ]
+  },
+  "moana": {
+    "peopleUrl": "https://eos.org/science-updates/the-moana-project-braids-tradition-and-science-for-a-more-sustainable-ocean",
+    "people": [
+      {
+        "name": "João Marcos Azevedo Correia de Souza",
+        "role": "MetService"
+      },
+      {
+        "name": "Julie Jakoboski",
+        "role": "MetService"
+      },
+      {
+        "name": "Jonathan Gardner",
+        "role": "Victoria University of Wellington"
+      },
+      {
+        "name": "Maui Hudson",
+        "role": "University of Waikato"
+      },
+      {
+        "name": "Malene Felsing",
+        "role": "Department of Conservation"
+      }
+    ]
+  },
+  "rfcx": {
+    "peopleUrl": "https://rfcx.org/team",
+    "people": [
+      {
+        "name": "Topher White",
+        "role": "Founder"
+      },
+      {
+        "name": "Jon Bruno",
+        "role": "CEO & Executive Director"
+      },
+      {
+        "name": "Sam Suren",
+        "role": "Marketing Director"
+      },
+      {
+        "name": "Diego Machado",
+        "role": "Design & Communications Lead"
+      },
+      {
+        "name": "Mili Andérica",
+        "role": "Partnerships Lead"
+      },
+      {
+        "name": "Dannah Dulay",
+        "role": "Finance Director"
+      },
+      {
+        "name": "Masim Rai",
+        "role": "Partnerships Associate"
+      }
+    ]
+  },
+  "restor": {
+    "peopleUrl": "https://about.restor.eco/about-us/team",
+    "people": [
+      {
+        "name": "Tom Crowther",
+        "role": "Founder"
+      },
+      {
+        "name": "Claire Descreux",
+        "role": "Director of Private Sector Partnerships"
+      },
+      {
+        "name": "Andrew Cottam",
+        "role": "Geospatial Scientist"
+      },
+      {
+        "name": "Aleenah Masud",
+        "role": "Creative Marketing & Engagement Lead"
+      },
+      {
+        "name": "Eman Shihab",
+        "role": "Technical Support Manager"
+      },
+      {
+        "name": "Annisa Satwika Lestari",
+        "role": "Regional lead, Indonesia"
+      },
+      {
+        "name": "Estefania Morales",
+        "role": "Regional lead, Costa Rica"
+      },
+      {
+        "name": "Hema Bhatt",
+        "role": "Regional lead, South Asia"
+      },
+      {
+        "name": "Marina Duarte",
+        "role": "Regional lead, Brazil"
+      }
+    ]
+  },
+  "ocf": {
+    "peopleUrl": "https://openclimatefix.org/team",
+    "people": [
+      {
+        "name": "Dan Travers",
+        "role": "Co-Founder"
+      },
+      {
+        "name": "Jack Kelly",
+        "role": "Co-Founder"
+      },
+      {
+        "name": "Peter Dudfield",
+        "role": "Head of Technology"
+      },
+      {
+        "name": "Heather Murphy",
+        "role": "Commercial and Growth Strategy Lead"
+      },
+      {
+        "name": "Sukhil Patel",
+        "role": "Senior ML Engineer"
+      },
+      {
+        "name": "James Fulton",
+        "role": "ML Researcher"
+      },
+      {
+        "name": "Emily Webster",
+        "role": "Senior Community & Marketing Manager"
+      }
+    ]
+  },
+  "pypsa": {
+    "peopleUrl": "https://docs.pypsa.org/latest/contributing/contributors/",
+    "ledBy": {
+      "name": "Department of Digital Transformation in Energy Systems, TU Berlin",
+      "url": "https://tu.berlin/en/ensys"
+    }
+  },
+  "coral": {
+    "peopleUrl": "https://allencoralatlas.org/blog/meet-the-team-arizona-state-university",
+    "people": [
+      {
+        "name": "Greg Asner",
+        "role": "Director, Center for Global Discovery and Conservation Science, ASU"
+      },
+      {
+        "name": "Heather D'Angelo",
+        "role": "Project manager and communications"
+      },
+      {
+        "name": "Nick Fabina",
+        "role": "Technical team"
+      },
+      {
+        "name": "Jiwei Li",
+        "role": "Technical team"
+      },
+      {
+        "name": "David Knapp",
+        "role": "Technical team"
+      }
+    ]
+  },
+  "species": {
+    "ledBy": {
+      "name": "Google",
+      "url": "https://github.com/google/cameratrapai"
+    }
+  }
+}

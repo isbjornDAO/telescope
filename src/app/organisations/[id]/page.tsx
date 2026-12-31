@@ -1,25 +1,24 @@
 import type { Metadata } from "next";
 import { Link } from "next-view-transitions";
 import { notFound } from "next/navigation";
-import { Landscape } from "@/components/organisation/landscape";
+import { ArrowUpRight } from "lucide-react";
 import { FollowButton } from "@/components/community/follow-button";
 import { TeamTalk } from "@/components/community/community";
-import { VisitCard } from "@/components/community/visit-card";
-import { StoryPhoto } from "@/components/stories/story-photo";
-import { StoryMeta, StoryNumber } from "@/components/stories/story-row";
+import { TeamMark } from "@/components/mark";
+import { Landscape } from "@/components/organisation/landscape";
+import { SocialLinks } from "@/components/social-links";
+import { StoryNumber, StoryRow } from "@/components/stories/story-row";
 import { CHECKED, shortDate, teamOf } from "@/lib/organisations";
 import { LANDSCAPE_KM, landDay, reliefOf, stretchOf } from "@/lib/places";
 import { SIGHTINGS, sightingDate } from "@/lib/sightings";
 import { STORIES, findStory } from "@/lib/stories";
+import { peopleOf } from "@/lib/team-people";
 
 interface Props {
   params: { id: string };
 }
 
 export const dynamicParams = false;
-/** Trips drop off once they start. */
-export const revalidate = 3600;
-
 export function generateStaticParams() {
   return STORIES.map(({ id }) => ({ id }));
 }
@@ -29,7 +28,7 @@ export function generateMetadata({ params }: Props): Metadata {
   return story ? { title: story.by, description: `${story.by} on Telescope: ${story.head}` } : {};
 }
 
-/** The people behind a story, on their own piece of land. */
+/** Who works on it: the project, its people, where else to find them, and what they are doing now. */
 export default function OrganisationPage({ params }: Props) {
   const story = findStory(params.id);
   if (!story) notFound();
@@ -37,71 +36,91 @@ export default function OrganisationPage({ params }: Props) {
   const relief = reliefOf(story.id);
   const stretch = stretchOf(relief);
   const site = story.site ?? story.url;
-  const team = teamOf(story.id);
-  const { visit, plan, stats = [] } = team;
-  const tripOpen = visit && visit.from > new Date().toISOString().slice(0, 10);
+  const { help, note, noteUrl, plan, socials, stats = [] } = teamOf(story.id);
+  const { people = [], peopleUrl, members, ledBy } = peopleOf(story.id);
 
   return (
     <article className="org">
       <div className="org-top">
         <Landscape id={story.id} stretch={stretch} label={`${place}, a ${LANDSCAPE_KM} km square of land in 3D`} />
-        <header>
-          <h1>{story.by}</h1>
-          <p>{story.place}</p>
-        </header>
       </div>
-      <p className="org-note">
-        {place}, {LANDSCAPE_KM} km across, in the light it has right now. Drag to turn it.{" "}
-        {relief > 0 && `Real heights, ${relief.toLocaleString("en-GB")} m from lowest to highest${stretch > 1 ? `, drawn ${stretch} times taller` : ""}. `}
-        Photo {sightingDate({ ...SIGHTINGS[story.id], date: landDay(story.id) })}. Contains modified Copernicus Sentinel data.
-      </p>
-      <div className="org-main">
-        <div className="org-stats">
-          <StoryNumber story={story} />
-          {stats.map((x) => (
-            <a key={x.unit} href={x.src} target="_blank" rel="noopener noreferrer" className="story-number">
-              <b>{x.num}</b>
-              <span>{x.unit}</span>
-            </a>
-          ))}
-        </div>
+      <header className="org-head">
+        <TeamMark team={story} />
         <div>
-          <div className="story-actions">
-            <FollowButton id={story.id} name={story.by} />
-            {site && (
-              <a href={site} target="_blank" rel="noopener noreferrer" className="retro-btn retro-btn-gray">
-                Their website
-              </a>
-            )}
-            {team.help && (
-              <a href={team.help} target="_blank" rel="noopener noreferrer" className="retro-btn retro-btn-gray">
-                Help them
-              </a>
-            )}
-            {team.watch && (
-              <a href={team.watch} target="_blank" rel="noopener noreferrer" className="retro-btn retro-btn-gray">
-                Watch their videos
-              </a>
-            )}
-          </div>
+          <h1>{story.by}</h1>
+          <p>
+            {story.cat === "From the ice" ? "Wildlife" : story.cat}, {story.place}
+          </p>
         </div>
-      </div>
-      {team.note && (
+        <div className="org-tools">
+          <FollowButton id={story.id} name={story.by} />
+          {site && (
+            <a href={site} target="_blank" rel="noopener noreferrer" className="retro-btn retro-btn-gray">
+              Website
+            </a>
+          )}
+          {help && (
+            <a href={help} target="_blank" rel="noopener noreferrer" className="retro-btn retro-btn-gray">
+              Help them
+            </a>
+          )}
+        </div>
+        <SocialLinks of={socials} name={story.by} />
+      </header>
+      {note && (
         <p className="org-news-note">
-          <a href={team.noteUrl} target="_blank" rel="noopener noreferrer">
-            {team.note}
+          <a href={noteUrl} target="_blank" rel="noopener noreferrer">
+            {note}
           </a>
         </p>
       )}
-      {tripOpen && (
-        <div className="visits">
-          <VisitCard visit={{ ...visit, story }} />
-        </div>
-      )}
-      {plan && (
-        <div className="orgs-main">
-            <section>
-              <h2>Where they are heading</h2>
+
+      <div className="org-both">
+          <section aria-labelledby="work" className="org-work">
+            <h2 id="work">What they work on</h2>
+            <StoryRow story={story} plain />
+            {stats.length > 0 && (
+              <div className="org-stats">
+                {stats.map((x) => (
+                  <a key={x.unit} href={x.src} target="_blank" rel="noopener noreferrer">
+                    <StoryNumber story={x} />
+                  </a>
+                ))}
+              </div>
+            )}
+          </section>
+        <aside>
+          {(people.length > 0 || peopleUrl || ledBy) && (
+            <section aria-labelledby="team">
+              <h2 id="team">The team</h2>
+              {ledBy && (
+                <p>
+                  Led by <a href={ledBy.url} target="_blank" rel="noopener noreferrer" className="more-link">{ledBy.name}</a>
+                </p>
+              )}
+              {people.length > 0 && (
+                <ul className="team-list">
+                  {people.map(({ name, role }) => (
+                    <li key={name}>
+                      <i aria-hidden="true">{name.split(" ").map((w) => w[0]).filter((_, i, all) => i === 0 || i === all.length - 1).join("")}</i>
+                      <span>
+                        <b>{name}</b> {role}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {members && <p className="fine">Made of {members.join(", ")}.</p>}
+              {peopleUrl && (
+                <a href={peopleUrl} target="_blank" rel="noopener noreferrer" className="more-link">
+                  {people.length ? "Everyone, on their own page" : "See who works there"} <ArrowUpRight aria-hidden="true" />
+                </a>
+              )}
+            </section>
+          )}
+          {plan && (
+            <section aria-labelledby="plan">
+              <h2 id="plan">Where they are heading</h2>
               {plan.items.length > 0 && (
                 <ol className="plan">
                   {plan.items.map((x) => (
@@ -112,21 +131,19 @@ export default function OrganisationPage({ params }: Props) {
                 </ol>
               )}
               <a href={plan.url} target="_blank" rel="noopener noreferrer" className="more-link">
-                Read their own plan
+                Read their own plan <ArrowUpRight aria-hidden="true" />
               </a>
             </section>
-        </div>
-      )}
-      <TeamTalk team={story} />
-      <Link href={`/stories/${story.id}`} className="org-story">
-        <StoryPhoto story={story} sizes="(min-width: 760px) 520px, 100vw" grow />
-        <span>
-          <StoryMeta story={story} />
-          <span className="story-title">{story.head}</span>
-          <span className="text-muted-foreground">{story.dek}</span>
-        </span>
-      </Link>
-      {story.by !== "Isbjorn" && <p className="fine">From their own public pages, checked {shortDate(CHECKED)}. {story.by} has not confirmed this page yet.</p>}
+          )}
+          <p className="fine">
+            {story.by !== "Isbjorn" && `From their own public pages, checked ${shortDate(CHECKED)}. ${story.by} has not confirmed this page yet. `}
+            The land above is {place}, {LANDSCAPE_KM} km across, in the light it has right now.{" "}
+            {relief > 0 && `Real heights, ${relief.toLocaleString("en-GB")} m from lowest to highest${stretch > 1 ? `, drawn ${stretch} times taller` : ""}. `}
+            Photo {sightingDate({ ...SIGHTINGS[story.id], date: landDay(story.id) })}. Contains modified Copernicus Sentinel data.
+          </p>
+        </aside>
+        <TeamTalk team={story} />
+      </div>
     </article>
   );
 }

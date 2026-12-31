@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { Mark } from "@/components/projects/tile";
+import { Mark } from "@/components/mark";
+import { lookOf } from "@/components/projects/topics";
 import { campsOf, type EntryView, type Tournament } from "@/lib/impact";
 
 /** Where the path is after this share of the climb, as a share of the picture. It winds as it goes up. */
@@ -47,7 +48,7 @@ export function Climb({ tournament: { weeks, starts }, entries, onEnter }: { tou
         const { x, y } = at(camp / weeks);
         return (
           <span key={entry.id} className="climber" title={entry.project.title} style={{ left: `calc(${x * 100}% + ${nth * 26}px)`, top: `${y * 100}%` } as CSSProperties}>
-            <Mark title={entry.project.title} topic={entry.project.topic} emoji={entry.project.emoji} />
+            <Mark title={entry.project.title} tone={lookOf(entry.project.topic).tone} emoji={entry.project.emoji} />
           </span>
         );
       })}

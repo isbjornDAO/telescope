@@ -4,7 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { Player } from "@/components/player";
 import { ProjectForm, PROJECTS_URL } from "@/components/projects/project-form";
-import { Mark, type AnyProject } from "@/components/projects/tile";
+import { Mark } from "@/components/mark";
+import type { AnyProject } from "@/components/projects/tile";
+import { lookOf } from "@/components/projects/topics";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useWorldMutation, worldFetch } from "@/hooks/use-world";
 import { COLUMN_LABELS, KIND_LABELS, TOPIC_LABELS } from "@/lib/world/builder-board";
@@ -34,7 +36,7 @@ export function ProjectWindow({ project: p, mine, competing, onClose, onChanged 
     <Dialog open onOpenChange={(on) => !on && onClose()}>
       <DialogContent className="happening project-window">
         <div className="project-top">
-          <Mark title={p.title} topic={p.topic} owner={open?.owner} emoji={ours?.emoji} />
+          <Mark title={p.title} tone={lookOf(p.topic).tone} owner={open?.owner} emoji={ours?.emoji} />
           <div>
             <DialogTitle>{p.title}</DialogTitle>
             <p className="fine">

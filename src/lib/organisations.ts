@@ -1,4 +1,5 @@
 import data from "./organisations.json";
+import type { Socials } from "./socials";
 import { STORIES, type Story } from "./stories";
 
 /**
@@ -10,6 +11,8 @@ export interface Visit { title: string; host?: string; from: string; to: string;
 export interface Team {
   help?: string;
   watch?: string;
+  /** Their own accounts, as linked from their own pages. */
+  socials?: Socials;
   note?: string;
   noteUrl?: string;
   stats?: { num: string; unit: string; src: string }[];
