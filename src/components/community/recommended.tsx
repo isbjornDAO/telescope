@@ -6,7 +6,7 @@ import { OrgTick } from "@/components/organisation/confirmed";
 import { TeamMark } from "@/components/mark";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { Tick } from "@/components/tick";
-import { useExperts } from "@/hooks/use-forum";
+import { useExperts, usePublicTeams } from "@/hooks/use-forum";
 import { useFollowing } from "@/lib/follow";
 import { STORIES, storyBoard } from "@/lib/stories";
 
@@ -18,7 +18,8 @@ export function Recommended({ board }: { board?: string }) {
   const row = useDrift();
   const { following, toggle } = useFollowing();
   const people = new Map(useExperts(board).flatMap(({ first: { author } }) => (author.address && author.verified ? [[author.address, author] as const] : [])));
-  const teams = STORIES.filter((s) => !board || storyBoard(s) === board);
+  const publicTeams = usePublicTeams();
+  const teams = STORIES.filter((s) => publicTeams.includes(s.id) && (!board || storyBoard(s) === board));
   if (!teams.length && !people.size) return null;
   return (
     <section className="recommended" aria-labelledby="recommended">

@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
-import { toStoryView } from "@/lib/explore/views";
-import { StoriesBrowser, type StoryFeed } from "@/components/stories/stories-browser";
+import { Suspense } from "react";
+import { StoriesBrowser } from "@/components/stories/stories-browser";
 
 export const metadata: Metadata = {
   title: "Stories",
-  description: "Climate solutions that are working, each with a sourced number.",
+  description: "Climate solutions that are working, who is behind them, and a sourced number for each.",
 };
 
-export default function StoriesPage({ searchParams }: { searchParams: { q?: string | string[]; view?: string | string[]; feed?: string | string[] } }) {
-  const q = typeof searchParams.q === "string" ? searchParams.q : "";
-  const feed: StoryFeed = searchParams.feed === "trending" || searchParams.feed === "following" ? searchParams.feed : "latest";
-  return <StoriesBrowser key={q} initialQuery={q} initialView={toStoryView(searchParams.view)} initialFeed={feed} />;
+/** What you look at is in the address, so the server draws the same page the visitor asked for. */
+export const dynamic = "force-dynamic";
+
+export default function StoriesPage() {
+  return (
+    <Suspense>
+      <StoriesBrowser />
+    </Suspense>
+  );
 }

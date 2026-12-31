@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { Bell, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StreamItem } from "@/components/community/stream-item";
 import { CancelEvent, EventWindow } from "@/components/calendar/event-form";
 import { LiveChat } from "@/components/calendar/live-chat";
 import { TeamMark } from "@/components/mark";
+import { OrgLink } from "@/components/organisation/org-link";
 import { Player } from "@/components/player";
 import { useConversation } from "@/hooks/use-forum";
 import { useWorldSession } from "@/hooks/use-world";
@@ -86,7 +86,7 @@ function AboutEvent({ event, phase, onChange }: { event: EventView; phase: Phase
       <p className="room-phase"><Radio aria-hidden="true" /> {phase === "live" ? "Live now" : phase === "soon" ? "Coming up" : "Watch it again"}</p>
       <h3 id="room">{event.title}</h3>
       <p className="room-who">
-        {team && <Link href={`/organisations/${team.id}`}><TeamMark team={team} /> {team.by}</Link>}
+        {team && <OrgLink id={team.id} className="room-team"><TeamMark team={team} /> {team.by}</OrgLink>}
         {event.guest && <span>With {event.guest}</span>}
         <time dateTime={event.startsAt}>{clockTime(event.startsAt)}</time>
       </p>

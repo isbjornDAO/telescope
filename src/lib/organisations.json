@@ -2,6 +2,7 @@
   "checked": "2026-12-31",
   "teams": {
     "ember": {
+      "does": "Data and policy research on clean energy",
       "help": "https://ember-energy.org/careers/",
       "watch": "https://www.youtube.com/@Emberenergy",
       "news": [
@@ -26,16 +27,33 @@
         "instagram": "https://www.instagram.com/emberenergyresearch",
         "linkedin": "https://www.linkedin.com/company/emberenergyresearch",
         "youtube": "https://www.youtube.com/@Emberenergy",
-        "github": "https://github.com/ember-climate"
+        "github": "https://github.com/ember-energy"
       }
     },
     "emaps": {
+      "does": "Live emissions data for electricity grids",
       "help": "https://github.com/electricitymaps/electricitymaps-contrib",
       "socials": {
+        "x": "https://x.com/ElectricityMaps",
+        "linkedin": "https://www.linkedin.com/company/electricitymaps",
         "github": "https://github.com/electricitymaps"
-      }
+      },
+      "news": [
+        {
+          "date": "2026-12-01",
+          "title": "GridCast v1.6 in production",
+          "url": "https://www.electricitymaps.com/resources/updates/gridcast-v1.6-in-production"
+        },
+        {
+          "date": "2026-11-17",
+          "title": "GridCast Webinar #1: How much better have our forecasts become?",
+          "url": "https://www.electricitymaps.com/resources/insights/gridcast-webinar-1-day-ahead-price-forecasts"
+        }
+      ]
     },
     "watttime": {
+      "does": "Data that shows when power is cleanest",
+      "logo": "WattTime",
       "help": "https://watttime.org/about-us/support-our-work/",
       "stats": [
         {
@@ -63,6 +81,8 @@
       }
     },
     "trace": {
+      "does": "Tracing greenhouse gas emissions to their sources",
+      "logo": "climatetracecoalition",
       "help": "https://climatetrace.org/contact",
       "stats": [
         {
@@ -96,6 +116,7 @@
       }
     },
     "openaq": {
+      "does": "Air quality readings, open to all",
       "help": "https://openaq.org/about/sponsor",
       "plan": {
         "url": "https://openaq.org/platform/roadmap/",
@@ -106,9 +127,22 @@
         "youtube": "https://www.youtube.com/@openaq4768",
         "bluesky": "https://bsky.app/profile/openaq.org",
         "github": "https://github.com/openaq"
-      }
+      },
+      "news": [
+        {
+          "date": "2026-12-16",
+          "title": "Hearing from Our Community: Key Takeaways from the OpenAQ 2026 Community Survey",
+          "url": "https://openaq.medium.com/hearing-from-our-community-key-takeaways-from-the-openaq-2026-community-survey-f8defc333a19"
+        },
+        {
+          "date": "2026-11-16",
+          "title": "One in Three Countries Has No Government Air Quality Monitoring, New OpenAQ Report Finds",
+          "url": "https://openaq.medium.com/press-release-one-in-three-countries-has-no-government-air-quality-monitoring-new-openaq-report-e230337430ca"
+        }
+      ]
     },
     "carbonplan": {
+      "does": "Research on carbon offsets and climate risk",
       "help": "https://carbonplan.org/donate",
       "news": [
         {
@@ -121,9 +155,16 @@
           "title": "Open Climate Risk, open wildfire risk estimates for the US",
           "url": "https://carbonplan.org/research/climate-risk"
         }
-      ]
+      ],
+      "socials": {
+        "x": "https://x.com/carbonplanorg",
+        "bluesky": "https://bsky.app/profile/carbonplan.org",
+        "github": "https://github.com/carbonplan"
+      }
     },
     "fishing": {
+      "does": "Public map of fishing boats at sea",
+      "logo": "GlobalFishingWatch",
       "help": "https://globalfishingwatch.org/support-us/",
       "watch": "https://www.youtube.com/channel/UCFMjCB4uesIrCmO2G5II5zw",
       "plan": {
@@ -165,11 +206,13 @@
       }
     },
     "moana": {
+      "does": "Ocean heat and currents around New Zealand",
       "help": "https://www.moanaproject.org/get-involved",
       "note": "The project has finished. Its sensors live on with the Aotearoa Moana Observing System.",
       "noteUrl": "https://amos.org.nz/"
     },
     "rfcx": {
+      "does": "Uses sound to protect rainforests and wildlife",
       "help": "https://rfcx.org/get-involved",
       "watch": "https://www.youtube.com/user/RfcxOrg",
       "visit": {
@@ -185,10 +228,12 @@
         "x": "https://x.com/rainforestcx",
         "instagram": "https://www.instagram.com/rainforestcx",
         "linkedin": "https://www.linkedin.com/company/rainforestcx",
-        "youtube": "https://www.youtube.com/user/RfcxOrg"
+        "youtube": "https://www.youtube.com/user/RfcxOrg",
+        "github": "https://github.com/rfcx"
       }
     },
     "restor": {
+      "does": "Links restoration sites to data and funding",
       "help": "https://restor.eco/sign-up/",
       "watch": "https://www.youtube.com/channel/UCEUzYW1u2V6fmwrkWGeJqQA",
       "socials": {
@@ -196,9 +241,22 @@
         "instagram": "https://www.instagram.com/restor.eco",
         "linkedin": "https://www.linkedin.com/company/restor-eco",
         "youtube": "https://www.youtube.com/channel/UCEUzYW1u2V6fmwrkWGeJqQA"
-      }
+      },
+      "news": [
+        {
+          "date": "2026-11-11",
+          "title": "Building a data-to-action pipeline for the world's mangroves",
+          "url": "https://about.restor.eco/blog/building-a-data-to-action-pipeline-for-the-world-s-mangroves"
+        },
+        {
+          "date": "2026-09-22",
+          "title": "Introducing Restor Disturbance Alerts",
+          "url": "https://about.restor.eco/blog/introducing-restor-disturbance-alerts"
+        }
+      ]
     },
     "map": {
+      "does": "Arctic conservation, and makers of Telescope",
       "visit": {
         "title": "Three weeks at the Churchill Northern Studies Centre",
         "host": "Churchill Northern Studies Centre",
@@ -213,18 +271,44 @@
       }
     },
     "ocf": {
+      "does": "Solar and wind forecasts for power grids",
       "socials": {
         "linkedin": "https://www.linkedin.com/company/open-climate-fix",
         "bluesky": "https://bsky.app/profile/openclimatefix.org",
         "github": "https://github.com/openclimatefix"
-      }
+      },
+      "news": [
+        {
+          "date": "2026-12-22",
+          "title": "2026 end of year report: Our top 3 highlights",
+          "url": "https://www.openclimatefix.org/insights/2026-end-of-year-report-our-top-3-highlights"
+        },
+        {
+          "date": "2026-10-26",
+          "title": "Our Netherlands solar forecast beats the national benchmark by up to 40%",
+          "url": "https://www.openclimatefix.org/insights/our-netherlands-solar-forecast-beats-the-national-benchmark-by-up-to-40"
+        }
+      ]
     },
     "pypsa": {
+      "does": "Open software for modelling power systems",
       "socials": {
+        "linkedin": "https://www.linkedin.com/company/pypsa",
+        "youtube": "https://www.youtube.com/@pypsa-official",
+        "bluesky": "https://bsky.app/profile/pypsa-org.bsky.social",
         "github": "https://github.com/PyPSA"
-      }
+      },
+      "news": [
+        {
+          "date": "2026-10-09",
+          "title": "PyPSA v1.4.0 is out",
+          "url": "https://docs.pypsa.org/latest/release-notes/"
+        }
+      ]
     },
     "coral": {
+      "does": "Maps coral reefs and tracks their threats",
+      "logo": "CoralMapping",
       "socials": {
         "x": "https://x.com/allencoralatlas",
         "instagram": "https://www.instagram.com/allencoralatlas",
@@ -232,13 +316,28 @@
       }
     },
     "forest": {
+      "does": "Free, real-time data on the world's forests",
       "socials": {
-        "x": "https://x.com/globalforests"
+        "x": "https://x.com/globalforests",
+        "instagram": "https://www.instagram.com/globalforests"
       },
       "note": "It is now called Global Nature Watch.",
-      "noteUrl": "https://globalnaturewatch.org/"
+      "noteUrl": "https://globalnaturewatch.org/",
+      "news": [
+        {
+          "date": "2026-12-21",
+          "title": "See What’s Driving Disturbance Alerts for the First Time on Global Nature Watch",
+          "url": "https://www.globalnaturewatch.org/blog/data-and-tools/drivers-deforestation-alerts/"
+        },
+        {
+          "date": "2026-12-14",
+          "title": "How Tree Cover Data Can Help Mitigate Degradation and Achieve National Restoration Targets in El Salvador",
+          "url": "https://www.globalnaturewatch.org/blog/users-in-action/tropical-tree-cover-national-restoration-targets-el-salvador/"
+        }
+      ]
     },
     "species": {
+      "does": "Names the animals in camera trap photos",
       "socials": {
         "github": "https://github.com/google/cameratrapai"
       }

@@ -5,11 +5,14 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Command } from "cmdk";
 import { BookOpen, Building2, CalendarDays, Compass, FileText, Hammer, Hash, MessageCircle, Newspaper, Search, User, type LucideIcon } from "lucide-react";
+import { BUILD_TABS, TABS } from "@/components/page-navigation";
+import { Tick } from "@/components/tick";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { searchEntries, siteEntries, type Found, type Kind } from "@/lib/search";
+import { usePublicTeams } from "@/hooks/use-partners";
+import { GO_TO, grouped, searchEntries, siteEntries, type Found, type Kind } from "@/lib/search";
 
 const ICONS: Record<Kind, LucideIcon> = {
-  Topics: MessageCircle,
+  Posts: MessageCircle,
   People: User,
   Organisations: Building2,
   Stories: BookOpen,
@@ -17,10 +20,17 @@ const ICONS: Record<Kind, LucideIcon> = {
   Trips: Compass,
   Projects: Hammer,
   Events: CalendarDays,
-  Boards: Hash,
+  Communities: Hash,
   Pages: FileText,
 };
-const ORDER = Object.keys(ICONS) as Kind[];
+/** A page carries the icon it has in the bar. */
+const PAGE_ICONS = new Map([...TABS, ...BUILD_TABS].map((t) => [t.href, t.icon]));
+
+function FoundIcon({ of: { kind, href } }: { of: Found }) {
+  if (href === "/community/organisations") return <Tick kind="org" size={20} />;
+  const Icon = (kind === "Pages" && PAGE_ICONS.get(href)) || ICONS[kind];
+  return <Icon aria-hidden="true" />;
+}
 
 interface LiveEvent { id: string; name: string; guildName: string }
 
@@ -33,7 +43,7 @@ function useSettled(value: string, ms = 180) {
   return settled;
 }
 
-/** One box for everything: topics, people, teams, stories, trips, projects, events, boards and pages. */
+/** One box for everything: posts, people, teams, stories, trips, projects, events, communities and pages. */
 export function SearchEverything() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -53,7 +63,8 @@ export function SearchEverything() {
     return () => document.removeEventListener("keydown", key);
   }, []);
 
-  const entries = useMemo(() => siteEntries(new Date().toISOString().slice(0, 10)), []);
+  const publicTeams = usePublicTeams();
+  const entries = useMemo(() => siteEntries(new Date().toISOString().slice(0, 10), publicTeams), [publicTeams]);
   const here = useMemo(() => searchEntries(entries, q), [entries, q]);
   const live = useQuery<{ found: Found[] }>({
     queryKey: ["search", settled],
@@ -79,13 +90,12 @@ export function SearchEverything() {
 
   const wanted = q.trim().toLowerCase();
   const found: Found[] = !wanted
-    ? entries.filter((e) => e.kind === "Pages" && e.title !== "Treasury")
+    ? GO_TO
     : [
-        ...(settled.length > 1 ? live.data?.found ?? [] : []),
         ...here,
+        ...(settled.length > 1 ? live.data?.found ?? [] : []),
         ...(events.data ?? [])
           .filter((e) => e.name.toLowerCase().includes(wanted))
-          .slice(0, 5)
           .map((e): Found => ({ kind: "Events", title: e.name, note: e.guildName, href: "/calendar" })),
       ];
   const go = (href: string) => {
@@ -105,27 +115,22 @@ export function SearchEverything() {
           <Command shouldFilter={false} loop>
             <label className="search-field">
               <Search aria-hidden="true" />
-              <Command.Input value={q} onValueChange={setQ} placeholder="Topics, people, teams, stories" />
+              <Command.Input value={q} onValueChange={setQ} placeholder="Posts, people, stories, projects" />
             </label>
             <Command.List>
-              {ORDER.map((kind) => {
-                const some = found.filter((f) => f.kind === kind).slice(0, wanted ? 6 : 12);
-                if (!some.length) return null;
-                const Icon = ICONS[kind];
-                return (
-                  <Command.Group key={kind} heading={wanted ? kind : "Go to"}>
-                    {some.map((f) => (
-                      <Command.Item key={kind + f.href + f.title} value={kind + f.href + f.title} onSelect={() => go(f.href)}>
-                        <Icon aria-hidden="true" />
-                        <span>
-                          <b>{f.title}</b>
-                          <small>{f.note}</small>
-                        </span>
-                      </Command.Item>
-                    ))}
-                  </Command.Group>
-                );
-              })}
+              {(wanted ? grouped(found, wanted) : [["Pages", found] as [Kind, Found[]]]).map(([kind, some]) => (
+                <Command.Group key={kind} heading={wanted ? kind : "Go to"}>
+                  {some.map((f) => (
+                    <Command.Item key={kind + f.href + f.title} value={kind + f.href + f.title} onSelect={() => go(f.href)}>
+                      <FoundIcon of={f} />
+                      <span>
+                        <b>{f.title}</b>
+                        <small>{f.note}</small>
+                      </span>
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              ))}
               {wanted && !found.length && !live.isFetching && (
                 <Command.Item value="ask" onSelect={() => go("/community")}>
                   <MessageCircle aria-hidden="true" />
@@ -135,7 +140,7 @@ export function SearchEverything() {
                   </span>
                 </Command.Item>
               )}
-              {live.isError && wanted && <p className="search-note">Topics and people did not load. Stories, teams and pages still work.</p>}
+              {live.isError && wanted && <p className="search-note">Posts and people did not load. Stories, teams and pages still work.</p>}
             </Command.List>
           </Command>
         </DialogContent>

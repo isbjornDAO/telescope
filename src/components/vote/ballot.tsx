@@ -6,7 +6,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "wagmi";
 import { Button } from "@/components/ui/button";
 import { useSignIn } from "@/components/sign-in/context";
+import { usePublicTeams } from "@/hooks/use-forum";
 import { useWorldQuery, useWorldSession, worldFetch } from "@/hooks/use-world";
+import { waitsForYes } from "@/lib/partners";
 import { MIN_VOTES, QUESTION, type Result } from "@/lib/vote";
 
 const PLACES = ["First", "Second", "Third"];
@@ -15,6 +17,7 @@ const closes = new Date(QUESTION.closes);
 /** Tap your favourite, then the next. Tap again to take one back. */
 export function RankedVote() {
   const [ranked, setRanked] = useState<string[]>([]);
+  const publicTeams = usePublicTeams();
   const { isConnected } = useAccount();
   const { open: connect } = useSignIn();
   const { isLoading, signIn, isSignedIn, mismatch } = useWorldSession();
@@ -51,7 +54,7 @@ export function RankedVote() {
                   {result?.firstChoices && <small>{result.firstChoices[o.id]} first choices</small>}
                 </span>
               </button>
-              <Link href={`/community?about=${encodeURIComponent(o.about)}`}>Talk about it</Link>
+              {!waitsForYes(o.about, publicTeams) && <Link href={`/community?about=${encodeURIComponent(o.about)}`}>Talk about it</Link>}
             </li>
           );
         })}

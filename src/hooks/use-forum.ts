@@ -14,26 +14,32 @@ export interface Filter {
   team?: string;
   /** Only these teams: the ones a visitor follows. */
   teams?: string[];
+  /** With `teams`, also everything in these communities: the ones they joined. */
+  boards?: string[];
   place?: Place;
   /** What organisations and verified people put out, or posts tied to a project. */
   view?: "official" | "building";
   kind?: PostKind;
   /** What people talked about lately comes first. */
   busy?: boolean;
+  /** The first page has the liveliest first. Everything after it is newest first. */
+  top?: boolean;
   /** One person's address: only what they posted under their own name. */
   by?: string;
 }
 
 const LIVE = 20_000;
-const asked = ({ board, team, teams, place, view, kind, busy, by }: Filter) =>
+const asked = ({ board, team, teams, boards, place, view, kind, busy, top, by }: Filter) =>
   new URLSearchParams({
     ...(board && { board }),
     ...(team && { team }),
     ...(teams && { teams: teams.join(",") }),
+    ...(boards?.length && { boards: boards.join(",") }),
     ...(place && { place }),
     ...(view && { view }),
     ...(kind && { kind }),
     ...(busy && { sort: "busy" }),
+    ...(top && { sort: "top" }),
     ...(by && { by }),
   }).toString();
 const streamUrl = (filter: Filter, before: string | null) => `/api/forum/feed?${asked(filter)}${before ? `&before=${encodeURIComponent(before)}` : ""}`;
@@ -83,11 +89,7 @@ export function useTalkPerTeam() {
   return data?.teams;
 }
 
-/** Organisations with a verified person here. Only these get the organisation tick. */
-export function useConfirmed() {
-  const { data } = useQuery({ queryKey: ["forum", "confirmed"], queryFn: () => worldFetch<{ teams: string[] }>("/api/forum/official"), staleTime: 5 * 60_000, retry: false });
-  return data?.teams;
-}
+export { useAgreed, useConfirmed, usePublicTeams } from "./use-partners";
 
 /** What verified people started lately. */
 export function useExperts(board?: string) {

@@ -8,6 +8,7 @@ function matches(value: any, want: any): boolean {
     if (op === "notIn") return !w.includes(value);
     if (op === "lt") return value < w;
     if (op === "gte") return value >= w;
+    if (op === "lte") return value <= w;
     if (op === "not") return !matches(value ?? null, w);
     if (op === "startsWith") return typeof value === "string" && value.startsWith(w);
     if (op === "contains") return typeof value === "string" && value.toLowerCase().includes(w.toLowerCase());
@@ -55,7 +56,16 @@ export function table(rows: Row[], extend: (row: Row, include: Row) => Row = (r)
     findFirst: async (q: Row) => find(q)[0] ?? null,
     findUnique: async (q: Row) => find(q)[0] ?? null,
     findUniqueOrThrow: async (q: Row) => find(q)[0],
-    groupBy: async ({ by: [key] }: Row) => Array.from(new Set(rows.map((r) => r[key]))).map((v) => ({ [key]: v, _count: { _all: rows.filter((r) => r[key] === v).length } })),
+    groupBy: async ({ by, where }: Row) => {
+      const groups = new Map<string, Row>();
+      for (const r of rows.filter((r) => holds(r, where))) {
+        const key = JSON.stringify(by.map((k: string) => r[k]));
+        const group = groups.get(key) ?? { ...Object.fromEntries(by.map((k: string) => [k, r[k]])), _count: { _all: 0 } };
+        group._count._all++;
+        groups.set(key, group);
+      }
+      return Array.from(groups.values());
+    },
     count: async (q: Row) => find(q).length,
     create,
     update: async ({ where, data }: Row) => change(raw(where)!, data),
@@ -81,7 +91,7 @@ export function forumDb() {
     return { ...t, board: board.rows.find((b) => b.id === t.boardId), _count: { posts: postsIn(id).length } };
   };
   const thread = table([], (t) => ({ ...joined(t.id), posts: postsIn(t.id) }));
-  const db: Row = { board, thread, post, reaction: table([]), postFlag: table([], undefined, { settled: false }), user: table([]), builderProject: table([]), linkedPost: table([]), liveEvent: table([]), impactEntry: table([]), rankedBallot: table([]), badge: table([]), userBadge: table([]), boardMember: table([], undefined, { mod: false, asked: false }), chatMessage: table([], undefined, { removed: false }) };
+  const db: Row = { board, thread, post, reaction: table([]), postFlag: table([], undefined, { settled: false }), user: table([]), builderProject: table([]), linkedPost: table([]), liveEvent: table([]), impactEntry: table([]), rankedBallot: table([]), badge: table([]), userBadge: table([]), boardMember: table([], undefined, { mod: false, asked: false }), pulseVote: table([]), chatMessage: table([], undefined, { removed: false }), partner: table([], undefined, { public: false, status: "new", contact: null, note: null, changedBy: null, changedAt: null }) };
   db.$transaction = async (work: any) => (typeof work === "function" ? work(db) : Promise.all(work));
-  return db as Row & Record<"board" | "thread" | "post" | "reaction" | "postFlag" | "user" | "builderProject" | "boardMember" | "liveEvent" | "impactEntry" | "rankedBallot" | "chatMessage", ReturnType<typeof table>>;
+  return db as Row & Record<"board" | "thread" | "post" | "reaction" | "postFlag" | "user" | "builderProject" | "boardMember" | "liveEvent" | "impactEntry" | "rankedBallot" | "pulseVote" | "chatMessage" | "partner", ReturnType<typeof table>>;
 }
