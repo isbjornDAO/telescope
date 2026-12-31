@@ -2,11 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { FeedTabs } from "@/components/feed-tabs";
-import { PageHead } from "@/components/page-head";
 import { Stream } from "@/components/community/stream";
 import { PickProjects } from "@/components/stories/by-project";
-import { StoryLead, StoryRow } from "@/components/stories/story-row";
-import { TourButton } from "@/components/explore/tour-button";
+import { StoryRow } from "@/components/stories/story-row";
 import { StoryViewPanel, ViewSwitcher } from "@/components/explore/view-switcher";
 import { buttonVariants } from "@/components/ui/button";
 import { useTalkPerTeam } from "@/hooks/use-forum";
@@ -20,7 +18,7 @@ export type StoryFeed = "latest" | "trending" | "following";
 
 /** Everything the projects have done, all of it checked: stories on the left, their own news beside them. */
 export function StoriesBrowser({ initialQuery, initialView, initialFeed }: { initialQuery: string; initialView: StoryView; initialFeed: StoryFeed }) {
-  const [query, setQuery] = useState(initialQuery);
+  const query = initialQuery;
   const [topic, setTopic] = useState<string>("All");
   const [view, setView] = useState<StoryView>(initialView);
   const [feed, setFeed] = useState<StoryFeed>(initialFeed);
@@ -42,9 +40,7 @@ export function StoriesBrowser({ initialQuery, initialView, initialFeed }: { ini
 
   return (
     <div className="stories">
-      <PageHead title="Stories" line="Climate news from the projects themselves. Every number has its source.">
-        <TourButton />
-      </PageHead>
+      <h1 className="sr-only">Stories</h1>
       <div className="stories-tools">
         <FeedTabs
           label="Which stories"
@@ -73,7 +69,6 @@ export function StoriesBrowser({ initialQuery, initialView, initialFeed }: { ini
             </button>
           ))}
         </div>
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search stories" aria-label="Search stories" data-tour="search" className="field" />
       </div>
       {guessed && (
         <p className="text-sm text-muted-foreground" role="status">
@@ -90,9 +85,9 @@ export function StoriesBrowser({ initialQuery, initialView, initialFeed }: { ini
           </div>
         ) : (
           <div className="stories-both">
-            <div className="stories-lead">{lead ? <StoryLead {...lead} /> : <p className="home-empty">No stories match. Try another word or topic.</p>}</div>
+            <div className="stories-lead">{lead ? <StoryRow {...lead} /> : <p className="home-empty">No stories match. Try another word or topic.</p>}</div>
             <section className="stories-news" aria-labelledby="project-news">
-              <h2 id="project-news">{feed === "trending" ? "News people talk about" : feed === "following" ? "News from projects you follow" : "Latest news from the projects"}</h2>
+              <h2 id="project-news">{"News"}</h2>
               <Stream key={`${feed}${topic}`} place="news" board={board} teams={feed === "following" ? following : undefined} busy={feed === "trending"} short />
             </section>
             <div className="stories-list">

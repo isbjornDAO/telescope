@@ -12,20 +12,18 @@ import { Say } from "@/components/community/say";
 import { Stream } from "@/components/community/stream";
 import { StreamItem } from "@/components/community/stream-item";
 import { FeedTabs } from "@/components/feed-tabs";
-import { PickProjects } from "@/components/stories/by-project";
+import { CommunityHead } from "@/components/community/communities";
 import { useActivityTracker } from "@/hooks/use-activity-tracker";
 import { useAbout, useConversation, useExperts } from "@/hooks/use-forum";
-import { useFollowing } from "@/lib/follow";
 import { findSubject } from "@/lib/forum/about";
 import type { PostKind } from "@/lib/forum/types";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { findStory, type Story } from "@/lib/stories";
 
-type Feed = "new" | "busy" | "following" | PostKind;
+type Feed = "new" | "busy" | PostKind;
 const TABS: { id: Feed; label: string }[] = [
   { id: "new", label: "New" },
   { id: "busy", label: "Trending" },
-  { id: "following", label: "Following" },
   { id: "build", label: "Projects" },
   { id: "compete", label: "Competing" },
 ];
@@ -33,7 +31,6 @@ const TABS: { id: Feed; label: string }[] = [
 /** People talking. What the teams publish lives in Stories, and shows here once somebody has something to say about it. */
 export function Community() {
   const ask = useSearchParams();
-  const { following } = useFollowing();
   const about = ask.get("about");
   const team = findStory(ask.get("team") ?? "");
   const board = team ? undefined : ask.get("board") ?? undefined;
@@ -56,8 +53,8 @@ export function Community() {
   };
   return (
     <Frame board={board}>
-      <h1 className={board ? "talk-title" : "sr-only"}>{title ?? "Community"}</h1>
-      <Write pick={board ?? "gen"} placeholder={board && title !== "General" ? `Say something about ${title}` : "What are you working on? A video link plays right here."} starts={feed === "build" || feed === "compete" ? feed : null} />
+      {board ? <CommunityHead board={board} /> : <h1 className="sr-only">Community</h1>}
+      <Write pick={board ?? "gen"} placeholder={board && title !== "General" ? `Say something about ${title}` : "What are you working on?"} starts={feed === "build" || feed === "compete" ? feed : null} />
       <Experts board={board} />
       <FeedTabs label="Which posts" tabs={TABS} value={feed} onChange={show} />
       <Stream
@@ -65,21 +62,19 @@ export function Community() {
         board={board}
         place="people"
         busy={feed === "busy"}
-        teams={feed === "following" ? following : undefined}
         kind={feed === "build" || feed === "compete" ? feed : undefined}
         between={<InBetween board={board} />}
-        empty={feed === "following" && !following.length ? <PickProjects /> : <Quiet feed={feed} board={board} />}
+        empty={<Quiet feed={feed} board={board} />}
       />
     </Frame>
   );
 }
 
 const QUIET: Record<Feed, string> = {
-  new: "Be the first to show something",
-  busy: "Nothing is taking off yet. Start something",
-  following: "Nobody has talked about the projects you follow yet",
+  new: "Be the first to post",
+  busy: "Nothing is trending yet",
   build: "Show what you are building",
-  compete: "In a competition? Say how it is going",
+  compete: "Say how your competition is going",
 };
 
 /** Before anybody has posted: a reason to, and the news to talk about. */
@@ -88,7 +83,7 @@ function Quiet({ feed, board }: { feed: Feed; board?: string }) {
     <>
       <section className="quiet">
         <h2>{QUIET[feed]}</h2>
-        <p>A photo, a video link, a question. One line is enough.</p>
+        <p>A photo, a video link or a question.</p>
       </section>
       <InBetween board={board} />
     </>
@@ -101,7 +96,7 @@ function Experts({ board }: { board?: string }) {
   if (!posts.length) return null;
   return (
     <section className="experts" aria-labelledby="experts">
-      <h2 id="experts">From the people doing the work</h2>
+      <h2 id="experts">Verified</h2>
       <ul>
         {posts.map(({ id, first, posts: said }) => (
           <li key={id}>
@@ -165,7 +160,7 @@ export function Frame({ children, board, team }: { children: ReactNode; board?: 
     <div className="community">
       <Rail board={board} team={team} />
       <div className="talk">{children}</div>
-      <CommunitySide />
+      <CommunitySide board={board} />
     </div>
   );
 }

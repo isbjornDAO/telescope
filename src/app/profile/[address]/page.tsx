@@ -1,25 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { BadgeCheck } from "lucide-react";
 import { useAccount } from "wagmi";
 import { buttonVariants } from "@/components/ui/button";
 import { Aurora } from "@/components/aurora";
 import { ConnectDiscordButton } from "@/components/connect-discord-button";
-import { AddWork, EditProfile, GiveBadge } from "@/components/profile/forms";
+import { AddWork, EditProfile, GiveBadge, Verify } from "@/components/profile/forms";
 import { Wall } from "@/components/profile/wall";
+import { fromOurs, ProjectTile } from "@/components/projects/tile";
+import { SocialLinks } from "@/components/social-links";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { ErrorBlock } from "@/components/world/primitives";
 import { useUserDiscord } from "@/hooks/use-user-discord";
 import { useWorldQuery, useWorldSession } from "@/hooks/use-world";
 import { ago } from "@/lib/ago";
+import type { Verified } from "@/lib/forum/authors";
+import type { EntryView } from "@/lib/impact";
 import { shortDate } from "@/lib/organisations";
-import { getRankInfo } from "@/lib/xp";
+import type { Socials } from "@/lib/socials";
+import type { BoardProject } from "@/lib/world/builder-board";
 
 interface Profile {
   handle: string | null;
   name: string;
   bio: string | null;
+  verified?: Verified | null;
+  socials?: Socials;
+  projects?: BoardProject[];
+  impact?: EntryView[];
   level?: number;
   tags?: string[];
   badges?: { id: string; title: string; desc: string; icon: string; reason?: string | null }[];
@@ -38,6 +48,7 @@ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 export default function ProfilePage() {
   const key = decodeURIComponent(String(useParams().address));
+  const router = useRouter();
   const { me, isSignedIn } = useWorldSession();
   const { address: account } = useAccount();
   const same = (a?: string | null) => !!a && a.toLowerCase() === key.toLowerCase();
@@ -63,17 +74,20 @@ export default function ProfilePage() {
         <RetroPixelAvatar face avatarUrl={discord?.avatar_url ?? null} seed={address ?? key} size={112} alt="" />
         <div>
           <h1>{name}</h1>
+          {profile.verified && <p className="said-verified"><BadgeCheck aria-hidden="true" /> {profile.verified.role ? `${profile.verified.role}, ` : ""}{profile.verified.name}</p>}
           <p>
-            {getRankInfo(level).title}, level {level}. Here since {shortDate(profile.since.slice(0, 7))}.
+            Level {level}. Here since {shortDate(profile.since.slice(0, 7))}.
             {profile.region && ` In ${profile.region.name}.`}
             {profile.faction && ` Part of ${profile.faction.name}.`}
           </p>
           {profile.bio && <p className="person-bio">{profile.bio}</p>}
           {!!profile.tags?.length && <ul className="person-tags">{profile.tags.map((t) => <li key={t}>{t}</li>)}</ul>}
+          <SocialLinks of={profile.socials} name={name} />
         </div>
         {(mine || me?.isAdmin) && (
           <div className="person-tools">
             {mine && isSignedIn && <EditProfile profile={profile} onSaved={refetch} />}
+            {me?.isAdmin && <Verify target={address || profile.handle || key} verified={profile.verified ?? null} onSaved={refetch} />}
             {me?.isAdmin && <GiveBadge target={profile.handle || address || key} onSaved={refetch} />}
           </div>
         )}
@@ -83,6 +97,17 @@ export default function ProfilePage() {
         {address && <Wall address={address} name={name} mine={mine} />}
 
         <div className="person-side">
+          {(!!profile.projects?.length || mine) && (
+            <section>
+              <h2>Projects</h2>
+              <div className="tiles">
+                {profile.projects?.map((p) => (
+                  <ProjectTile key={p.id} project={fromOurs(p)} onOpen={() => router.push(`/projects?project=${p.id}`)} note={profile.impact?.some((e) => e.project.id === p.id) ? "In the tournament" : undefined} />
+                ))}
+              </div>
+              {mine && <Link href="/projects" className={buttonVariants({ variant: "plain", className: "mt-3" })}>{profile.projects?.length ? "Your projects" : "Add your project"}</Link>}
+            </section>
+          )}
           <section className="lines">
             <h2>In Community</h2>
             {said.length ? (

@@ -17,7 +17,7 @@ import { shortDate } from "@/lib/organisations";
 import { HELP, TOURNAMENT_HELP, type Help } from "@/lib/tournament-signups";
 
 const WHEN = {
-  open: T.starts ? `Starts ${shortDate(T.starts.slice(0, 10))}. Enter now.` : "Entries are open. The start date comes next.",
+  open: T.starts ? `Starts ${shortDate(T.starts.slice(0, 10))}. Enter now.` : "Entries are open.",
   running: `Running until ${shortDate((T.ends ?? "").slice(0, 10) || "2000-01-01")}.`,
   over: "It has ended. See what changed.",
 };
@@ -56,7 +56,7 @@ export default function TournamentsPage() {
       <section className="race">
         <div className="race-words">
           <h2>For projects already making a difference</h2>
-          <p>Show a real result to get in. Grow it for {T.weeks} weeks. Then the project people love most wins.</p>
+          <p>Prove a result to get in. People vote for the winner.</p>
           {enter && <Button type="button"  onClick={enter}>Enter your project</Button>}
           <p className="race-when">{WHEN[stage]}</p>
         </div>
@@ -92,7 +92,7 @@ export default function TournamentsPage() {
 
       <ImpactGuide />
       <section className="help-out" aria-labelledby="help">
-        <h2 id="help">No project? You can still be part of it</h2>
+        <h2 id="help">Help out</h2>
         <div>
           {TOURNAMENT_HELP.map((k) => (
             <Button key={k} type="button" variant="plain" onClick={() => setHelp(k)}>{HELP[k]}</Button>

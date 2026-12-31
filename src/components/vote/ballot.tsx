@@ -38,7 +38,7 @@ export function RankedVote({ small }: { small?: boolean }) {
   return (
     <section className={small ? "ballot ballot-small" : "ballot"}>
       <Title>{QUESTION.ask}</Title>
-      <p>{shut ? "This vote has closed." : small ? "Tap them in the order you want them." : "Tap them in the order you want them. If your first choice goes out, your vote moves to the next."}</p>
+      <p>{shut ? "This vote has closed." : small ? "Tap in order." : "Tap them in the order you want them. If your first choice goes out, your vote moves to the next."}</p>
       <ul>
         {QUESTION.options.map((o) => {
           const at = ranked.indexOf(o.id);
@@ -52,7 +52,7 @@ export function RankedVote({ small }: { small?: boolean }) {
                   {result?.firstChoices && <small>{result.firstChoices[o.id]} first choices</small>}
                 </span>
               </button>
-              <Link href={`/community?about=${encodeURIComponent(o.about)}`}>Talk about it</Link>
+              {!small && <Link href={`/community?about=${encodeURIComponent(o.about)}`}>Talk about it</Link>}
             </li>
           );
         })}
@@ -66,16 +66,14 @@ export function RankedVote({ small }: { small?: boolean }) {
         {send.isSuccess && "Your vote is in. You can change it until the vote closes."}
         {send.isError && `Your vote was not saved. ${send.error instanceof Error ? send.error.message : "Try again."}`}
       </p>
-      <p className="fine">
+      {small ? <Link href="/community/vote" className="fine">How it works</Link> : <p className="fine">
         {result && `${result.votes} ${result.votes === 1 ? "vote" : "votes"} so far. `}
         {shut
           ? winner
             ? `The winner is "${winner.title}".`
             : `No result: fewer than ${MIN_VOTES} votes, or a tie.`
-          : `Closes ${closes.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. ${small ? "" : `Totals show then, once at least ${MIN_VOTES} people have voted. `}Nobody sees how you voted.`}
-        {small && " "}
-        {small && <Link href="/community/vote">How it works, and the treasury</Link>}
-      </p>
+          : `Closes ${closes.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. Totals show then, once at least ${MIN_VOTES} people have voted. Nobody sees how you voted.`}
+      </p>}
     </section>
   );
 }

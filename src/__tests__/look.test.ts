@@ -15,7 +15,12 @@ const values = (property: string) =>
     .flatMap((line) => Array.from(line.matchAll(new RegExp(`(?<![\\w-])${property}: ([^;}]+)`, "g")), (m) => m[1].replace("!important", "").trim()));
 
 test("type comes from the scale", () => {
-  expect(values("font-size").filter((v) => !/^var\(--type-[1-9]\)$/.test(v))).toEqual([]);
+  expect(values("font-size").filter((v) => !/^var\(--type-[1-5]\)$/.test(v))).toEqual([]);
+});
+
+test("one width and three weights", () => {
+  expect(values("font-stretch")).toEqual([]);
+  expect(values("font-weight").filter((v) => !["400", "500", "600", "700", "inherit"].includes(v))).toEqual([]);
 });
 
 test("corners come from the scale", () => {

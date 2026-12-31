@@ -4,7 +4,10 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useWorldMutation, useWorldQuery, worldFetch } from "@/hooks/use-world";
+import type { Verified } from "@/lib/forum/authors";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
+import { PLACES, SOCIAL_PLACES, type Socials } from "@/lib/socials";
+import { STORIES } from "@/lib/stories";
 
 /** One small form in a window: opens from its button, saves, closes. */
 function FormWindow({ button, title, note, save, done, fields }: { button: string; title: string; note?: string; save: (form: FormData) => Promise<unknown>; done: () => void; fields: ReactNode }) {
@@ -21,7 +24,7 @@ function FormWindow({ button, title, note, save, done, fields }: { button: strin
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger className={buttonVariants({ variant: "plain" })}>{button}</DialogTrigger>
-      <DialogContent className="happening">
+      <DialogContent className="happening project-window">
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription className="happening-text">{note}</DialogDescription>
         <form className="form form-bare" onSubmit={submit}>
@@ -37,7 +40,7 @@ function FormWindow({ button, title, note, save, done, fields }: { button: strin
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 const TOPICS = FORUM_BOARDS.filter((b) => !["gen", "b", "bridge"].includes(b.name)).map((b) => b.title);
 
-export function EditProfile({ profile, onSaved }: { profile: { handle: string | null; bio: string | null; tags?: string[] }; onSaved: () => void }) {
+export function EditProfile({ profile, onSaved }: { profile: { handle: string | null; bio: string | null; tags?: string[]; socials?: Socials }; onSaved: () => void }) {
   const mine = profile.tags ?? [];
   const topics = Array.from(new Set([...TOPICS, ...mine]));
   return (
@@ -48,13 +51,16 @@ export function EditProfile({ profile, onSaved }: { profile: { handle: string | 
       save={(form) =>
         worldFetch("/api/world/me", {
           method: "PATCH",
-          body: { handle: text(form, "handle").toLowerCase() || undefined, bio: text(form, "bio"), tags: form.getAll("tags").map(String).slice(0, 12) },
+          body: { handle: text(form, "handle").toLowerCase() || undefined, bio: text(form, "bio"), tags: form.getAll("tags").map(String).slice(0, 12), socials: Object.fromEntries(SOCIAL_PLACES.map((p) => [p, text(form, p)])) },
         })
       }
       fields={
         <>
           <label className="form-wide">Name<input name="handle" defaultValue={profile.handle ?? ""} autoComplete="off" spellCheck={false} /></label>
           <label className="form-wide">About you<textarea name="bio" defaultValue={profile.bio ?? ""} maxLength={280} rows={3} /></label>
+          {SOCIAL_PLACES.map((p) => (
+            <label key={p}>{PLACES[p].name}<input name={p} defaultValue={profile.socials?.[p] ?? ""} placeholder={PLACES[p].at ? "@name or link" : "https://"} autoComplete="off" spellCheck={false} /></label>
+          ))}
           <fieldset className="form-wide choices">
             <legend>What you care about</legend>
             {topics.map((t) => (
@@ -103,6 +109,30 @@ export function GiveBadge({ target, onSaved }: { target: string; onSaved: () => 
             </select>
           </label>
           <label className="form-wide">What for?<textarea name="reason" maxLength={200} rows={2} /></label>
+        </>
+      }
+    />
+  );
+}
+
+/** Admins only, after the person has shown who they work with. The server checks again. */
+export function Verify({ target, verified, onSaved }: { target: string; verified: Verified | null; onSaved: () => void }) {
+  return (
+    <FormWindow
+      button={verified ? "Change the verified mark" : "Verify this person"}
+      title="Verify this person"
+      done={onSaved}
+      save={(form) => worldFetch("/api/admin/verify", { method: "POST", body: { target, team: text(form, "team") || null, role: text(form, "role") || null } })}
+      fields={
+        <>
+          <label className="form-wide">
+            Works with
+            <select name="team" defaultValue={verified?.team ?? ""}>
+              <option value="">Nobody. Take the mark away</option>
+              {STORIES.map((s) => <option key={s.id} value={s.id}>{s.by}</option>)}
+            </select>
+          </label>
+          <label className="form-wide">Role<input name="role" maxLength={60} defaultValue={verified?.role ?? ""} /></label>
         </>
       }
     />

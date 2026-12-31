@@ -9,17 +9,14 @@ export function ImpactGuide() {
   return (
     <section className="guide" aria-labelledby="guide">
       <h2 id="guide">What counts as a result</h2>
-      <p>Any one of these, however small, if a stranger can check it.</p>
       <ul>
         {IMPACTS.map((i) => {
           const Icon = IMPACT_ICONS[i.id];
           return (
             <li key={i.id} style={{ "--tone": i.tone } as CSSProperties}>
-              <span><Icon aria-hidden="true" /> <b>{i.unit}</b></span>
+              <span><Icon aria-hidden="true" /></span>
               <h3>{i.name}</h3>
-              <p>{i.counts}</p>
-              <p><b>Proof</b> {i.proof}</p>
-              <p><b>Say, for example</b> {i.example}</p>
+              <p>{i.example}</p>
             </li>
           );
         })}
@@ -29,9 +26,9 @@ export function ImpactGuide() {
 }
 
 const STEPS = [
-  { Icon: BadgeCheck, name: "Prove it", line: "Show a result your project already has. We open every proof before you are in." },
-  { Icon: TrendingUp, name: "Grow it", line: `Make your number move for ${TOURNAMENT.weeks} weeks. Add proof as you go.` },
-  { Icon: Heart, name: "Win votes", line: "Everyone gets one vote for their favourite. The most votes wins." },
+  { Icon: BadgeCheck, name: "Prove it", line: "Show a result you already have." },
+  { Icon: TrendingUp, name: "Grow it", line: `Move your number for ${TOURNAMENT.weeks} weeks.` },
+  { Icon: Heart, name: "Win votes", line: "People pick their favourite." },
 ];
 
 export function HowItWorks() {

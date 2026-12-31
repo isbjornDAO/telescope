@@ -67,6 +67,12 @@ async function startedByVerified(): Promise<Prisma.ThreadWhereInput> {
   return { ownerAddress: { in: addresses }, posts: { some: { isOp: true, anonymous: false } } };
 }
 
+const PINS = 3;
+async function pinnedIn(board: string, viewer: Viewer): Promise<Row[]> {
+  const rows = await prisma.thread.findMany({ where: { board: { name: board }, pinnedAt: { not: null }, NOT: { deleted: true } }, orderBy: { pinnedAt: "desc" }, take: PINS, include: withBoard });
+  return rows.filter((t) => canReadThread(t, t.board.audience, viewer).allowed);
+}
+
 /** What people say and what teams do, in one stream, newest first. */
 export async function streamPage({
   viewer,
@@ -91,15 +97,18 @@ export async function streamPage({
     AND: [...(teams ? [aboutTeams(teams)] : []), ...(place === "news" ? [ABOUT_NEWS] : []), ...(place === "experts" ? [await startedByVerified()] : [])],
   };
   const people = Boolean(kind) || place === "people" || place === "experts";
+  // What a mod pinned stands first, once, in its own community.
+  const pins = Boolean(board) && !teams && !kind && place !== "experts";
+  const pinned = pins && !before ? await pinnedIn(board!, viewer) : [];
   const [threads, updates] = await Promise.all([
-    threadsBefore(where, before, limit + 1, viewer, (t) => !people || !isUnderNews(t.about)),
+    threadsBefore(where, before, limit + 1, viewer, (t) => !(pins && t.pinnedAt) && (!people || !isUnderNews(t.about))),
     people ? [] : quietUpdates({ board, teams }, before),
   ]);
   const all: ({ at: number } & ({ row: Row } | { subject: Subject }))[] = [
     ...threads.map((row) => ({ at: row.bumpedAt.getTime(), row })),
     ...updates,
   ].sort((a, b) => b.at - a.at);
-  const page = all.slice(0, limit);
+  const page = [...pinned.map((row) => ({ at: row.bumpedAt.getTime(), row })), ...all.slice(0, limit)];
 
   const [views, reactions] = await Promise.all([
     viewThreads(page.flatMap((i) => ("row" in i ? [i.row] : [])), viewer),
@@ -114,7 +123,7 @@ export async function streamPage({
     )
     // A post that was taken down leaves the stream. Its replies stay at their own link.
     .filter((i) => i.type === "update" || i.first || isUnderNews(i.about));
-  return { items, next: all.length > limit ? new Date(page[page.length - 1].at).toISOString() : null };
+  return { items, next: all.length > limit ? new Date(all[limit - 1].at).toISOString() : null };
 }
 
 /** One conversation, whole. A quiet one that its board has hidden still opens from its own link. */
@@ -160,6 +169,7 @@ export async function viewThreads(rows: Row[], viewer: Viewer): Promise<Map<stri
         subject: t.subject?.trim() || null,
         about: t.about ?? null,
         board: { name: t.board.name, title: t.board.title },
+        pinned: Boolean(t.pinnedAt),
         posts: t._count.posts,
         first: posts[i].open,
         latest: posts[i].latest,

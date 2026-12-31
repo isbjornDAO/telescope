@@ -36,6 +36,8 @@ export interface ThreadView {
   /** A key from lib/forum/about.ts. */
   about: string | null;
   board: { name: string; title: string };
+  /** A mod keeps it at the top of its community. */
+  pinned: boolean;
   /** Everything said in it, the first post included. */
   posts: number;
   first: PostView | null;

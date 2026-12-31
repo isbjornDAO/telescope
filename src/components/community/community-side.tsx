@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Address } from "viem";
 import { useAccount } from "wagmi";
+import { CommunityAbout } from "@/components/community/communities";
 import { TeamMark } from "@/components/mark";
 import { RankedVote } from "@/components/vote/ballot";
 import { useHappenings } from "@/hooks/use-happenings";
@@ -12,21 +13,13 @@ import { clockTime, comingUp, dayKey } from "@/lib/happenings";
 import { shortDate } from "@/lib/organisations";
 import { getRankInfo } from "@/lib/xp";
 
-/** Beside the conversation: how far you are, the vote, and the events and trips coming up. */
-export function CommunitySide() {
+/** Beside the conversation: this community and its mods, or what is coming up and the open vote. */
+export function CommunitySide({ board }: { board?: string }) {
   return (
     <aside className="community-side">
-      <Standing />
+      {board ? <CommunityAbout board={board} /> : <Standing />}
       <ComingUp />
-      <RankedVote small />
-      <details className="rules">
-        <summary>House rules</summary>
-        <ol>
-          <li>Be kind. Argue with the idea.</li>
-          <li>Say where a number came from.</li>
-          <li>No selling.</li>
-        </ol>
-      </details>
+      {!board && <RankedVote small />}
     </aside>
   );
 }
@@ -45,7 +38,7 @@ function NewsToTalkAbout({ board }: { board?: string }) {
   if (!news.length) return null;
   return (
     <section className="news-lines">
-      <h2>New in Stories. What do you think?</h2>
+      <h2>New in Stories</h2>
       <ul>
         {news.map(({ key, team, title, date }) => (
           <li key={key}>
@@ -83,7 +76,7 @@ function Standing() {
 }
 
 function ComingUp() {
-  const next = comingUp(useHappenings().filter((h) => h.kind !== "day")).slice(0, 4);
+  const next = comingUp(useHappenings().filter((h) => h.kind !== "day")).slice(0, 3);
   if (!next.length) return null;
   return (
     <section className="coming-up">
@@ -93,7 +86,7 @@ function ComingUp() {
           <li key={h.id}>
             <Link href={h.room ?? h.talk ?? "/calendar"}>
               <b>{h.title}</b>
-              <span>{h.onNow ? "On now" : h.kind === "trip" ? `${shortDate(h.starts)}, with ${h.by}` : clockTime(h.starts)}</span>
+              <span>{h.onNow ? "On now" : h.kind === "trip" ? shortDate(h.starts) : clockTime(h.starts)}</span>
             </Link>
           </li>
         ))}

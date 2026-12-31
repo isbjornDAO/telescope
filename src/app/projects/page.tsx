@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Cpu, LayoutGrid, Plus, Wrench } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useAccount } from "wagmi";
 import { Button } from "@/components/ui/button";
 import { BuildPageShell } from "@/components/build/build-page-shell";
@@ -18,9 +18,9 @@ import { OPEN_PROJECTS } from "@/lib/open-projects";
 import { BUILDER_TOPICS, TOPIC_LABELS, type BoardProject, type BuilderKind } from "@/lib/world/builder-board";
 
 const KINDS = [
-  { id: "all", label: "Everything", Icon: LayoutGrid },
-  { id: "software", label: "Software", Icon: Cpu },
-  { id: "hardware", label: "Hardware", Icon: Wrench },
+  { id: "all", label: "All" },
+  { id: "software", label: "Software" },
+  { id: "hardware", label: "Hardware" },
 ] as const;
 
 export default function ProjectsPage() {
@@ -47,9 +47,8 @@ export default function ProjectsPage() {
       }
     >
       <div className="kinds" role="group" aria-label="Kind of project">
-        {KINDS.map(({ id, label, Icon }) => (
+        {KINDS.map(({ id, label }) => (
           <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>
-            <Icon aria-hidden="true" />
             <b>{label}</b>
             <span>{all.filter((p) => id === "all" || p.kind === id).length}</span>
           </button>
@@ -63,7 +62,7 @@ export default function ProjectsPage() {
           const { Icon, tone } = TOPIC_LOOK[topic];
           if (!here.length) return null;
           return (
-            <section key={topic} className="isle" data-few={here.length <= 3 || undefined} style={{ "--tone": tone } as CSSProperties} aria-labelledby={`topic-${topic}`}>
+            <section key={topic} className="isle" style={{ "--tone": tone } as CSSProperties} aria-labelledby={`topic-${topic}`}>
               <h2 id={`topic-${topic}`}><Icon aria-hidden="true" /> {TOPIC_LABELS[topic]}</h2>
               <div className="tiles">
                 {here.map((p) => (

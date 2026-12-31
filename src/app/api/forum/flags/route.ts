@@ -1,10 +1,11 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { assertLooksAfter, looksAfter } from "@/lib/forum/communities";
 import { canRead, requireReadablePost } from "@/lib/forum/readable";
 import { handle, noStore, ok, parseBody } from "@/lib/world/api";
 import { hmacHex } from "@/lib/world/crypto";
-import { requirePlatformAdmin, requireWorldUser } from "@/lib/world/session";
+import { requireWorldUser } from "@/lib/world/session";
 import { viewerFromRequest } from "@/lib/world/viewer";
 
 // Never executed at build time: this route touches the database.
@@ -28,7 +29,7 @@ export const POST = handle(async (req: NextRequest) => {
  * Being a moderator opens no doors: a post they may not read shows up as closed, for one who may.
  */
 export const GET = handle(async (req: NextRequest) => {
-  await requirePlatformAdmin(req);
+  const boards = await looksAfter(await requireWorldUser(req));
   const flags = await prisma.postFlag.findMany({ where: { settled: false }, select: { postId: true } });
   const times = new Map<string, number>();
   for (const f of flags) times.set(f.postId, (times.get(f.postId) ?? 0) + 1);
@@ -37,7 +38,7 @@ export const GET = handle(async (req: NextRequest) => {
     prisma.post.findMany({ where: { id: { in: Array.from(times.keys()) } }, include: { thread: { include: { board: true } } } }),
   ]);
   const waiting = posts
-    .filter((p) => !p.removed)
+    .filter((p) => !p.removed && (!boards || boards.includes(p.thread.board.name)))
     .map((p) => {
       const count = { id: p.id, flags: times.get(p.id) ?? 0 };
       if (!canRead(p, viewer)) return { ...count, closed: true as const };
@@ -49,9 +50,11 @@ export const GET = handle(async (req: NextRequest) => {
 
 /** For moderators: leave it up, or take it down. The words are kept, so a wrong call can be undone. */
 export const PATCH = handle(async (req: NextRequest) => {
-  await requirePlatformAdmin(req);
+  const boards = await looksAfter(await requireWorldUser(req));
   const { postId, keep } = await parseBody(req, Verdict);
-  const { id } = await requireReadablePost(req, postId);
+  const { id, threadId } = await requireReadablePost(req, postId);
+  const thread = await prisma.thread.findUniqueOrThrow({ where: { id: threadId }, include: { board: { select: { name: true } } } });
+  assertLooksAfter(boards, thread.board.name);
   if (!keep) await prisma.post.update({ where: { id }, data: { removed: "moderator" } });
   await prisma.postFlag.updateMany({ where: { postId: id }, data: { settled: true } });
   return ok({ done: true }, noStore);

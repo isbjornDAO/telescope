@@ -7,12 +7,11 @@ import type { Address } from "viem";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "wagmi";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { PageHead } from "@/components/page-head";
-import { PhotoPanel } from "@/components/photo-panel";
 import { useSignIn } from "@/components/sign-in/context";
 import { useToast } from "@/hooks/use-toast";
 import { useUserStats } from "@/hooks/use-user-stats";
 import { useWorldSession } from "@/hooks/use-world";
+import { GOODS } from "@/lib/shop";
 
 interface Reward {
   id: string;
@@ -37,7 +36,7 @@ export default function ShopPage() {
   const { data: stats, refetch: refetchStats } = useUserStats(address as Address, isConnected);
   const [buying, setBuying] = useState<string | null>(null);
 
-  const { data, isPending, isError, refetch } = useQuery({
+  const { data } = useQuery({
     queryKey: ["rewards", address ?? null],
     queryFn: async (): Promise<Reward[]> => {
       const res = await fetch(address ? `/api/rewards?address=${address}` : "/api/rewards");
@@ -46,7 +45,7 @@ export default function ShopPage() {
     },
   });
   const coins = stats?.coins ?? 0;
-  const things = (data ?? []).filter((r) => r.available > 0 || r.hasClaimed);
+  const things = data?.length ? data : GOODS.map((g) => ({ ...g, available: g.totalAvailable, hasClaimed: false }));
 
   const buy = async (reward: Reward) => {
     if (!address) return connect();
@@ -71,28 +70,11 @@ export default function ShopPage() {
 
   return (
     <div>
-      <PageHead title="Shop" line="Posting and answering in Community earns you coins. Spend them here.">
+      <h1 className="sr-only">Shop</h1>
+      <div className="page-bar">
+        <p>Earn coins by posting. <Link href="/community">Go to Community</Link></p>
         {stats && <p className="coins"><b>{coins.toLocaleString("en-GB")}</b> {coins === 1 ? "coin" : "coins"}</p>}
-      </PageHead>
-
-      {isPending && <div className="shelf" aria-busy="true" aria-label="Opening the shop"><i className="waiting" /><i className="waiting" /><i className="waiting" /></div>}
-
-      {isError && (
-        <div className="nothing">
-          <p>The shop did not load.</p>
-          <Button type="button" variant="plain" onClick={() => refetch()}>Try again</Button>
-        </div>
-      )}
-
-      {data && !things.length && (
-        <PhotoPanel photo="moana">
-          <h2>The shelves are empty</h2>
-          <p>Nothing to buy right now. Your coins keep, and you can earn more in Community.</p>
-          <Link href="/community" className={buttonVariants()}>Go to Community</Link>
-        </PhotoPanel>
-      )}
-
-      {things.length > 0 && (
+      </div>
         <ul className="shelf">
           {things.map((r) => {
             const short = r.xpRequired - coins;
@@ -111,16 +93,15 @@ export default function ShopPage() {
                     type="button"
                     
                     onClick={() => buy(r)}
-                    disabled={buying === r.id || r.hasClaimed || (isConnected && short > 0)}
+                    disabled={buying === r.id || r.hasClaimed || r.available < 1 || (isConnected && short > 0)}
                   >
-                    {buying === r.id ? "One moment…" : r.hasClaimed ? "Yours" : !isConnected ? "Connect to buy" : short > 0 ? `${short.toLocaleString("en-GB")} more to go` : "Buy"}
+                    {buying === r.id ? "One moment…" : r.hasClaimed ? "Yours" : r.available < 1 ? "Sold out" : !isConnected ? "Buy" : short > 0 ? `${short.toLocaleString("en-GB")} more to go` : "Buy"}
                   </Button>
                 </footer>
               </li>
             );
           })}
         </ul>
-      )}
     </div>
   );
 }

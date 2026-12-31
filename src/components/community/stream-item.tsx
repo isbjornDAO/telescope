@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, CalendarDays, CornerDownRight, Hammer, Lock, MessageCircle, Share2, Trophy } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, CalendarDays, CornerDownRight, Hammer, Lock, MessageCircle, Pin, Share2, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TeamMark } from "@/components/mark";
 import { PostMedia } from "@/components/forum/post-media";
@@ -114,6 +114,7 @@ function PersonPost({ thread, about }: { thread: ThreadView; about?: Subject }) 
           {about ? <Link href={`/community?team=${about.team.id}`}>{about.team.by}</Link> : <Link href={`/community?board=${board.name}`}>{board.title}</Link>}
           <Link href={`/forum/thread/${thread.id}`}>{ago(first.createdAt)}</Link>
         </By>
+        {thread.pinned && <p className="said-pinned"><Pin aria-hidden="true" /> Pinned</p>}
         {thread.kind && <Kind kind={thread.kind} />}
         {subject && <h2>{subject}</h2>}
         <Body post={first} />
@@ -126,7 +127,7 @@ function PersonPost({ thread, about }: { thread: ThreadView; about?: Subject }) 
           </Link>
         )}
       </div>
-      <PostMenu postId={first.id} mine={first.mine} />
+      <PostMenu postId={first.id} mine={first.mine} thread={{ id: thread.id, pinned: thread.pinned, board: board.name }} />
     </div>
   );
 }

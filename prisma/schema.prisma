@@ -819,6 +819,8 @@ model Thread {
   ownerAddress String?
   // The team, news, trip or story it is about. See lib/forum/about.ts.
   about      String?
+  // Kept at the top of its community by a mod.
+  pinnedAt   DateTime?
   // "build": something they are building. "compete": something for a competition. Null: just talking.
   kind       String?
 
@@ -850,6 +852,20 @@ model Post {
 }
 
 /// One person asking the moderators to look at a post. `who` is a keyed hash: moderators see how many, not who.
+/// Somebody who joined a community. Only the count is public, and who its mods are.
+model BoardMember {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  board     String
+  address   String
+  mod       Boolean  @default(false)
+  /// Asked to help run it. An admin says yes.
+  asked     Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([board, address])
+  @@index([address])
+}
+
 model PostFlag {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   postId    String   @db.ObjectId

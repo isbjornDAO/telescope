@@ -29,15 +29,13 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       </div>
     );
 
-  // Stories has its name in the sky, beside the bear. The sky is taller there.
-  const titled = pathname === "/stories";
   // One story, team or person opens with a picture. The bear sits on its edge.
   const pictured = /^\/(stories|organisations|profile)\/./.test(pathname);
   return (
     <div className="flex min-h-screen flex-col">
       <Skip />
-      <div className={titled ? "sky-strip sky-tall" : pictured ? "sky-strip sky-edge" : "sky-strip"}>
-        <ParallaxBanner lowLand={titled} />
+      <div className={pictured ? "sky-strip sky-edge" : "sky-strip"}>
+        <ParallaxBanner />
         <Navbar />
         <div className="sky-strip-bear">
           {/* The logo in the bar is the same link, so keyboards and screen readers skip this one. */}
@@ -50,7 +48,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           <path d="M0 40C170 26 330 28 520 40s360 14 560-6 260-26 360-16v43H0Z" />
         </svg>
       </div>
-      <main id="page" className={titled ? "titled-page" : pictured ? "plain-page pictured-page" : "plain-page"}>{children}</main>
+      <main id="page" className={pictured ? "plain-page pictured-page" : "plain-page"}>{children}</main>
       <Footer />
     </div>
   );

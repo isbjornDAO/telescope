@@ -8,7 +8,6 @@ import {
   Layers,
   Calendar,
   Gift,
-  ChevronDown,
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
@@ -55,7 +54,7 @@ export const TABS: TabItem[] = [
     textColor: "text-[#40586F] dark:text-[#8cb7df]",
     match: (p: string) => p.startsWith("/community") || p.startsWith("/forum") || p.startsWith("/organisations"),
     submenu: [
-      { href: "/community", label: "Everything" },
+      { href: "/community", label: "All posts" },
       { href: "/community/organisations", label: "Organisations" },
       { href: "/community?board=gen", label: "General" },
       { href: "/community?board=energy", label: "Energy" },
@@ -156,9 +155,6 @@ export function PageNavigation() {
                 <Icon className="tab-icon" aria-hidden="true" />
                 <span>{label}</span>
                 {href === "/calendar" && <OnAir />}
-                {hasSubmenu && (
-                  <ChevronDown className="retro-subnav-chevron h-3 w-3" />
-                )}
               </Link>
 
               {hasSubmenu && submenu && (
