@@ -50,7 +50,7 @@ export function acceptedAttachment(
   publicBase: string | undefined
 ): { ok: true; url: string } | { ok: false; error: string } {
   const rejected = { ok: false as const, error: "That attachment is not allowed." };
-  if (!publicBase) return { ok: false, error: "Adding pictures is not switched on yet.." };
+  if (!publicBase) return { ok: false, error: "Adding pictures is not switched on yet." };
   let parsed: URL;
   let base: URL;
   try {
