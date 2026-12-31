@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { isPerson } from "@/lib/follow-id";
 import { findStory } from "@/lib/stories";
 import { busyPage } from "@/lib/forum/busy";
 import { examplePage, examplesAllowed, hasPosts, orExamples, withExamples } from "@/lib/forum/examples";
@@ -24,8 +25,8 @@ const KINDS = ["build", "compete"] as const;
  * `sort=top` puts the liveliest of the first page first. `sort=busy` is what people talked about these two weeks.
  * `kind` is build or compete.
  * `examples` in the answer means some of it is made up, for an empty preview: see lib/forum/examples.ts.
- * `teams` is a list of team ids: the ones a visitor follows. `boards` adds the communities they joined. Both are read,
- * used and forgotten.
+ * `teams` is a list of team ids: the ones a visitor follows. `people` adds who they follow, and `boards` the communities
+ * they joined. All three are read, used and forgotten.
  * `by` is one person's address: what they posted under their own name. It stands alone, so the rest is not looked at.
  */
 export const GET = handle(async (req: NextRequest) => {
@@ -37,6 +38,7 @@ export const GET = handle(async (req: NextRequest) => {
     board: ask.get("board"),
     teams: asked === null ? null : asked.split(",").slice(0, MANY).filter((id) => findStory(id)),
     boards: (ask.get("boards")?.split(",") ?? []).filter((name) => FORUM_BOARDS.some((b) => b.name === name)),
+    authors: (ask.get("people")?.split(",") ?? []).filter(isPerson).slice(0, MANY),
     place: view === "official" ? view : PLACES.find((p) => p === ask.get("place")),
     building: view === "building",
     kind: KINDS.find((k) => k === ask.get("kind")),

@@ -492,6 +492,7 @@
     {
       "id": "enroads",
       "title": "En-ROADS",
+      "owner": "climateinteractive",
       "topic": "gov",
       "sub": "Testing policies",
       "kind": "software",
@@ -519,6 +520,7 @@
     {
       "id": "sepal",
       "title": "SEPAL",
+      "owner": "openforis",
       "topic": "forests",
       "sub": "Watching forests",
       "kind": "software",
@@ -595,6 +597,7 @@
     {
       "id": "reefcloud",
       "title": "ReefCloud",
+      "owner": "ReefCloud",
       "topic": "oceans",
       "sub": "Reefs and coasts",
       "kind": "software",
@@ -657,6 +660,7 @@
     {
       "id": "ifixit",
       "title": "iFixit",
+      "owner": "iFixit",
       "topic": "waste",
       "sub": "Repair",
       "kind": "software",
@@ -705,7 +709,7 @@
       "help": "https://energysparks.uk/support/categories/joining-energy-sparks/how-to-enrol",
       "video": "https://www.youtube.com/watch?v=vYoBT2KhP5U",
       "home": {"town": "Bath", "country": "UK", "at": [51.38, -2.36]},
-      "fact": {"num": "8,100 tonnes", "n": 8100000, "unit": "of CO₂ saved by schools", "year": 2026, "src": "https://energysparks.uk/our-impact"}
+      "fact": {"num": "8,100 tonnes", "n": 8100000, "unit": "of CO₂ schools saved in 2025/26", "year": 2026, "src": "https://energysparks.uk/our-impact"}
     },
     {
       "id": "mapyourgrid",
@@ -1054,6 +1058,7 @@
     {
       "id": "plastic-odyssey",
       "title": "Plastic Odyssey",
+      "owner": "Plastic-Odyssey",
       "topic": "waste",
       "sub": "Plastic",
       "kind": "hardware",
@@ -1503,6 +1508,34 @@
       "line": "Names the animals in camera trap photos.",
       "home": {"town": "Mountain View", "country": "USA", "at": [37.39, -122.08]},
       "fact": {"num": "11 million", "n": 11000000, "unit": "wildlife photos sorted in one study", "year": 2026, "src": "https://blog.google/company-news/outreach-and-initiatives/sustainability/speciesnet-open-source-ai-wildlife/"}
+    },
+    {
+      "id": "husk",
+      "topic": "energy",
+      "sub": "Grids",
+      "kind": "hardware",
+      "line": "Small solar grids that power villages in India and Nigeria.",
+      "home": {"town": "Fort Collins", "country": "USA", "at": [40.59, -105.08]},
+      "fact": {"num": "2.2 million+", "n": 2200000, "unit": "people served, by its own count", "year": 2026, "src": "https://www.huskpowersystems.com/quater-reports/q1-report---2026"}
+    },
+    {
+      "id": "reefseed",
+      "title": "ReefSeed",
+      "topic": "oceans",
+      "sub": "Reefs and coasts",
+      "kind": "hardware",
+      "line": "A portable kit that raises baby corals to seed a reef.",
+      "home": {"town": "Townsville", "country": "Australia", "at": [-19.26, 146.82]},
+      "fact": {"num": "2,146", "n": 2146, "unit": "coral devices placed on reefs", "year": 2026, "src": "https://www.aims.gov.au/information-centre/news-and-stories/year-2-reefseed-maldives-raises-more-young-corals"}
+    },
+    {
+      "id": "imazon",
+      "topic": "forests",
+      "sub": "Watching forests",
+      "kind": "software",
+      "line": "Checks the Brazilian Amazon for forest loss by satellite.",
+      "home": {"town": "Belém", "country": "Brazil", "at": [-1.46, -48.49]},
+      "fact": {"num": "588", "n": 588, "unit": "protected areas it found with no clearing", "year": 2026, "src": "https://imazon.org.br/noticias/mais-de-80-das-areas-protegidas-da-amazonia-tiveram-desmatamento-zero-no-primeiro-semestre"}
     },
     {
       "id": "map",
