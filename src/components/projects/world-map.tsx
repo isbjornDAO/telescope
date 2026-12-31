@@ -94,7 +94,7 @@ export function WorldMap({ all, shown, narrowed, picked, lit, onPick }: Props) {
       circle.style.visibility = size > 0.05 ? "visible" : "hidden";
     }
     return moving;
-  }, 0.4);
+  }, 0.62);
   useEffect(redraw, [places, awake, redraw]);
 
   const on = pointed ?? picked;
