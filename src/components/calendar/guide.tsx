@@ -7,6 +7,7 @@ import { CommunityIcon } from "@/components/community/communities";
 import { Button } from "@/components/ui/button";
 import { SLOT, type Channel, type Show } from "@/lib/guide";
 import { phaseOf } from "@/lib/live";
+import { glide } from "@/lib/utils";
 import type { Watch } from "@/lib/videos";
 
 const HOUR = 2 * SLOT;
@@ -31,7 +32,7 @@ export function Guide({ channels: every, from, to, now, playing, onPick }: Props
   const keys = channels.flatMap((c) => c.lines.flat().map((s) => keyOf(c, s)));
   const first = channels.flatMap((c) => c.lines.flat().filter((s) => s.watch.id === playing).map((s) => keyOf(c, s)))[0] ?? keys[0];
   const tab = stop && keys.includes(stop) ? stop : first;
-  const slide = (by: number) => lane.current?.scrollBy({ left: by * lane.current.clientWidth * 0.7, behavior: "smooth" });
+  const slide = (by: number) => lane.current?.scrollBy({ left: by * lane.current.clientWidth * 0.7, behavior: glide() });
 
   const arrows = (e: KeyboardEvent<HTMLDivElement>) => {
     const at = (e.target as HTMLElement).closest("li");
@@ -67,6 +68,14 @@ export function Guide({ channels: every, from, to, now, playing, onPick }: Props
               <div>
                 {c.lines.map((line, i) => (
                   <ol key={i}>
+                    {line[0].from >= from + SLOT && (
+                      <li data-from={from} data-next="" style={place(0, hour(line[0].from))}>
+                        <button type="button" tabIndex={-1} onClick={() => onPick(line[0].watch)}>
+                          <Still url={line[0].watch.url} photo={line[0].watch.event?.team} />
+                          <b><span>Live at {CLOCK.format(line[0].from)}<br />{line[0].watch.title}</span></b>
+                        </button>
+                      </li>
+                    )}
                     {line.map((s) => (
                       <li key={s.from} data-from={s.from} style={place(hour(s.from), hour(s.to) - hour(s.from))}>
                         <button

@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { RETIRED } from "@/lib/forum-boards";
 import { prisma } from "@/lib/prisma";
-import { channelOf, PICKS, pictureOf, videoIn, videoKey, type Watch } from "@/lib/videos";
+import { channelOf, keyOf, PICKS, videoIn, videoKey, type Watch } from "@/lib/videos";
 import { canReadThread } from "@/lib/world/forum-access";
 import { viewThreads, withBoard } from "./stream";
 
@@ -86,5 +86,3 @@ export async function listVideos(): Promise<Watch[]> {
   );
   return videos.flatMap(({ gone, ...v }) => (gone ? [] : [v]));
 }
-
-const keyOf = (v: Watch) => pictureOf(v.url) ?? v.url!;

@@ -108,7 +108,7 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
             ref={box}
             signed={item.official}
             place={thread ? { thread: thread.id } : { about: team!.key }}
-            placeholder={team ? "What do you think?" : "Write a reply"}
+            placeholder={team ? "What do you think?" : thread?.event ? "Ask a question" : "Write a reply"}
             button="Reply"
             onSaid={() => setOpen(true)}
           />
