@@ -22,7 +22,7 @@ async function main() {
     const wanted = (username ?? "").toLowerCase().replace(/[^a-z0-9_]+/g, "_").slice(0, 24);
     const free = wanted.length >= 3 && !(await prisma.user.findFirst({ where: { handle: wanted }, select: { id: true } }));
     // Seven letters after "member_", like startingName() in src/lib/world/new-user.ts.
-    await prisma.user.update({ where: { id }, data: { handle: free ? wanted : `member_${randomBytes(4).toString("hex").slice(0, 7)}` } });
+    await prisma.user.updateMany({ where: { id }, data: { handle: free ? wanted : `member_${randomBytes(4).toString("hex").slice(0, 7)}` } });
   }
   console.log(`Named ${people.length}.`);
 }
