@@ -32,7 +32,11 @@ def scenes(square, year, month):
 
 def cloud(scene):
     name = scene.rstrip("/").split("/")[-1]
-    info = json.loads(text(f"{BUCKET}{scene}{name}.json"))["properties"]
+    try:
+        info = json.loads(text(f"{BUCKET}{scene}{name}.json"))["properties"]
+    except OSError:
+        # A day whose notes are missing from the archive: it goes last instead of stopping the search.
+        return 1000, scene, name
     return info.get("eo:cloud_cover", 100) + info.get("s2:nodata_pixel_percentage", 0) / 2, scene, name
 
 
