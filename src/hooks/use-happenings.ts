@@ -9,7 +9,7 @@ import { fromLive, phaseOf } from "@/lib/live";
 
 /** Telescope's own live events. Every page asks, for the dot on the Calendar tab, so the answer is kept a while. */
 export function useLiveEvents() {
-  const { data, refetch } = useQuery({
+  const { data, refetch, isLoading } = useQuery({
     queryKey: ["events"],
     queryFn: async () => (await worldFetch<{ events: EventView[] }>("/api/events")).events,
     staleTime: 60_000,
@@ -19,7 +19,7 @@ export function useLiveEvents() {
   // The bar at the top can have the answer before the rest of the page is awake, and the two must match what the server drew.
   const [awake, setAwake] = useState(false);
   useEffect(() => setAwake(true), []);
-  return { data: awake ? data : undefined, refetch };
+  return { data: awake ? data : undefined, refetch, isLoading: !awake || isLoading };
 }
 
 export const useOnAir = () => (useLiveEvents().data ?? []).some((e) => phaseOf(e) === "live");
