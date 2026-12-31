@@ -86,14 +86,14 @@ export function HackathonView({ stage }: { stage: HackathonStage }) {
         <RetroBox title="How it works" icon={<Flag />}>
           <ol className="list-decimal pl-5 space-y-1.5 text-sm text-zinc-700 dark:text-zinc-300">
             <li>Join alone or with friends.</li>
-            <li>Build for two weeks. Code, design and research all count.</li>
+            <li>Build a tool for a real climate problem. Code, design and research all count.</li>
             <li>Submit a link. Judges pick the winners.</li>
           </ol>
           {h.challenge && <p className="mt-3 text-sm font-bold">{h.challenge}</p>}
           <p className="mt-3 text-xs text-muted-foreground">
             {h.startsAt && h.endsAt
               ? `${fmtDate(h.startsAt)} to ${fmtDate(h.endsAt)}`
-              : "Dates come next. Sign up and we'll email you."}
+              : "The first date and place come next. Sign up and we'll email you."}
           </p>
           <Link href="/forum" className="mt-3 inline-block text-xs font-bold text-[#2689BF] dark:text-[#52aae0] hover:underline">
             Find teammates in the forum

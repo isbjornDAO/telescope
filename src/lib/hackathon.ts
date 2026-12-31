@@ -19,7 +19,7 @@ export interface HackathonConfig {
 
 export const HACKATHON: HackathonConfig = {
   name: "Telescope Climate Hackathon",
-  tagline: "Build something useful for the climate. Online, free to enter, two weeks.",
+  tagline: "Build tools for the climate. Free to enter, open to everyone.",
   challenge: null,
   startsAt: null,
   endsAt: null,
