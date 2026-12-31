@@ -1,19 +1,34 @@
+import type { EventView } from "./forum/types";
 import { streamFrom } from "./live";
 import { mediaIn } from "./post-media";
+import list from "./videos.json";
 
-/** A video people can watch on the calendar: one somebody shared in Community, or one Telescope picked. */
-export interface VideoView {
-  /** The conversation's id, or "pick-" and the video's own id when nobody has talked about it yet. */
+/** The TV guide's channels, from the top. Each is a topic in Community, except the first: people's own films from up north. */
+const CHANNELS: Record<string, string> = { arctic: "Arctic life", wildlife: "Wildlife", oceans: "Oceans", forests: "Forests", energy: "Energy", air: "Air" };
+const REST = "gen";
+export const channelTitle = (id: string) => CHANNELS[id] ?? "Community";
+/** Where a video shared on this board plays. */
+export const channelOf = (board: string) => (board in CHANNELS ? board : REST);
+export const channelOrder = (id: string) => [...Object.keys(CHANNELS), REST].indexOf(id);
+
+/** One thing to watch on the calendar: a video, or a live event. */
+export interface Watch {
+  /** The conversation's id for a shared video, "pick-" and the video's own id for one Telescope picked, or the event's id. */
   id: string;
-  url: string;
+  channel: string;
+  url: string | null;
   title: string;
-  /** The channel, as its site gives it. */
+  /** Who made it, as its site says, or who is on. */
   by: string | null;
-  board: { name: string; title: string };
   /** The conversation it was shared in. */
   threadId: string | null;
   replies: number;
+  /** When somebody shared it. */
+  at: string | null;
+  event?: EventView;
 }
+
+export const PICKS: Watch[] = list.picks.map(({ id, channel, title }) => ({ id: `pick-${id}`, channel, title, url: `https://www.youtube.com/watch?v=${id}`, by: null, threadId: null, replies: 0, at: null }));
 
 /** Which video a link is, on the two sites that give a still picture. */
 export function videoKey(link: string | null | undefined): { site: "youtube" | "vimeo"; id: string } | null {

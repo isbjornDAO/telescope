@@ -76,18 +76,22 @@ export function until(at: string, now = Date.now()): string {
   return `${n} ${unit}${n === 1 ? "" : "s"}`;
 }
 
+/** Who is on, and the team behind it. */
+export const hostsOf = (e: EventView) => [e.guest, findStory(e.team ?? "")?.by].filter(Boolean).join(", ") || "Telescope";
+
 /** The same event on the calendar, beside trips and Discord events. */
 export function fromLive(e: EventView, now = Date.now()): Happening {
-  const team = findStory(e.team ?? "");
   return {
     id: e.id,
     kind: "event",
     title: e.title,
     starts: e.startsAt,
     ends: e.endsAt,
-    by: [e.guest, team?.by].filter(Boolean).join(", ") || "Telescope",
+    by: hostsOf(e),
     text: e.text,
     room: `/calendar?event=${e.id}`,
+    stream: e.streamUrl,
+    photo: e.team ?? undefined,
     onNow: phaseOf(e, now) === "live",
     over: phaseOf(e, now) === "over",
   };

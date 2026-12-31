@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { forumDb, newId } from "./fake-db";
 
 const db = forumDb();
@@ -8,8 +8,7 @@ jest.mock("next/cache", () => ({ unstable_cache: (work: unknown) => work }));
 process.env.WORLD_ENCRYPTION_KEY = "test-key-for-forum-tests-only";
 
 import { listVideos, stillOf } from "@/lib/forum/videos";
-import { FORUM_BOARDS } from "@/lib/forum-boards";
-import { pictureOf, videoIn } from "@/lib/videos";
+import { channelOf, channelTitle, pictureOf, videoIn } from "@/lib/videos";
 import list from "@/lib/videos.json";
 
 const ANA = "0x00000000000000000000000000000000000000aa";
@@ -25,6 +24,13 @@ function share(comment: string, fields: object = {}, post: object = {}) {
   return id;
 }
 
+/** So many minutes from now. */
+const later = (minutes: number) => {
+  const at = Date.now() + minutes * 60_000;
+  jest.spyOn(Date, "now").mockReturnValue(at);
+};
+
+afterEach(() => jest.restoreAllMocks());
 beforeEach(() => {
   for (const t of ["board", "thread", "post", "liveEvent", "user"] as const) db[t].rows.length = 0;
   db.board.rows.push({ id: "b1", name: "wildlife", title: "Wildlife", audience: null });
@@ -37,7 +43,7 @@ describe("videos on the calendar", () => {
   it("puts what people shared first, then the picks", async () => {
     const id = share(`Dark all day\n\n${link("aaaaaaaaaaa")}`);
     share("no video in this one");
-    const videos = await listVideos({});
+    const videos = await listVideos();
     expect(videos[0]).toMatchObject({ id, threadId: id, title: "Dark all day", replies: 0 });
     expect(videos.slice(1).map((v) => v.id)).toEqual(list.picks.map((p) => `pick-${p.id}`));
   });
@@ -46,7 +52,7 @@ describe("videos on the calendar", () => {
     share(link("aaaaaaaaaaa"), { audience: ELDERS });
     share(link("bbbbbbbbbbb"), {}, { audience: ELDERS });
     share(link("ccccccccccc"));
-    const said = JSON.stringify(await listVideos({}));
+    const said = JSON.stringify(await listVideos());
     expect(said).not.toContain("aaaaaaaaaaa");
     expect(said).not.toContain("bbbbbbbbbbb");
     expect(said).toContain("ccccccccccc");
@@ -59,20 +65,31 @@ describe("videos on the calendar", () => {
     db.post.rows.push({ id: newId(), threadId: talk, comment: link("ddddddddddd"), walletAddress: ANA, posterId: "x", audience: null, anonymous: true, createdAt: new Date() });
     const event = share(link("eeeeeeeeeee"));
     db.liveEvent.rows.push({ id: newId(), title: "AMA", text: "", startsAt: new Date(), endsAt: new Date(), threadId: event, cancelled: false });
-    expect((await listVideos({})).every((v) => v.id.startsWith("pick-"))).toBe(true);
+    expect((await listVideos()).every((v) => v.id.startsWith("pick-"))).toBe(true);
   });
 
   it("shows a pick once when somebody has shared it", async () => {
     const pick = list.picks[0].id;
     const id = share(`https://youtu.be/${pick}`);
-    const same = (await listVideos({})).filter((v) => v.url.includes(pick));
-    expect(same.map((v) => v.id)).toEqual([id]);
+    const same = (await listVideos()).filter((v) => v.url!.includes(pick));
+    expect(same).toMatchObject([{ id, channel: list.picks[0].channel }]);
+  });
+
+  it("leaves a site that does not answer alone for ten minutes", async () => {
+    await listVideos();
+    oembed.mockClear();
+    await listVideos();
+    expect(oembed).not.toHaveBeenCalled();
+    later(11);
+    await listVideos();
+    expect(oembed).toHaveBeenCalled();
   });
 
   it("uses the site's own title and channel, and drops what was taken down", async () => {
+    later(30);
     const gone = list.picks[1].id;
     oembed.mockImplementation(async (url: string) => (url.includes(gone) ? { ok: false, status: 404 } : { ok: true, status: 200, json: async () => ({ title: "Real title", author_name: "Real channel" }) }));
-    const videos = await listVideos({});
+    const videos = await listVideos();
     expect(videos).toHaveLength(list.picks.length - 1);
     expect(videos[0]).toMatchObject({ title: "Real title", by: "Real channel" });
   });
@@ -97,9 +114,14 @@ it("takes a title from the words beside the link", () => {
   expect(videoIn("https://x.com/somebody/status/1")).toBeNull();
 });
 
-it("gives every pick a topic that exists and a real video id", () => {
+it("plays a shared video on its topic's channel, and the rest on Community's", () => {
+  expect(channelOf("oceans")).toBe("oceans");
+  expect(channelTitle(channelOf("tech"))).toBe("Community");
+});
+
+it("gives every pick a channel of its own and a real video id", () => {
   for (const p of list.picks) {
-    expect(FORUM_BOARDS.some((b) => b.name === p.board)).toBe(true);
+    expect(channelTitle(p.channel)).not.toBe("Community");
     expect(p.id).toMatch(/^[\w-]{11}$/);
   }
   expect(new Set(list.picks.map((p) => p.id)).size).toBe(list.picks.length);
