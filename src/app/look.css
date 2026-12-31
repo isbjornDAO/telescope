@@ -427,8 +427,8 @@ html { scrollbar-gutter: auto; }
   .story-row .by-project > .by-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* a long name takes a second line instead */
   .story-row .story-big { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 0; padding: 10px 12px; }
   .story-row .story-topic { gap: 0; font-size: 0; } /* fits its box */
-  .story-row .story-big .story-number { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-  .story-row .story-big .story-number span { flex: 1 1 96px; margin-top: 0; } /* beside the number while it has room for two words, under it when it has not */
+  .story-row .story-big .story-number { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+  .story-row .story-big .story-number span { flex: 1 1 96px; margin-top: 0; } /* beside the number where it has room, under it where it would be squeezed */
   .story-row .socials li:nth-child(n + 4) { display: none; }
   .pick-projects, .stories-news section, .project-card { padding-inline: 14px; }
 }
