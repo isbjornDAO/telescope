@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useAccount } from "wagmi";
 import { Aurora } from "@/components/aurora";
-import { CommunityIcon, shortName } from "@/components/community/communities";
 import { Stream } from "@/components/community/stream";
 import { ConnectDiscordButton } from "@/components/connect-discord-button";
 import { TeamMark } from "@/components/mark";
@@ -12,7 +11,7 @@ import { OrgTick } from "@/components/organisation/confirmed";
 import { Comments, useComments } from "@/components/profile/comments";
 import { EventRows } from "@/components/profile/events";
 import { AddWork, EditLinks, EditProfile, GiveBadge, Verify } from "@/components/profile/forms";
-import { Counts, Panel, Profile, type ProfileTab } from "@/components/profile/layout";
+import { CommunityRow, Counts, Panel, Profile, type ProfileTab } from "@/components/profile/layout";
 import { Medals, type Badge } from "@/components/profile/medals";
 import { Wall } from "@/components/profile/wall";
 import { fromOurs, ProjectTile } from "@/components/projects/tile";
@@ -184,9 +183,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
           {communities.length > 0 && (
             <Panel title="Communities">
               <ul className="profile-list">
-                {communities.slice(0, SHOWN).map((c) => (
-                  <li key={c.name}><Link href={`/community?board=${c.name}`} className="profile-row"><CommunityIcon name={c.name} /> {shortName(c.name)} {c.mod && <small>Mod</small>}</Link></li>
-                ))}
+                {communities.slice(0, SHOWN).map((c) => <li key={c.name}><CommunityRow {...c} /></li>)}
               </ul>
             </Panel>
           )}
