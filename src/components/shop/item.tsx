@@ -24,23 +24,23 @@ interface Props {
   onClose: () => void;
 }
 
-/** What coins buy: a short row of things, and one of them up close. */
+/** What coins buy: a short list of things, and one of them up close. */
 export function WithCoins({ asked, onOpen, onClose }: Props) {
   const { items, failed, again, signedIn, coins, buying, buy } = useShop();
   const item = items.find((i) => slugOf(i) === asked);
   if (!items.length) return null;
   return (
-    <section className="shop-coins" aria-labelledby="with-coins">
+    <section className="shop-side" aria-labelledby="with-coins">
       <header>
         <h2 id="with-coins">With coins</h2>
-        {failed ? <p>This did not load. <Button type="button" variant="link" onClick={again}>Try again</Button></p>
-          : coins !== null ? <p className="coins"><b>{coins.toLocaleString("en-GB")}</b> {coins === 1 ? "coin" : "coins"}</p>
+        {failed ? <Button type="button" variant="link" onClick={again}>Try again</Button>
+          : coins !== null ? <p>You have <b>{coins.toLocaleString("en-GB")}</b></p>
           : <p><EarnCoins /></p>}
       </header>
       <ul>
         {items.map((i) => (
           <li key={i.id}>
-            <button type="button" className="coin-item" data-thing={slugOf(i)} onClick={() => onOpen(slugOf(i))}>
+            <button type="button" className="side-row" data-thing={slugOf(i)} onClick={() => onOpen(slugOf(i))}>
               <Image src={i.imageUrl} alt="" width={128} height={128} />
               <span><b>{i.name}</b><small>{standingOf(i) || "\u00a0"}</small></span>
               <b>{inCoins(i.xpRequired)}</b>

@@ -31,8 +31,8 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       </div>
     );
 
-  // One story, team or person opens with a picture. The bear sits on its edge.
-  const pictured = /^\/(stories|organisations|profile)\/./.test(pathname);
+  // One story, team, person or collection opens with a picture. The bear sits on its edge.
+  const pictured = /^\/((stories|organisations|profile)\/.|shop\/(?!new$).)/.test(pathname);
   return (
     <div className="flex min-h-screen flex-col">
       <Skip />

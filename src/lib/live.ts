@@ -69,10 +69,10 @@ export function onStage(events: EventView[], now = Date.now()): EventView | unde
   return open.find((e) => phaseOf(e, now) === "live") ?? open.find((e) => Date.parse(e.startsAt) - now < 86_400_000);
 }
 
-/** "2 days", "3 hours", "12 minutes": the largest unit that is at least one. */
+/** "2 days", "3 hours", "12 minutes": in the largest unit there are two of, to the nearest one. */
 export function until(at: string, now = Date.now()): string {
   const minutes = Math.max(1, Math.ceil((Date.parse(at) - now) / 60_000));
-  const [n, unit] = minutes >= 2880 ? [Math.floor(minutes / 1440), "day"] : minutes >= 120 ? [Math.floor(minutes / 60), "hour"] : [minutes, "minute"];
+  const [n, unit] = minutes >= 2880 ? [Math.round(minutes / 1440), "day"] : minutes >= 120 ? [Math.round(minutes / 60), "hour"] : [minutes, "minute"];
   return `${n} ${unit}${n === 1 ? "" : "s"}`;
 }
 

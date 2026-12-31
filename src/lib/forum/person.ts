@@ -46,6 +46,13 @@ function mayRead(post: Placed, viewer: Viewer) {
   return !("withheld" in readablePosts([post], thread.board.audience, thread.audience, viewer)[0]);
 }
 
+/** Signed posts that everybody can read: one person's, or everyone's. For counting, so without the words. */
+export async function openPosts(address?: string) {
+  const { walletAddress, ...stands } = signedBy(address ?? "");
+  const posts = await prisma.post.findMany({ where: { ...stands, ...(address && { walletAddress }) }, select: placed });
+  return posts.filter((p) => mayRead(p, EVERYONE));
+}
+
 async function firstPosts(threads: string[]) {
   const ids = Array.from(new Set(threads));
   const firsts = await Promise.all(ids.map((threadId) => prisma.post.findFirst({ where: { threadId }, orderBy: { createdAt: "asc" } })));
