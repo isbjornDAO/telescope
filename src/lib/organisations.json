@@ -199,6 +199,7 @@
       }
     },
     "map": {
+      "confirmed": true,
       "visit": {
         "title": "Three weeks at the Churchill Northern Studies Centre",
         "host": "Churchill Northern Studies Centre",

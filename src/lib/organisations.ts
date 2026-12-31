@@ -9,6 +9,8 @@ import { STORIES, type Story } from "./stories";
 export interface TeamNews { date: string; title: string; url: string }
 export interface Visit { title: string; host?: string; from: string; to: string; what: string; price: string; url: string; /** public/sat photo of the place, when it is not the story's own. */ photo?: string }
 export interface Team {
+  /** They told us this page is theirs. Only then do they get the dark tick. */
+  confirmed?: boolean;
   help?: string;
   watch?: string;
   /** Their own accounts, as linked from their own pages. */

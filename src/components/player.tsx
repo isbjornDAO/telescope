@@ -1,12 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { ExternalLink, Play } from "lucide-react";
+import { SocialIcon } from "@/components/social-links";
 import { streamFrom } from "@/lib/live";
+
+/** They already pressed play once, so the film starts by itself. */
+const withPlay = (embed: string) => {
+  const url = new URL(embed);
+  url.searchParams.set("autoplay", url.hostname.endsWith("twitch.tv") ? "true" : "1");
+  return url.href;
+};
 
 /** A video or stream that plays here. Nothing loads from the other site until somebody presses play. */
 export function Player({ url, title, start = false }: { url: string; title: string; start?: boolean }) {
   const [on, setOn] = useState(start);
+  const [still, setStill] = useState(true);
   const stream = streamFrom(url, typeof location === "undefined" ? undefined : location.hostname);
   if (!stream) return null;
   if (!stream.embed)
@@ -15,12 +25,24 @@ export function Player({ url, title, start = false }: { url: string; title: stri
         <ExternalLink aria-hidden="true" /> Open it on {stream.site}
       </a>
     );
+  const film = stream.site !== "X";
+  const picture = /youtube-nocookie\.com\/embed\/([\w-]+)$/.exec(stream.embed)?.[1];
+  if (!on && film)
+    return (
+      <button type="button" className="player" data-film="" aria-label={`Play the video from ${stream.site}`} onClick={() => setOn(true)}>
+        {picture && still && <Image src={`https://i.ytimg.com/vi/${picture}/hqdefault.jpg`} alt="" fill sizes="(max-width: 767px) 100vw, 560px" onError={() => setStill(false)} />}
+        <Play aria-hidden="true" />
+        <span>
+          {stream.site === "YouTube" && <SocialIcon place="youtube" />} {stream.site}
+        </span>
+      </button>
+    );
   if (!on)
     return (
       <button type="button" className="player" onClick={() => setOn(true)}>
         <Play aria-hidden="true" />
         <span>
-          <b>{stream.site === "X" ? "Show the post" : "Play the video"}</b> from {stream.site}
+          <b>Show the post</b> from X
         </span>
       </button>
     );
@@ -28,7 +50,7 @@ export function Player({ url, title, start = false }: { url: string; title: stri
     <iframe
       className="player"
       data-site={stream.site}
-      src={stream.embed}
+      src={start || !film ? stream.embed : withPlay(stream.embed)}
       title={title}
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
       allowFullScreen

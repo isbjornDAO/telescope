@@ -79,6 +79,12 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'cdn.discordapp.com',
       },
+      // The still picture of a YouTube video, fetched by us so YouTube sees nobody until they press play.
+      {
+        protocol: 'https',
+        hostname: 'i.ytimg.com',
+        pathname: '/vi/**',
+      },
       // Logos of the open projects on /projects.
       {
         protocol: 'https',

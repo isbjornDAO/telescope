@@ -25,7 +25,8 @@ process.env.WORLD_ENCRYPTION_KEY = "test-key-for-tournament-tests-only";
 process.env.WORLD_ADMIN_ADDRESSES = "0x00000000000000000000000000000000000000cc";
 
 import { worldDays } from "@/lib/happenings";
-import { streamFrom, videoIn } from "@/lib/live";
+import { streamFrom } from "@/lib/live";
+import { mediaFrom, mediaIn } from "@/lib/post-media";
 import { GOODS } from "@/lib/shop";
 import { socialLink } from "@/lib/socials";
 import { setSession } from "@/lib/world/session";
@@ -133,8 +134,14 @@ describe("links people paste", () => {
   it("frames only video sites it knows", () => {
     expect(streamFrom("https://www.youtube.com/live/abc123")?.embed).toBe("https://www.youtube-nocookie.com/embed/abc123");
     for (const bad of ["https://evil.example/watch?v=abc", "http://youtube.com/watch?v=abc", "https://youtube.com.evil.example/watch?v=abc", "javascript:alert(1)", null]) expect(streamFrom(bad)?.embed ?? null).toBeNull();
-    expect(videoIn("My build: https://youtu.be/abc123 what do you think?")).toBe("https://youtu.be/abc123");
-    expect(videoIn("See https://example.org/page")).toBeUndefined();
+    expect(mediaIn("My build: https://youtu.be/abc123 what do you think?").media?.url).toBe("https://youtu.be/abc123");
+    expect(mediaIn("See https://example.org/page").media).toBeNull();
+  });
+
+  it("makes a card for a post on X or LinkedIn, and drops the link when it ends the words", () => {
+    expect(mediaIn("Look at this. https://x.com/ember_energy/status/123")).toEqual({ media: { url: "https://x.com/ember_energy/status/123", site: "x", who: "@ember_energy", what: "Post on X" }, text: "Look at this." });
+    expect(mediaFrom("https://www.linkedin.com/company/watttime")).toMatchObject({ site: "linkedin", who: "watttime" });
+    for (const bad of ["https://notx.com/a", "https://linkedin.com.evil.example/in/a", "https://notlinkedin.com/in/a", "http://x.com/a", "nothing"]) expect(mediaFrom(bad)).toBeNull();
   });
 
   it("puts each world day on the calendar once, with a real date and its source", () => {
