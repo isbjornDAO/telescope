@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { isLiveSite } from "@/lib/live-site";
 import { OURS } from "@/lib/partners";
+import { medalsFrom } from "@/lib/trophies";
 import { WorldError } from "@/lib/world/errors";
 import { subjectTime, teamUpdates, type Subject } from "./about";
 import type { Author } from "./authors";
@@ -36,6 +37,21 @@ const PEOPLE = {
   bun: ["Crumb Compost", 60],
 } as const;
 type Who = keyof typeof PEOPLE;
+
+/**
+ * What each bear would have on the shelf, counted in the order of TROPHIES, so a preview shows every ring:
+ * two gold, two silver, two bronze, one newcomer with none, and the scientist whose ring is blue. Made up like the rest.
+ */
+const SHELVES: Record<Who, number[]> = {
+  pip: [0, 0, 0, 30, 0, 3],
+  fern: [0, 1, 1, 26, 1, 7],
+  kelp: [1, 3, 3, 110, 4, 12],
+  moss: [2, 1, 10, 41, 10, 6],
+  duck: [0, 0, 0, 2, 0, 1],
+  spanner: [1, 6, 3, 12, 0, 4],
+  byte: [0, 1, 0, 8, 0, 2],
+  bun: [0, 0, 0, 6, 1, 2],
+};
 
 interface Example {
   by: Who;
@@ -95,6 +111,7 @@ const authorOf = (who: Who): Author => ({
   level: null,
   verified: who === SCIENTIST ? { team: OURS[0], name: "Isbjorn", role: "Example scientist" } : null,
   badges: [],
+  trophies: medalsFrom(SHELVES[who]),
 });
 
 function threadView(e: Example, i: number, today: number): { thread: ThreadView; posts: PostView[] } {

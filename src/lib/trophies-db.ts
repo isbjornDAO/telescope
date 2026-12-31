@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { openPosts } from "@/lib/forum/person";
 import { isHere } from "@/lib/badge-claims";
-import { medalFor, MEDALS, TROPHIES, trophiesOf, type Medal, type Tally, type Trophy, type TrophyId } from "@/lib/trophies";
+import { medalsFrom, TROPHIES, trophiesOf, type Medals, type Tally, type Trophy, type TrophyId } from "@/lib/trophies";
 
 interface Who { id: string; address: string }
 type Counts = Record<TrophyId, Map<string, number>>;
@@ -73,13 +73,8 @@ export async function trophiesFor(who: Who): Promise<Trophy[]> {
   return trophiesOf(mine, all?.tally ?? null, all?.members ?? 0);
 }
 
-export interface Medals {
-  /** One for each trophy, in the order of TROPHIES. */
-  medals: (Medal | null)[];
-  best: Medal | null;
-  won: number;
-}
-const NO_MEDALS: Medals = { medals: TROPHIES.map(() => null), best: null, won: 0 };
+export type { Medals };
+const NO_MEDALS = medalsFrom([]);
 
 /**
  * The medals of many people at once, for a face beside a post. It reads the count of everyone that is kept for ten
@@ -91,9 +86,6 @@ export async function medalsOf(addresses: string[]): Promise<(address: string) =
   const all = addresses.length ? await everyone().catch((error) => (console.error("Medals not counted", error), null)) : null;
   return (address) => {
     const numbers = all?.people.get(lower(address));
-    if (!numbers) return NO_MEDALS;
-    const medals = TROPHIES.map(({ id }) => medalFor(id, numbers[id]));
-    const won = medals.filter(Boolean) as Medal[];
-    return { medals, best: MEDALS.findLast((m) => won.includes(m)) ?? null, won: won.length };
+    return numbers ? medalsFrom(TROPHIES.map(({ id }) => numbers[id])) : NO_MEDALS;
   };
 }

@@ -55,7 +55,7 @@ it("says how rare a medal is only once there are enough members", () => {
 
 it("gives the medals of many people at once, and none to somebody without any", async () => {
   const of = await medalsOf(["0xAAA", "0x2", "0xnobody"]);
-  expect(of("0xAAA")).toEqual({ medals: ["bronze", "silver", null, "bronze", "bronze", null], best: "silver", won: 4 });
+  expect(of("0xAAA")).toEqual({ medals: ["bronze", "silver", null, "bronze", "bronze", null], counts: [1, 3, 0, 5, 1, 1], best: "silver", won: 4 });
   expect(of("0x2")).toMatchObject({ best: "bronze", won: 1 });
   expect(of("0xnobody")).toMatchObject({ best: null, won: 0 });
 });
