@@ -31,10 +31,7 @@ export async function GET() {
     });
   } catch (error) {
     console.error("Error fetching boards:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch boards", details: error instanceof Error ? error.message : "Unknown error" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch boards" }, { status: 500 });
   }
 }
 
@@ -62,9 +59,6 @@ export const POST = handle(async (request) => {
     return NextResponse.json(board);
   } catch (error) {
     console.error("Error creating board:", error);
-    return NextResponse.json(
-      { error: "Failed to create board", details: error instanceof Error ? error.message : "Unknown error" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to create board" }, { status: 500 });
   }
 });
