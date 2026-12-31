@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowUp } from "lucide-react";
 import { StreamItem } from "@/components/community/stream-item";
 import { useStream, type Filter } from "@/hooks/use-forum";
@@ -13,19 +13,17 @@ const BY_ITSELF = 4;
 const FEW = 5;
 
 interface Props extends Filter {
-  /** Shown a little way down when there is no side column. */
-  between?: ReactNode;
   /** Beside something else: a few items, and more only when asked. */
   short?: boolean;
   /** What stands here when nothing has been said. */
   empty?: ReactNode;
 }
 
-export function Stream({ between, short, empty = <p className="home-empty">Quiet here. The first word is yours.</p>, ...filter }: Props) {
+export function Stream({ short, empty = <p className="home-empty">Quiet here. The first word is yours.</p>, ...filter }: Props) {
   const { items: loaded, data, isLoading: loading, isError: failed, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, waiting, showLatest } = useStream(filter);
   const [all, setAll] = useState(false);
   // Team news is part of the page itself, so it is there at once and stays when the forum does not answer.
-  const known = useMemo(() => (filter.place === "news" && (loading || failed) ? newsWeHave(filter) : []), [filter, loading, failed]);
+  const known = useMemo(() => ((filter.place === "news" ? loading || failed : failed && !filter.place && !filter.kind && !filter.busy) ? newsWeHave(filter) : []), [filter, loading, failed]);
   const items = known.length ? known : loaded;
   const [isLoading, isError] = known.length ? [false, false] : [loading, failed];
   const top = useRef<HTMLDivElement>(null);
@@ -68,11 +66,13 @@ export function Stream({ between, short, empty = <p className="home-empty">Quiet
         </button>
       )}
       {items.length === 0 && empty}
-      {items.map((item, i) => (
-        <Fragment key={item.type === "thread" ? item.id : item.key}>
-          <StreamItem item={item} />
-          {i === Math.min(2, items.length - 1) && between}
-        </Fragment>
+      {failed && !filter.place && (
+        <p className="stream-note">
+          What people posted did not load. <button onClick={() => void refetch()}>Try again</button>
+        </p>
+      )}
+      {items.map((item) => (
+        <StreamItem key={item.type === "thread" ? item.id : item.key} item={item} />
       ))}
       <div ref={end} />
       {((hasNextPage && !byItself) || (short && !all && items.length > FEW)) && (

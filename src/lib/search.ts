@@ -15,7 +15,7 @@ export interface Found {
 const PAGES: [title: string, note: string, href: string][] = [
   ["Community", "Talk, answer, and meet the teams", "/community"],
   ["Stories", "Every story, on a map or a timeline", "/stories"],
-  ["Organisations", "The teams behind the stories", "/community/organisations"],
+  ["Official", "Organisations and what they publish", "/community/organisations"],
   ["Vote", "Choose what Telescope does next", "/community/vote"],
   ["Treasury", "Money in and money out", "/community/vote"],
   ["Projects", "What people are building", "/projects"],

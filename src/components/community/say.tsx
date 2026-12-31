@@ -5,7 +5,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { useAccount } from "wagmi";
 import { useQueryClient } from "@tanstack/react-query";
 import TextareaAutosize from "react-textarea-autosize";
-import { Hammer, ImagePlus, Loader2, Trophy, X } from "lucide-react";
+import { Hammer, ImagePlus, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AudienceDropdown } from "@/components/forum/audience-picker";
 import { EmojiButton } from "@/components/community/emoji";
@@ -31,7 +31,7 @@ interface SayProps {
   placeholder: string;
   button?: string;
   autoFocus?: boolean;
-  /** Something they are building, or a competition they are in. Optional, and only on a new post. */
+  /** Something they are building. Optional, and only on a new post. */
   kind?: PostKind | null;
   onKind?: (kind: PostKind | null) => void;
   onSaid?: (threadId: string) => void;
@@ -39,7 +39,6 @@ interface SayProps {
 
 const KINDS = [
   { id: "build", label: "Building", hint: "Tap if this is something you are building", Icon: Hammer },
-  { id: "compete", label: "Competing", hint: "Tap if this is about a competition you are in", Icon: Trophy },
 ] as const;
 
 /** The box you type in. You can write before you connect, and what you wrote is kept. */
