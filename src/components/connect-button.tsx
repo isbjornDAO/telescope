@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown, Gift, LogIn, LogOut, User } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { useAccount } from "wagmi";
 import { useUserStats } from "@/hooks/use-user-stats";
 import { useUserDiscord } from "@/hooks/use-user-discord";
@@ -31,7 +31,7 @@ function ConnectButtonSkeleton({ isReconnecting = false }: { isReconnecting?: bo
         className={buttonVariants({ className: "select-none pointer-events-none opacity-85 animate-pulse sm:min-w-[150px] justify-between gap-2" })}
         aria-hidden="true"
       >
-        <div className="h-5 w-5 rounded-[3px] bg-white/30 shrink-0" />
+        <div className="h-5 w-5 rounded-full bg-white/30 shrink-0" />
         <div className="hidden h-3 w-20 rounded bg-white/25 sm:block" />
         <div className="w-8 h-4 rounded bg-black/15 shrink-0" />
         <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-40" />
@@ -94,8 +94,7 @@ export const ConnectButton = () => {
 
   const account = {
     level: userStats?.level || 1,
-    xp: userStats?.xp || 0,
-    xpForNextLevel: userStats?.xpForNextLevel || 10,
+    /** How far into this level, out of how many points the level takes. The line and the words say the same. */
     progress: userStats?.progress || getXpProgress(userStats?.xp || 0),
   };
   // The name they chose here comes first, then what they are called elsewhere.
@@ -114,13 +113,10 @@ export const ConnectButton = () => {
           type="button"
           className="gap-2"
         >
-          {/* Face and level ride on the button itself */}
-          <Avatar className="h-5 w-5 flex-shrink-0 rounded-[3px] ring-1 ring-black/10">
-            <AvatarImage src={discordUser?.avatar_url} alt="" className="rounded-[3px]" />
-            <AvatarFallback className="bg-white/30 text-white rounded-[3px]">
-              <User className="h-3 w-3" />
-            </AvatarFallback>
-          </Avatar>
+          {/* Face and level ride on the button itself. The same face and ring as beside their posts. */}
+          <span className="ringed" data-ring={world.me?.ring}>
+            <RetroPixelAvatar face avatarUrl={discordUser?.avatar_url} seed={world.me?.address || address} size={20} alt="" />
+          </span>
           {/* The name is the first thing to go when the header
               runs out of room on a phone; the face still says who
               this is. */}
@@ -149,15 +145,11 @@ export const ConnectButton = () => {
           <div className="level-line">
             <div
               style={{
-                width: `${
-                  ((account.progress?.currentProgress || 0) /
-                    (account.progress?.totalNeeded || 21)) *
-                  100
-                }%`,
+                width: `${(account.progress.currentProgress / account.progress.totalNeeded) * 100}%`,
               }}
             />
           </div>
-          <span className="fine">{account.xp} of {account.xpForNextLevel} points to the next</span>
+          <span className="fine">{account.progress.currentProgress} of {account.progress.totalNeeded} points to the next</span>
         </DropdownMenuItem>
         <DropdownMenuItem asChild><Link href="/profile" className="gap-2"><User aria-hidden="true" /> Your profile</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link href="/shop" className="gap-2"><Gift aria-hidden="true" /> Spend your coins</Link></DropdownMenuItem>
