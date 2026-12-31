@@ -37,6 +37,8 @@ export interface Step {
   wei?: bigint;
   /** How many prices it is about. */
   count?: number;
+  /** How many of those are offers, when something old comes down. */
+  offers?: number;
 }
 
 /** What a payment should have done once it arrives. */
@@ -94,7 +96,8 @@ const UNPAID = "Nothing was paid.";
 
 /** Why a trade ended early, in a plain sentence or two. `no` means the person said no in their wallet, or left. That is not an error. */
 export class Stop extends Error {
-  constructor(message: string, readonly no = false, readonly tx?: Hash) {
+  /** `drastic`: the way out is to take everything down, and the window offers that. */
+  constructor(message: string, readonly no = false, readonly tx?: Hash, readonly drastic = false) {
     super(message);
     this.name = "Stop";
   }
@@ -142,20 +145,20 @@ export const buy = trade(async (t, { seen }: { seen: Price }) => {
   const id = seen.id ?? 0;
   const price = BigInt(seen.price);
   t.steps = [{ ask: "buy", wei: price }];
-  const [now, royalty, owner, have, all] = await Promise.all([clock(t), royaltyOf(t), ownerOf(t, id), t.chain.getBalance({ address: t.me }), maySwapAll(t), openShop()]);
+  const [now, royalty, owner, have] = await Promise.all([clock(t), royaltyOf(t), ownerOf(t, id), t.chain.getBalance({ address: t.me }), openShop()]);
   if (same(owner, t.me)) throw new Stop("This puppet is already yours.");
   if (!same(owner, seen.maker)) throw new Stop(`It just went to somebody else. ${UNPAID}`);
   const order = await behind(seen, royalty, now);
   if (have < price) throw tooDear(price, have);
   const { actions } = await exchange(t).fulfillOrder({ order, account: account(t) });
   const { transactionMethods: payment } = actions[actions.length - 1];
-  const call = payment.buildTransaction();
   // One payment of exactly the price, and no permission of any kind.
-  if (actions.length !== 1 || !same(call.to, SEAPORT) || call.value !== price) throw swapped();
+  if (actions.length !== 1) throw swapped();
+  const call = toSeaport(payment.buildTransaction(), price);
   await payment.simulate();
 
-  // Whoever sold it before, and lets Seaport swap all their puppets, would have it up for that old price the moment it is back.
-  const old = all ? await signedByMe(t, (o) => o.id === id) : [];
+  // Whoever had it before would have it up for the old price again, the moment it is back and the swap is allowed.
+  const old = await signedByMe(t, (o) => o.kind === "listing" && o.id === id);
   t.steps = [...downFirst(old), ...t.steps];
   await feesFor(t, t.steps.length, price);
   await takeDownFirst(t, old, UNPAID);
@@ -166,7 +169,8 @@ export const buy = trade(async (t, { seen }: { seen: Price }) => {
  * Puts one or many up for sale at one price, or changes the price of what is
  * already for sale. A signed price can be paid until it ends or is cancelled,
  * so whatever would undercut the new one is taken down first. That goes for
- * old prices that sleep as well: they wake up when the swap is allowed again.
+ * old prices that sleep as well: they wake up when the swap is allowed again,
+ * and allowing every swap at once wakes them all.
  */
 export const sell = trade(async (t, { ids, price, days, view }: { ids: number[]; price: bigint; days: number; view: MarketView }) => {
   const one = ids.length === 1;
@@ -175,15 +179,20 @@ export const sell = trade(async (t, { ids, price, days, view }: { ids: number[];
   const lost = ids.filter((_, i) => !same(owners[i], t.me));
   if (lost.length) throw new Stop(`${lost.map(nameOf).join(", ")} ${lost.length === 1 ? "is" : "are"} not yours any more.`);
   const ends = Math.floor(now / 1000) + days * 86_400;
-  const cheaper = await signedByMe(t, (o) => o.id !== null && ids.includes(o.id) && (o.price < price || (o.price === price && o.endsAt > ends)));
+  const these = (o: { kind: Kind; id: number | null }) => o.kind === "listing" && o.id !== null && ids.includes(o.id);
+  // One yes to every swap wakes every old price of mine at once, also of puppets this is not about.
+  const wakes = !allowed && !one;
+  const mine = await signedByMe(t, (o) => o.kind === "listing" && (wakes || these(o)), view.listings.filter(these));
+  const cheaper = mine.filter((o) => these(o) && (o.price < price || (o.price === price && o.endsAt > ends)));
+  const old = [...cheaper, ...(wakes ? await asleep(t, mine.filter((o) => !these(o))) : [])];
 
   const batches = inGroups(ids, AT_ONCE);
-  t.steps = [...downFirst(cheaper), ...(allowed ? [] : [{ ask: one ? ("allow" as const) : ("allow-all" as const) }]), ...batches.map((b) => ({ ask: "price" as const, count: b.length }))];
+  t.steps = [...downFirst(old), ...(allowed ? [] : [{ ask: one ? ("allow" as const) : ("allow-all" as const) }]), ...batches.map((b) => ({ ask: "price" as const, count: b.length }))];
   await feesFor(t, t.steps.length - batches.length);
-  await takeDownFirst(t, cheaper, one ? "The old price is down, and there is no new one yet." : "The old prices are down, and there are no new ones yet.");
+  await takeDownFirst(t, old, one ? "The old price is down, and there is no new one yet." : "The old prices are down, and there are no new ones yet.");
   if (!allowed) {
     await pay(t, { to: PUPPETS, data: one ? encodeFunctionData({ abi: erc721Abi, functionName: "approve", args: [SEAPORT, BigInt(ids[0])] }) : encodeFunctionData({ abi: erc721Abi, functionName: "setApprovalForAll", args: [SEAPORT, true] }) });
-    if (!cheaper.length) t.sofar = one ? "It is not for sale yet." : "They are not for sale yet.";
+    if (!old.length) t.sofar = one ? "It is not for sale yet." : "They are not for sale yet.";
   }
 
   const prices: Price[] = [];
@@ -199,14 +208,21 @@ export const sell = trade(async (t, { ids, price, days, view }: { ids: number[];
 /** Offers money for one puppet, or for any when `id` is null. It stays in their own wallet until somebody says yes. */
 export const offer = trade(async (t, { id, price, days, view }: { id: number | null; price: bigint; days: number; view: MarketView }) => {
   const fresh = openShop();
-  const [now, royalty, owner, others, saved, allowed, have] = await Promise.all([clock(t), royaltyOf(t), id === null ? null : ownerOf(t, id), myOffers(t, view, fresh), savedBy(t, t.me), allowedBy(t, t.me), t.chain.getBalance({ address: t.me }), fresh]);
+  const [now, royalty, owner, others, saved, allowed, have, mine] = await Promise.all([
+    clock(t), royaltyOf(t), id === null ? null : ownerOf(t, id), myOffers(t, view, fresh), savedBy(t, t.me), allowedBy(t, t.me), t.chain.getBalance({ address: t.me }),
+    signedByMe(t, (o) => o.kind === "offer" || id === null || o.id === id),
+    fresh,
+  ]);
   if (same(owner, t.me)) throw new Stop("This puppet is yours.");
-  // Every offer has to be good for its money at the same time, so this one comes on top of the others.
-  const need = others + price;
+  // A yes brings a puppet in, and money set aside counts for every offer of mine. What sleeps would stand again without anybody asking.
+  const old = [...(await asleep(t, mine.filter((o) => o.kind === "listing"))), ...unpaid(mine, saved, allowed)];
+  // Every offer has to be good for its money at the same time, so this one comes on top of the others that stay.
+  const need = sum(others.filter((o) => !old.some((gone) => same(gone.hash, o.hash))).map((o) => o.price)) + price;
   const missing = need > saved ? need - saved : ZERO;
-  t.steps = [...(missing ? [{ ask: "aside" as const, wei: missing }] : []), ...(allowed < need ? [{ ask: "allow" as const, wei: need }] : []), { ask: "offer", wei: price }];
+  t.steps = [...downFirst(old), ...(missing ? [{ ask: "aside" as const, wei: missing }] : []), ...(allowed < need ? [{ ask: "allow" as const, wei: need }] : []), { ask: "offer", wei: price }];
   if (have < missing) throw tooDear(missing, have);
   await feesFor(t, t.steps.length - 1, missing);
+  await takeDownFirst(t, old, "What you signed before is down, and nobody has your offer yet.");
 
   if (missing) {
     await pay(t, { to: WAVAX, data: encodeFunctionData({ abi: wavaxAbi, functionName: "deposit" }), value: missing });
@@ -219,7 +235,7 @@ export const offer = trade(async (t, { id, price, days, view }: { id: number | n
 /** Says yes to an offer: they get puppet `id`, and its owner gets the money, in the kind that can wait. */
 export const sayYes = trade(async (t, { seen, id, view }: { seen: Price; id: number; view: MarketView }) => {
   const price = BigInt(seen.price);
-  const [now, royalty, owner, allowed, theirs, theyAllow] = await Promise.all([clock(t), royaltyOf(t), ownerOf(t, id), maySwap(t, [id]), savedBy(t, seen.maker), allowedBy(t, seen.maker), openShop()]);
+  const [now, royalty, owner, allowed, theirs, theyAllow, saved, mayUse] = await Promise.all([clock(t), royaltyOf(t), ownerOf(t, id), maySwap(t, [id]), savedBy(t, seen.maker), allowedBy(t, seen.maker), savedBy(t, t.me), allowedBy(t, t.me), openShop()]);
   sameShare(view, royalty);
   if (!same(owner, t.me)) throw new Stop("This puppet is not yours any more.");
   if (seen.id !== null && seen.id !== id) throw swapped();
@@ -227,37 +243,44 @@ export const sayYes = trade(async (t, { seen, id, view }: { seen: Price; id: num
   const order = await behind(seen, royalty, now);
   if (theirs < price || theyAllow < price || !(await isGood(t, order))) throw new Stop(`This offer is gone. The money is no longer there. ${UNCHANGED}`);
 
-  t.steps = [{ ask: "yes", wei: gets }];
+  // Once the puppet is gone its prices only sleep, and would stand again if it ever came back. The money that
+  // comes in would count for old offers of mine in the same way. So both come down before the yes.
+  const mine = await signedByMe(t, (o) => o.kind === "offer" || o.id === id, view.listings.filter((l) => l.id === id));
+  const old = [...mine.filter((o) => o.kind === "listing"), ...unpaid(mine, saved, mayUse)];
+  t.steps = [...downFirst(old), ...(allowed ? [] : [{ ask: "allow" as const }]), { ask: "yes", wei: gets }];
+  if (t.steps.length > 1) await feesFor(t, t.steps.length);
+  await takeDownFirst(t, old, "The puppet is still yours, and it is not for sale now.");
   if (!allowed) {
-    // Between allowing the swap and saying yes, an old and lower price would be awake.
-    const old = await signedByMe(t, (o) => o.id === id && o.price < price);
-    t.steps = [...downFirst(old), { ask: "allow" }, ...t.steps];
-    await feesFor(t, t.steps.length);
-    await takeDownFirst(t, old, "The puppet is still yours.");
     await pay(t, { to: PUPPETS, data: encodeFunctionData({ abi: erc721Abi, functionName: "approve", args: [SEAPORT, BigInt(id)] }) });
     t.sofar = "The puppet is still yours.";
   }
   const swap = answering(t, order, id, gets);
   await dryRun(t, () => swap.simulate());
-  return payAndTell(t, swap.buildTransaction(), { puppet: { id, to: seen.maker }, gets: gets.toString() });
+  return payAndTell(t, toSeaport(swap.buildTransaction()), { puppet: { id, to: seen.maker }, gets: gets.toString() });
 });
 
 /** Takes a puppet off sale: every price of it that could still be paid. */
-export const takeDown = trade(async (t, { id }: { id: number }) => takeBack(t, (o) => o.id === id));
+export const takeDown = trade(async (t, { id, view }: { id: number; view?: MarketView }) => takeBack(t, (o) => o.kind === "listing" && o.id === id, view?.listings.filter((l) => l.id === id)));
 
 /** Takes one offer back. */
-export const takeOfferBack = trade(async (t, { seen }: { seen: Price }) => takeBack(t, (o) => same(o.hash, seen.hash), "offer"));
+export const takeOfferBack = trade(async (t, { seen }: { seen: Price }) => takeBack(t, (o) => o.kind === "offer" && same(o.hash, seen.hash), [seen]));
+
+/** Takes down what sleeps: prices of puppets that are elsewhere or may not be swapped, and offers with no money behind them. All of it would stand again later. */
+export const takeOldDown = trade<void>(async (t) => {
+  const [mine, saved, allowed] = await Promise.all([signedByMe(t, () => true), savedBy(t, t.me), allowedBy(t, t.me)]);
+  return takeThese(t, [...(await asleep(t, mine.filter((o) => o.kind === "listing"))), ...unpaid(mine, saved, allowed)]);
+});
 
 /** Takes every price and every offer back at once. It asks nothing of the shop, so it works when nothing else does. */
 export const takeAllDown = trade<void>(async (t) => {
   t.steps = [{ ask: "all-down" }];
-  return payAndTell(t, exchange(t).bulkCancelOrders({ account: account(t) }).buildTransaction());
+  return payAndTell(t, toSeaport(exchange(t).bulkCancelOrders({ account: account(t) }).buildTransaction()));
 });
 
 /** Turns money that waits back into plain AVAX, as far as no standing offer counts on it, and never more than `most`. */
 export const moneyBack = trade(async (t, { most, view }: { most?: bigint; view: MarketView }) => {
   // When the shop is silent, what the window knew has to do. Nobody waits for us to get at their own money.
-  const [saved, promised] = await Promise.all([savedBy(t, t.me), myOffers(t, view).catch(() => sum(view.offers.filter((o) => same(o.maker, t.me)).map((o) => BigInt(o.price))))]);
+  const [saved, promised] = await Promise.all([savedBy(t, t.me), myOffers(t, view).then((mine) => sum(mine.map((o) => o.price)), () => sum(view.offers.filter((o) => same(o.maker, t.me)).map((o) => BigInt(o.price))))]);
   const free = saved > promised ? saved - promised : ZERO;
   const amount = most !== undefined && most < free ? most : free;
   if (!amount) throw new Stop(saved ? "All of it is promised to your offers. Take an offer back first." : "There is nothing left to take back.");
@@ -330,20 +353,34 @@ async function payAndTell(t: Trip, call: Call, goal?: Goal): Promise<Done> {
   return { ...done, told: tellShop(done.tx) };
 }
 
-/** Cancels orders of mine, in one payment. */
-const cancel = (t: Trip, orders: Mine[]) =>
-  payAndTell(t, exchange(t).cancelOrders(orders.map((o) => o.order.parameters), { account: account(t) }).buildTransaction(), { gone: orders.map((o) => o.hash) });
+/** What the library built goes to Seaport and carries exactly this much, or it is not sent. */
+function toSeaport(call: { to: Address; data: Hex; value: bigint; authorizationList?: unknown }, value = ZERO): Call {
+  if (!same(call.to, SEAPORT) || call.value !== value || call.authorizationList) throw swapped();
+  return { to: SEAPORT, data: call.data, value };
+}
+
+/** Cancels orders of mine, fifty to a payment, so that a wallet with hundreds never builds one too big to arrive. */
+async function cancel(t: Trip, orders: Mine[]): Promise<Done> {
+  let done: Done = {};
+  const told: Done["told"][] = [];
+  for (const group of inGroups(orders, AT_ONCE)) {
+    done = await payAndTell(t, toSeaport(exchange(t).cancelOrders(group.map((o) => o.order.parameters), { account: account(t) }).buildTransaction()), { gone: group.map((o) => o.hash) });
+    told.push(done.told);
+    t.sofar = "Some of it is down, and the rest is not yet.";
+  }
+  return { ...done, told: Promise.all(told) };
+}
 
 /** A whole trade of nothing but that. */
-async function takeBack(t: Trip, which: (o: Mine) => boolean, kind?: Kind): Promise<Done> {
-  const orders = await signedByMe(t, which, kind);
+const takeBack = async (t: Trip, which: (o: Told) => boolean, shown?: Price[]): Promise<Done> => takeThese(t, await signedByMe(t, which, shown));
+async function takeThese(t: Trip, orders: Mine[]): Promise<Done> {
   // Nothing left to take back: it ended or was sold in the meantime.
   if (!orders.length) return {};
   t.steps = downFirst(orders);
   return cancel(t, orders);
 }
 
-const downFirst = (old: Mine[]): Step[] => (old.length ? [{ ask: "down", count: old.length }] : []);
+const downFirst = (old: Mine[]): Step[] => inGroups(old, AT_ONCE).map((group) => ({ ask: "down" as const, count: group.length, offers: group.filter((o) => o.kind === "offer").length }));
 async function takeDownFirst(t: Trip, old: Mine[], sofar: string) {
   if (!old.length) return;
   await cancel(t, old);
@@ -368,8 +405,13 @@ async function sign(t: Trip, terms: { kind: Kind; ids: (number | null)[]; price:
   const answer = await asked.executeAllActions();
   say(t, "us");
   const signed: OrderWithCounter[] = Array.isArray(answer) ? answer : [answer];
+  writeDown(signed);
   // Right after a payment of ours the shop can be a block behind, and say no to what is true by now.
-  const { prices } = await insist(() => shop<{ prices: Price[] }>("/orders", { orders: signed.map(orderToJson) }), [1_000, 3_000], t.at > 0);
+  const { prices } = await insist(() => shop<{ prices: Price[] }>("/orders", { orders: signed.map(orderToJson) }), [1_000, 3_000], t.at > 0).catch((error) => {
+    if (error instanceof ShopError && error.status < 500 && error.status !== 429) throw error;
+    // Silence is not a no: the shop may have it all the same.
+    throw new Stop(`The shop did not answer, so nobody knows whether your ${terms.kind === "listing" ? "price" : "offer"} is out. Reload the page and look.`);
+  });
   if (!signed.every((o) => prices?.some((p) => same(p.hash, getOrderHash(o.parameters))))) throw new Stop(`The shop did not take it. ${t.sofar} Try again in a moment.`);
   t.at++;
   return prices;
@@ -444,13 +486,17 @@ async function dryRun<T>(t: Trip, run: () => Promise<T>): Promise<T> {
 
 /* ── Orders ── */
 
-/** An order of mine, as its own words tell it. */
-interface Mine {
+/** What a price says about itself, whoever tells it. */
+interface Told {
   hash: Hash;
   kind: Kind;
   id: number | null;
   price: bigint;
   endsAt: number;
+}
+
+/** An order of mine, as its own words tell it. */
+interface Mine extends Told {
   order: OrderWithCounter;
 }
 
@@ -493,45 +539,151 @@ function readMine(t: Trip, raw: unknown, name?: Hash): Mine {
   const { offerer, offer, consideration, endTime } = order.parameters;
   const hash = getOrderHash(order.parameters) as Hash;
   if (!same(offerer, t.me) || (name && !same(name, hash))) throw swapped();
-  const kind = offer[0]?.itemType === ItemType.ERC721 ? "listing" : "offer";
+  const kind: Kind = offer[0]?.itemType === ItemType.ERC721 ? "listing" : "offer";
   const puppet = kind === "listing" ? offer[0] : consideration[0];
+  if (!puppet || !offer[0]) throw swapped();
   const price = kind === "listing" ? sum(consideration.map((c) => c.startAmount)) : offer[0].startAmount;
   return { hash, kind, id: puppet.itemType === ItemType.ERC721 ? Number(puppet.identifierOrCriteria) : null, price, endsAt: Number(endTime), order };
 }
+
+const LOST = "The shop has lost a price this page shows as yours. Reload the page. If that does not help, take everything down.";
 
 /**
  * What I signed that the chain would still honour, as far as `which` asks for
  * it. Also what nobody can pay at this moment: such a price only sleeps, and
  * wakes up when the puppet is back or the swap is allowed again. The shop
  * leaves the signatures out, so the list is no use to anybody else.
+ *
+ * The shop's list is not taken on trust. What this browser signed itself is
+ * added from its own notes, and what the window showed as mine (`shown`) has
+ * to be found as well, or everything stops.
  */
-async function signedByMe(t: Trip, which: (o: Mine) => boolean, kind: Kind = "listing"): Promise<Mine[]> {
+async function signedByMe(t: Trip, which: (o: Told) => boolean, shown: Price[] = []): Promise<Mine[]> {
   const { orders } = await shop<{ orders: unknown[] }>(`/orders?of=${t.me}`);
-  const wanted = orders.map((raw) => readMine(t, raw)).filter((o) => o.kind === kind && which(o));
+  const all = new Map<string, Mine>();
+  for (const o of [...writtenBy(t), ...orders.map((raw) => readMine(t, raw))]) all.set(o.hash.toLowerCase(), o);
+  // Asked for by name, when the list leaves it out.
+  const missing: Told[] = [];
+  for (const p of shown.filter((p) => same(p.maker, t.me) && !all.has(p.hash.toLowerCase()))) {
+    const raw = await fetchOrder(p.hash).catch(() => null);
+    if (raw) all.set(p.hash.toLowerCase(), readMine(t, raw, p.hash));
+    else missing.push({ ...p, price: BigInt(p.price) });
+  }
+  const wanted = [...Array.from(all.values()), ...missing].filter(which);
   if (!wanted.length) return [];
   const [now, counter, ...states] = await Promise.all([
     clock(t),
     t.chain.readContract({ address: SEAPORT, abi: seaportAbi, functionName: "getCounter", args: [t.me] }),
     ...wanted.map((o) => t.chain.readContract({ address: SEAPORT, abi: seaportAbi, functionName: "getOrderStatus", args: [o.hash] })),
   ]);
-  return wanted.filter((o, i) => {
+  const live = wanted.filter((o, i) => {
     const [, cancelled, filled] = states[i];
-    return !cancelled && !filled && o.order.parameters.counter === counter && o.endsAt * 1000 > now;
+    return !cancelled && !filled && o.endsAt * 1000 > now && (!("order" in o) || (o as Mine).order.parameters.counter === counter);
   });
+  cross(wanted.filter((o) => !live.includes(o)));
+  // It stands as far as the chain can tell, and nobody has the order to take it down with.
+  if (live.some((o) => !("order" in o))) throw new Stop(LOST, false, undefined, true);
+  return live as Mine[];
 }
 
-/** What my standing offers add up to. Each one is proven by my own signature, so nobody can talk me into setting more aside. */
-async function myOffers(t: Trip, view: MarketView, fresh: Promise<MarketView | null> = shop<MarketView>("")): Promise<bigint> {
-  const [now, latest] = await Promise.all([clock(t), fresh]);
+/** My prices that nobody can pay right now: the puppet is elsewhere, or Seaport may not move it. They stand again the moment that changes. */
+async function asleep(t: Trip, prices: Mine[]): Promise<Mine[]> {
+  const ids = Array.from(new Set(prices.map((o) => o.id ?? 0)));
+  if (!ids.length) return [];
+  const [all, owners, allowed] = await Promise.all([
+    maySwapAll(t),
+    Promise.all(ids.map((id) => ownerOf(t, id))),
+    Promise.all(ids.map((id) => t.chain.readContract({ address: PUPPETS, abi: erc721Abi, functionName: "getApproved", args: [BigInt(id)] }))),
+  ]);
+  const awake = ids.filter((_, i) => same(owners[i], t.me) && (all || same(allowed[i], SEAPORT)));
+  return prices.filter((o) => !awake.includes(o.id ?? 0));
+}
+
+/** My offers that have no money behind them right now. They count again the moment money is set aside. */
+const unpaid = (mine: Mine[], saved: bigint, allowed: bigint) => mine.filter((o) => o.kind === "offer" && (saved < o.price || allowed < o.price));
+
+/* ── What this browser signed ── */
+
+/**
+ * Every order signed here is written down in this browser, without its
+ * signature. The shop keeps the list people trade from. Should it ever lose a
+ * row, that price would still stand on the chain with nobody showing it, and
+ * with these notes the next change on this device still finds it and takes it
+ * down.
+ */
+const NOTES = "telescope-shop-signed";
+const MOST_NOTES = 1_500;
+
+function notes(): unknown[] {
+  try {
+    const all = JSON.parse(localStorage.getItem(NOTES) ?? "[]");
+    return Array.isArray(all) ? all : [];
+  } catch {
+    return [];
+  }
+}
+
+function keepNotes(all: unknown[]) {
+  try {
+    if (all.length) localStorage.setItem(NOTES, JSON.stringify(all.slice(-MOST_NOTES)));
+    else localStorage.removeItem(NOTES);
+  } catch {
+    // Nowhere to write. Then the shop's list has to do.
+  }
+}
+
+const nameOfNote = (raw: unknown): string | null => {
+  try {
+    return getOrderHash(orderFromJson(raw as Parameters<typeof orderFromJson>[0]).parameters).toLowerCase();
+  } catch {
+    return null;
+  }
+};
+
+/** Adds what was just signed, and drops what has ended since. */
+const writeDown = (signed: OrderWithCounter[]) =>
+  keepNotes([...notes().filter((raw) => Number((raw as { parameters?: { endTime?: unknown } } | null)?.parameters?.endTime) * 1000 > Date.now()), ...signed.map((o) => orderToJson({ ...o, signature: "0x" }))]);
+
+/** The notes that are this wallet's. Anything unreadable in there is skipped: a browser's storage is nobody's word. */
+const writtenBy = (t: Trip): Mine[] =>
+  notes().flatMap((raw) => {
+    try {
+      return [readMine(t, raw)];
+    } catch {
+      return [];
+    }
+  });
+
+/** Crosses out what is over for good. */
+function cross(over: Told[]) {
+  if (!over.length) return;
+  const gone = over.map((o) => o.hash.toLowerCase());
+  const all = notes();
+  const left = all.filter((raw) => !gone.includes(nameOfNote(raw) ?? ""));
+  if (left.length !== all.length) keepNotes(left);
+}
+
+function strictly(raw: unknown, royalty: Royalty, now: number) {
+  try {
+    return readOrder(raw, royalty, now);
+  } catch {
+    return null;
+  }
+}
+
+/** My standing offers. Each one is proven by my own signature, so nobody can talk me into setting more aside. */
+async function myOffers(t: Trip, view: MarketView, fresh: Promise<MarketView | null> = shop<MarketView>("")): Promise<{ hash: Hash; price: bigint }[]> {
+  const [now, royalty, latest] = await Promise.all([clock(t), royaltyOf(t), fresh]);
   const hashes = [view, latest].flatMap((v) => v?.offers ?? []).filter((o) => same(o.maker, t.me)).map((o) => o.hash);
   const offers = await Promise.all(
     hashes.filter((hash, i) => hashes.indexOf(hash) === i).map(async (hash) => {
       const raw = await fetchOrder(hash);
-      const mine = raw ? readMine(t, raw, hash) : null;
-      return mine && mine.endsAt * 1000 > now && (await isGood(t, mine.order)) ? mine.price : ZERO;
+      // Read as strictly as the shop does: an offer, mine, and the one by that name. Anything else counts for nothing.
+      const mine = raw ? strictly(raw, royalty, now) : null;
+      return mine?.kind === "offer" && same(mine.maker, t.me) && same(mine.hash, hash) && (await isGood(t, mine.order)) ? [{ hash, price: BigInt(mine.price) }] : [];
     }),
   );
-  return sum(offers);
+  return offers.flat();
 }
 
 /** Seaport's own word on an order: really signed, not cancelled, not used up. It is only asked, never sent. */

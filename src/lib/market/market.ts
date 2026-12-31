@@ -17,6 +17,9 @@ import type { MarketView, Price, Royalty, Sale } from "./types";
  */
 
 const SECOND = 1_000;
+const HOUR = 3_600 * SECOND;
+/** What a new price needs to have left when it comes in. One that ends in a moment is no use to anybody, and a row for each would be cheap to leave here by the thousand. */
+const SHORTEST = 12 * HOUR;
 const MOST_SALES = 60;
 /** More than this and nobody can keep an eye on what they signed. */
 const MOST_OFFERS = 50;
@@ -91,6 +94,9 @@ async function shelf(royalty: Royalty, now: number): Promise<ReadOrder[]> {
   return names.flatMap((name) => known.get(name) ?? []);
 }
 
+/** What nobody could pay when the shelf was last looked at, oldest first: the puppet or the money was elsewhere. */
+let dozing: Price[] = [];
+
 /** The prices that stand, and when the chain said so. Closes the ones that turn out to be over. */
 async function standing(orders: ReadOrder[]) {
   const answers = await Promise.all(orders.map((o) => orNull(chain.standing(o))));
@@ -99,6 +105,7 @@ async function standing(orders: ReadOrder[]) {
     // Nobody waits for this, and the next visitor tries it again.
     if (names.length) void orNull(store.close(names, over));
   }
+  dozing = orders.filter((_, i) => answers[i]?.value.why && !answers[i]!.value.over).map(priceOf);
   return { prices: orders.filter((_, i) => answers[i] && !answers[i]!.value.why).map(priceOf), at: Math.max(0, ...answers.map((a) => a?.at ?? 0)) };
 }
 
@@ -140,19 +147,37 @@ export function marketView(): Promise<MarketView> {
   return shown.view;
 }
 
-/** Refuses when somebody would have more prices out than they can keep an eye on, or the shop more than it can check. */
-async function room(orders: ReadOrder[], theirs: { hash: string; kind: string; tokenId: number | null; maker: string }[]) {
-  const fresh = orders.filter((o) => !theirs.some((k) => k.hash === o.hash));
-  const all = [...theirs.map((k) => ({ kind: k.kind, id: k.tokenId, maker: k.maker as Address })), ...fresh];
+interface Kept { hash: string; kind: string; tokenId: number | null; maker: string }
+
+/** Refuses when somebody would have more out than they can keep an eye on. `all` is everything they have signed, the new ones among it. */
+function notTooMany(all: Kept[], fresh: ReadOrder[]) {
   for (const o of fresh) {
-    const alike = all.filter((x) => x.kind === o.kind && isAddressEqual(x.maker, o.maker) && (o.kind === "offer" || x.id === o.id)).length;
+    const alike = all.filter((x) => x.kind === o.kind && isAddressEqual(x.maker as Address, o.maker) && (o.kind === "offer" || x.tokenId === o.id)).length;
     if (o.kind === "offer" && alike > MOST_OFFERS) throw new WorldError(`${MOST_OFFERS} offers at a time is the most. Take some down first.`);
     if (o.kind === "listing" && alike > MOST_PRICES) throw new WorldError(`Puppet #${o.id} has ${MOST_PRICES} prices already. Take them down first.`);
   }
+}
+
+/**
+ * Refuses when the shop would have more on its shelf than it can check. Before
+ * it does, what nobody can pay makes room, the oldest first, and then the
+ * lowest offers make room for a higher one. So a script cannot fill the shelf
+ * with offers that cost it nothing. What leaves the shelf is still signed, and
+ * stays in its maker's own list.
+ */
+async function room(fresh: ReadOrder[]) {
   for (const kind of ["listing", "offer"] as const) {
-    if (!fresh.some((o) => o.kind === kind) || (await orUnsure(store.countOpen(kind))) < FULL[kind]) continue;
+    const coming = fresh.filter((o) => o.kind === kind);
+    let over = coming.length && (await orUnsure(store.countOpen(kind))) + coming.length - FULL[kind];
+    if (over <= 0) continue;
+    const view = await marketView();
+    const lowest = coming.reduce((least, o) => (BigInt(o.price) < least ? BigInt(o.price) : least), BigInt(coming[0].price));
+    const lower = kind === "offer" ? view.offers.filter((o) => BigInt(o.price) < lowest).reverse() : [];
+    const leaving = [...dozing.filter((o) => o.kind === kind), ...lower].slice(0, over).map((o) => o.hash);
+    if (leaving.length) over -= (await orUnsure(store.close(leaving, "dropped"))).count;
+    if (over <= 0) continue;
     console.error(`The shop is full: ${FULL[kind]} open ${kind}s.`);
-    throw new WorldError("The shop is full right now. Try again later.", 503);
+    throw new WorldError(kind === "offer" ? "The shop is full of higher offers right now. Offer more, or try again later." : "The shop is full right now. Try again later.", 503);
   }
 }
 
@@ -184,23 +209,44 @@ export const takeOrders = few(8, async (raw: unknown): Promise<Price[]> => {
   if (given.length > AT_ONCE) throw new WorldError(`${AT_ONCE} at once is the most.`);
   const [royalty, now] = await Promise.all([royaltyNow(), orUnsure(chain.now())]);
   const orders = Array.from(new Map(given.map((o) => readOrder(o, royalty, now)).map((o) => [o.hash, o] as const)).values());
+  if (orders.some((o) => o.endsAt * SECOND - now < SHORTEST)) throw new WorldError("That ends too soon. Set it again.");
 
-  const theirs = await orUnsure(store.openOrdersOf(orders.map((o) => o.maker)));
-  await room(orders, theirs);
+  // The signatures first: one question for all of them, before anything is asked about each. Anybody can send anything here.
+  const fake = await orUnsure(chain.unsigned(orders));
+  if (fake) {
+    // Seaport says the same no to what is over, and that is not somebody else's doing.
+    const over = (await orNull(chain.standing(fake, Date.now())))?.value;
+    throw new WorldError(over?.over ? over.why! : `${fake.id ? `The price for Puppet #${fake.id}` : "That offer"} was not confirmed by the wallet it names.`);
+  }
+
+  const makers = orders.map((o) => o.maker);
+  const theirs = await orUnsure(store.signedBy(makers));
+  const fresh = orders.filter((o) => !theirs.some((k) => k.hash === o.hash && k.status === "open"));
+  notTooMany([...theirs.filter((k) => !fresh.some((o) => o.hash === k.hash)), ...fresh.map((o) => ({ hash: o.hash, kind: o.kind, tokenId: o.id, maker: o.maker }))], fresh);
   // Whoever buys would pay the lower price, whatever the new one says.
   const undercuts = (k: ReadOrder) => orders.some((o) => k.kind === "listing" && o.kind === "listing" && k.id === o.id && isAddressEqual(k.maker, o.maker) && BigInt(k.price) < BigInt(o.price));
   const lower = readAgain(theirs.filter((k) => orders.some((o) => o.id === k.tokenId)), royalty, now).filter(undercuts).sort(cheapestFirst);
   await mustStand(orders, lower);
-  const fake = await orUnsure(chain.unsigned(orders));
-  if (fake) throw new WorldError(`${fake.id ? `The price for Puppet #${fake.id}` : "That offer"} was not confirmed by the wallet it names.`);
+  await room(fresh);
 
+  const before = theirs.map((k) => k.hash);
   await store.keep(orders);
+  // Two batches at the same moment each saw room for themselves. Counted again, the later one goes.
+  try {
+    notTooMany(await orUnsure(store.signedBy(makers)), fresh);
+  } catch (error) {
+    await store.drop(fresh.map((o) => o.hash).filter((hash) => !before.includes(hash)));
+    throw error;
+  }
   shown = null;
+  // Nobody waits long for this, and the next one tries it again.
+  await orNull(store.sweep(), 2 * SECOND);
   return orders.map(priceOf);
 });
 
-/** A signed order, for somebody who wants to pay it or take it down. Only while it stands. */
+/** A signed order, for somebody who wants to pay it. Only while it stands, and only while trading is open: until then no signature leaves the shop. */
 export async function openOrder(hash: string): Promise<OrderWithCounterJson> {
+  if (!serverFeatures().marketOpen) throw new WorldError("Trading opens soon.", 403);
   const gone = new WorldError("That price is gone.", 404);
   if (!HASH.test(hash)) throw gone;
   const [row, royalty, now] = await Promise.all([orUnsure(store.openOrder(hash.toLowerCase() as Hash)), royaltyNow(), orUnsure(chain.now())]);
@@ -219,9 +265,34 @@ export async function openOrder(hash: string): Promise<OrderWithCounterJson> {
  * anybody else.
  */
 export async function ordersOf(who: string | null): Promise<OrderWithCounterJson[]> {
+  return (await signedBy(who)).map((row) => ({ ...(row.order as unknown as OrderWithCounterJson), signature: "0x" }));
+}
+
+async function signedBy(who: string | null) {
   if (!who || !isAddress(who, { strict: false })) throw new WorldError("That is not a wallet.");
-  const rows = await orUnsure(store.openOrdersOf([who]));
-  return rows.map((row) => ({ ...(row.order as unknown as OrderWithCounterJson), signature: "0x" }));
+  return orUnsure(store.signedBy([who]));
+}
+
+/**
+ * Which of a wallet's orders are signed but not on the shelf: nobody can pay
+ * them right now, or the shop took them off to make room. Their maker is shown
+ * these, because they would count again later without anybody asking. Null
+ * when the chain did not say.
+ */
+export const asleepFor = async (who: string | null): Promise<Price[] | null> => orNull(asleepAmong(await signedBy(who)));
+
+async function asleepAmong(rows: { hash: string; order: unknown; status: string }[]): Promise<Price[]> {
+  if (!rows.length) return [];
+  const [royalty, now] = await Promise.all([royaltyNow(), chain.now()]);
+  const orders = readAgain(rows, royalty, now);
+  const answers = await Promise.all(orders.map((o) => chain.standing(o)));
+  if (answers.some((a) => !a)) throw unsure();
+  for (const over of ["sold", "cancelled"] as const) {
+    const names = orders.filter((_, i) => answers[i]!.value.over === over).map((o) => o.hash);
+    if (names.length) void orNull(store.close(names, over));
+  }
+  const off = (o: ReadOrder) => rows.some((row) => row.hash === o.hash && row.status === "dropped");
+  return orders.filter((o, i) => !answers[i]!.value.over && (answers[i]!.value.why || off(o))).map(priceOf);
 }
 
 const write = few(16, async (tx: Hash) => {
@@ -244,7 +315,7 @@ export async function settle(raw: unknown): Promise<void> {
   if (!settling.has(tx)) {
     settling.set(tx, write(tx));
     // One that could not be found may be asked about again, a little later.
-    settling.get(tx)!.catch(() => setTimeout(() => settling.delete(tx), 8 * SECOND).unref());
+    settling.get(tx)!.catch(() => setTimeout(() => settling.delete(tx), 2 * SECOND).unref());
   }
   return settling.get(tx);
 }

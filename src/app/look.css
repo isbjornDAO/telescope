@@ -921,8 +921,9 @@ span.puppet-picture img { object-fit: cover; }
 .trade-steps [data-state="now"] i { background: var(--sun); color: #13224a; }
 .trade-steps [data-state="done"] i { background: var(--ink); color: var(--ice); }
 .trade-steps svg { width: 14px; height: 14px; }
-.trade-now { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.trade-now::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--sun); animation: trade-wait 1.2s ease-in-out infinite alternate; }
+.trade-now { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 2px 10px; }
+.trade-now::before { content: ""; width: 10px; height: 10px; margin-top: calc((1lh - 10px) / 2); border-radius: 50%; background: var(--sun); animation: trade-wait 1.2s ease-in-out infinite alternate; }
+.trade-now a { grid-column: 2; width: fit-content; }
 @keyframes trade-wait { from { opacity: .35; transform: scale(.7); } }
 .trade-end { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
 .trade-end .puppet-picture { width: 72px; }
@@ -941,7 +942,7 @@ span.puppet-picture img { object-fit: cover; }
 .trade-few .puppet-picture { width: 56px; border-radius: var(--round-s); }
 .trade-yours { display: grid; justify-items: start; gap: 8px; margin-bottom: 20px; padding: 8px 16px; border-radius: var(--round-l); background: var(--panel); }
 .trade-yours > * { width: 100%; }
-.trade-yours > .button { width: auto; margin-left: -20px; }
+.trade-yours > .button { width: auto; margin-left: -10px; }
 .trade-yours > .button:only-child { margin-left: 0; }
 .trade-yours:has(> .button:only-child) { padding: 0; background: none; }
 .happening.trade-window { max-width: 460px; }
