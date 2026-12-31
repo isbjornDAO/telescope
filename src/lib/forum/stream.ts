@@ -1,12 +1,14 @@
 import type { Post, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { RETIRED } from "@/lib/forum-boards";
+import { RETIRED, boardTitle } from "@/lib/forum-boards";
 import { eventView } from "@/lib/live";
+import { publicTeams } from "@/lib/partner-list";
+import { waitsForYes } from "@/lib/partners";
 import type { Viewer } from "@/lib/world/audience";
 import { WorldError } from "@/lib/world/errors";
 import { canReadThread, readablePosts } from "@/lib/world/forum-access";
 import { describeAudience, describeMissing, isRestricted, parseAudience } from "@/lib/world/audience";
-import { ABOUT_NEWS, ORG_NEWS, aboutTeams, isShared, isUnderNews, subjectTime, teamUpdates, type Subject } from "./about";
+import { ABOUT_NEWS, ORG_NEWS, aboutTeams, isShared, isUnderNews, subjectTime, teamUpdates, titleOf, type Subject } from "./about";
 import { authorsOf } from "./authors";
 import { linkedIn, linkedOf, subjectOf } from "./linked";
 import { confirmedTeams, isOrgNews, isStory, officialAmong, startedByVerified, updateView } from "./official";
@@ -40,9 +42,12 @@ async function threadsBefore(where: Prisma.ThreadWhereInput, before: Date | null
   return found.slice(0, need);
 }
 
-/** Team news nobody has talked about yet. Items from one day are set a second apart, so a page never cuts between them. */
+/** News nobody has talked about yet, from teams that are public. Items from one day are set a second apart, so a page never cuts between them. */
 export async function quietUpdates(filter: { board?: string | null; teams?: string[] | null }, before: Date | null) {
-  const updates = [...teamUpdates({ ...filter, today: new Date().toISOString().slice(0, 10) }), ...(await linkedIn(filter))].sort((a, b) => subjectTime(b) - subjectTime(a));
+  const [linked, shown] = await Promise.all([linkedIn(filter), publicTeams()]);
+  const updates = [...teamUpdates({ ...filter, today: new Date().toISOString().slice(0, 10) }), ...linked]
+    .filter((s) => shown.includes(s.team.id))
+    .sort((a, b) => subjectTime(b) - subjectTime(a));
   const talkedAbout = await prisma.thread.findMany({
     where: { about: { in: updates.map((u) => u.key) }, NOT: { deleted: true } },
     select: { about: true },
@@ -77,6 +82,7 @@ export async function streamPage({
   viewer,
   board,
   teams,
+  boards = [],
   place,
   kind,
   building = false,
@@ -86,6 +92,8 @@ export async function streamPage({
   viewer: Viewer;
   board?: string | null;
   teams?: string[] | null;
+  /** With `teams`, also everything in these communities. */
+  boards?: string[];
   place?: Place | null;
   kind?: PostKind | null;
   /** Only posts a project card points at, or that their author marked as building. */
@@ -97,7 +105,7 @@ export async function streamPage({
     board: board ? { name: board } : { name: { notIn: Array.from(RETIRED) } },
     ...(kind && { kind }),
     AND: [
-      ...(teams ? [aboutTeams(teams)] : []),
+      ...(teams ? [{ OR: [aboutTeams(teams), { board: { name: { in: boards } } }] }] : []),
       ...(place === "news" ? [ABOUT_NEWS] : []),
       ...(place === "experts" ? [await startedByVerified()] : []),
       ...(place === "official" ? [{ OR: [...ORG_NEWS.OR, await startedByVerified()] }] : []),
@@ -118,11 +126,14 @@ export async function streamPage({
   ].sort((a, b) => b.at - a.at);
   const page = [...pinned.map((row) => ({ at: row.bumpedAt.getTime(), row })), ...all.slice(0, limit)];
 
+  const shown = page.flatMap((i) => ("row" in i ? [i.row] : []));
   const [views, reactions, confirmed] = await Promise.all([
-    viewThreads(page.flatMap((i) => ("row" in i ? [i.row] : [])), viewer),
+    viewThreads(shown, viewer),
     reactionsOn(page.flatMap((i) => ("subject" in i ? [i.subject.key] : [])), viewer.address),
     confirmedTeams(),
   ]);
+  // What verified people post, or what is being built, is about the post itself. Without it there is nothing to list.
+  const listed = await staysListed(shown, views, viewer, Boolean(kind) || building || place === "experts" || place === "official");
   const items = page
     .map(
       (i): StreamItem =>
@@ -130,9 +141,34 @@ export async function streamPage({
           ? views.get(i.row.id)!
           : updateView(i.subject, i.at, reactions.get(i.subject.key) ?? [], viewer, confirmed)
     )
-    // A post that was taken down leaves the stream. Its replies stay at their own link.
-    .filter((i) => i.type === "update" || i.first || isUnderNews(i.about));
+    .filter((i) => i.type === "update" || listed.has(i.id));
   return { items, next: all.length > limit ? new Date(all[limit - 1].at).toISOString() : null };
+}
+
+/** Who everyone sees behind a post: a name, or the board's own id for somebody anonymous. */
+const seenAs = (p: Pick<Post, "anonymous" | "walletAddress" | "posterId">) => (p.anonymous === false ? p.walletAddress.toLowerCase() : p.posterId);
+
+/**
+ * Which of these stay in a list. A post a moderator took down leaves it, and its replies stay at their own link.
+ * When the author deleted it, the conversation stays for as long as somebody else says something in it that this
+ * reader may read. "Somebody else" goes by what everyone sees, so what stays and what goes never says who wrote what.
+ */
+export async function staysListed(rows: Row[], views: Map<string, ThreadView>, viewer: Viewer, needsFirst = false): Promise<Set<string>> {
+  const stays = await Promise.all(
+    rows.map(async (t) => {
+      if (views.get(t.id)!.first || isUnderNews(t.about)) return true;
+      if (needsFirst) return false;
+      const [first, ...rest] = await prisma.post.findMany({
+        where: { threadId: t.id },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, removed: true, audience: true, anonymous: true, walletAddress: true, posterId: true },
+      });
+      if (first?.removed !== "author") return false;
+      const others = rest.filter((p) => seenAs(p) !== seenAs(first));
+      return readablePosts(others, t.board.audience, t.audience, viewer).some((p) => !("withheld" in p));
+    })
+  );
+  return new Set(rows.filter((_, i) => stays[i]).map((t) => t.id));
 }
 
 /** One conversation, whole. A quiet one that its board has hidden still opens from its own link. */
@@ -142,10 +178,12 @@ export async function wholeThread(id: string, viewer: Viewer): Promise<Conversat
   const verdict = canReadThread(row, row.board.audience, viewer);
   if (!verdict.allowed) throw new WorldError(`This conversation is not here. ${describeMissing(verdict.missing)}`, 404);
   const [views, posts] = await Promise.all([viewThreads([row], viewer), viewPosts(row, row.posts, viewer)]);
-  return { thread: views.get(row.id)!, posts };
+  const thread = views.get(row.id)!;
+  // The conversation itself says that its first post is gone. Once is enough.
+  return { thread, posts: thread.gone ? posts.slice(1) : posts };
 }
 
-const labelOf = (audience: unknown) => {
+export const labelOf = (audience: unknown) => {
   const parsed = parseAudience(audience);
   return isRestricted(parsed) ? describeAudience(parsed) : null;
 };
@@ -166,7 +204,12 @@ export async function viewThreads(rows: Row[], viewer: Viewer): Promise<Map<stri
         ]);
         const rest = latest.filter((p) => p.id !== first[0]?.id).reverse();
         const [open, ...others] = await viewPosts(t, [...first, ...rest], viewer);
-        return { open: open && !("withheld" in open) ? open : null, latest: others.filter((p): p is PostView => !("withheld" in p)).slice(-LATEST) };
+        return {
+          start: first[0],
+          open: open && !("withheld" in open) ? open : null,
+          gone: open && "withheld" in open && !isUnderNews(t.about) ? open.requirement : undefined,
+          latest: others.filter((p): p is PostView => !("withheld" in p)).slice(-LATEST),
+        };
       })
     ),
   ]);
@@ -177,17 +220,19 @@ export async function viewThreads(rows: Row[], viewer: Viewer): Promise<Map<stri
         type: "thread",
         id: t.id,
         at: t.bumpedAt.toISOString(),
-        subject: t.subject?.trim() || null,
-        about: t.about ?? null,
-        board: { name: t.board.name, title: t.board.title },
+        subject: titleOf(t, posts[i].start),
+        // A post about an organisation that is not public here only stops pointing at it.
+        about: viewer.publicTeams && waitsForYes(t.about, viewer.publicTeams) ? null : t.about ?? null,
+        board: { name: t.board.name, title: boardTitle(t.board) },
         pinned: Boolean(t.pinnedAt),
         posts: t._count.posts,
         first: posts[i].open,
+        ...(posts[i].gone && { gone: posts[i].gone }),
         latest: posts[i].latest,
         audienceLabel: labelOf(t.audience),
         reactions: (t.about && reactions.get(t.about)) || [],
         event: events.get(t.id) ?? null,
-        kind: t.kind === "build" || t.kind === "compete" ? t.kind : null,
+        kind: !posts[i].start?.removed && (t.kind === "build" || t.kind === "compete") ? t.kind : null,
         linked: linked.get(t.about ?? "") ?? null,
         official: official.has(t.id),
         confirmed: isOrgNews(t.about) && confirmed.has(t.about!.split(":")[1]),
@@ -203,6 +248,7 @@ async function eventsOf(threads: string[]): Promise<Map<string, EventView>> {
   return new Map(events.map((e) => [e.threadId, eventView(e)]));
 }
 
+/** `posts` begins with the first post of the conversation. */
 async function viewPosts(thread: Row, posts: Post[], viewer: Viewer): Promise<(PostView | WithheldView)[]> {
   // Decide who may read each post first. Only those go on to be looked up.
   const readable = readablePosts(posts, thread.board.audience, thread.audience, viewer);
@@ -218,7 +264,8 @@ async function viewPosts(thread: Row, posts: Post[], viewer: Viewer): Promise<(P
       createdAt: p.createdAt.toISOString(),
       author,
       seed: author.address ?? p.posterId,
-      starter: p.isOp && p.anonymous === false,
+      // Once the first post is gone nobody "started this": it would say who wrote what is no longer here.
+      starter: p.isOp && p.anonymous === false && !posts[0].removed,
       mine: p.mine,
       replyTo: p.replyTo ?? null,
       audienceLabel: labelOf(p.audience),

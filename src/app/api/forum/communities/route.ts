@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { communities, join, setMod } from "@/lib/forum/communities";
+import { EXAMPLE_OPS, examplesAllowed } from "@/lib/forum/examples";
 import { handle, noStore, ok, parseBody } from "@/lib/world/api";
 import { requirePlatformAdmin, requireWorldUser, sessionUser } from "@/lib/world/session";
 
@@ -10,7 +11,11 @@ export const dynamic = "force-dynamic";
 const Join = z.object({ board: z.string(), on: z.boolean(), ask: z.boolean().optional() });
 const Mod = z.object({ board: z.string(), address: z.string().regex(/^0x[0-9a-f]{40}$/i), mod: z.boolean() });
 
-export const GET = handle(async (req: NextRequest) => ok({ communities: await communities(await sessionUser(req)) }, noStore));
+/** `ops` is made up, for a preview where nobody runs anything yet. */
+export const GET = handle(async (req: NextRequest) => {
+  const list = await communities(await sessionUser(req));
+  return ok({ communities: list, ...(examplesAllowed() && !list.some((c) => c.mods.length) && { ops: EXAMPLE_OPS }) }, noStore);
+});
 
 /** Join or leave. `ask` also asks to help run it. */
 export const POST = handle(async (req: NextRequest) => {

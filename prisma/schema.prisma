@@ -790,8 +790,10 @@ model CoffeeDonation {
 model Board {
   id                  String   @id @default(auto()) @map("_id") @db.ObjectId
   name                String   @unique // e.g., "gen", "meme", "defi"
-  title               String // e.g., "General AVAX"
-  description         String
+  // Optional because some of the oldest boards were saved without them, and one missing title used to
+  // stop every read of that board. Show boardTitle() from lib/forum-boards.ts, not this.
+  title               String?
+  description         String?
   createdAt           DateTime @default(now())
   totalThreadsCreated Int      @default(0) // All-time thread count for unlock tracking
   threads             Thread[]
@@ -827,6 +829,11 @@ model Thread {
   @@index([about])
   @@index([deleted, bumpedAt])
   @@index([boardId, deleted, bumpedAt])
+  @@index([bumpedAt])
+  @@index([boardId, bumpedAt])
+  @@index([kind, bumpedAt])
+  @@index([ownerAddress, bumpedAt])
+  @@index([createdAt])
 }
 
 model Post {
@@ -849,6 +856,8 @@ model Post {
   replyTo       String?  @db.ObjectId
 
   @@index([threadId, createdAt])
+  @@index([walletAddress, createdAt])
+  @@index([createdAt])
 }
 
 /// One person asking the moderators to look at a post. `who` is a keyed hash: moderators see how many, not who.
@@ -876,6 +885,7 @@ model PostFlag {
 
   @@unique([postId, who])
   @@index([settled])
+  @@index([createdAt])
 }
 
 /// One emoji from one person on a post, or on something a team published.
@@ -888,6 +898,7 @@ model Reaction {
   createdAt DateTime @default(now())
 
   @@unique([target, emoji, who])
+  @@index([createdAt])
 }
 
 model Reward {
@@ -954,6 +965,7 @@ model WallMessage {
   createdAt      DateTime @default(now())
 
   @@index([profileAddress])
+  @@index([createdAt])
 }
 
 model Badge {
@@ -1110,6 +1122,7 @@ model LiveEvent {
   createdAt DateTime @default(now())
 
   @@index([endsAt])
+  @@index([threadId])
 }
 
 /// Something a team or one of its people published elsewhere, linked into Stories by an admin.
@@ -1140,6 +1153,20 @@ model RankedBallot {
   @@unique([questionId, voterKey])
 }
 
+/// One line in the live chat beside the calendar's player. Kept for a week.
+model ChatMessage {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// "guide", or "event:<id>" for a live event.
+  room      String
+  address   String
+  text      String
+  anonymous Boolean  @default(true)
+  removed   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([room, createdAt])
+}
+
 /// A price somebody signed for a puppet: a listing, or an offer. The signature is the promise. The puppet and the money stay in their own wallets until Seaport swaps them.
 model MarketOrder {
   id        String    @id @default(auto()) @map("_id") @db.ObjectId
@@ -1166,4 +1193,36 @@ model MarketOrder {
 
   @@index([kind, status, tokenId])
   @@index([maker])
+}
+
+/// How somebody feels about the climate on one day: 0 is deep worry, 4 is high hope. `who` is a keyed hash made for
+/// that day, so the row does not say which account it was, and only totals ever leave the server.
+model PulseVote {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// 2026-12-31, the same day everywhere.
+  day       String
+  who       String
+  feel      Int
+  createdAt DateTime @default(now())
+
+  @@unique([day, who])
+}
+
+/// Whether an organisation in lib/stories.json agreed to be public here. No row means nobody has asked it yet.
+model Partner {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  /// A team id from lib/stories.json.
+  team      String    @unique
+  /// On the live site its page, news and trips show only when this is on.
+  public    Boolean   @default(false)
+  /// "new", "asked", "yes" or "no". Only "yes" can be public: see lib/partners.ts.
+  status    String    @default("new")
+  /// Who to write to, and what was said. Only admins ever see these two.
+  contact   String?
+  note      String?
+  /// The admin who last changed the switch or the answer, and when.
+  changedBy String?
+  changedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 }

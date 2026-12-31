@@ -16,6 +16,7 @@ import { WorldSide } from "@/components/projects/world-side";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { WorldGate } from "@/components/world/world-gate";
 import { useEntries } from "@/hooks/use-entries";
+import { usePublicTeams } from "@/hooks/use-forum";
 import { useWorldQuery } from "@/hooks/use-world";
 import { amount, findImpact, nowAt } from "@/lib/impact";
 import { isBuilderTopic, matchesProject, shelvesOf, TOPIC_LABELS, topicTiles, type BoardProject, type BuilderKind, type BuilderTopic } from "@/lib/world/builder-board";
@@ -42,8 +43,13 @@ export default function ProjectsPage() {
   const [lit, setLit] = useState<AnyProject | BuilderTopic | null>(null);
   const [named, setNamed] = useState("");
   const adding = params.has("add");
+  // An organisation leads to its page here, so it waits until that page is public.
+  const publicTeams = usePublicTeams();
   // People's own projects come first in every topic.
-  const all: AnyProject[] = useMemo(() => [...(data?.projects ?? []).map(fromOurs), ...KNOWN_PROJECTS], [data]);
+  const all: AnyProject[] = useMemo(
+    () => [...(data?.projects ?? []).map(fromOurs), ...KNOWN_PROJECTS.filter((p) => !p.href || publicTeams.some((id) => p.href === `/organisations/${id}`))],
+    [data, publicTeams],
+  );
   const placed = useMemo(() => all.filter(isPlaced), [all]);
   const countries = useMemo(() => {
     const count = new Map<string, number>();

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { isAdmin, isAdminWallet } from "@/lib/auth";
 import { hmacHex, randomToken, safeEqualHex } from "@/lib/world/crypto";
 import { WorldError } from "@/lib/world/errors";
+import { createUser } from "@/lib/world/new-user";
 
 const ADMIN_DISCORD_IDS = ["808694504726724628", "1078316901953966132"] as const;
 
@@ -21,7 +22,8 @@ export const WORLD_NONCE_COOKIE = "world_nonce";
 const SESSION_DAYS = 30;
 const NONCE_MINUTES = 10;
 
-const isProd = process.env.NEXT_PUBLIC_ENVIRONMENT === "production";
+/** Vercel serves every address over https, the previews too. */
+const secure = Boolean(process.env.VERCEL) || process.env.NEXT_PUBLIC_ENVIRONMENT === "production";
 
 const publicClient = createPublicClient({
   chain: avalanche,
@@ -71,7 +73,7 @@ export function issueNonce(res: NextResponse): string {
   res.cookies.set(WORLD_NONCE_COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isProd,
+    secure,
     path: "/",
     maxAge: NONCE_MINUTES * 60,
   });
@@ -103,7 +105,7 @@ export function setSession(res: NextResponse, address: Address) {
   res.cookies.set(WORLD_SESSION_COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isProd,
+    secure,
     path: "/",
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });
@@ -145,8 +147,7 @@ export async function findOrCreateByAddress(address: string) {
   const existing =
     (await prisma.user.findUnique({ where: { address: lower } })) ??
     (await prisma.user.findFirst({ where: { address: { equals: lower, mode: "insensitive" } } }));
-  if (existing) return existing;
-  return prisma.user.create({ data: { address: lower } });
+  return existing ?? createUser({ address: lower });
 }
 
 export function worldAdminAddresses(): string[] {

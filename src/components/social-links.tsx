@@ -21,7 +21,7 @@ export function SocialIcon({ place }: { place: SocialPlace }) {
   );
 }
 
-/** Where else to find somebody. Each one opens in a new tab. */
+/** Where else to find somebody, each by its own mark. They open in a new tab. */
 export function SocialLinks({ of: links, name }: { of?: Socials; name: string }) {
   const places = SOCIAL_PLACES.filter((p) => links?.[p]);
   if (!places.length) return null;
@@ -29,8 +29,8 @@ export function SocialLinks({ of: links, name }: { of?: Socials; name: string })
     <ul className="socials" aria-label={`${name} elsewhere`}>
       {places.map((p) => (
         <li key={p}>
-          <a href={links![p]} target="_blank" rel="noopener noreferrer nofollow">
-            <SocialIcon place={p} /> {PLACES[p].name}
+          <a href={links![p]} target="_blank" rel="noopener noreferrer nofollow" title={PLACES[p].name} aria-label={PLACES[p].name} data-place={p}>
+            <SocialIcon place={p} />
           </a>
         </li>
       ))}

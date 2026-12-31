@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { OURS } from "@/lib/partners";
 import { prisma } from "@/lib/prisma";
 import { findStory, STORIES } from "@/lib/stories";
 import type { Viewer } from "@/lib/world/audience";
@@ -45,13 +46,13 @@ export async function officialAmong(threads: Started[]): Promise<Set<string>> {
   const verified = new Set(people.map((p) => p.address.toLowerCase()));
   const theirs = rest.filter((t) => verified.has(t.ownerAddress!.toLowerCase())).map((t) => t.id);
   if (!theirs.length) return official;
-  const signed = await prisma.post.findMany({ where: { threadId: { in: theirs }, isOp: true, anonymous: false }, select: { threadId: true } });
-  signed.forEach((p) => official.add(p.threadId));
+  // It is official for as long as the signed post that started it stands. Their later replies do not stand in for it.
+  const signed = await prisma.post.findMany({ where: { threadId: { in: theirs }, isOp: true, anonymous: false }, orderBy: { createdAt: "asc" }, select: { threadId: true, removed: true } });
+  const first = new Map<string, boolean>();
+  for (const p of signed) if (!first.has(p.threadId)) first.set(p.threadId, !p.removed);
+  first.forEach((stands, id) => stands && official.add(id));
   return official;
 }
-
-/** Isbjorn makes Telescope, so its own page needs nobody to vouch for it. */
-export const OURS = STORIES.filter((s) => s.by === "Isbjorn").map((s) => s.id);
 
 /** Organisations with a verified person. Only these, and our own, get the organisation tick. */
 export async function confirmedTeams(): Promise<Set<string>> {

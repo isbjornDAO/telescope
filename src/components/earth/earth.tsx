@@ -28,7 +28,7 @@ export function Earth({ stories, picked, onPick, className }: EarthProps) {
       const spot = project(SIGHTINGS[story.id].point, centre);
       const r = ball * zoom;
       pin.style.transform = `translate(-50%,-50%) translate(${middle + spot.x * r}px,${middle - spot.y * r}px)`;
-      pin.style.visibility = spot.z > 0.12 && zoom < 1.15 ? "visible" : "hidden";
+      pin.style.visibility = spot.z > 0.3 && zoom < 1.15 ? "visible" : "hidden";
     });
   });
   useEffect(redraw, [stories, redraw]);

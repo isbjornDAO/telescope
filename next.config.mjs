@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // So the browser knows whether this is the live site: see src/lib/live-site.ts.
+  env: { NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? "" },
   webpack(config) {
     // Optional extras of the sign-in library that this site does not use.
     config.resolve.alias["@farcaster/mini-app-solana"] = false;

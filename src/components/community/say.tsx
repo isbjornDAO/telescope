@@ -11,7 +11,7 @@ import { AudienceDropdown } from "@/components/forum/audience-picker";
 import { EmojiButton } from "@/components/community/emoji";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useActor } from "@/hooks/use-forum";
+import { useActor, usePublicTeams } from "@/hooks/use-forum";
 import { useAnonymous, useDraft } from "@/hooks/use-draft";
 import { toast } from "@/hooks/use-toast";
 import { worldFetch } from "@/hooks/use-world";
@@ -114,7 +114,7 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
         void send();
       }}
     >
-      <RetroPixelAvatar face={!anonymous && isConnected} seed={(!anonymous && address) || "you"} size={42} alt="" />
+      <RetroPixelAvatar face={!anonymous && isConnected} seed={(!anonymous && address) || "you"} size={picks ? 40 : 32} alt="" />
       <div className="say-box">
         <TextareaAutosize
           ref={box}
@@ -174,15 +174,17 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
               />
             </>
           )}
-          {isConnected && !signed && (
-            <button type="button" className="say-pick" aria-pressed={!anonymous} onClick={() => setAnonymous(!anonymous)} title="Tap to change">
-              {anonymous ? "As Anonymous" : `As ${name}`}
-            </button>
-          )}
-          <Button type="submit"  disabled={!text.trim() || sending}>
-            {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {button}
-          </Button>
+          <span className="say-end">
+            {isConnected && !signed && (
+              <button type="button" className="say-pick" aria-pressed={!anonymous} onClick={() => setAnonymous(!anonymous)} title="Tap to change">
+                <span>{anonymous ? "As Anonymous" : `As ${name}`}</span>
+              </button>
+            )}
+            <Button type="submit" disabled={!text.trim() || sending}>
+              {sending && <Loader2 className="animate-spin" aria-hidden="true" />}
+              {button}
+            </Button>
+          </span>
         </div>
         {error && (
           <p role="alert" className="said-error">
@@ -202,6 +204,7 @@ function request(place: Place, spot: string, said: object): [string, { method: s
 
 /** A topic, or a team. One list, because it answers one question: what is this about? */
 function SpotPicker({ value, onChange }: { value: string; onChange: (spot: string) => void }) {
+  const publicTeams = usePublicTeams();
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger className="say-pick" aria-label="What is it about?">
@@ -218,7 +221,7 @@ function SpotPicker({ value, onChange }: { value: string; onChange: (spot: strin
         </SelectGroup>
         <SelectGroup>
           <SelectLabel>Teams</SelectLabel>
-          {STORIES.map((s) => (
+          {STORIES.filter((s) => publicTeams.includes(s.id)).map((s) => (
             <SelectItem key={s.id} value={`org:${s.id}`}>
               {s.by}
             </SelectItem>

@@ -2,9 +2,10 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { assertLooksAfter, looksAfter } from "@/lib/forum/communities";
+import { flaggerKey } from "@/lib/forum/reactions";
 import { canRead, requireReadablePost } from "@/lib/forum/readable";
 import { handle, noStore, ok, parseBody } from "@/lib/world/api";
-import { hmacHex } from "@/lib/world/crypto";
+import { pace } from "@/lib/world/pace";
 import { requireWorldUser } from "@/lib/world/session";
 import { viewerFromRequest } from "@/lib/world/viewer";
 
@@ -19,7 +20,8 @@ const Verdict = z.object({ postId: id, keep: z.boolean() });
 export const POST = handle(async (req: NextRequest) => {
   const user = await requireWorldUser(req);
   const { id } = await requireReadablePost(req, (await parseBody(req, Flag)).postId);
-  const key = { postId: id, who: hmacHex("flag", id, user.address.toLowerCase()) };
+  await pace(user, "flags");
+  const key = { postId: id, who: flaggerKey(id, user.address) };
   await prisma.postFlag.upsert({ where: { postId_who: key }, create: key, update: {} });
   return ok({ flagged: true }, noStore);
 });

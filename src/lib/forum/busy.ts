@@ -1,11 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { RETIRED } from "@/lib/forum-boards";
+import { publicTeams } from "@/lib/partner-list";
 import { isRestricted, parseAudience, type Viewer } from "@/lib/world/audience";
 import { canReadThread } from "@/lib/world/forum-access";
 import { isUnderNews } from "./about";
 import { confirmedTeams, officialAmong, updateView } from "./official";
 import { reactionsOn } from "./reactions";
-import { projectThreads, quietUpdates, viewThreads, withBoard, type Place, type Row } from "./stream";
+import { projectThreads, quietUpdates, staysListed, viewThreads, withBoard, type Place, type Row } from "./stream";
 import type { StreamItem, StreamPage } from "./types";
 
 const DAY = 86_400_000;
@@ -69,18 +70,19 @@ export async function busyPage({ viewer, board, teams, place, building = false, 
     .sort((a, b) => b.heat - a.heat)
     .slice(0, limit);
 
+  const shown = top.flatMap((x) => ("row" in x ? [x.row] : []));
   const [views, reactions, confirmed] = await Promise.all([
-    viewThreads(top.flatMap((x) => ("row" in x ? [x.row] : [])), viewer),
+    viewThreads(shown, viewer),
     reactionsOn(top.flatMap((x) => ("update" in x ? [x.update.subject.key] : [])), viewer.address),
     confirmedTeams(),
   ]);
+  const listed = await staysListed(shown, views, viewer, building || place === "experts" || place === "official");
   const items = top.flatMap((x): StreamItem[] => {
     if ("update" in x) {
       const { subject, at } = x.update;
       return [updateView(subject, at, reactions.get(subject.key) ?? [], viewer, confirmed)];
     }
-    const view = views.get(x.row.id)!;
-    return view.first || isUnderNews(view.about) ? [view] : [];
+    return listed.has(x.row.id) ? [views.get(x.row.id)!] : [];
   });
   return { items, next: null };
 }
@@ -89,7 +91,7 @@ export interface TeamTalk { said: number; reacted: number }
 
 /** How much was said about each team lately, in conversations everyone may read. Totals only. */
 export async function talkPerTeam(): Promise<Record<string, TeamTalk>> {
-  const { rows, said, reacted } = await lately({});
+  const { rows, said, reacted } = await lately({ publicTeams: await publicTeams() });
   const teams: Record<string, TeamTalk> = {};
   const add = (about: string | null, more: TeamTalk) => {
     const team = about?.split(":")[1];

@@ -1,6 +1,24 @@
 {
   "ember": {
-    "peopleUrl": "https://ember-energy.org/about/people/"
+    "peopleUrl": "https://ember-energy.org/about/people/",
+    "people": [
+      {
+        "name": "Phil MacDonald",
+        "role": "Chief Executive Officer"
+      },
+      {
+        "name": "Aditya Lolla",
+        "role": "Deputy Chief Executive Officer"
+      },
+      {
+        "name": "Kingsmill Bond",
+        "role": "Director"
+      },
+      {
+        "name": "Bryony Worthington",
+        "role": "Non-executive Director"
+      }
+    ]
   },
   "emaps": {
     "peopleUrl": "https://www.electricitymaps.com/company",
@@ -8,6 +26,18 @@
       {
         "name": "Olivier Corradi",
         "role": "Founder and CEO"
+      },
+      {
+        "name": "Julien Lavalley",
+        "role": "Product Lead"
+      },
+      {
+        "name": "Marcus Garsdal",
+        "role": "Senior MLOps Engineer"
+      },
+      {
+        "name": "Yunus Ergemen",
+        "role": "Senior Data Scientist"
       }
     ]
   },
@@ -16,27 +46,56 @@
     "people": [
       {
         "name": "Gavin McCormick",
-        "role": "Founder and Executive Director"
+        "role": "Founder and Executive Director",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/gavinmccormick"
+        }
       },
       {
         "name": "Sasha Shahidi",
-        "role": "VP Operations"
+        "role": "Vice President of Operations"
+      },
+      {
+        "name": "Joel Cofield",
+        "role": "Vice President of Engineering, AER",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/joel-cofield"
+        }
       },
       {
         "name": "Eric Nguyen",
-        "role": "Chief Product Officer"
+        "role": "Chief Product Officer",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/ericnguyen"
+        }
       },
       {
         "name": "David Younan-Montgomery",
-        "role": "Director of Partnerships"
+        "role": "Director of Partnerships",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/david-younan-montgomery"
+        }
       },
       {
         "name": "Chiel Borenstein",
-        "role": "Director of External Engagement"
+        "role": "Director of External Engagement",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/chiel-borenstein-b15501ba"
+        }
       },
       {
         "name": "Christy Lewis",
-        "role": "Deputy Director, Climate TRACE"
+        "role": "Deputy Director, Climate TRACE",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/christy-lewis-79271927"
+        }
+      },
+      {
+        "name": "Jeremy Freeman",
+        "role": "Head of Research & Engineering, GEMS",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/jtf621"
+        }
       }
     ]
   },
@@ -45,11 +104,53 @@
     "people": [
       {
         "name": "Gavin McCormick",
-        "role": "Co-founder, WattTime"
+        "role": "Co-founder, WattTime",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/gavinmccormick"
+        }
       },
       {
         "name": "Al Gore",
         "role": "Co-founder"
+      },
+      {
+        "name": "Christy Lewis",
+        "role": "Management, WattTime",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/christy-lewis-79271927"
+        }
+      },
+      {
+        "name": "Deborah Gordon",
+        "role": "Strategy, RMI",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/deborah-gordon-2a878514"
+        }
+      },
+      {
+        "name": "Matthew Gray",
+        "role": "Strategy, TransitionZero",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/mattcgray"
+        }
+      },
+      {
+        "name": "Ting So",
+        "role": "Strategy, WattTime",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/ting-so"
+        }
+      },
+      {
+        "name": "Nick Wise",
+        "role": "Strategy, OceanMind",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/nickwise"
+        }
+      },
+      {
+        "name": "Zoe Sullivan",
+        "role": "Partnerships, WattTime"
       }
     ],
     "members": [
@@ -71,15 +172,27 @@
     "people": [
       {
         "name": "Chris Hagerbaumer",
-        "role": "Executive Director"
+        "role": "Executive Director",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/chrishagerbaumer"
+        }
       },
       {
         "name": "Colleen Rosales",
-        "role": "Strategic Partnerships Director"
+        "role": "Strategic Partnerships Director",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/colleen-rosales-phd",
+          "github": "https://github.com/colleenrosales"
+        }
       },
       {
         "name": "Russ Biggs",
-        "role": "Director of Technology"
+        "role": "Director of Technology",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/russell-biggs-02238019",
+          "bluesky": "https://bsky.app/profile/russbiggs.com",
+          "github": "https://github.com/russbiggs"
+        }
       },
       {
         "name": "Jacob Fenton",
@@ -95,8 +208,8 @@
     "peopleUrl": "https://carbonplan.org/team",
     "people": [
       {
-        "name": "Becky Hurst",
-        "role": "Operations Lead"
+        "name": "Tracy Aquino Anderson",
+        "role": "Interim Executive Director"
       },
       {
         "name": "Freya Chay",
@@ -105,6 +218,10 @@
       {
         "name": "Kata Martin",
         "role": "Technology Lead"
+      },
+      {
+        "name": "Becky Hurst",
+        "role": "Operations Lead"
       },
       {
         "name": "Grayson Badgley",
@@ -125,60 +242,72 @@
     ]
   },
   "fishing": {
-    "peopleUrl": "https://globalfishingwatch.org/experts/",
+    "peopleUrl": "https://globalfishingwatch.org/executive-team/",
     "people": [
       {
+        "name": "Tony Long",
+        "role": "Chief Executive Officer"
+      },
+      {
+        "name": "Sarah Bladen",
+        "role": "Chief Strategy and External Affairs Officer"
+      },
+      {
+        "name": "Joanna Buckley",
+        "role": "Chief Impact Officer"
+      },
+      {
+        "name": "Marine Laurent",
+        "role": "Chief Operations and Finance Officer"
+      },
+      {
+        "name": "Enrique Tuya",
+        "role": "Chief Technology and Product Officer"
+      },
+      {
+        "name": "Paul Woods",
+        "role": "Chief Innovation Officer"
+      },
+      {
+        "name": "David Kroodsma",
+        "role": "Chief Scientist"
+      },
+      {
         "name": "Courtney Farthing",
-        "role": "Director of International Policy"
-      },
-      {
-        "name": "Adel Heenan",
-        "role": "Head of Applied Research and Capacity Development Transfer"
-      },
-      {
-        "name": "Monica Espinoza Miralles",
-        "role": "Head of Latin America"
-      },
-      {
-        "name": "Tyler Clavelle",
-        "role": "Senior Data Scientist"
-      },
-      {
-        "name": "Rocio Joo",
-        "role": "Senior Data Scientist"
-      },
-      {
-        "name": "Mariagrazia Graziano",
-        "role": "Senior Manager"
-      },
-      {
-        "name": "Edaysi Bucio Bustos",
-        "role": "Senior Manager"
+        "role": "Director of International Policy, Global Programs"
       }
     ]
   },
   "moana": {
-    "peopleUrl": "https://eos.org/science-updates/the-moana-project-braids-tradition-and-science-for-a-more-sustainable-ocean",
+    "peopleUrl": "https://www.moanaproject.org/for-the-media",
     "people": [
       {
-        "name": "João Marcos Azevedo Correia de Souza",
-        "role": "MetService"
-      },
-      {
-        "name": "Julie Jakoboski",
-        "role": "MetService"
-      },
-      {
-        "name": "Jonathan Gardner",
-        "role": "Victoria University of Wellington"
-      },
-      {
-        "name": "Maui Hudson",
-        "role": "University of Waikato"
+        "name": "Joao de Souza",
+        "role": "Moana Project Director and Science Lead, MetOcean Solutions"
       },
       {
         "name": "Malene Felsing",
-        "role": "Department of Conservation"
+        "role": "Project Manager, MetOcean Solutions"
+      },
+      {
+        "name": "Julie Jakoboski",
+        "role": "Te Tiro Moana Team Lead, MetOcean Solutions"
+      },
+      {
+        "name": "Maui Hudson",
+        "role": "He Papa Moana Team Lead, University of Waikato"
+      },
+      {
+        "name": "Jonathan Gardner",
+        "role": "He Hono Moana Team Lead, Victoria University of Wellington"
+      },
+      {
+        "name": "Andrew Jeffs",
+        "role": "He Hono Moana Team Lead, Auckland University"
+      },
+      {
+        "name": "Robert Smith",
+        "role": "Ngā Ripo o Te Moana Team Member, University of Otago"
       }
     ]
   },
@@ -187,7 +316,10 @@
     "people": [
       {
         "name": "Topher White",
-        "role": "Founder"
+        "role": "Founder",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/topherwhite/"
+        }
       },
       {
         "name": "Jon Bruno",
@@ -195,23 +327,42 @@
       },
       {
         "name": "Sam Suren",
-        "role": "Marketing Director"
-      },
-      {
-        "name": "Diego Machado",
-        "role": "Design & Communications Lead"
-      },
-      {
-        "name": "Mili Andérica",
-        "role": "Partnerships Lead"
+        "role": "Marketing Director",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/samsuren/"
+        }
       },
       {
         "name": "Dannah Dulay",
-        "role": "Finance Director"
+        "role": "Finance Director",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/dannah-eunice-dulay-448b40362/"
+        }
+      },
+      {
+        "name": "Mili Andérica",
+        "role": "Partnerships Lead",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/milagrosanderica/"
+        }
+      },
+      {
+        "name": "Diego Machado",
+        "role": "Design & Communications Lead",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/diego-machado-034973215/"
+        }
       },
       {
         "name": "Masim Rai",
-        "role": "Partnerships Associate"
+        "role": "Partnerships Associate",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/masim-khaling-840100327/"
+        }
+      },
+      {
+        "name": "José Valdivieso",
+        "role": "Board Chair"
       }
     ]
   },
@@ -219,40 +370,48 @@
     "peopleUrl": "https://about.restor.eco/about-us/team",
     "people": [
       {
-        "name": "Tom Crowther",
-        "role": "Founder"
-      },
-      {
         "name": "Claire Descreux",
-        "role": "Director of Private Sector Partnerships"
+        "role": "Director of Private Sector Partnerships",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/cdescreux/"
+        }
       },
       {
-        "name": "Andrew Cottam",
-        "role": "Geospatial Scientist"
+        "name": "Lukáš Dušek",
+        "role": "Data & Technical Engagement Lead",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/lukasdusek/"
+        }
       },
       {
         "name": "Aleenah Masud",
-        "role": "Creative Marketing & Engagement Lead"
-      },
-      {
-        "name": "Eman Shihab",
-        "role": "Technical Support Manager"
+        "role": "Creative Marketing & Engagement Lead",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/aleenahmasud/"
+        }
       },
       {
         "name": "Annisa Satwika Lestari",
-        "role": "Regional lead, Indonesia"
+        "role": "Regional Engagement Lead Indonesia"
       },
       {
         "name": "Estefania Morales",
-        "role": "Regional lead, Costa Rica"
+        "role": "Regional Engagement Lead Costa Rica"
       },
       {
         "name": "Hema Bhatt",
-        "role": "Regional lead, South Asia"
+        "role": "Regional Engagement Lead South Asia"
       },
       {
         "name": "Marina Duarte",
-        "role": "Regional lead, Brazil"
+        "role": "Regional Engagement Lead Brazil"
+      },
+      {
+        "name": "Andrew Cottam",
+        "role": "Geospatial Scientist",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/andrew-cottam-7b805b17/"
+        }
       }
     ]
   },
@@ -261,31 +420,64 @@
     "people": [
       {
         "name": "Dan Travers",
-        "role": "Co-Founder"
+        "role": "Co-Founder",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/daniel-travers"
+        }
       },
       {
         "name": "Jack Kelly",
-        "role": "Co-Founder"
+        "role": "Co-Founder",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/jackkelly0",
+          "github": "https://github.com/JackKelly"
+        }
       },
       {
         "name": "Peter Dudfield",
-        "role": "Head of Technology"
+        "role": "Head of Technology",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/peter-dudfield",
+          "github": "https://github.com/peterdudfield"
+        }
       },
       {
         "name": "Heather Murphy",
-        "role": "Commercial and Growth Strategy Lead"
+        "role": "Commercial and Growth Strategy Lead",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/heathermariemurphy"
+        }
+      },
+      {
+        "name": "Brad Fulford",
+        "role": "Head of User Product",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/bradfulford",
+          "github": "https://github.com/braddf"
+        }
       },
       {
         "name": "Sukhil Patel",
-        "role": "Senior ML Engineer"
+        "role": "Senior Machine Learning Engineer",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/sukhil-patel-4764319a",
+          "github": "https://github.com/Sukh-P"
+        }
       },
       {
         "name": "James Fulton",
-        "role": "ML Researcher"
+        "role": "Machine Learning Researcher",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/djamesfulton",
+          "github": "https://github.com/dfulu"
+        }
       },
       {
         "name": "Emily Webster",
-        "role": "Senior Community & Marketing Manager"
+        "role": "Senior Community & Marketing Manager",
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/emily-webster-aa9164b4"
+        }
       }
     ]
   },
@@ -294,29 +486,61 @@
     "ledBy": {
       "name": "Department of Digital Transformation in Energy Systems, TU Berlin",
       "url": "https://tu.berlin/en/ensys"
-    }
+    },
+    "people": [
+      {
+        "name": "Tom Brown",
+        "role": "Maintainer",
+        "links": {
+          "github": "https://github.com/nworbmot"
+        }
+      },
+      {
+        "name": "Fabian Neumann",
+        "role": "Maintainer",
+        "links": {
+          "github": "https://github.com/fneum"
+        }
+      },
+      {
+        "name": "Lukas Trippe",
+        "role": "Maintainer",
+        "links": {
+          "github": "https://github.com/lkstrp"
+        }
+      },
+      {
+        "name": "Fabian Hofmann",
+        "role": "Developer",
+        "links": {
+          "github": "https://github.com/FabianHofmann"
+        }
+      },
+      {
+        "name": "Max Parzen",
+        "role": "Developer",
+        "links": {
+          "github": "https://github.com/pz-max"
+        }
+      },
+      {
+        "name": "Jonas Hörsch",
+        "role": "Developer",
+        "links": {
+          "github": "https://github.com/coroa"
+        }
+      }
+    ]
   },
   "coral": {
     "peopleUrl": "https://allencoralatlas.org/blog/meet-the-team-arizona-state-university",
     "people": [
       {
         "name": "Greg Asner",
-        "role": "Director, Center for Global Discovery and Conservation Science, ASU"
-      },
-      {
-        "name": "Heather D'Angelo",
-        "role": "Project manager and communications"
-      },
-      {
-        "name": "Nick Fabina",
-        "role": "Technical team"
+        "role": "Director, Center for Global Discovery and Conservation Science, Arizona State University"
       },
       {
         "name": "Jiwei Li",
-        "role": "Technical team"
-      },
-      {
-        "name": "David Knapp",
         "role": "Technical team"
       }
     ]
@@ -325,6 +549,74 @@
     "ledBy": {
       "name": "Google",
       "url": "https://github.com/google/cameratrapai"
-    }
+    },
+    "peopleUrl": "https://github.com/google/cameratrapai",
+    "people": [
+      {
+        "name": "Tomer Gadot",
+        "role": "Led SpeciesNet's training"
+      },
+      {
+        "name": "Ștefan Istrate",
+        "role": "Led SpeciesNet's training"
+      },
+      {
+        "name": "Tanya Birch",
+        "role": "Senior Program Manager, Google Earth Outreach"
+      },
+      {
+        "name": "Dan Morris",
+        "role": "Senior Research Scientist, Google Research"
+      },
+      {
+        "name": "Hyungwon Kim",
+        "role": "Paper co-author"
+      },
+      {
+        "name": "Sara Beery",
+        "role": "Paper co-author"
+      },
+      {
+        "name": "Jorge Ahumada",
+        "role": "Paper co-author"
+      }
+    ]
+  },
+  "forest": {
+    "peopleUrl": "https://www.wri.org/project-experts/37654?page=0",
+    "people": [
+      {
+        "name": "Craig Mills",
+        "role": "Director of Land & Carbon Lab and Global Nature Watch"
+      },
+      {
+        "name": "Crystal Davis",
+        "role": "Global Director for Food, Land & Water"
+      },
+      {
+        "name": "Nancy Harris",
+        "role": "Research Manager, Global Nature Watch"
+      },
+      {
+        "name": "Grace Canfield",
+        "role": "Group Product Manager, Global Nature Watch"
+      },
+      {
+        "name": "Teresa Schofield",
+        "role": "Senior Product Manager, Global Nature Watch, Data Lab"
+      },
+      {
+        "name": "Gabrielle Nussbaum",
+        "role": "Global Engagement Lead, Global Nature Watch"
+      },
+      {
+        "name": "Anne Rosenbarger",
+        "role": "Global Engagement Manager, Global Nature Watch"
+      },
+      {
+        "name": "Isabela Barriga",
+        "role": "Community Engagement Manager, Global Nature Watch"
+      }
+    ]
   }
 }

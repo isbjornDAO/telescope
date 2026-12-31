@@ -173,7 +173,7 @@ describe("the map of projects", () => {
     const widths = [undefined, 20, 600, 14_000, 7_000_000, 12_200_000_000];
     for (const many of [true, false]) {
       const drawn = widths.map((n) => widthOf(n, many));
-      expect(drawn).toEqual([...new Set(drawn)].sort((a, b) => a - b));
+      expect(drawn).toEqual(Array.from(new Set(drawn)).sort((a, b) => a - b));
     }
   });
 

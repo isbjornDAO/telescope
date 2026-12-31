@@ -31,14 +31,13 @@ export function Wall({ address, name, mine }: { address: string; name: string; m
   const error = post.error ?? remove.error;
 
   return (
-    <section className="talk" aria-labelledby="wall">
-      <h2 id="wall">{mine ? "What people left you" : `Say hello to ${name}`}</h2>
+    <section className="talk" aria-label="Notes">
       <form className="talk-write say" onSubmit={(e) => { e.preventDefault(); if (words.trim()) post.mutate(undefined); }}>
         <RetroPixelAvatar face={Boolean(me)} seed={me ?? "you"} size={42} alt="" />
         <div className="say-box">
-          <Autosize value={words} onChange={(e) => setWords(e.target.value)} maxLength={500} minRows={1} placeholder={mine ? "Leave a note for your visitors" : "Leave a note"} aria-label="Your note" />
+          <Autosize value={words} onChange={(e) => setWords(e.target.value)} maxLength={500} minRows={1} placeholder={mine ? "Leave a note for your visitors" : `Say hello to ${name}`} aria-label="Your note" />
           <div className="say-tools">
-            <Button type="submit"  disabled={!words.trim() || post.isPending}>{post.isPending ? "Posting…" : "Post"}</Button>
+            <Button type="submit" disabled={!words.trim() || post.isPending}>{post.isPending ? "Posting…" : "Post"}</Button>
           </div>
         </div>
       </form>

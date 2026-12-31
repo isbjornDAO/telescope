@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDown, LogIn, LogOut, User } from "lucide-react";
+import { ChevronDown, Gift, LogIn, LogOut, User } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAccount } from "wagmi";
 import { useUserStats } from "@/hooks/use-user-stats";
@@ -98,7 +98,8 @@ export const ConnectButton = () => {
     xpForNextLevel: userStats?.xpForNextLevel || 10,
     progress: userStats?.progress || getXpProgress(userStats?.xp || 0),
   };
-  const shortAddress = `${address.slice(0, 6)}…${address.slice(-4)}`;
+  // The name they chose here comes first, then what they are called elsewhere.
+  const name = world.me?.handle || discordUser?.username || userStats?.username || label || `${address.slice(0, 6)}…${address.slice(-4)}`;
 
   async function signOut() {
     await world.signOut.mutateAsync().catch(() => undefined);
@@ -116,7 +117,7 @@ export const ConnectButton = () => {
           {/* Face and level ride on the button itself */}
           <Avatar className="h-5 w-5 flex-shrink-0 rounded-[3px] ring-1 ring-black/10">
             <AvatarImage src={discordUser?.avatar_url} alt="" className="rounded-[3px]" />
-            <AvatarFallback className="bg-white/30 text-white text-[10px] font-bold rounded-[3px]">
+            <AvatarFallback className="bg-white/30 text-white rounded-[3px]">
               <User className="h-3 w-3" />
             </AvatarFallback>
           </Avatar>
@@ -124,9 +125,9 @@ export const ConnectButton = () => {
               runs out of room on a phone; the face still says who
               this is. */}
           <span className="account-name hidden sm:inline max-w-[6rem] truncate">
-            {discordUser?.username || userStats?.username || userStats?.discordId || label || shortAddress}
+            {name}
           </span>
-          <span className="flex-shrink-0 self-center rounded-full bg-black/20 px-2 py-1 leading-none text-[10px] font-bold tabular-nums">
+          <span className="account-level">
             {isUserStatsLoading && !userStats ? (
               <span className="inline-block w-6 h-2.5 bg-white/30 animate-pulse rounded" />
             ) : (
@@ -158,16 +159,15 @@ export const ConnectButton = () => {
           </div>
           <span className="fine">{account.xp} of {account.xpForNextLevel} points to the next</span>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild><Link href="/profile">Your profile</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link href="/shop">Spend your coins</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/profile" className="gap-2"><User aria-hidden="true" /> Your profile</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/shop" className="gap-2"><Gift aria-hidden="true" /> Spend your coins</Link></DropdownMenuItem>
 
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={() => signOut()}
           className="gap-2"
         >
-          <LogOut className="w-4 h-4" />
-          <span>Sign out</span>
+          <LogOut aria-hidden="true" /> Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

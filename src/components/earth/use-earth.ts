@@ -32,7 +32,9 @@ void main(){
   float rim=pow(1.-z,2.6);col=mix(col,halo,rim*.85);
   col=mix(vec3(.16,.33,.58),col,ready);
   float a=1.-smoothstep(1.-px/R,1.,max(r,edge));
-  gl_FragColor=vec4(col*a,a);
+  // The haze starts under the last pixels of the edge, or the sky shows between them as a thin dark ring.
+  float under=.55*max(0.,1.-(zoom-1.)*3.)*(1.-a);
+  gl_FragColor=vec4(col*a+halo*under,a+under);
 }`;
 
 const START: [number, number] = [38, -40];
