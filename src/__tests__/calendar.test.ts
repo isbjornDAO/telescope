@@ -1,5 +1,7 @@
 import { comingUp, dayByDay, fromDiscord, onDay, trips, worldDays, type DiscordEvent } from "@/lib/happenings";
 import { STORIES } from "@/lib/stories";
+import { SIGHTINGS } from "@/lib/sightings";
+import meetings from "@/lib/climate-days.json";
 import { ics } from "@/lib/ics";
 
 const event = (over: Partial<DiscordEvent> = {}): DiscordEvent => ({
@@ -69,6 +71,13 @@ describe("what is coming up", () => {
     const days = worldDays(2027);
     expect(new Set(days.map((d) => d.id)).size).toBe(days.length);
     expect(days.every((d) => d.photo)).toBe(true);
+  });
+
+  it("gives a day without a photo of its own one whose place and date are on record", () => {
+    const own = new Set(meetings.once.filter((d) => d.photo).map((d) => `day-${d.starts}-${d.title}`));
+    const rest = worldDays(2027).filter((d) => !own.has(d.id));
+    expect(rest.length).toBeGreaterThan(10);
+    for (const d of rest) expect(SIGHTINGS[d.photo!]).toBeTruthy();
   });
 });
 
