@@ -4,10 +4,11 @@ import { STORIES, searchStories, storyBoard } from "@/lib/stories";
 import { SIGHTINGS } from "@/lib/sightings";
 
 describe("stories", () => {
-  it("each has a source, body text, its own art and a real board", () => {
+  it("each has a source, a date, body text, its own art and a real board", () => {
     const boards = FORUM_BOARDS.map((b) => b.name);
     for (const s of STORIES) {
       expect(s.src).toBeTruthy();
+      expect(s.when).toMatch(/^((Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) )?20\d\d$/);
       expect(s.body.length).toBeGreaterThan(0);
       expect(SIGHTINGS[s.id]).toBeTruthy();
       expect(boards).toContain(storyBoard(s));
