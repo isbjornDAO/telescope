@@ -950,7 +950,7 @@ html { scrollbar-gutter: auto; }
 .visit-words { position: relative; display: grid; justify-items: start; gap: 8px; width: 100%; padding: 90px 22px 22px; background: linear-gradient(transparent, rgb(10 20 52 / .86) 42%); }
 .visit-words b { font-size: var(--type-4); line-height: 1.04; font-weight: 700; letter-spacing: var(--tight); }
 .visit-words em { font-style: normal; margin-top: 8px; }
-.org-list { display: grid; }
+.org-list { display: grid; grid-template-columns: minmax(0, 1fr); }
 .org-list li { padding: 14px 0; border-top: 1px solid var(--line); }
 .org-list li:first-child { border-top: 0; }
 .org-list p { margin: 4px 0 0 56px; color: var(--quiet); }
@@ -1157,3 +1157,13 @@ button.player:hover > svg { transform: scale(1.06); }
 .fine details { margin-top: 6px; }
 .fine summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .fine summary:hover { color: var(--link); }
+
+/* The smallest phones. */
+@media (max-width: 374px) {
+  .page-tabs { gap: 14px; }
+  .page-tabs small { margin-left: 0; }
+  .say-tools { gap: 2px; }
+  .say-tools > button:first-child { width: 34px; padding: 0 !important; }
+  .say-tools > :last-child { padding: 0 10px !important; }
+  .say-tools .say-pick { max-width: 80px; }
+}
