@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useWorldQuery, useWorldMutation, worldFetch } from "@/hooks/use-world";
 import { ErrorBlock, KIND, StatusBadge, fmtDate } from "@/components/world/primitives";
 import { WorldGate } from "@/components/world/world-gate";
@@ -63,8 +64,8 @@ export default function EntryPage() {
         {!data.blind && by && <p>By {by}</p>}
         {(data.url || data.repoUrl) && (
           <div className="story-actions">
-            {data.url && <a href={data.url} target="_blank" rel="noreferrer" className="sun-button">Try it</a>}
-            {data.repoUrl && <a href={data.repoUrl} target="_blank" rel="noreferrer" className="retro-btn retro-btn-gray">See the code</a>}
+            {data.url && <a href={data.url} target="_blank" rel="noreferrer" className={buttonVariants()}>Try it</a>}
+            {data.repoUrl && <a href={data.repoUrl} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "plain" })}>See the code</a>}
           </div>
         )}
       </section>
@@ -157,7 +158,7 @@ function Lines({ label, start = "", button, save }: { label: string; start?: str
       <label className="form-wide">{label}<textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} /></label>
       {send.error && <p role="alert" className="said-error form-wide">{(send.error as Error).message}</p>}
       {send.isSuccess && <p role="status" className="form-wide">{typeof send.data === "string" ? send.data : "Saved."}</p>}
-      <button type="submit" className="retro-btn retro-btn-gray" disabled={send.isPending || !text.trim()}>{button}</button>
+      <Button type="submit" variant="plain" disabled={send.isPending || !text.trim()}>{button}</Button>
     </form>
   );
 }
@@ -174,7 +175,7 @@ function AddNumber({ save }: { save: (label: string, value: string | number) => 
       <label>What<input name="label" required placeholder="people using it" /></label>
       <label>How many<input name="value" required placeholder="120" /></label>
       {send.error && <p role="alert" className="said-error form-wide">{(send.error as Error).message}</p>}
-      <button type="submit" className="retro-btn retro-btn-gray" disabled={send.isPending}>Add</button>
+      <Button type="submit" variant="plain" disabled={send.isPending}>Add</Button>
     </form>
   );
 }
@@ -190,7 +191,7 @@ function Say({ entryId, said }: { entryId: string; said: () => void }) {
     <form className="talk-write" onSubmit={(e) => { e.preventDefault(); post.mutate(undefined); }}>
       <div className="say-box say">
         <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder="What worked, and what broke?" aria-label="What worked, and what broke?" />
-        <div className="say-tools"><button type="submit" className="sun-button" disabled={post.isPending || body.trim().length < 3}>{post.isPending ? "Posting…" : "Post"}</button></div>
+        <div className="say-tools"><Button type="submit"  disabled={post.isPending || body.trim().length < 3}>{post.isPending ? "Posting…" : "Post"}</Button></div>
       </div>
       {post.error && <p role="alert" className="said-error">{(post.error as Error).message}</p>}
     </form>

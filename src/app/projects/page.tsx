@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Cpu, LayoutGrid, Plus, Wrench } from "lucide-react";
 import { useAccount } from "wagmi";
+import { Button } from "@/components/ui/button";
 import { BuildPageShell } from "@/components/build/build-page-shell";
 import { ProjectForm, PROJECTS_URL } from "@/components/projects/project-form";
 import { ProjectWindow } from "@/components/projects/project-window";
@@ -40,9 +41,9 @@ export default function ProjectsPage() {
     <BuildPageShell
       title="Projects"
       actions={
-        <button type="button" onClick={() => setAdding(true)} className="sun-button">
+        <Button type="button" onClick={() => setAdding(true)} >
           <Plus aria-hidden="true" /> Add your project
-        </button>
+        </Button>
       }
     >
       <div className="kinds" role="group" aria-label="Kind of project">
@@ -54,7 +55,7 @@ export default function ProjectsPage() {
           </button>
         ))}
       </div>
-      {isError && <p className="fine">Projects from people here did not load. <button type="button" className="more-link" onClick={() => void refetch()}>Try again</button></p>}
+      {isError && <p className="fine">Projects from people here did not load. <Button type="button" variant="link" onClick={() => void refetch()}>Try again</Button></p>}
 
       <div className="isles">
         {BUILDER_TOPICS.map((topic) => {

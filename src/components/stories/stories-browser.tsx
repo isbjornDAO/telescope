@@ -8,6 +8,7 @@ import { PickProjects } from "@/components/stories/by-project";
 import { StoryLead, StoryRow } from "@/components/stories/story-row";
 import { TourButton } from "@/components/explore/tour-button";
 import { StoryViewPanel, ViewSwitcher } from "@/components/explore/view-switcher";
+import { buttonVariants } from "@/components/ui/button";
 import { useTalkPerTeam } from "@/hooks/use-forum";
 import { findStories } from "@/lib/explore/stories";
 import type { StoryView } from "@/lib/explore/views";
@@ -67,7 +68,7 @@ export function StoriesBrowser({ initialQuery, initialView, initialFeed }: { ini
         />
         <div className="stories-topics" role="group" aria-label="Topic" data-tour="topics">
           {STORY_TOPICS.map((t) => (
-            <button key={t} type="button" aria-pressed={topic === t} onClick={() => setTopic(t)} className={`retro-btn ${topic === t ? "retro-btn-blue" : "retro-btn-gray"}`}>
+            <button key={t} type="button" aria-pressed={topic === t} onClick={() => setTopic(t)} className={buttonVariants({ variant: "plain" })}>
               {t}
             </button>
           ))}

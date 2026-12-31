@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MessageCircleQuestion, Microscope, Sprout } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { BuildPageShell } from "@/components/build/build-page-shell";
 import { HelpWindow } from "@/components/tournament/forms";
 
@@ -27,7 +28,7 @@ export default function ResearchPage() {
             </li>
           ))}
         </ol>
-        <p>Do you work for one? <button type="button" className="sun-button" onClick={() => setAsking(true)}>Tell us what you need</button></p>
+        <p>Do you work for one? <Button type="button"  onClick={() => setAsking(true)}>Tell us what you need</Button></p>
       </section>
       {asking && <HelpWindow kind="RESEARCH" onClose={() => setAsking(false)} />}
     </BuildPageShell>

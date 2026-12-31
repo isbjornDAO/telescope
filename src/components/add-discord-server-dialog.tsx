@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 /** Discord's "View Channels", nothing more: enough to read scheduled events, not to post. */
@@ -31,14 +32,14 @@ export function AddDiscordServerDialog({ open, onOpenChange }: { open: boolean; 
         </DialogDescription>
         {invite ? (
           <div className="story-actions">
-            <a href={invite} target="_blank" rel="noreferrer" className="sun-button">Choose your server</a>
-            <button
+            <a href={invite} target="_blank" rel="noreferrer" className={buttonVariants()}>Choose your server</a>
+            <Button
               type="button"
-              className="retro-btn retro-btn-gray"
+              variant="plain"
               onClick={() => navigator.clipboard.writeText(invite).then(() => setCopied(true))}
             >
               {copied ? <Check aria-hidden /> : <Copy aria-hidden />} {copied ? "Copied" : "Copy the link for your admin"}
-            </button>
+            </Button>
           </div>
         ) : (
           <p className="fine">{isLoading ? "One moment…" : "The bot is not switched on yet. Ask us on Discord and we will add your events."}</p>

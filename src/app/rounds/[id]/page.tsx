@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useWorldQuery, useWorldMutation, worldFetch } from "@/hooks/use-world";
 import { ErrorBlock, fmtDateTime } from "@/components/world/primitives";
 import { WorldGate } from "@/components/world/world-gate";
@@ -116,7 +117,7 @@ function Ballot({ round }: { round: RoundView }) {
       })}
       {cast.error && <p role="alert" className="said-error form-wide">{(cast.error as Error).message}</p>}
       {cast.isSuccess && <p role="status" className="form-wide"><b>Your vote is in.</b></p>}
-      <button type="button" className="sun-button" onClick={() => cast.mutate(undefined)} disabled={cast.isPending || !chosen.length}>{cast.isPending ? "Sending…" : "Vote"}</button>
+      <Button type="button"  onClick={() => cast.mutate(undefined)} disabled={cast.isPending || !chosen.length}>{cast.isPending ? "Sending…" : "Vote"}</Button>
     </section>
   );
 }

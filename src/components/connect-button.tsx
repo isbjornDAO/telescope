@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,7 +28,7 @@ function ConnectButtonSkeleton({ isReconnecting = false }: { isReconnecting?: bo
   if (isReconnecting) {
     return (
       <div
-        className="retro-btn-blue select-none pointer-events-none opacity-85 animate-pulse sm:min-w-[150px] justify-between gap-2"
+        className={buttonVariants({ className: "select-none pointer-events-none opacity-85 animate-pulse sm:min-w-[150px] justify-between gap-2" })}
         aria-hidden="true"
       >
         <div className="h-5 w-5 rounded-[3px] bg-white/30 shrink-0" />
@@ -40,7 +41,7 @@ function ConnectButtonSkeleton({ isReconnecting = false }: { isReconnecting?: bo
 
   return (
     <div
-      className="retro-btn-blue select-none pointer-events-none opacity-90 animate-pulse min-w-[104px]"
+      className={buttonVariants({ className: "select-none pointer-events-none opacity-90 animate-pulse min-w-[104px]" })}
       aria-hidden="true"
     >
       <LogIn className="w-4 h-4 shrink-0 opacity-80" />
@@ -84,10 +85,10 @@ export const ConnectButton = () => {
 
   if (!isConnected || !address) {
     return (
-      <button onClick={open} type="button" className="retro-btn-blue">
+      <Button onClick={open} type="button">
         <LogIn className="w-4 h-4 shrink-0" />
         <span>Connect</span>
-      </button>
+      </Button>
     );
   }
 
@@ -108,9 +109,9 @@ export const ConnectButton = () => {
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
-        <button
+        <Button
           type="button"
-          className="retro-btn-blue gap-2"
+          className="gap-2"
         >
           {/* Face and level ride on the button itself */}
           <Avatar className="h-5 w-5 flex-shrink-0 rounded-[3px] ring-1 ring-black/10">
@@ -137,7 +138,7 @@ export const ConnectButton = () => {
               isOpen ? "rotate-180" : ""
             }`}
           />
-        </button>
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="account-menu">
         <DropdownMenuItem className="flex flex-col items-start">

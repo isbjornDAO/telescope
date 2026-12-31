@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Player } from "@/components/player";
 import { ProjectForm, PROJECTS_URL } from "@/components/projects/project-form";
 import { Mark } from "@/components/mark";
@@ -53,12 +54,12 @@ export function ProjectWindow({ project: p, mine, competing, onClose, onChanged 
             {ours?.videoUrl && <Player url={ours.videoUrl} title={`${p.title}, video`} />}
             {open && <p className="fine">An open project anyone can join. It runs outside Telescope. Is it yours? List it, and it becomes your page.</p>}
             <div className="story-actions">
-              {ours && mine && !competing && <Link href={`/tournaments?enter=${ours.id}`} className="sun-button">Enter the tournament</Link>}
-              {ours?.threadId && <Link href={`/forum/thread/${ours.threadId}`} className={mine && !competing ? "retro-btn retro-btn-gray" : "sun-button"}>Talk about it</Link>}
-              {(open?.url || ours?.liveUrl) && <a href={open?.url ?? ours!.liveUrl!} target="_blank" rel="noreferrer" className={open ? "sun-button" : "retro-btn retro-btn-gray"}>Website</a>}
-              {(open?.code || ours?.repoUrl) && (open?.code ?? ours!.repoUrl) !== open?.url && <a href={open?.code ?? ours!.repoUrl!} target="_blank" rel="noreferrer" className="retro-btn retro-btn-gray">{p.kind === "hardware" ? "Code and designs" : "Code"}</a>}
-              {mine && <button type="button" className="retro-btn retro-btn-gray" onClick={() => setEditing(true)}>Change it</button>}
-              {mine && <button type="button" className="retro-btn retro-btn-gray" disabled={remove.isPending} onClick={() => (sure ? remove.mutate(undefined) : setSure(true))}>{sure ? "Tap again to remove it" : "Remove"}</button>}
+              {ours && mine && !competing && <Link href={`/tournaments?enter=${ours.id}`} className={buttonVariants()}>Enter the tournament</Link>}
+              {ours?.threadId && <Link href={`/forum/thread/${ours.threadId}`} className={buttonVariants({ variant: mine && !competing ? "plain" : "sun" })}>Talk about it</Link>}
+              {(open?.url || ours?.liveUrl) && <a href={open?.url ?? ours!.liveUrl!} target="_blank" rel="noreferrer" className={buttonVariants({ variant: open ? "sun" : "plain" })}>Website</a>}
+              {(open?.code || ours?.repoUrl) && (open?.code ?? ours!.repoUrl) !== open?.url && <a href={open?.code ?? ours!.repoUrl!} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "plain" })}>{p.kind === "hardware" ? "Code and designs" : "Code"}</a>}
+              {mine && <Button type="button" variant="plain" onClick={() => setEditing(true)}>Change it</Button>}
+              {mine && <Button type="button" variant="plain" disabled={remove.isPending} onClick={() => (sure ? remove.mutate(undefined) : setSure(true))}>{sure ? "Tap again to remove it" : "Remove"}</Button>}
             </div>
             {remove.isError && <p role="alert" className="said-error">{(remove.error as Error).message}</p>}
           </>

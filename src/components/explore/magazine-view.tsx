@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageFlip } from "page-flip";
+import { Button } from "@/components/ui/button";
 import "./explore.css";
 import { satUrl } from "@/lib/sightings";
 import { STORIES, type Story } from "@/lib/stories";
@@ -99,15 +100,15 @@ export default function MagazineView({ stories }: { stories: Story[] }) {
     <div className="explore-night p-4 space-y-3 overflow-hidden">
       <div ref={box} className="mx-auto flex max-w-[820px] justify-center" />
       <div className="flex items-center justify-center gap-3 text-white">
-        <button type="button" className="retro-btn retro-btn-gray px-4 min-h-10 text-xs" disabled={page === 0} onClick={() => flip.current?.flipPrev()}>
+        <Button type="button" variant="plain" disabled={page === 0} onClick={() => flip.current?.flipPrev()}>
           Back
-        </button>
+        </Button>
         <span className="text-xs tabular-nums" aria-live="polite">
           {page === 0 ? "Cover" : `Page ${Math.min(page, stories.length + 1)}`}
         </span>
-        <button type="button" className="retro-btn retro-btn-gray px-4 min-h-10 text-xs" disabled={page > stories.length} onClick={() => flip.current?.flipNext()}>
+        <Button type="button" variant="plain" disabled={page> stories.length} onClick={() => flip.current?.flipNext()}>
           Turn page
-        </button>
+        </Button>
       </div>
     </div>
   );

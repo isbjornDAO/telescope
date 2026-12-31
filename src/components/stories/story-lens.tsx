@@ -3,6 +3,7 @@
 import { useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent } from "react";
 import dynamic from "next/dynamic";
 import { ChevronsLeftRight, ZoomIn } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { PhotoCredit, StoryPhoto } from "@/components/stories/story-photo";
 import { seriesOf } from "@/lib/places";
 import { sightingDate, SIGHTINGS } from "@/lib/sightings";
@@ -84,9 +85,9 @@ export function StoryLens({ story }: { story: Story }) {
             </div>
           )}
         </div>
-        <button type="button" className="sun-button story-closer" onClick={() => setCloser(true)}>
+        <Button type="button" className="story-closer" onClick={() => setCloser(true)}>
           <ZoomIn className="mr-2 h-5 w-5" aria-hidden="true" /> Look closer
-        </button>
+        </Button>
       </div>
       <PhotoCredit story={story} date={at === null ? undefined : frames[at].date} />
       {closer && <CloserLook story={story} onClose={() => setCloser(false)} />}

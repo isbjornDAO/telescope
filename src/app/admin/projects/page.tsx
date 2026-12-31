@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { buttonVariants } from "@/components/ui/button";
 import { prisma } from "@/lib/prisma";
 import { hasPlatformAdminSession } from "@/lib/world/session";
 import { AdminDenied } from "@/components/admin/AdminDenied";
@@ -63,7 +64,7 @@ export default async function ProjectsPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/admin"
-              className="retro-btn retro-btn-gray px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1"
+              className={buttonVariants({ variant: "plain", size: "sm" })}
             >
               <ArrowLeftIcon className="h-3 w-3" />
               Admin

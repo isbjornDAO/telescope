@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import { BuildPageShell } from "@/components/build/build-page-shell";
 import { Climb } from "@/components/tournament/climb";
 import { EntryCard } from "@/components/tournament/entry-card";
@@ -56,7 +57,7 @@ export default function TournamentsPage() {
         <div className="race-words">
           <h2>For projects already making a difference</h2>
           <p>Show a real result to get in. Grow it for {T.weeks} weeks. Then the project people love most wins.</p>
-          {enter && <button type="button" className="sun-button" onClick={enter}>Enter your project</button>}
+          {enter && <Button type="button"  onClick={enter}>Enter your project</Button>}
           <p className="race-when">{WHEN[stage]}</p>
         </div>
         <Climb tournament={T} entries={entries} onEnter={enter} />
@@ -94,7 +95,7 @@ export default function TournamentsPage() {
         <h2 id="help">No project? You can still be part of it</h2>
         <div>
           {TOURNAMENT_HELP.map((k) => (
-            <button key={k} type="button" className="retro-btn retro-btn-gray" onClick={() => setHelp(k)}>{HELP[k]}</button>
+            <Button key={k} type="button" variant="plain" onClick={() => setHelp(k)}>{HELP[k]}</Button>
           ))}
         </div>
       </section>

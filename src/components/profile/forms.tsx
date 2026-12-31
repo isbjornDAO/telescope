@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useWorldMutation, useWorldQuery, worldFetch } from "@/hooks/use-world";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
@@ -19,14 +20,14 @@ function FormWindow({ button, title, note, save, done, fields }: { button: strin
   };
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="retro-btn retro-btn-gray">{button}</DialogTrigger>
+      <DialogTrigger className={buttonVariants({ variant: "plain" })}>{button}</DialogTrigger>
       <DialogContent className="happening">
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription className="happening-text">{note}</DialogDescription>
         <form className="form form-bare" onSubmit={submit}>
           {fields}
           {send.isError && <p role="alert" className="said-error form-wide">{(send.error as Error).message || "That did not save. Try again."}</p>}
-          <button type="submit" disabled={send.isPending} className="sun-button">{send.isPending ? "Saving…" : "Save"}</button>
+          <Button type="submit" disabled={send.isPending}>{send.isPending ? "Saving…" : "Save"}</Button>
         </form>
       </DialogContent>
     </Dialog>

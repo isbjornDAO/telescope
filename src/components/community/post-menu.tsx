@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Ellipsis, Flag, Trash2 } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useActor } from "@/hooks/use-forum";
 import { toast } from "@/hooks/use-toast";
@@ -27,7 +28,7 @@ export function PostMenu({ postId, mine }: { postId: string; mine: boolean }) {
 
   return (
     <DropdownMenu onOpenChange={(open) => open && setSure(false)}>
-      <DropdownMenuTrigger className="tool post-menu" aria-label="More">
+      <DropdownMenuTrigger className={buttonVariants({ variant: "quiet", className: "post-menu" })} aria-label="More">
         <Ellipsis aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="post-menu-list">

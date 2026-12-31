@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarPlus, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { AddDiscordServerDialog } from "@/components/add-discord-server-dialog";
 import { PageHead } from "@/components/page-head";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -41,18 +42,18 @@ export default function CalendarPage() {
   return (
     <div>
       <PageHead title="Calendar" line="Live events and trips you can join.">
-        <button type="button" onClick={() => setAdding(true)} className="retro-btn retro-btn-gray">
+        <Button type="button" onClick={() => setAdding(true)} variant="plain">
           <Plus aria-hidden /> Add your events
-        </button>
+        </Button>
       </PageHead>
 
       <div className="calendar">
         <section aria-labelledby="month" className="month">
           <header>
             <h2 id="month" aria-live="polite">{monthName.format(month)}</h2>
-            <button type="button" className="tool" onClick={() => setMonth(new Date())}>Today</button>
-            <button type="button" className="tool" aria-label="Month before" onClick={() => turn(-1)}><ChevronLeft aria-hidden /></button>
-            <button type="button" className="tool" aria-label="Month after" onClick={() => turn(1)}><ChevronRight aria-hidden /></button>
+            <Button type="button" variant="quiet" onClick={() => setMonth(new Date())}>Today</Button>
+            <Button type="button" variant="quiet" aria-label="Month before" onClick={() => turn(-1)}><ChevronLeft aria-hidden /></Button>
+            <Button type="button" variant="quiet" aria-label="Month after" onClick={() => turn(1)}><ChevronRight aria-hidden /></Button>
           </header>
           <ol className="month-names" aria-hidden>
             {DAYS.map((d) => <li key={d}>{d}</li>)}
@@ -89,7 +90,7 @@ export default function CalendarPage() {
                       <span>{timeOf(h)}</span>
                       <b>{h.title}</b>
                       <span>{h.kind === "trip" ? `Run by ${h.by}` : h.by}</span>
-                      {h.kind === "trip" && <em className="sun-button">See the trip</em>}
+                      {h.kind === "trip" && <em className={buttonVariants()}>See the trip</em>}
                     </span>
                   </button>
                 </li>
@@ -117,15 +118,15 @@ export default function CalendarPage() {
               </p>
               <DialogDescription className="happening-text">{open.text}</DialogDescription>
               <div className="story-actions">
-                {open.talk && <Link href={open.talk} className="sun-button">Talk about it</Link>}
-                {open.join && <a href={open.join} target="_blank" rel="noreferrer" className="sun-button">Join on Discord</a>}
-                <button
+                {open.talk && <Link href={open.talk} className={buttonVariants()}>Talk about it</Link>}
+                {open.join && <a href={open.join} target="_blank" rel="noreferrer" className={buttonVariants()}>Join on Discord</a>}
+                <Button
                   type="button"
-                  className="retro-btn retro-btn-gray"
+                  variant="plain"
                   onClick={() => saveToCalendar({ id: open.id, name: open.title, starts: open.starts, ends: open.ends, text: open.text, place: open.place })}
                 >
                   <CalendarPlus aria-hidden /> Add to my calendar
-                </button>
+                </Button>
               </div>
             </>
           )}

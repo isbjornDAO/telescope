@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { SmilePlus } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useReactions } from "@/hooks/use-forum";
 import type { Reaction } from "@/lib/forum/reactions";
@@ -26,7 +27,7 @@ export function EmojiButton({ label, onPick, quick }: { label: string; onPick: (
         if (now) setAll(!quick);
       }}
     >
-      <PopoverTrigger className="tool" aria-label={label} title={label}>
+      <PopoverTrigger className={buttonVariants({ variant: "quiet" })} aria-label={label} title={label}>
         <SmilePlus aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent className="emoji-pop" side="top">

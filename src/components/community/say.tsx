@@ -6,6 +6,7 @@ import { useAccount } from "wagmi";
 import { useQueryClient } from "@tanstack/react-query";
 import TextareaAutosize from "react-textarea-autosize";
 import { ImagePlus, Loader2, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { AudienceDropdown } from "@/components/forum/audience-picker";
 import { EmojiButton } from "@/components/community/emoji";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
@@ -124,15 +125,15 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
         {file && (
           <p className="say-file">
             {file.file.type.startsWith("video/") ? <video src={file.url} muted /> : <img src={file.url} alt="Your picture" />}
-            <button type="button" className="tool" aria-label="Remove picture" onClick={() => setFile(null)}>
+            <Button type="button" variant="quiet" aria-label="Remove picture" onClick={() => setFile(null)}>
               <X aria-hidden="true" />
-            </button>
+            </Button>
           </p>
         )}
         <div className="say-tools">
-          <button type="button" className="tool" aria-label="Add a picture or video" title="Add a picture or video" onClick={() => pickFile.current?.click()}>
+          <Button type="button" variant="quiet" aria-label="Add a picture or video" title="Add a picture or video" onClick={() => pickFile.current?.click()}>
             <ImagePlus aria-hidden="true" />
-          </button>
+          </Button>
           <input
             ref={pickFile}
             type="file"
@@ -160,10 +161,10 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
               {anonymous ? "As Anonymous" : `As ${name}`}
             </button>
           )}
-          <button type="submit" className="sun-button" disabled={!text.trim() || sending}>
+          <Button type="submit"  disabled={!text.trim() || sending}>
             {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {button}
-          </button>
+          </Button>
         </div>
         {error && (
           <p role="alert" className="said-error">

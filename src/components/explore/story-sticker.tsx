@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { QrCode } from "lucide-react";
 import type QRCodeStyling from "qr-code-styling";
+import { Button } from "@/components/ui/button";
 
 /** A code to print and stick up. Scanning it opens this story. */
 export function StorySticker({ storyId }: { storyId: string }) {
@@ -40,26 +41,26 @@ export function StorySticker({ storyId }: { storyId: string }) {
 
   return (
     <>
-      <button
+      <Button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="retro-btn retro-btn-gray px-4 min-h-11 text-sm font-bold gap-2"
+        variant="plain" className="px-4 min-h-11 text-sm font-bold gap-2"
       >
         <QrCode className="h-4 w-4" /> Sticker
-      </button>
+      </Button>
       {open && (
         <div className="retro-box basis-full p-4 flex flex-wrap items-center gap-4">
           <div ref={box} role="img" aria-label="Code that opens this story" className="h-40 w-40 [&>svg]:h-full [&>svg]:w-full" />
           <div className="space-y-2">
             <p className="text-sm">{failed ? "The code didn't load. Close this and try again." : "Print it, stick it up. Scanning opens this story."}</p>
-            <button
+            <Button
               type="button"
               onClick={() => code.current?.download({ name: `telescope-${storyId}`, extension: "png" })}
-              className="retro-btn retro-btn-blue px-4 min-h-10 text-xs font-bold"
+              className="px-4 min-h-10 text-xs font-bold"
             >
               Download
-            </button>
+            </Button>
           </div>
         </div>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "next-view-transitions";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { PhotoCredit } from "@/components/stories/story-photo";
 import type { Story } from "@/lib/stories";
 
@@ -13,17 +14,17 @@ export function StorySighting({ story, stories, onPick }: { story: Story; storie
       <span className="sighting-unit">{story.unit}</span>
       <h2>{story.head}</h2>
       <div className="sighting-actions">
-        <Link href={`/stories/${story.id}`} className="sun-button">
+        <Link href={`/stories/${story.id}`} className={buttonVariants()}>
           Read the story
         </Link>
         {stories.length > 1 && (
-          <button type="button" className="sky-button" onClick={() => onPick(next)}>
+          <Button type="button" variant="sky" onClick={() => onPick(next)}>
             Next place
-          </button>
+          </Button>
         )}
-        <button type="button" className="sky-button" onClick={() => onPick(null)}>
+        <Button type="button" variant="sky" onClick={() => onPick(null)}>
           Zoom out
-        </button>
+        </Button>
       </div>
       <PhotoCredit story={story} />
     </div>

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Pick } from "@/components/pick";
 import { WorldGate } from "@/components/world/world-gate";
 import { useDraft } from "@/hooks/use-draft";
@@ -61,7 +62,7 @@ export default function EnterPage() {
             <label className="form-wide">{track === "LOCAL_SYSTEMS" ? "The plan" : "The paper"}<textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={12} /></label>
           )}
           {enter.isError && <p role="alert" className="said-error form-wide">{(enter.error as Error).message || "That did not send. Try again."}</p>}
-          <button type="submit" disabled={enter.isPending} className="sun-button">{enter.isPending ? "Entering…" : "Enter"}</button>
+          <Button type="submit" disabled={enter.isPending}>{enter.isPending ? "Entering…" : "Enter"}</Button>
           <p className="fine self-center">You can change it until entries close.</p>
         </form>
       </WorldGate>

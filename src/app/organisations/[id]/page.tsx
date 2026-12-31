@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Link } from "next-view-transitions";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { FollowButton } from "@/components/community/follow-button";
 import { TeamTalk } from "@/components/community/community";
 import { TeamMark } from "@/components/mark";
@@ -55,12 +56,12 @@ export default function OrganisationPage({ params }: Props) {
         <div className="org-tools">
           <FollowButton id={story.id} name={story.by} />
           {site && (
-            <a href={site} target="_blank" rel="noopener noreferrer" className="retro-btn retro-btn-gray">
+            <a href={site} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "plain" })}>
               Website
             </a>
           )}
           {help && (
-            <a href={help} target="_blank" rel="noopener noreferrer" className="retro-btn retro-btn-gray">
+            <a href={help} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "plain" })}>
               Help them
             </a>
           )}
@@ -95,7 +96,7 @@ export default function OrganisationPage({ params }: Props) {
               <h2 id="team">The team</h2>
               {ledBy && (
                 <p>
-                  Led by <a href={ledBy.url} target="_blank" rel="noopener noreferrer" className="more-link">{ledBy.name}</a>
+                  Led by <a href={ledBy.url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "link" })}>{ledBy.name}</a>
                 </p>
               )}
               {people.length > 0 && (
@@ -112,7 +113,7 @@ export default function OrganisationPage({ params }: Props) {
               )}
               {members && <p className="fine">Made of {members.join(", ")}.</p>}
               {peopleUrl && (
-                <a href={peopleUrl} target="_blank" rel="noopener noreferrer" className="more-link">
+                <a href={peopleUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "link" })}>
                   {people.length ? "Everyone, on their own page" : "See who works there"} <ArrowUpRight aria-hidden="true" />
                 </a>
               )}
@@ -130,7 +131,7 @@ export default function OrganisationPage({ params }: Props) {
                   ))}
                 </ol>
               )}
-              <a href={plan.url} target="_blank" rel="noopener noreferrer" className="more-link">
+              <a href={plan.url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "link" })}>
                 Read their own plan <ArrowUpRight aria-hidden="true" />
               </a>
             </section>

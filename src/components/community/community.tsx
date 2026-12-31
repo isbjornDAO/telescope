@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, PenLine } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { CommunitySide, InBetween } from "@/components/community/community-side";
 import { FollowButton } from "@/components/community/follow-button";
 import { Rail } from "@/components/community/rail";
@@ -88,7 +89,7 @@ function TeamHead({ team }: { team: Story }) {
       <div>
         <h1 className="talk-title">{team.by}</h1>
         <p>{team.dek}</p>
-        <Link href={`/organisations/${team.id}`} className="more-link">
+        <Link href={`/organisations/${team.id}`} className={buttonVariants({ variant: "link" })}>
           See their plans and landscape
         </Link>
       </div>
@@ -112,16 +113,16 @@ function Write({ pick, placeholder }: { pick: string; placeholder: string }) {
     <div className="talk-write" ref={place}>
       <Say ref={box} place={{ pick }} placeholder={placeholder} />
       {away && (
-        <button
+        <Button
           type="button"
-          className="sun-button write-again"
+          className="write-again"
           onClick={() => {
             place.current?.scrollIntoView({ behavior: "smooth", block: "center" });
             box.current?.focus({ preventScroll: true });
           }}
         >
           <PenLine aria-hidden="true" /> Write
-        </button>
+        </Button>
       )}
     </div>
   );

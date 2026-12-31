@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
 import { EmojiButton } from "@/components/community/emoji";
 import { useWorldMutation, worldFetch } from "@/hooks/use-world";
 import { BUILDER_COLUMNS, BUILDER_KINDS, BUILDER_TOPICS, COLUMN_LABELS, KIND_LABELS, TOPIC_LABELS, type BoardProject } from "@/lib/world/builder-board";
@@ -44,7 +45,7 @@ export function ProjectForm({ project, onDone }: { project?: BoardProject; onDon
       <label>Code or designs<input name="repoUrl" type="url" placeholder="https://" defaultValue={project?.repoUrl ?? ""} /></label>
       {!project && <label className="form-wide form-check"><input type="checkbox" name="tell" defaultChecked /> Also post it in Community under my name</label>}
       {save.isError && <p role="alert" className="said-error form-wide">{(save.error as Error).message || "That did not save. Try again."}</p>}
-      <button type="submit" disabled={save.isPending} className="sun-button">{save.isPending ? "Saving…" : project ? "Save" : "List it"}</button>
+      <Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving…" : project ? "Save" : "List it"}</Button>
     </form>
   );
 }

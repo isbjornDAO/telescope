@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useAccount } from "wagmi";
+import { buttonVariants } from "@/components/ui/button";
 import { Aurora } from "@/components/aurora";
 import { ConnectDiscordButton } from "@/components/connect-discord-button";
 import { AddWork, EditProfile, GiveBadge } from "@/components/profile/forms";
@@ -94,7 +95,7 @@ export default function ProfilePage() {
                 ))}
               </ul>
             ) : (
-              <p>{mine ? "Nothing under your name yet." : "Nothing under this name yet."} {mine && <Link href="/community" className="more-link">Say something</Link>}</p>
+              <p>{mine ? "Nothing under your name yet." : "Nothing under this name yet."} {mine && <Link href="/community" className={buttonVariants({ variant: "link" })}>Say something</Link>}</p>
             )}
           </section>
 

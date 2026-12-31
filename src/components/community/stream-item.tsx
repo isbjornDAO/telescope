@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Lock, MessageCircle, Share2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { TeamMark } from "@/components/mark";
 import { PostMedia } from "@/components/forum/post-media";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
@@ -48,13 +49,13 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
       {team ? <TeamPost subject={team} /> : thread && <PersonPost thread={thread} about={subject} />}
       <div className="said-actions">
         {(team || first) && <Reactions target={team ? team.key : first!.id} from={team ? item.reactions : first!.reactions} />}
-        <button type="button" className="tool said-reply" onClick={show} aria-label={answers > 0 ? `${answers} ${answers === 1 ? "reply" : "replies"}. Write one` : undefined}>
+        <Button type="button" variant="quiet" className="said-reply" onClick={show} aria-label={answers> 0 ? `${answers} ${answers === 1 ? "reply" : "replies"}. Write one` : undefined}>
           <MessageCircle aria-hidden="true" />
           {answers > 0 ? <>{answers}<span>{answers === 1 ? "reply" : "replies"}</span></> : team ? "Talk about it" : "Reply"}
-        </button>
-        <button type="button" className="tool" aria-label="Share" title="Share" onClick={() => share(link)}>
+        </Button>
+        <Button type="button" variant="quiet" aria-label="Share" title="Share" onClick={() => share(link)}>
           <Share2 aria-hidden="true" />
-        </button>
+        </Button>
       </div>
       {open && (thread || posts) ? (
         <Answers threadId={posts ? undefined : thread?.id} posts={posts} skip={team ? undefined : first?.id} />

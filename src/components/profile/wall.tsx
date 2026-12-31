@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Autosize from "react-textarea-autosize";
 import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { useActor } from "@/hooks/use-forum";
 import { useWorldMutation, useWorldQuery, worldFetch } from "@/hooks/use-world";
@@ -36,7 +37,7 @@ export function Wall({ address, name, mine }: { address: string; name: string; m
         <div className="say-box">
           <Autosize value={words} onChange={(e) => setWords(e.target.value)} maxLength={500} minRows={1} placeholder={mine ? "Leave a note for your visitors" : "Leave a note"} aria-label="Your note" />
           <div className="say-tools">
-            <button type="submit" className="sun-button" disabled={!words.trim() || post.isPending}>{post.isPending ? "Posting…" : "Post"}</button>
+            <Button type="submit"  disabled={!words.trim() || post.isPending}>{post.isPending ? "Posting…" : "Post"}</Button>
           </div>
         </div>
       </form>
@@ -52,7 +53,7 @@ export function Wall({ address, name, mine }: { address: string; name: string; m
                   <p className="words whitespace-pre-wrap">{m.content}</p>
                 </div>
                 {(mine || account?.isAdmin || (me && m.authorAddress?.toLowerCase() === me.toLowerCase())) && (
-                  <button type="button" className="tool" aria-label="Delete this note" onClick={() => remove.mutate(m.id)}><Trash2 aria-hidden /></button>
+                  <Button type="button" variant="quiet" aria-label="Delete this note" onClick={() => remove.mutate(m.id)}><Trash2 aria-hidden /></Button>
                 )}
               </div>
             </article>

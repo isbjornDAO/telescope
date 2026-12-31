@@ -1,6 +1,7 @@
 "use client";
 
 import { Compass } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import "driver.js/dist/driver.css";
 
 /** Runs only when asked. Nothing pops up by itself. */
@@ -21,8 +22,8 @@ export function TourButton() {
   };
 
   return (
-    <button type="button" onClick={start} className="retro-btn retro-btn-gray px-3 min-h-10 text-xs font-bold gap-1.5">
+    <Button type="button" onClick={start} variant="plain">
       <Compass className="h-4 w-4" /> Show me round
-    </button>
+    </Button>
   );
 }

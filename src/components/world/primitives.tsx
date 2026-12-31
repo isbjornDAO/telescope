@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type ReactNode } from "react";
 import { Anchor, Crown, Snowflake, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -170,7 +171,7 @@ export function ErrorBlock({ error }: { error: unknown }) {
     <div className="nothing" role="alert">
       <h1>That did not load</h1>
       <p>{message}</p>
-      <button type="button" className="sun-button" onClick={() => window.location.reload()}>Try again</button>
+      <Button type="button"  onClick={() => window.location.reload()}>Try again</Button>
     </div>
   );
 }

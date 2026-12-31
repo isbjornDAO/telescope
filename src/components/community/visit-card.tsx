@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { shortDate, type VisitWithTeam } from "@/lib/organisations";
 import { satUrl } from "@/lib/sightings";
 
@@ -19,7 +20,7 @@ export function VisitCard({ visit }: { visit: VisitWithTeam }) {
         <span>
           {visit.price}. Run by {visit.host ?? visit.story.by}.
         </span>
-        <em className="sun-button">See the trip</em>
+        <em className={buttonVariants()}>See the trip</em>
       </span>
     </Link>
   );

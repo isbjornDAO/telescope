@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { WorldGate } from "@/components/world/world-gate";
 import { useWorldQuery } from "@/hooks/use-world";
 import { shortDate } from "@/lib/organisations";
@@ -21,7 +22,7 @@ function List() {
   return (
     <section className="lines">
       <h2>{data.length === 1 ? "1 person wrote" : `${data.length} people wrote`}</h2>
-      {data.length > 0 && <button type="button" className="retro-btn retro-btn-gray" onClick={download}>Download the list</button>}
+      {data.length > 0 && <Button type="button" variant="plain" onClick={download}>Download the list</Button>}
       <ul>
         {data.map((r) => (
           <li key={r.id}>

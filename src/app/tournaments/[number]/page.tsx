@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Bracket, type BracketRound } from "@/components/world/bracket";
 import { ErrorBlock, StatusBadge, fmtDate, fmtDateTime } from "@/components/world/primitives";
@@ -67,7 +68,7 @@ export default function SeasonPage() {
               <div><dt>Entries close</dt><dd>{fmtDate(data.submissionsClose)}</dd></div>
               <div><dt>Final</dt><dd>{fmtDate(data.endsAt)}</dd></div>
             </dl>
-            {data.phase === "building" && <Link href={`/tournaments/${data.number}/enter`} className="sun-button">Enter</Link>}
+            {data.phase === "building" && <Link href={`/tournaments/${data.number}/enter`} className={buttonVariants()}>Enter</Link>}
           </section>
 
           {data.victor && (

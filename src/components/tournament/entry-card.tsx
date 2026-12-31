@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Heart } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Mark } from "@/components/mark";
 import { lookOf } from "@/components/projects/topics";
 import { IMPACT_ICONS } from "@/components/tournament/impact-guide";
@@ -77,17 +78,17 @@ export function EntryCard({ entry: e, onVote, voted, votes, won, onUpdate, onWit
           <p>{e.check === "waiting" ? "The proof is being checked. Nobody else sees this yet." : `More proof needed. ${e.checkNote ?? ""}`}</p>
           {onCheck && (
             <form onSubmit={(ev) => { ev.preventDefault(); onCheck("more", note.trim() || undefined); }}>
-              <button type="button" className="sun-button" onClick={() => onCheck("in")}>The proof holds</button>
+              <Button type="button"  onClick={() => onCheck("in")}>The proof holds</Button>
               <input value={note} onChange={(ev) => setNote(ev.target.value)} maxLength={280} placeholder="What is missing?" aria-label="What is missing?" className="field" />
-              <button type="submit" className="retro-btn retro-btn-gray">Ask for more</button>
+              <Button type="submit" variant="plain">Ask for more</Button>
             </form>
           )}
         </div>
       )}
       {(onUpdate || onWithdraw) && (
         <footer>
-          {onUpdate && <button type="button" className="sun-button" onClick={onUpdate}>Update your number</button>}
-          {onWithdraw && <button type="button" className="tool" onClick={() => (sure ? onWithdraw() : setSure(true))}>{sure ? "Tap again to leave" : "Leave"}</button>}
+          {onUpdate && <Button type="button"  onClick={onUpdate}>Update your number</Button>}
+          {onWithdraw && <Button type="button" variant="quiet" onClick={() => (sure ? onWithdraw() : setSure(true))}>{sure ? "Tap again to leave" : "Leave"}</Button>}
         </footer>
       )}
     </article>

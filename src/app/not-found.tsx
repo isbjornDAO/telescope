@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { BearWalk } from "@/components/bear-walk";
 
 export default function NotFound() {
@@ -13,7 +14,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/"
-          className="sun-button mt-8"
+          className={buttonVariants({ className: "mt-8" })}
         >
           Take me home
         </Link>

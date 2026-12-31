@@ -10,6 +10,7 @@ import {
   FastForward,
   ArrowUpCircle,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   AnimatedCharacter,
@@ -282,18 +283,18 @@ export function BearWalk({
         </div>
 
         <div className="flex items-center gap-1.5 flex-wrap">
-          <button
+          <Button
             onClick={triggerJump}
-            className="retro-btn retro-btn-primary h-7 px-3 text-xs flex items-center gap-1 font-bold shadow-sm"
+            className="h-7 px-3 text-xs flex items-center gap-1 font-bold shadow-sm"
             title="Make the bear jump!"
           >
             <ArrowUpCircle className="w-3.5 h-3.5" />
             <span>Jump!</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             onClick={handleTogglePlay}
-            className="retro-btn retro-btn-gray h-7 px-2.5 text-xs flex items-center gap-1 font-semibold"
+            variant="plain" className="h-7 px-2.5 text-xs flex items-center gap-1 font-semibold"
             title={isPlaying ? "Pause animation" : "Resume animation"}
           >
             {isPlaying ? (
@@ -307,14 +308,13 @@ export function BearWalk({
                 <span className="hidden sm:inline">Play</span>
               </>
             )}
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="plain"
+            size="sm"
+            aria-pressed={patrolMode}
             onClick={() => setPatrolMode(!patrolMode)}
-            className={cn(
-              "retro-btn h-7 px-2.5 text-xs flex items-center gap-1 font-semibold",
-              patrolMode ? "retro-btn-primary" : "retro-btn-gray"
-            )}
             title={
               patrolMode
                 ? "Switch to walking in place"
@@ -323,9 +323,9 @@ export function BearWalk({
           >
             <MoveHorizontal className="w-3.5 h-3.5" />
             <span>{patrolMode ? "Patrolling" : "In-Place"}</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             onClick={() => {
               setSpeedMultiplier((curr) => {
                 if (curr === 0.5) return 1;
@@ -334,22 +334,22 @@ export function BearWalk({
                 return 0.5;
               });
             }}
-            className="retro-btn retro-btn-gray h-7 px-2 text-xs flex items-center gap-1 font-semibold tabular-nums"
+            variant="plain" className="h-7 px-2 text-xs flex items-center gap-1 font-semibold tabular-nums"
             title="Adjust animation speed"
           >
             <FastForward className="w-3.5 h-3.5" />
             <span>{speedMultiplier}x</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             onClick={() => {
               setSize((s) => (s === 120 ? 150 : s === 150 ? 190 : 120));
             }}
-            className="retro-btn retro-btn-gray h-7 px-2 text-xs flex items-center gap-1 font-semibold tabular-nums"
+            variant="plain" className="h-7 px-2 text-xs flex items-center gap-1 font-semibold tabular-nums"
             title="Adjust character size"
           >
             <span>{size}px</span>
-          </button>
+          </Button>
         </div>
       </div>
 

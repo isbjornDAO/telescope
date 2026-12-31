@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { useSignIn } from "@/components/sign-in/context";
 import { useWorldSession } from "@/hooks/use-world";
 
@@ -14,9 +15,9 @@ export function WorldGate({ children, message = "Sign in to take part.", compact
     <div className="nothing">
       <p>{s.mismatch ? "Your account changed. Sign in again with this one." : message}</p>
       {s.signIn.error && <p role="alert" className="said-error">{(s.signIn.error as Error).message}</p>}
-      <button type="button" className="sun-button" onClick={() => (s.isConnected ? s.signIn.mutate() : open())} disabled={s.signIn.isPending}>
+      <Button type="button"  onClick={() => (s.isConnected ? s.signIn.mutate() : open())} disabled={s.signIn.isPending}>
         {s.signIn.isPending ? "One moment…" : s.isConnected ? "Sign in" : "Connect"}
-      </button>
+      </Button>
     </div>
   );
 }

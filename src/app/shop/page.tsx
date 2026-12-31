@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Address } from "viem";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "wagmi";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { PageHead } from "@/components/page-head";
 import { PhotoPanel } from "@/components/photo-panel";
 import { useSignIn } from "@/components/sign-in/context";
@@ -79,7 +80,7 @@ export default function ShopPage() {
       {isError && (
         <div className="nothing">
           <p>The shop did not load.</p>
-          <button type="button" className="retro-btn retro-btn-gray" onClick={() => refetch()}>Try again</button>
+          <Button type="button" variant="plain" onClick={() => refetch()}>Try again</Button>
         </div>
       )}
 
@@ -87,7 +88,7 @@ export default function ShopPage() {
         <PhotoPanel photo="moana">
           <h2>The shelves are empty</h2>
           <p>Nothing to buy right now. Your coins keep, and you can earn more in Community.</p>
-          <Link href="/community" className="sun-button">Go to Community</Link>
+          <Link href="/community" className={buttonVariants()}>Go to Community</Link>
         </PhotoPanel>
       )}
 
@@ -100,20 +101,20 @@ export default function ShopPage() {
                 {r.imageUrl && <Image src={r.imageUrl} alt="" width={480} height={480} />}
                 <h2>{r.name}</h2>
                 <p>{r.description}</p>
-                {r.nftCollectionUrl && r.nftCollectionUrl !== "#" && <a href={r.nftCollectionUrl} target="_blank" rel="noreferrer" className="more-link">See the collection</a>}
+                {r.nftCollectionUrl && r.nftCollectionUrl !== "#" && <a href={r.nftCollectionUrl} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "link" })}>See the collection</a>}
                 <footer>
                   <span>
                     <b>{count(r.xpRequired, "coin")}</b>
                     <small>{r.available} of {r.totalAvailable} left</small>
                   </span>
-                  <button
+                  <Button
                     type="button"
-                    className="sun-button"
+                    
                     onClick={() => buy(r)}
                     disabled={buying === r.id || r.hasClaimed || (isConnected && short > 0)}
                   >
                     {buying === r.id ? "One moment…" : r.hasClaimed ? "Yours" : !isConnected ? "Connect to buy" : short > 0 ? `${short.toLocaleString("en-GB")} more to go` : "Buy"}
-                  </button>
+                  </Button>
                 </footer>
               </li>
             );

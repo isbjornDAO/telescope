@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Link } from "next-view-transitions";
 import { notFound } from "next/navigation";
+import { buttonVariants } from "@/components/ui/button";
 import { Talk } from "@/components/community/stream-item";
 import { StorySticker } from "@/components/explore/story-sticker";
 import { ByProject } from "@/components/stories/by-project";
@@ -56,7 +57,7 @@ export default function StoryPage({ params }: Props) {
           ))}
           <div className="story-actions">
             {story.url && (
-              <a href={story.url} target="_blank" rel="noopener noreferrer" className="retro-btn retro-btn-gray px-4 min-h-11 text-sm">
+              <a href={story.url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "plain" })}>
                 Read the source
               </a>
             )}

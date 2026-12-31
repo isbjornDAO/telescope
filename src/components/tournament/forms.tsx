@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { ProjectForm, PROJECTS_URL } from "@/components/projects/project-form";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { WorldGate } from "@/components/world/world-gate";
@@ -87,8 +88,8 @@ function Enter({ projectId, entered, onDone }: { projectId: string | null; enter
       <label className="form-wide">Link that shows it<input name="proof" type="url" required placeholder="https://" /><small>{proof}</small></label>
       <label className="form-wide">What will be different in {TOURNAMENT.weeks} weeks?<textarea name="goal" required minLength={10} maxLength={280} rows={2} /></label>
       <Problem error={enter.error} />
-      <button type="submit" disabled={enter.isPending} className="sun-button">{enter.isPending ? "Sending…" : "Send it to be checked"}</button>
-      <button type="button" className="more-link" onClick={() => setListing(true)}>Use a new project</button>
+      <Button type="submit" disabled={enter.isPending}>{enter.isPending ? "Sending…" : "Send it to be checked"}</Button>
+      <Button type="button" variant="link" onClick={() => setListing(true)}>Use a new project</Button>
     </form>
   );
 }
@@ -111,7 +112,7 @@ export function UpdateWindow({ entry, onClose, onDone }: { entry: EntryView; onC
         <label className="form-wide">Link to the proof<input name="proof" type="url" required placeholder="https://" /><small>{findImpact(entry.impact)?.proof}</small></label>
         <label className="form-wide">What happened? (you can skip this)<input name="note" maxLength={280} /></label>
         <Problem error={save.error} />
-        <button type="submit" disabled={save.isPending} className="sun-button">{save.isPending ? "Saving…" : "Add it"}</button>
+        <Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving…" : "Add it"}</Button>
       </form>
     </Window>
   );
@@ -138,7 +139,7 @@ export function HelpWindow({ kind, onClose }: { kind: Help; onClose: () => void 
           {kind === "HEAR" && <label className="form-wide form-check"><input type="checkbox" name="share" /> Sponsors may write to me too</label>}
           <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="form-trap" />
           <Problem error={send.error} />
-          <button type="submit" disabled={send.isPending} className="sun-button">{send.isPending ? "Sending…" : "Send"}</button>
+          <Button type="submit" disabled={send.isPending}>{send.isPending ? "Sending…" : "Send"}</Button>
         </form>
       )}
     </Window>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "wagmi";
+import { Button } from "@/components/ui/button";
 import { useSignIn } from "@/components/sign-in/context";
 import { useWorldQuery, useWorldSession, worldFetch } from "@/hooks/use-world";
 import { MIN_VOTES, QUESTION, type Result } from "@/lib/vote";
@@ -57,9 +58,9 @@ export function RankedVote({ small }: { small?: boolean }) {
         })}
       </ul>
       {!shut && (
-        <button type="button" className="sun-button" disabled={!ranked.length || send.isPending || isLoading} onClick={() => (isConnected ? send.mutate() : connect())}>
+        <Button type="button"  disabled={!ranked.length || send.isPending || isLoading} onClick={() => (isConnected ? send.mutate() : connect())}>
           {send.isPending ? "Saving" : isConnected ? "Cast my vote" : "Connect to vote"}
-        </button>
+        </Button>
       )}
       <p role="status" className="ballot-said">
         {send.isSuccess && "Your vote is in. You can change it until the vote closes."}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Earth } from "@/components/earth/earth";
 import { StorySighting } from "@/components/earth/story-sighting";
 import { ParallaxBanner } from "@/components/parallax-banner";
@@ -33,10 +34,10 @@ export function HomeHero() {
             <h1>Discover Climate Solutions</h1>
             <p>Open global community supporting climate scientists &amp; people in the field.</p>
             <div className="sighting-actions">
-              <button type="button" className="sun-button" onClick={() => setPicked(STORIES[Math.floor(Math.random() * STORIES.length)])}>
+              <Button type="button"  onClick={() => setPicked(STORIES[Math.floor(Math.random() * STORIES.length)])}>
                 Explore
-              </button>
-              <Link href="/calendar" className="sky-button">
+              </Button>
+              <Link href="/calendar" className={buttonVariants({ variant: "sky" })}>
                 <CalendarDays className="mr-2 h-5 w-5" aria-hidden="true" /> Live events
               </Link>
             </div>
