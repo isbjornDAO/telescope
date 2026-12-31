@@ -12,9 +12,8 @@ import { MIN_VOTES, QUESTION, type Result } from "@/lib/vote";
 const PLACES = ["First", "Second", "Third"];
 const closes = new Date(QUESTION.closes);
 
-/** Tap your favourite, then the next. Tap again to take one back. `small` sits beside the conversation. */
-export function RankedVote({ small }: { small?: boolean }) {
-  const Title = small ? "h2" : "h1";
+/** Tap your favourite, then the next. Tap again to take one back. */
+export function RankedVote() {
   const [ranked, setRanked] = useState<string[]>([]);
   const { isConnected } = useAccount();
   const { open: connect } = useSignIn();
@@ -36,9 +35,9 @@ export function RankedVote({ small }: { small?: boolean }) {
   };
 
   return (
-    <section className={small ? "ballot ballot-small" : "ballot"}>
-      <Title>{QUESTION.ask}</Title>
-      <p>{shut ? "This vote has closed." : small ? "Tap in order." : "Tap them in the order you want them. If your first choice goes out, your vote moves to the next."}</p>
+    <section className="ballot">
+      <h1>{QUESTION.ask}</h1>
+      <p>{shut ? "This vote has closed." : "Tap them in the order you want them. If your first choice goes out, your vote moves to the next."}</p>
       <ul>
         {QUESTION.options.map((o) => {
           const at = ranked.indexOf(o.id);
@@ -52,7 +51,7 @@ export function RankedVote({ small }: { small?: boolean }) {
                   {result?.firstChoices && <small>{result.firstChoices[o.id]} first choices</small>}
                 </span>
               </button>
-              {!small && <Link href={`/community?about=${encodeURIComponent(o.about)}`}>Talk about it</Link>}
+              <Link href={`/community?about=${encodeURIComponent(o.about)}`}>Talk about it</Link>
             </li>
           );
         })}
@@ -66,14 +65,14 @@ export function RankedVote({ small }: { small?: boolean }) {
         {send.isSuccess && "Your vote is in. You can change it until the vote closes."}
         {send.isError && `Your vote was not saved. ${send.error instanceof Error ? send.error.message : "Try again."}`}
       </p>
-      {small ? <Link href="/community/vote" className="fine">How it works</Link> : <p className="fine">
+      <p className="fine">
         {result && `${result.votes} ${result.votes === 1 ? "vote" : "votes"} so far. `}
         {shut
           ? winner
             ? `The winner is "${winner.title}".`
             : `No result: fewer than ${MIN_VOTES} votes, or a tie.`
           : `Closes ${closes.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. Totals show then, once at least ${MIN_VOTES} people have voted. Nobody sees how you voted.`}
-      </p>}
+      </p>
     </section>
   );
 }

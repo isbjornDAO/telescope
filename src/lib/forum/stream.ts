@@ -2,14 +2,14 @@ import type { Post, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { RETIRED } from "@/lib/forum-boards";
 import { eventView } from "@/lib/live";
-import { STORIES } from "@/lib/stories";
 import type { Viewer } from "@/lib/world/audience";
 import { WorldError } from "@/lib/world/errors";
 import { canReadThread, readablePosts } from "@/lib/world/forum-access";
 import { describeAudience, describeMissing, isRestricted, parseAudience } from "@/lib/world/audience";
-import { ABOUT_NEWS, aboutTeams, isShared, isUnderNews, subjectTime, teamUpdates, type Subject } from "./about";
+import { ABOUT_NEWS, ORG_NEWS, aboutTeams, isShared, isUnderNews, subjectTime, teamUpdates, type Subject } from "./about";
 import { authorsOf } from "./authors";
-import { linkedIn, linkedOf, linkOf, subjectOf } from "./linked";
+import { linkedIn, linkedOf, subjectOf } from "./linked";
+import { confirmedTeams, isOrgNews, isStory, officialAmong, startedByVerified, updateView } from "./official";
 import { reactionsOn } from "./reactions";
 import type { Conversation, EventView, PostKind, PostView, StreamItem, StreamPage, ThreadView, WithheldView } from "./types";
 
@@ -54,17 +54,16 @@ export async function quietUpdates(filter: { board?: string | null; teams?: stri
     .filter(({ subject, at }) => !taken.has(subject.key) && (!before || at < before.getTime()));
 }
 
-/** Stories shows what teams published and the talk under it. Community shows what people start, and `experts` only the verified ones. */
-export type Place = "news" | "people" | "experts";
-
 /**
- * Conversations a verified person started under their own name. The filter asks for the signed post, so one
- * they started anonymously is never listed here: that would say who wrote it.
+ * Stories shows what teams published and the talk under it. Community shows what people start, and `experts` only
+ * the verified ones. `official` is both kinds of official: see official.ts.
  */
-async function startedByVerified(): Promise<Prisma.ThreadWhereInput> {
-  const people = await prisma.user.findMany({ where: { verifiedTeam: { in: STORIES.map((s) => s.id) } }, select: { address: true } });
-  const addresses = people.flatMap(({ address }) => [address, address.toLowerCase()]);
-  return { ownerAddress: { in: addresses }, posts: { some: { isOp: true, anonymous: false } } };
+export type Place = "news" | "people" | "experts" | "official";
+
+/** The conversations that project cards point at. */
+export async function projectThreads(): Promise<string[]> {
+  const cards = await prisma.builderProject.findMany({ where: { threadId: { not: null } }, select: { threadId: true } });
+  return cards.flatMap((c) => c.threadId ?? []);
 }
 
 const PINS = 3;
@@ -80,6 +79,7 @@ export async function streamPage({
   teams,
   place,
   kind,
+  building = false,
   before = null,
   limit = 10,
 }: {
@@ -88,20 +88,28 @@ export async function streamPage({
   teams?: string[] | null;
   place?: Place | null;
   kind?: PostKind | null;
+  /** Only posts a project card points at, or that their author marked as building. */
+  building?: boolean;
   before?: Date | null;
   limit?: number;
 }): Promise<StreamPage> {
   const where: Prisma.ThreadWhereInput = {
     board: board ? { name: board } : { name: { notIn: Array.from(RETIRED) } },
     ...(kind && { kind }),
-    AND: [...(teams ? [aboutTeams(teams)] : []), ...(place === "news" ? [ABOUT_NEWS] : []), ...(place === "experts" ? [await startedByVerified()] : [])],
+    AND: [
+      ...(teams ? [aboutTeams(teams)] : []),
+      ...(place === "news" ? [ABOUT_NEWS] : []),
+      ...(place === "experts" ? [await startedByVerified()] : []),
+      ...(place === "official" ? [{ OR: [...ORG_NEWS.OR, await startedByVerified()] }] : []),
+      ...(building ? [{ OR: [{ kind: "build" }, { id: { in: await projectThreads() } }] }] : []),
+    ],
   };
-  const people = Boolean(kind) || place === "people" || place === "experts";
+  const people = Boolean(kind) || building || place === "people" || place === "experts";
   // What a mod pinned stands first, once, in its own community.
-  const pins = Boolean(board) && !teams && !kind && place !== "experts";
+  const pins = Boolean(board) && !teams && !kind && !building && place !== "experts" && place !== "official";
   const pinned = pins && !before ? await pinnedIn(board!, viewer) : [];
   const [threads, updates] = await Promise.all([
-    threadsBefore(where, before, limit + 1, viewer, (t) => !(pins && t.pinnedAt) && (!people || !isUnderNews(t.about))),
+    threadsBefore(where, before, limit + 1, viewer, (t) => !(pins && t.pinnedAt) && (!people || !isUnderNews(t.about)) && !(place === "official" && isStory(t.about))),
     people ? [] : quietUpdates({ board, teams }, before),
   ]);
   const all: ({ at: number } & ({ row: Row } | { subject: Subject }))[] = [
@@ -110,16 +118,17 @@ export async function streamPage({
   ].sort((a, b) => b.at - a.at);
   const page = [...pinned.map((row) => ({ at: row.bumpedAt.getTime(), row })), ...all.slice(0, limit)];
 
-  const [views, reactions] = await Promise.all([
+  const [views, reactions, confirmed] = await Promise.all([
     viewThreads(page.flatMap((i) => ("row" in i ? [i.row] : [])), viewer),
     reactionsOn(page.flatMap((i) => ("subject" in i ? [i.subject.key] : [])), viewer.address),
+    confirmedTeams(),
   ]);
   const items = page
     .map(
       (i): StreamItem =>
         "row" in i
           ? views.get(i.row.id)!
-          : { type: "update", key: i.subject.key, at: new Date(i.at).toISOString(), reactions: reactions.get(i.subject.key) ?? [], linked: linkOf(i.subject) }
+          : updateView(i.subject, i.at, reactions.get(i.subject.key) ?? [], viewer, confirmed)
     )
     // A post that was taken down leaves the stream. Its replies stay at their own link.
     .filter((i) => i.type === "update" || i.first || isUnderNews(i.about));
@@ -143,7 +152,9 @@ const labelOf = (audience: unknown) => {
 
 export async function viewThreads(rows: Row[], viewer: Viewer): Promise<Map<string, ThreadView>> {
   const subjects = rows.flatMap((t) => (t.about ? [t.about] : []));
-  const [events, linked, reactions, posts] = await Promise.all([
+  const [official, confirmed, events, linked, reactions, posts] = await Promise.all([
+    officialAmong(rows),
+    rows.some((t) => isOrgNews(t.about)) ? confirmedTeams() : new Set<string>(),
     eventsOf(rows.map((t) => t.id)),
     linkedOf(subjects),
     reactionsOn(subjects, viewer.address),
@@ -178,6 +189,9 @@ export async function viewThreads(rows: Row[], viewer: Viewer): Promise<Map<stri
         event: events.get(t.id) ?? null,
         kind: t.kind === "build" || t.kind === "compete" ? t.kind : null,
         linked: linked.get(t.about ?? "") ?? null,
+        official: official.has(t.id),
+        confirmed: isOrgNews(t.about) && confirmed.has(t.about!.split(":")[1]),
+        canReply: !official.has(t.id) || events.has(t.id) || Boolean(viewer.verified),
       },
     ])
   );

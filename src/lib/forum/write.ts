@@ -10,6 +10,7 @@ import { hmacHex } from "@/lib/world/crypto";
 import { WorldError } from "@/lib/world/errors";
 import { awardPostXP } from "@/lib/xp-system";
 import { isShared, type Subject } from "./about";
+import { assertMayJoin, assertMayReply, isOrgNews } from "./official";
 import { threadAbout } from "./stream";
 
 /** What a person sends when they say something. Who may read it is parsed from the same body by `audienceFromBody`. */
@@ -26,7 +27,8 @@ export const Say = z.object({
 });
 export type Say = z.infer<typeof Say> & { audience: Audience };
 
-interface Actor { address: string; username: string | null }
+/** The account the session belongs to, straight from the database. */
+interface Actor { address: string; username: string | null; verifiedTeam?: string | null }
 
 /** A board soft-hides its quietest thread once it holds this many. */
 const BOARD_LIMIT = 90;
@@ -105,6 +107,7 @@ export async function startThread(actor: Actor, boardName: string, say: Say, abo
 
 /** The caller has checked that this person may read the thread. */
 export async function addReply(actor: Actor, thread: Thread & { board: { name: string; audience: unknown } }, say: Say) {
+  await assertMayJoin(actor, thread, say.anonymous);
   const imageUrl = attachmentOf(say);
   const answered = say.replyTo ? await prisma.post.findFirst({ where: { id: say.replyTo, threadId: thread.id } }) : null;
   if (say.replyTo && (!answered || answered.removed)) throw new WorldError("The post you are answering is not here any more.", 404);
@@ -149,6 +152,7 @@ export async function addReply(actor: Actor, thread: Thread & { board: { name: s
 /** Say something about a team's news, trip or story. The first person to do so starts the conversation. */
 export async function commentOn(actor: Actor, subject: Subject, say: Say) {
   const started = isShared(subject) ? await threadAbout(subject.key) : null;
+  if (!started && isOrgNews(subject.key)) assertMayReply(actor, say.anonymous);
   if (!started) return startThread(actor, subject.board, { ...say, subject: isShared(subject) ? subject.title : say.subject }, subject);
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: started.id }, include: { board: { select: { name: true, audience: true } } } });
   return addReply(actor, thread, say);

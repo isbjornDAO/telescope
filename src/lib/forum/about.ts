@@ -74,7 +74,10 @@ export const aboutTeams = (teams: string[]) => ({
 });
 
 /** Database filter for conversations under something a team published, and the same check on one key. */
-export const ABOUT_NEWS = { OR: ["news:", "trip:", "story:"].map((kind) => ({ about: { startsWith: kind } })) };
+const startingWith = (kinds: string[]) => ({ OR: kinds.map((kind) => ({ about: { startsWith: kind } })) });
+export const ABOUT_NEWS = startingWith(["news:", "trip:", "story:"]);
+/** The same without stories, which Telescope writes itself. */
+export const ORG_NEWS = startingWith(["news:", "trip:"]);
 export const isUnderNews = (about: string | null) => /^(news|trip|story):/.test(about ?? "");
 
 /** One thread per subject, except a team: people can start as many as they like with a team. */
