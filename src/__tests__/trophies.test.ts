@@ -7,7 +7,7 @@ const post = (walletAddress: string, t: object & { id: string }, more = {}) => (
 const ANA = "0xAAA";
 const past = new Date(0);
 const db: any = {
-  user: table(Array.from({ length: 40 }, (_, i) => ({ id: `u${i}` }))),
+  user: table(Array.from({ length: 40 }, (_, i) => ({ id: `u${i}`, address: i === 1 ? "0xAaa" : `0x${i}` }))),
   impactEntry: table([{ ownerId: "u1", check: "in" }, { ownerId: "u1", check: "waiting" }]),
   builderProject: table([{ ownerId: "u1" }, { ownerId: "u1" }, { ownerId: "u1" }, { ownerId: "u2" }]),
   proof: table([{ userId: "u1", verified: false }]),
@@ -29,7 +29,7 @@ jest.mock("@/lib/prisma", () => ({ prisma: db }));
 process.env.WORLD_ENCRYPTION_KEY = "test-key-for-trophy-tests-only";
 
 import { ENOUGH, nextMedal, trophiesOf } from "@/lib/trophies";
-import { trophiesFor } from "@/lib/trophies-db";
+import { medalsOf, trophiesFor } from "@/lib/trophies-db";
 
 it("counts only checked work and what somebody said in the open under their name", async () => {
   const got = Object.fromEntries((await trophiesFor({ id: "u1", address: "0xaaa" })).map((t) => [t.id, t]));
@@ -51,4 +51,11 @@ it("says how rare a medal is only once there are enough members", () => {
   expect(builder(ENOUGH - 1).share).toBeNull();
   expect(nextMedal(builder(50))).toEqual({ medal: "silver", at: 3 });
   expect(nextMedal({ id: "builder", count: 6 })).toBeNull();
+});
+
+it("gives the medals of many people at once, and none to somebody without any", async () => {
+  const of = await medalsOf(["0xAAA", "0x2", "0xnobody"]);
+  expect(of("0xAAA")).toEqual({ medals: ["bronze", "silver", null, "bronze", "bronze", null], counts: [1, 3, 0, 5, 1, 1], best: "silver", won: 4 });
+  expect(of("0x2")).toMatchObject({ best: "bronze", won: 1 });
+  expect(of("0xnobody")).toMatchObject({ best: null, won: 0 });
 });

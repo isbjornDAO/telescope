@@ -6,8 +6,8 @@ import { Panel } from "@/components/profile/layout";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MEDALS, nextMedal, TROPHIES, type Medal, type Trophy, type TrophyId } from "@/lib/trophies";
 
-const ICONS: Record<TrophyId, LucideIcon> = { result: Cup, builder: Hammer, published: PackageCheck, talk: MessagesSquare, host: Mic, regular: CalendarCheck };
-const METAL: Record<Medal | "none", [string, string]> = {
+export const ICONS: Record<TrophyId, LucideIcon> = { result: Cup, builder: Hammer, published: PackageCheck, talk: MessagesSquare, host: Mic, regular: CalendarCheck };
+export const METAL: Record<Medal | "none", [string, string]> = {
   gold: ["#f2bd3a", "#a87400"],
   silver: ["#a9b8c8", "#5f7083"],
   bronze: ["#d6905c", "#874619"],

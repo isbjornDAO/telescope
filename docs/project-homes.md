@@ -34,7 +34,7 @@ A home is the town the team works from, or the one place a project is about. No 
 | Ember | London, UK | https://ember-energy.org/contact-us/ | 215 countries in its power data | The data covers 215 countries |
 | En-ROADS | Washington, DC, USA | https://www.idealist.org/en/nonprofit/21f218a75b734bbf8dc019e6559f120f-climate-interactive-washington | 1.8 million+ people have tried its models | Users of our climate simulators—En-ROADS and C-ROADS—growing at a rate of 12% every 6 months. |
 | Energy Policy Simulator | San Francisco, USA | https://energyinnovation.org/about/contact-us/ | 48 US states with their own model | EPS models now available for dozens of countries and subnational areas, including 48 U.S. states. |
-| Energy Sparks | Bath, UK | https://opencharities.uk/ew/1189273 | 8,100 tonnes of CO₂ saved by schools | 8,100 tonnes of CO₂ |
+| Energy Sparks | Bath, UK | https://opencharities.uk/ew/1189273 | 8,100 tonnes of CO₂ schools saved in 2025/26 | Emissions, 2025/26 total: 8,100 tonnes of CO₂ |
 | evcc | Bersenbrück, Germany | https://evcc.io/en/impressum/ |  |  |
 | Falling Fruit | Boulder, USA | https://www.coloradogives.org/organization/fallingfruit | 1,963,678 places to pick food | 1,963,678 locations |
 | FarmBot | San Luis Obispo, USA | https://farm.bot/blogs/news/hello-new-farmbot-warehouse | 1,000+ schools and colleges bought one | Over 1,000 educational institutions have purchased FarmBot kits to engage and inspire the next generation |
@@ -48,7 +48,7 @@ A home is the town the team works from, or the one place a project is about. No 
 | Freegle | UK | https://www.ilovefreegle.org/ (runs all over the UK; the middle of the country) | 65,859 tonnes of things reused in five years | 65,859 tonnes of reusable items successfully being diverted from languishing in landfills |
 | Gieß den Kiez | Berlin, Germany | https://citylab-berlin.org/wp-content/uploads/Two-Pager-Giess_den_Kiez-0326_DE.pdf | 2.2 million litres poured on street trees | über 2,2 Millionen gegossene Liter Wasser seit Gründung (Stand März 2026). |
 | Global Fishing Watch | Washington, DC, USA | https://en.wikipedia.org/wiki/Global_Fishing_Watch | 129,000 people using its map | provide our 129,000 platform users more granular, accessible and interoperable data for ocean governance. |
-| Global Forest Watch | Washington, DC, USA | https://wri.org/about/contact | 9 million+ people have used it | over 9 million people from 170+ countries have visited the monitoring platform. |
+| Global Nature Watch (was Global Forest Watch until September 2026) | Washington, DC, USA | https://wri.org/about/contact | 9 million+ people have used it | over 9 million people from 170+ countries have visited the monitoring platform. |
 | Global Mangrove Watch | Aberystwyth, UK | https://results2021.ref.ac.uk/impact/c81eb1d9-b286-452e-be4f-fc0c29151908/pdf | 128 countries with mangroves mapped | raising the number of mangrove countries and territories to 128. |
 | Green Web Foundation | Amsterdam, Netherlands | https://www.thegreenwebfoundation.org/wp-content/uploads/10-06-2026-KvK-Extract-English-Official-Stichting-The-Green-Web-Foundation.pdf | 950,718 websites checked in a day | 950,718 unique websites were checked using Green Web Checks in a 24-hour period in December 2025. |
 | Happywhale | Santa Cruz, USA | https://www.gbif.org/publisher/ea4fd823-5290-48d2-bd3d-c6224dabb136 | 148,000 sea mammals known by photo | It has since grown to a dataset of 148,000 individually identified marine mammals, from more than 2,000,000 photographs. |

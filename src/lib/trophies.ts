@@ -31,6 +31,32 @@ export const ENOUGH = 20;
 
 const reached = (takes: readonly number[], count: number) => takes.filter((n) => count >= n).length;
 
+export function medalFor(id: TrophyId, count: number): Medal | null {
+  const step = reached(TROPHIES.find((t) => t.id === id)!.takes, count);
+  return step ? MEDALS[step - 1] : null;
+}
+
+/** A shelf in short: enough for the ring around a face and the card that opens on it. */
+export interface Medals {
+  /** One for each trophy, in the order of TROPHIES. */
+  medals: (Medal | null)[];
+  /** What each was counted from, in the same order. */
+  counts: number[];
+  best: Medal | null;
+  won: number;
+}
+
+export function medalsFrom(counts: number[]): Medals {
+  const medals = TROPHIES.map(({ id }, i) => medalFor(id, counts[i] ?? 0));
+  const best = [...MEDALS].reverse().find((m) => medals.includes(m)) ?? null;
+  return { medals, counts: TROPHIES.map((_, i) => counts[i] ?? 0), best, won: medals.filter(Boolean).length };
+}
+
+/** The ring around a person's picture: blue once they are verified, else their best medal. With neither it stays pale. */
+export type Ring = Medal | "verified";
+export const ringOf = (verified: unknown, medals?: (Medal | null)[]): Ring | undefined =>
+  verified ? "verified" : [...MEDALS].reverse().find((m) => medals?.includes(m));
+
 export function trophiesOf(mine: Record<TrophyId, number>, everyone: Tally | null, members: number): Trophy[] {
   return TROPHIES.map(({ id, takes }) => {
     const count = mine[id];

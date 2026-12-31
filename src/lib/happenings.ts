@@ -90,8 +90,8 @@ export const trips = (teams: string[]): Happening[] =>
   }));
 
 interface Day { title: string; by: string; text: string; url: string; board: string; starts: string; ends: string; photo?: string }
-/** From above: places the same topic is about, one after the other. */
-const ANYWHERE = ["disko", "moana", "restor", "svalbard"];
+/** From above: places the same topic is about, one after the other. A day on no topic takes one of these, each with its place and date on record. */
+const ANYWHERE = ["map", "moana", "restor", "reefseed"];
 const photosOf = (board: string) => STORIES.filter((s) => storyBoard(s) === board).map((s) => s.id);
 
 /** The days people everywhere mark, this year and next, and the meetings with their own dates. */

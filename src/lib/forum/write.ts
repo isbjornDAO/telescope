@@ -2,7 +2,7 @@ import type { Thread } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { notifyNewReply, notifyNewThread } from "@/lib/discord/notify";
-import { FORUM_BOARDS } from "@/lib/forum-boards";
+import { FORUM_BOARDS, RETIRED } from "@/lib/forum-boards";
 import { resolveAttachment } from "@/lib/storage/media";
 import { isRestricted, parseAudience, serializeAudience, type Audience } from "@/lib/world/audience";
 import { stillBuilding } from "@/lib/world/badges";
@@ -41,6 +41,8 @@ function attachmentOf(say: Say) {
 }
 
 async function boardNamed(name: string) {
+  // The old blockchain boards stay readable and take nothing new.
+  if (RETIRED.has(name)) throw new WorldError("That community is closed. Its old posts stay readable.", 403);
   const board = await prisma.board.findUnique({ where: { name } });
   if (board) return board;
   const offered = FORUM_BOARDS.find((b) => b.name === name);

@@ -19,9 +19,14 @@ import type { CommentPage, EventView, StreamPage } from "./types";
 const ADDRESS = /^0x[0-9a-f]{40}$/i;
 const BATCH = 40;
 
-/** Letter case never matters in an address, and older posts kept the one the wallet gave. */
+/**
+ * Letter case never matters in an address, and older posts kept the one the wallet gave.
+ *
+ * It does not ask about `removed`. MongoDB keeps no such field on a post nobody took back, and there a question like
+ * "not removed" finds nothing at all, so every profile came up empty. `mayRead` drops what was taken back instead.
+ */
 const signedBy = (address: string) =>
-  ({ walletAddress: { equals: address, mode: "insensitive" }, anonymous: false, NOT: { removed: { in: ["author", "moderator"] } } }) satisfies Prisma.PostWhereInput;
+  ({ walletAddress: { equals: address, mode: "insensitive" }, anonymous: false }) satisfies Prisma.PostWhereInput;
 
 const withThread = { thread: { include: withBoard } } satisfies Prisma.PostInclude;
 type Signed = Prisma.PostGetPayload<{ include: typeof withThread }>;

@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Bracket, type BracketRound } from "@/components/world/bracket";
 import { ErrorBlock, StatusBadge, fmtDate, fmtDateTime } from "@/components/world/primitives";
-import { useWorldQuery } from "@/hooks/use-world";
+import { useWorldQuery, WorldApiError } from "@/hooks/use-world";
 
 interface Entry {
   id: string;
@@ -48,6 +48,8 @@ const PHASE: Record<string, string> = { upcoming: "Opens soon", voting: "Voting 
 export default function SeasonPage() {
   const { number } = useParams();
   const { data, isLoading, error } = useWorldQuery<SeasonView>(["season", number], `/api/world/seasons/${number}`);
+  // A season that never was is a page that is not here, not something to try again.
+  if (error instanceof WorldApiError && [404, 422].includes(error.status)) notFound();
   const of = (track: string) => (data?.entries ?? []).filter((e) => e.tournament === track);
   const roundsOf = (track: string) => (data?.rounds ?? []).filter((r) => r.tournament === track);
 

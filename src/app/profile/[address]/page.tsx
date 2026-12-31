@@ -36,7 +36,7 @@ import { shortDate } from "@/lib/organisations";
 import type { Socials } from "@/lib/socials";
 import { findStory } from "@/lib/stories";
 import type { BoardProject } from "@/lib/world/builder-board";
-import type { Trophy } from "@/lib/trophies";
+import { ringOf, type Trophy } from "@/lib/trophies";
 import { nameInLink } from "./name";
 
 interface Person {
@@ -172,6 +172,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
     <Profile
       cover={team ? <StoryPhoto story={team} sizes="(min-width: 1296px) 1200px, 100vw" priority /> : <Aurora />}
       face={<RetroPixelAvatar face avatarUrl={person.avatar} seed={address} size={FACE} alt="" />}
+      ring={ringOf(verified, person.trophies.map((t) => t.medal)) ?? null}
       name={name}
       mark={verified && <Tick kind="person" size={20} />}
       line={verified ? <>{verified.role ? `${verified.role}, ` : "Works with "}<OrgLink id={verified.team}>{verified.name}</OrgLink></> : bio || since}
@@ -205,7 +206,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
               </ul>
             </Panel>
           )}
-          {own && !person.discordId && <Panel title="Your picture"><ConnectDiscordButton /></Panel>}
+          {own && !person.discordId && <Panel title="Your picture"><ConnectDiscordButton onDone={refetch} /></Panel>}
           {admin && (
             <Panel title="For admins">
               <p className="profile-tools">

@@ -37,6 +37,9 @@ export const SIGHTINGS: Record<string, Sighting> = {
   imazon: { what: "Anavilhanas, islands in the Rio Negro, Brazil", date: "2023-09-27", point: [-2.6, -60.8] },
   breathe: { what: "Warsaw on the Vistula, Poland", date: "2026-07-30", point: [52.235, 20.967] },
   map: { what: "Ice breaking up at Churchill, Hudson Bay", date: "2026-06-23", point: [58.85, -93.9] },
+  // Not stories: the Arctic meetings on the calendar open with these.
+  svalbard: { what: "Kongsfjorden by Ny-Ålesund, Svalbard", date: "2025-08-31", point: [78.95, 12.1] },
+  disko: { what: "Ilulissat Icefjord, Greenland", date: "2026-07-29", point: [69.17, -50.9] },
 };
 
 /** 1600 x 1000. */
