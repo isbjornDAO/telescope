@@ -1,4 +1,11 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "claude/project-thread-*": false,
+      "claude/project-thread-8nmzxx": true
+    }
+  },
+  "ignoreCommand": "[ \"$VERCEL_ENV\" = preview ] && [ \"$VERCEL_PROJECT_ID\" = prj_HoSSuXNLs4S9KVSoJbAECk1GsOBK ]",
   "routes": [
     {
       "src": "/api/projects/(.*)",
