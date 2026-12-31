@@ -39,7 +39,7 @@ const store: any = {
       hit.forEach((r) => Object.assign(r, { status, closedAt }));
       return { count: hit.length };
     })),
-  drop: jest.fn((names: any) => disk(() => void rows.splice(0, rows.length, ...rows.filter((r) => !names.includes(r.hash))))),
+  drop: jest.fn((names: string[]) => disk(() => void rows.splice(0, rows.length, ...rows.filter((r) => !names.includes(r.hash))))),
   sweep: jest.fn(() => disk(() => ({ count: 0 }))),
   sell: jest.fn((hash: any, { taker, id, tx, at }: any) => disk(() => rows.filter((r) => r.hash === hash).forEach((r) => Object.assign(r, { status: "sold", taker, txHash: tx, closedAt: at, tokenId: id ?? r.tokenId })))),
   clear: jest.fn(() => disk(() => undefined)),
@@ -303,7 +303,7 @@ describe("taking prices in", () => {
     expect(await refused(take(await listing(ANN, 5, "1", { days: 0.4 })))).toBe("400 That ends too soon. Set it again.");
     // Another batch landed between the count and the keeping.
     const others = Array.from({ length: 50 }, (_, i) => read(again(anyBid, i)));
-    store.keep.mockImplementationOnce(async (orders: any) => [...others, ...orders].forEach((o: any) => put(o)));
+    store.keep.mockImplementationOnce(async (orders: ReturnType<typeof read>[]) => [...others, ...orders].forEach((o) => put(o)));
     expect(await refused(take(again(anyBid, 99)))).toBe("400 50 offers at a time is the most. Take some down first.");
     expect(rows).toHaveLength(50);
     expect(store.sweep).not.toHaveBeenCalled();
