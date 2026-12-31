@@ -12,6 +12,7 @@ import type { ShelfOf } from "@/components/shop/use-shelf";
 import { AT_ONCE, txUrl } from "@/lib/market/config";
 import { avax } from "@/lib/market/money";
 import { countOf, nameOf, TRAITS, valuesOf, type Picked } from "@/lib/market/puppets";
+import { offersTrades } from "@/lib/market/read";
 import type { MarketView, Price, Sale } from "@/lib/market/types";
 import { askFor, AT_FIRST, dayOf, SORTS, type Show, type Sort } from "@/lib/shelf";
 
@@ -91,7 +92,7 @@ export function Shelf({ shelf, view, me, prices, last, onOpen }: Props) {
           {list.slice(0, much).map((id) => (
             <li key={id}>
               <PuppetCard id={id} price={prices.get(id)} sale={last.get(id)} usd={view.usd} onOpen={onOpen} />
-              {show === "yours" && !prices.has(id) && (
+              {show === "yours" && !prices.has(id) && offersTrades(view) && (
                 <button type="button" className="puppet-pick" aria-pressed={picks.includes(id)} aria-label={`Pick ${nameOf(id)} to sell`} onClick={() => pick(id)}><Check aria-hidden="true" /></button>
               )}
             </li>

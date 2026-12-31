@@ -1,7 +1,7 @@
 "use client";
 
 import type { KeyboardEvent, ReactNode } from "react";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
@@ -39,3 +39,18 @@ export function Over({ title, className, tools, onKeyDown, onClose, onClosed, ch
     </Dialog>
   );
 }
+
+/** The arrows of a window, on screen and on the keyboard: to the one before and the one after. */
+export const walkTo = <T,>(before: T, after: T, onWalk: (to: T) => void) => ({
+  tools: (
+    <>
+      <Button type="button" variant="quiet" size="icon" aria-label="Previous one" onClick={() => onWalk(before)}><ChevronLeft aria-hidden="true" /></Button>
+      <Button type="button" variant="quiet" size="icon" aria-label="Next one" onClick={() => onWalk(after)}><ChevronRight aria-hidden="true" /></Button>
+    </>
+  ),
+  onKeyDown: (e: KeyboardEvent) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest("input, select, textarea, [role='combobox'], [role='listbox']")) return;
+    e.preventDefault();
+    onWalk(e.key === "ArrowLeft" ? before : after);
+  },
+});
