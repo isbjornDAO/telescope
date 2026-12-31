@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
+import { CommunityIcon, shortName } from "@/components/community/communities";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export interface ProfileTab { id: string; label: string; body: ReactNode }
@@ -72,6 +74,12 @@ export const Panel = ({ title, wide, children }: { title: string; wide?: boolean
     <h2>{title}</h2>
     <div>{children}</div>
   </section>
+);
+
+export const CommunityRow = ({ name, mod }: { name: string; mod?: boolean }) => (
+  <Link href={`/community?board=${name}`} className="profile-row">
+    <CommunityIcon name={name} /> {shortName(name)} {mod && <small>Mod</small>}
+  </Link>
 );
 
 /** Plain numbers under the name. Nothing to count, nothing shown. */
