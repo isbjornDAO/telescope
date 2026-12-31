@@ -2,7 +2,7 @@
   "_": "Read on 2026-12-31. CO2: gml.noaa.gov, monthly means at Mauna Loa, 429.18 ppm in Nov 2026 and 426.46 in Nov 2025. Warming and sea ice: Copernicus Climate Change Service monthly bulletins, 2.05 C in Nov 2026 and 1.54 C in Nov 2025, sea ice 10.3% below the 1991-2020 average. Power: Ember, Global Electricity Review 2026, wind and solar 17.3% in 2025 and 4.5% in 2015.",
   "list": [
     { "name": "CO₂ in the air", "value": "429.2", "unit": "ppm", "change": "2.7 in a year", "up": true, "good": false, "by": "NOAA", "when": "Nov 2026", "url": "https://gml.noaa.gov/ccgg/trends/" },
-    { "name": "Warmer than 1850 to 1900", "value": "2.05", "unit": "°C", "change": "0.51 in a year", "up": true, "good": false, "by": "Copernicus", "when": "Nov 2026", "url": "https://climate.copernicus.eu/surface-air-temperature-november-2026" },
+    { "name": "Warmer than 1850 to 1900", "value": "2.05", "unit": "°C", "change": "1.54 in Nov 2025", "up": true, "good": false, "by": "Copernicus", "when": "Nov 2026", "url": "https://climate.copernicus.eu/surface-air-temperature-november-2026" },
     { "name": "Arctic sea ice", "value": "9.2", "unit": "M km²", "change": "10% below usual", "up": false, "good": false, "by": "Copernicus", "when": "Nov 2026", "url": "https://climate.copernicus.eu/sea-ice-cover-november-2026" },
     { "name": "Wind and solar power", "value": "17.3", "unit": "%", "change": "from 4.5% in 2015", "up": true, "good": true, "by": "Ember", "when": "2025", "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/2025-in-review/" }
   ]

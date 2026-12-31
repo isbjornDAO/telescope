@@ -21,6 +21,7 @@ import { findSubject } from "@/lib/forum/about";
 import type { PostKind } from "@/lib/forum/types";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { findStory, storyBoard, type Story } from "@/lib/stories";
+import { glide } from "@/lib/utils";
 
 /** One timeline: what people post and what organisations publish. The address picks a part of it. */
 export function Community() {
@@ -181,7 +182,7 @@ function Write({ pick, placeholder, starts = null }: { pick: string; placeholder
           type="button"
           className="write-again"
           onClick={() => {
-            place.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+            place.current?.scrollIntoView({ behavior: glide(), block: "center" });
             box.current?.focus({ preventScroll: true });
           }}
         >
