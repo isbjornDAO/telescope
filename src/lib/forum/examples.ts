@@ -14,8 +14,8 @@ import type { Conversation, PostKind, PostView, StreamItem, StreamPage, ThreadVi
 
 /**
  * Examples, so an empty preview shows what a busy Community looks like. The people who post are made up, plainly so.
- * The videos, the news, the organisations' own pages and the pieces by real climate people (example-people.ts) are
- * real and only linked. Nothing here is ever saved, searched or answered: the ids are not database ids, so every
+ * The videos, the news, the organisations' own pages and posts, and the pieces by real climate people
+ * (example-people.ts) are real and only linked. Nothing here is ever saved, searched or answered: the ids are not database ids, so every
  * way of writing says "not here".
  *
  * They show only off the live site, and only when there is not one real post, or no database to ask.
@@ -102,6 +102,28 @@ const SHARES: Example[] = [
   { by: "duck", board: "wildlife", ago: 250, says: `I had never heard of this bird until last week. Now I have opinions.\n\n${shared("purnima-devi-barman")}`, likes: [["💚", 15], ["👏", 5]] },
 ];
 
+/**
+ * Posts on X and LinkedIn that the bears pass on. Each is a real post on an organisation's own account, found by
+ * Research on 31 December 2026 as a search result: neither site lets a program open a post. So only the address is
+ * kept. No words of the post are, and what a bear says beside it is about the bear, never about what the post says.
+ */
+export const PASSED_ON = {
+  ships: "https://x.com/GlobalFishWatch/status/2132887501714940146",
+  ozone: "https://x.com/CopernicusECMWF/status/2130239512362066294",
+  solar: "https://x.com/ember_energy/status/2114265715846819983",
+  power: "https://www.linkedin.com/posts/ourworldindata_what-is-the-largest-source-of-electricity-activity-7468994078702202880-xcmT",
+  restor: "https://www.linkedin.com/posts/restor-eco_restor-global-hub-for-nature-restoration-activity-7132361699445084161-jV9w",
+} as const;
+
+/** These come last of all, so every id above stays. A press on the card opens the post in its own site's frame. */
+const PASSED: Example[] = [
+  { by: "kelp", board: "oceans", ago: 4, says: `Keeping this one for the next argument down at the harbour.\n${PASSED_ON.ships}`, about: "org:fishing", likes: [["🌊", 18], ["👍", 7]] },
+  { by: "pip", board: "air", ago: 11, says: `My class asked to see this three times. I said yes three times.\n${PASSED_ON.ozone}`, likes: [["🌍", 16], ["👏", 5]], replies: [["duck", "Make that four. I am watching it again."]] },
+  { by: "byte", board: "energy", ago: 16, says: `Sent this to my cousin, who puts panels on roofs for a living.\n${PASSED_ON.solar}`, about: "org:ember", likes: [["🔥", 11], ["👍", 9]] },
+  { by: "spanner", board: "energy", ago: 24, says: `The one I send when somebody asks where their electricity comes from.\n${PASSED_ON.power}`, likes: [["👍", 14]] },
+  { by: "fern", board: "forests", ago: 40, says: `An old one, from 2023. It is still how I explain Restor to people.\n${PASSED_ON.restor}`, about: "org:restor", likes: [["💚", 12]] },
+];
+
 /** The one who shows what the blue tick looks like. The words beside it say it is an example. */
 const SCIENTIST: Who = "moss";
 const authorOf = (who: Who): Author => ({
@@ -163,7 +185,7 @@ export const EXAMPLE_OPS: Helper[] = (
 ).map(([who, role, boards]) => ({ name: PEOPLE[who][0], address: `example-${who}`, avatar: `/puppets/images/${PEOPLE[who][1]}.png`, role, boards, ring: ringOf(who === SCIENTIST, medalsFrom(SHELVES[who]).medals) }));
 
 const startOfToday = () => Math.floor(Date.now() / DAY) * DAY;
-const conversations = () => [...EXAMPLES, ...SHARES].map((e, i) => threadView(e, i, startOfToday()));
+const conversations = () => [...EXAMPLES, ...SHARES, ...PASSED].map((e, i) => threadView(e, i, startOfToday()));
 
 export interface Ask { board?: string | null; teams?: string[] | null; boards?: string[]; place?: Place | null; kind?: PostKind | null; building?: boolean; before?: Date | null }
 

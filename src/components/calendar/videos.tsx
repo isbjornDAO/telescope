@@ -32,7 +32,8 @@ export function ShareVideo({ onClose, onShared }: { onClose: () => void; onShare
   async function share(url: string, board: string, words: string) {
     if (sending) return;
     setError(null);
-    if (!streamFrom(url)?.embed || streamFrom(url)?.site === "X") return setError("Use the link of one video, from YouTube, Vimeo or Twitch.");
+    const stream = streamFrom(url);
+    if (!stream?.embed || stream.post) return setError("Use the link of one video, from YouTube, Vimeo or Twitch.");
     setSending(true);
     try {
       if (!(await ready())) return;

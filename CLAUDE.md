@@ -49,7 +49,7 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/forum/example-people.ts` — real climate people and one piece each published, which the made-up bears share by title and link. Nobody there was asked: no account, no tick, no words of theirs.
 - `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — joining, mods, pins. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
 - `src/lib/impact.ts`, `src/lib/impact-entries.ts`, `src/app/api/impact/` — the impact tournament: dates, prizes, proof, one vote per account, totals hidden until the end.
-- `src/lib/live.ts` — live events that play on the calendar. Only known video sites go in a frame.
+- `src/lib/live.ts` — live events that play on the calendar. Only known sites go in a frame (`streamFrom`): films from YouTube, Twitch and Vimeo, and one post from X or LinkedIn. `src/components/player.tsx` shows them, and nothing loads from the other site before a press. In Community a post opens under its card (`media.tsx`, `src/lib/post-media.ts`).
 - `src/lib/shop.ts` — what the shop always sells. `src/lib/socials.ts` — links on profiles.
 - `src/components/search/`, `src/lib/search.ts`, `src/app/api/search/` — one search for everything. It never names a closed conversation.
 - `src/lib/stories.json` — the stories. Every number needs a source. `src/app/stories/` shows them.

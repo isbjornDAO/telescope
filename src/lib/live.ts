@@ -15,10 +15,35 @@ export const eventView = (e: LiveEvent): EventView => ({
   threadId: e.threadId,
 });
 
-/** Where a stream plays. `embed` goes in a frame on the page. X gives no player for Spaces and broadcasts, so those only get a link. */
-export interface Stream { site: string; url: string; embed: string | null }
+/**
+ * Where a stream plays. `embed` goes in a frame on the page. X gives no player for Spaces and broadcasts, so those only
+ * get a link. A `post` is somebody's post in its own site's frame: there is nothing to press play on, and it is never
+ * a video for the guide.
+ */
+export interface Stream { site: string; url: string; embed: string | null; post?: true }
 
 const ID = /^[\w-]{1,64}$/;
+
+/**
+ * The name LinkedIn knows a post by, such as "activity:7158813794578624512". A post goes by two addresses,
+ * /posts/<who>_<words>-activity-<number>-<letters> and /feed/update/urn:li:activity:<number>. Profiles, companies
+ * and articles have no such name, so they never get a frame.
+ */
+function linkedInPost(parts: string[]): string | null {
+  let last = parts[parts.length - 1] ?? "";
+  try {
+    last = decodeURIComponent(last);
+  } catch {
+    return null;
+  }
+  const found =
+    parts[0] === "posts" && parts.length === 2
+      ? /(?:^|[-_])(activity|share|ugcPost)-(\d{10,20})(?:-[\w-]{1,8})?$/.exec(last)
+      : parts.slice(-3, -1).join("/") === "feed/update"
+        ? /^urn:li:(activity|share|ugcPost):(\d{10,20})$/.exec(last)
+        : null;
+  return found && `${found[1]}:${found[2]}`;
+}
 
 /** Reads a link someone pasted. Only these sites are ever put in a frame; anything else is not a stream. */
 export function streamFrom(link: string | null | undefined, host = "localhost"): Stream | null {
@@ -30,8 +55,9 @@ export function streamFrom(link: string | null | undefined, host = "localhost"):
   }
   if (url.protocol !== "https:") return null;
   const site = url.hostname.replace(/^(www|m|mobile)\./, "");
-  const [one = "", two = "", three = ""] = url.pathname.split("/").filter(Boolean);
-  const stream = (name: string, embed: string | null): Stream => ({ site: name, url: url.href, embed });
+  const parts = url.pathname.split("/").filter(Boolean);
+  const [one = "", two = "", three = ""] = parts;
+  const stream = (name: string, embed: string | null, post?: true): Stream => ({ site: name, url: url.href, embed, ...(post && embed ? { post } : {}) });
 
   if (site === "youtu.be") return ID.test(one) ? stream("YouTube", `https://www.youtube-nocookie.com/embed/${one}`) : null;
   if (site === "youtube.com" || site === "youtube-nocookie.com") {
@@ -50,7 +76,11 @@ export function streamFrom(link: string | null | undefined, host = "localhost"):
   }
   if (site === "x.com" || site === "twitter.com") {
     const post = two === "status" && /^\d+$/.test(three);
-    return stream("X", post ? `https://platform.twitter.com/embed/Tweet.html?id=${three}&dnt=true` : null);
+    return stream("X", post ? `https://platform.twitter.com/embed/Tweet.html?id=${three}&dnt=true` : null, true);
+  }
+  if (site === "linkedin.com" || site.endsWith(".linkedin.com")) {
+    const post = linkedInPost(parts);
+    return post ? stream("LinkedIn", `https://www.linkedin.com/embed/feed/update/urn:li:${post}`, true) : null;
   }
   return null;
 }
