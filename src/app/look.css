@@ -1028,7 +1028,7 @@ span.puppet-picture img { object-fit: cover; }
 .room-words .say { display: block; }
 /* What it is about is on the screen already, so only what people add shows here. */
 .room[data-phase] .room-words > .said > .said-head, .room[data-phase] .room-words > .said > .said-in > :is(h2, .words) { display: none; }
-.room-words .said-event, .room-words > .said > .said-in > .player, .room-words .say > .retro-avatar { display: none; }
+.room-words .said-event, .room-words > .said > .said-in > .player, .room-words .say > .said-face { display: none; }
 .room-quiet { padding: 12px 16px; color: var(--quiet); }
 @media (min-width: 900px) { .room { grid-template-columns: minmax(0, 1fr) 304px; } .room-talk { height: auto; contain: size; } }
 /* The TV guide: a row for each channel, half an hour for each picture, and a line where we are now. */
@@ -1072,6 +1072,7 @@ span.puppet-picture img { object-fit: cover; }
 .chat-empty button:hover { transform: scale(1.1); }
 .chat-line { --face: 24px; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 9px; align-items: start; }
 .chat-line[data-sending] { opacity: .6; }
+.chat-line .ringed { --rk-w: 1.5px; --rk-gap: 1.5px; }
 .chat-line p { padding-top: 1px; font-size: var(--type-2); line-height: 1.45; overflow-wrap: anywhere; }
 .chat-line b { margin-right: 3px; font-weight: 700; }
 .chat-line a:hover b { text-decoration: underline; }
@@ -1947,7 +1948,8 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .said-head { display: flex; align-items: flex-start; gap: var(--gap); }
 .said-head > div { flex: 1; min-width: 0; align-self: center; }
 .said-face { flex: none; }
-.said-face > *, .say > .retro-avatar { width: var(--face) !important; height: var(--face) !important; border-radius: 50%; overflow: hidden; }
+.said-face > * { width: var(--face) !important; height: var(--face) !important; border-radius: 50%; overflow: hidden; }
+.say > .said-face { align-self: start; }
 .said-face .mark-face { aspect-ratio: 1; }
 .said-face .mark-face i { font-size: var(--type-3); }
 .said-face .mark-face img { width: 100%; padding: 0; border-radius: 50%; box-shadow: none; }
@@ -2030,7 +2032,7 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .say-pick > span { overflow: hidden; text-overflow: ellipsis; }
 /* A reply to a reply already sits under a picture. */
 .answer .say { display: block; }
-.answer .say > .retro-avatar { display: none; }
+.answer .say > .said-face { display: none; }
 
 /* The notes on a profile and on an entry have one line above the words. */
 .said-person { display: grid; grid-template-columns: var(--face) minmax(0, 1fr) auto; gap: var(--gap); align-items: start; }

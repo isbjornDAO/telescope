@@ -117,7 +117,9 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
         void send();
       }}
     >
-      <RetroPixelAvatar face={!anonymous && isConnected} seed={(!anonymous && address) || "you"} size={picks ? 40 : 32} alt="" />
+      <span className="said-face ringed" data-ring={(!anonymous && isConnected && me?.ring) || undefined}>
+        <RetroPixelAvatar face={!anonymous && isConnected} seed={(!anonymous && address) || "you"} size={picks ? 40 : 32} alt="" />
+      </span>
       <div className="say-box">
         <TextareaAutosize
           ref={box}

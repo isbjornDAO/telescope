@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { findStory } from "@/lib/stories";
-import type { Medals } from "@/lib/trophies";
+import { ringOf, type Medals, type Ring } from "@/lib/trophies";
 
 /** What other people may know about whoever wrote a post. */
 export interface Author {
@@ -66,6 +66,21 @@ async function shelvesOf(addresses: string[]): Promise<(address: string) => Meda
     const shelf = of?.(address);
     return shelf?.counts.some(Boolean) ? shelf : null;
   };
+}
+
+/**
+ * The ring for each of these people, for a face that is not beside a post: blue once they are verified, else their
+ * best medal. Only ask for people who are named there already.
+ */
+export async function ringsOf(addresses: (string | null | undefined)[]): Promise<(address?: string | null) => Ring | undefined> {
+  const asked = Array.from(new Set(addresses.flatMap((a) => (a ? [a.toLowerCase()] : []))));
+  if (!asked.length) return () => undefined;
+  const [users, shelf] = await Promise.all([
+    prisma.user.findMany({ where: { address: { in: asked, mode: "insensitive" } }, select: { address: true, verifiedTeam: true } }),
+    shelvesOf(asked),
+  ]);
+  const verified = new Set(users.filter(verifiedAs).map((u) => u.address.toLowerCase()));
+  return (address) => (address ? ringOf(verified.has(address.toLowerCase()), shelf(address.toLowerCase())?.medals) : undefined);
 }
 
 /** Looks up everyone who signed their post, once each. Anonymous authors are never looked up at all, and neither are their medals. */

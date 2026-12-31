@@ -48,9 +48,9 @@ export function useChat(room: string) {
   }, [shared, own, removed]);
 
   /** Shows at once. Throws when it could not be sent, and takes the line away again. */
-  const say = async (text: string, anonymous: boolean, author: ChatLine["author"]) => {
+  const say = async (text: string, anonymous: boolean, author: ChatLine["author"], ring?: ChatLine["ring"]) => {
     const id = `sending-${++count.current}`;
-    setOwn((was) => [...was, { id, text, createdAt: new Date().toISOString(), seed: author.address ?? id, author, sending: true }]);
+    setOwn((was) => [...was, { id, text, createdAt: new Date().toISOString(), seed: author.address ?? id, author, ring, sending: true }]);
     try {
       const { message } = await worldFetch<{ message: ChatLine }>(`/api/chat?room=${encodeURIComponent(room)}`, { method: "POST", body: { text, anonymous } });
       setMine(message.id);

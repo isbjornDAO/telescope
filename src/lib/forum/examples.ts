@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { isLiveSite } from "@/lib/live-site";
 import { OURS } from "@/lib/partners";
-import { medalsFrom } from "@/lib/trophies";
+import { medalsFrom, ringOf } from "@/lib/trophies";
 import { WorldError } from "@/lib/world/errors";
 import { subjectTime, teamUpdates, type Subject } from "./about";
 import type { Author } from "./authors";
@@ -160,7 +160,7 @@ function threadView(e: Example, i: number, today: number): { thread: ThreadView;
 /** Who would help run the place, until somebody real does. */
 export const EXAMPLE_OPS: Helper[] = (
   [["moss", "Community manager", []], ["kelp", "Mod", ["oceans", "wildlife"]], ["fern", "Mod", ["forests"]]] as [Who, string, string[]][]
-).map(([who, role, boards]) => ({ name: PEOPLE[who][0], address: `example-${who}`, avatar: `/puppets/images/${PEOPLE[who][1]}.png`, role, boards }));
+).map(([who, role, boards]) => ({ name: PEOPLE[who][0], address: `example-${who}`, avatar: `/puppets/images/${PEOPLE[who][1]}.png`, role, boards, ring: ringOf(who === SCIENTIST, medalsFrom(SHELVES[who]).medals) }));
 
 const startOfToday = () => Math.floor(Date.now() / DAY) * DAY;
 const conversations = () => [...EXAMPLES, ...SHARES].map((e, i) => threadView(e, i, startOfToday()));

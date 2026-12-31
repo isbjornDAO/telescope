@@ -114,7 +114,7 @@ function Ops() {
           <Who
             key={p.address}
             href={example ? undefined : `/profile/${p.address}`}
-            face={<RetroPixelAvatar face avatarUrl={p.avatar} seed={p.address} size={40} alt="" />}
+            face={<span className="ringed" data-ring={p.ring}><RetroPixelAvatar face avatarUrl={p.avatar} seed={p.address} size={40} alt="" /></span>}
             name={p.name}
             line={[p.role ?? "Mod", ...p.boards.map(shortName)].join(", ")}
           />

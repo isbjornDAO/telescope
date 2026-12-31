@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
 import { useAccount } from "wagmi";
 import { useSignIn } from "@/components/sign-in/context";
+import type { Ring } from "@/lib/trophies";
 
 export class WorldApiError extends Error {
   status: number;
@@ -56,6 +57,8 @@ export interface WorldMe {
   isAdmin?: boolean;
   /** The project this person was checked to work for. */
   verifiedTeam?: string | null;
+  /** Round their own picture where they write: blue once verified, else their best medal. */
+  ring?: Ring;
   isElder?: boolean;
   scoutBudget?: { remaining: number; dailyRemaining: number; perSeason: number; used: number; extra: number };
   pendingOffers?: number;
