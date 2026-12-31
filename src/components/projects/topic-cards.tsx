@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import Link from "next/link";
 import { Mark } from "@/components/mark";
 import { ProjectMark, type AnyProject } from "@/components/projects/tile";
+import { TopicLink } from "@/components/projects/topic-line";
 import { TOPIC_LOOK } from "@/components/projects/topics";
 import { Button } from "@/components/ui/button";
 import { TOPIC_LABELS, type BuilderTopic, type TopicTile } from "@/lib/world/builder-board";
@@ -14,24 +14,26 @@ const tall = (n?: number) => (n ? 14 + Math.log10(n) * 7.4 : 5);
 
 interface Props {
   tiles: TopicTile<AnyProject>[];
-  hrefOf: (topic: BuilderTopic) => string;
+  onPick: (topic: BuilderTopic | null) => void;
   onOpen: (p: AnyProject) => void;
   onAdd: (name: string) => void;
 }
 
 /** A small town for each topic: a tower for every project, as tall as its number is big. */
-export function TopicCards({ tiles, hrefOf, onOpen, onAdd }: Props) {
+export function TopicCards({ tiles, onPick, onOpen, onAdd }: Props) {
   return (
     <ul className="towns">
       {tiles.map(({ topic, count: n, cards }) => {
         const { Icon, tone } = TOPIC_LOOK[topic];
-        const built = [...cards].sort((a, b) => (b.fact?.n ?? 0) - (a.fact?.n ?? 0)).slice(0, TOWERS);
-        const top = built[0];
+        const ranked = [...cards].sort((a, b) => (b.fact?.n ?? 0) - (a.fact?.n ?? 0));
+        const top = ranked[0];
+        // Whoever lists one here finds it in the town, however small it still is.
+        const built = [...ranked.filter((p) => p.ours).slice(0, 3), ...ranked.filter((p) => !p.ours)].slice(0, TOWERS).sort((a, b) => ranked.indexOf(a) - ranked.indexOf(b));
         // The tallest stands in the middle, the rest step down to both sides.
         const town = built.reduce<AnyProject[]>((row, p, i) => (i % 2 ? [...row, p] : [p, ...row]), []);
         return (
           <li key={topic} className="town" style={{ "--tone": tone } as CSSProperties}>
-            <h2><Link href={hrefOf(topic)}><Icon aria-hidden="true" /> {TOPIC_LABELS[topic]}</Link></h2>
+            <h2><TopicLink to={topic} onPick={onPick}><Icon aria-hidden="true" /> {TOPIC_LABELS[topic]}</TopicLink></h2>
             <small>{n}</small>
             <div className="towers">
               {town.map((p, i) => (

@@ -80,7 +80,7 @@ export function groupByTopic<T extends { topic: BuilderTopic }>(cards: T[]): Rec
 
 export interface Sorted { topic: BuilderTopic; sub: string }
 export interface Shelf<T> { sub: string; cards: T[] }
-export interface TopicTile<T> { topic: BuilderTopic; count: number; shelves: Shelf<T>[]; cards: T[] }
+export interface TopicTile<T> { topic: BuilderTopic; count: number; cards: T[] }
 
 /** What a topic is sorted into, fullest first. */
 export function shelvesOf<T extends { sub: string }>(cards: T[]): Shelf<T>[] {
@@ -89,18 +89,56 @@ export function shelvesOf<T extends { sub: string }>(cards: T[]): Shelf<T>[] {
   return Array.from(shelves, ([sub, on]) => ({ sub, cards: on })).sort((a, b) => b.cards.length - a.cards.length);
 }
 
-/** One tile for each topic that has something in it, biggest first. The counts are what is really there. */
+/** One tile for each topic that has something in it. They keep their order, so nothing swaps places while you type. The counts are what is really there. */
 export function topicTiles<T extends Sorted>(cards: T[]): TopicTile<T>[] {
   const groups = groupByTopic(cards);
-  return BUILDER_TOPICS.map((topic) => ({ topic, count: groups[topic].length, shelves: shelvesOf(groups[topic]), cards: groups[topic] }))
-    .filter((t) => t.count)
-    .sort((a, b) => b.count - a.count);
+  return BUILDER_TOPICS.map((topic) => ({ topic, count: groups[topic].length, cards: groups[topic] })).filter((t) => t.count);
 }
 
-/** Every word has to be somewhere in what the project says about itself. */
-export function matchesProject(p: Sorted & { title: string; line: string; kind: BuilderKind | null; home?: { town?: string; country: string } }, query: string): boolean {
-  const text = [p.title, p.line, TOPIC_LABELS[p.topic], p.sub, p.kind && KIND_LABELS[p.kind], p.home?.town, p.home?.country].join(" ").toLowerCase();
-  return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => text.includes(word));
+/** What else people call a topic when they look for it. */
+const ALSO_CALLED: Partial<Record<BuilderTopic, string>> = {
+  energy: "electricity power",
+  oceans: "sea marine water",
+  forests: "trees nature soil",
+  air: "co2 emissions greenhouse pollution",
+  wildlife: "animals nature biodiversity",
+  food: "farms agriculture crops",
+  waste: "recycling plastic circular",
+  tech: "ai",
+  gov: "law government politics",
+};
+
+/** Accents, capitals, punctuation and the small ₂ of CO₂ do not count. */
+const wordsOf = (text: string) => text.normalize("NFKD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+/** "whales" finds "whale", "batteries" finds "battery" and "recycling" finds "recycled". */
+const rootOf = (word: string) => (word.length > 6 && word.endsWith("ing") ? word.slice(0, -3) : word.length > 5 && word.endsWith("ies") ? word.slice(0, -3) : word.length > 3 && word.endsWith("s") ? word.slice(0, -1) : word);
+
+export interface Findable extends Sorted {
+  title: string;
+  line: string;
+  kind: BuilderKind | null;
+  home?: { town?: string; country: string };
+  open?: { code?: string };
+  ours?: { repoUrl: string | null };
+}
+
+/** Every word has to be somewhere in what the project says about itself. A short word has to start one, or "ai" would find "repair". */
+export function matchesProject(p: Findable, query: string): boolean {
+  const shared = p.open?.code || p.ours?.repoUrl ? "open source" : "";
+  const said = wordsOf([p.title, p.line, TOPIC_LABELS[p.topic], ALSO_CALLED[p.topic], p.sub, p.kind && KIND_LABELS[p.kind], p.home?.town, p.home?.country, shared].join(" "));
+  const text = said.join(" ");
+  return wordsOf(query).every((word) => (word.length < 4 ? said.some((w) => w.startsWith(word)) : text.includes(rootOf(word))));
+}
+
+/** The ones named like that come first. The rest keep their order. */
+export function namedFirst<T extends { title: string }>(cards: T[], query: string): T[] {
+  const asked = wordsOf(query).map(rootOf);
+  if (!asked.length) return cards;
+  const rank = ({ title }: T) => {
+    const name = wordsOf(title).join(" ");
+    return name.startsWith(asked[0]) ? 0 : asked.every((word) => name.includes(word)) ? 1 : 2;
+  };
+  return [...cards].sort((a, b) => rank(a) - rank(b));
 }
 
 /** Two letters for a project without a logo: "Global Fishing Watch" is GF, "farmOS" is Fa. */
@@ -120,6 +158,7 @@ interface Row {
   kind?: string | null;
   emoji?: string | null;
   videoUrl?: string | null;
+  country?: string | null;
   threadId?: string | null;
   category: string;
   column: string;
@@ -140,6 +179,7 @@ export const cardView = (p: Row) => ({
   kind: isBuilderKind(p.kind) ? p.kind : p.repoUrl || p.liveUrl ? ("software" as const) : null,
   emoji: p.emoji ?? null,
   videoUrl: p.videoUrl ?? null,
+  country: p.country ?? null,
   threadId: p.threadId ?? null,
   column: isBuilderColumn(p.column) ? p.column : ("EXPLORING" as const),
   repoUrl: p.repoUrl,

@@ -9,7 +9,7 @@ import { project, RAD } from "@/lib/earth";
 import { OPEN_PROJECTS, TEAM_PROJECTS } from "@/lib/open-projects";
 import { BALL, CLOSE, frame, spread, widthOf, type Point } from "@/lib/project-map";
 import { STORIES } from "@/lib/stories";
-import { groupByTopic, initialsOf, isBuilderColumn, isBuilderKind, isBuilderTopic, matchesProject, topicOf, topicTiles } from "@/lib/world/builder-board";
+import { BUILDER_TOPICS, groupByTopic, initialsOf, isBuilderColumn, isBuilderKind, isBuilderTopic, matchesProject, namedFirst, shelvesOf, topicOf, topicTiles } from "@/lib/world/builder-board";
 import { webAddress } from "@/lib/world/web-address";
 
 describe("research event succession", () => {
@@ -119,9 +119,12 @@ describe("finding a project", () => {
     expect(tiles.reduce((n, t) => n + t.count, 0)).toBe(cards.length);
     for (const t of tiles) {
       expect(t.cards).toHaveLength(t.count);
-      expect(t.shelves.reduce((n, s) => n + s.cards.length, 0)).toBe(t.count);
+      const shelves = shelvesOf(t.cards);
+      expect(shelves.reduce((n, s) => n + s.cards.length, 0)).toBe(t.count);
+      expect(shelves.map((s) => s.cards.length)).toEqual(shelves.map((s) => s.cards.length).sort((a, b) => b - a));
     }
-    expect(tiles.map((t) => t.count)).toEqual([...tiles.map((t) => t.count)].sort((a, b) => b - a));
+    // The same place on the line every time, however many are left.
+    expect(topicTiles(cards.slice(40)).map((t) => t.topic)).toEqual(BUILDER_TOPICS.filter((topic) => cards.slice(40).some((c) => c.topic === topic)));
     expect(topicTiles([])).toEqual([]);
   });
 
@@ -129,7 +132,21 @@ describe("finding a project", () => {
     const whales = cards.filter((p) => matchesProject(p, "whale photo"));
     expect(whales.map((p) => p.id)).toEqual(["happywhale"]);
     expect(cards.filter((p) => matchesProject(p, " "))).toHaveLength(cards.length);
-    for (const word of ["solar", "bird", "reef", "satellite", "farm"]) expect(cards.filter((p) => matchesProject(p, word)).length).toBeGreaterThan(1);
+    for (const word of ["solar", "bird", "reef", "satellite", "farm", "so"]) expect(cards.filter((p) => matchesProject(p, word)).length).toBeGreaterThan(1);
+  });
+
+  it("finds it when people use another word for it", () => {
+    const found = (asked: string) => cards.filter((p) => matchesProject(p, asked));
+    expect(found("whales").map((p) => p.id)).toContain("happywhale");
+    expect(found("whales")).toEqual(found("whale"));
+    for (const [asked, topic] of [["recycling", "waste"], ["CO2", "air"], ["co₂", "air"], ["animals", "wildlife"], ["sea", "oceans"], ["trees", "forests"]] as const)
+      expect(cards.filter((p) => p.topic === topic).every((p) => matchesProject(p, asked))).toBe(true);
+    expect(found("open source").length).toBeGreaterThan(50);
+    expect(found("ai").every((p) => p.topic !== "waste" || / ai/i.test(` ${p.title} ${p.line}`))).toBe(true);
+  });
+
+  it("puts the one with that name first", () => {
+    for (const p of cards) expect(namedFirst(cards.filter((c) => matchesProject(c, p.title)), p.title).slice(0, 3)).toContain(p);
   });
 
   it("names a project without a logo in two letters", () => {

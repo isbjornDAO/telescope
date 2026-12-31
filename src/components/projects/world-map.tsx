@@ -24,6 +24,9 @@ interface Props {
   onPick: (p: AnyProject) => void;
 }
 
+/** Wide enough to see a logo in. */
+const FACE = 40;
+
 /** Where a circle is, how big it has grown, and how fast it still grows. */
 interface Now { at: Point; size: number; speed: number }
 
@@ -44,8 +47,9 @@ export function WorldMap({ all, shown, narrowed, picked, lit, onPick }: Props) {
   const best = useMemo(() => (narrowed ? frame(spots) : null), [narrowed, spots]);
   const zoom = picked ? CLOSE : best?.zoom ?? 1;
   const places = useMemo(() => {
-    const apart = spread(spots.map((s, i) => ({ ...s, held: shown[i].id === picked?.id })), zoom);
-    return new Map(apart.map((at, i) => [shown[i].id, { at, width: spots[i].width, late: i }]));
+    // The picked one shows its face, even when it is only a dot.
+    const sized = spots.map((s, i) => (shown[i].id === picked?.id ? { ...s, width: Math.max(FACE, s.width), held: true } : s));
+    return new Map(spread(sized, zoom).map((at, i) => [shown[i].id, { at, width: sized[i].width, late: i }]));
   }, [spots, shown, zoom, picked]);
 
   const pointed = typeof lit === "object" ? lit : null;

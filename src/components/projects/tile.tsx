@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Cpu, Wrench } from "lucide-react";
 import { Mark } from "@/components/mark";
 import { lookOf } from "@/components/projects/topics";
+import { COUNTRIES, isCountry } from "@/lib/countries";
+import { amount, findImpact, nowAt, type EntryView } from "@/lib/impact";
 import { OPEN_PROJECTS, TEAM_PROJECTS, type Fact, type Home, type OpenProject } from "@/lib/open-projects";
 import { logoOwnerOf } from "@/lib/organisations";
 import { findStory } from "@/lib/stories";
@@ -29,7 +31,19 @@ export interface AnyProject {
   ours?: BoardProject;
   open?: OpenProject;
 }
-export const fromOurs = (p: BoardProject): AnyProject => ({ id: p.id, title: p.title, line: p.summary, topic: p.topic, kind: p.kind, sub: "From people here", stage: COLUMN_LABELS[p.column], ours: p });
+/** One that somebody here listed. A checked result in the tournament is its number, so its circle grows with it. */
+export const fromOurs = (p: BoardProject, entry?: EntryView): AnyProject => ({
+  id: p.id,
+  title: p.title,
+  line: p.summary,
+  topic: p.topic,
+  kind: p.kind,
+  sub: "From people here",
+  stage: COLUMN_LABELS[p.column],
+  home: isCountry(p.country) ? { country: p.country, at: COUNTRIES[p.country] } : undefined,
+  fact: entry?.check === "in" ? { n: nowAt(entry), num: amount(nowAt(entry)), unit: findImpact(entry.impact)?.unit ?? "", src: entry.updates[entry.updates.length - 1]?.proof ?? entry.proof } : undefined,
+  ours: p,
+});
 const fromOpen = (p: OpenProject): AnyProject => ({ id: p.id, title: p.title, line: p.line, topic: p.topic, sub: p.sub, kind: p.kind, home: p.home, fact: p.fact, logo: p.logo, owner: p.owner, open: p });
 
 /** The teams behind the stories, then the rest. There from the start, with or without a database. */
@@ -47,11 +61,9 @@ interface Props {
   project: AnyProject;
   onOpen: () => void;
   note?: string;
-  /** Its last checked result in the tournament. */
-  result?: string;
 }
 
-export function ProjectTile({ project: p, onOpen, note, result }: Props) {
+export function ProjectTile({ project: p, onOpen, note }: Props) {
   const Kind = p.kind === "hardware" ? Wrench : Cpu;
   const inside = (
     <>
@@ -63,8 +75,8 @@ export function ProjectTile({ project: p, onOpen, note, result }: Props) {
         {p.home && <i>{p.home.country}</i>}
         {p.ours && <i>{p.stage}</i>}
       </small>
-      {result ? <em>{result}</em> : p.fact && <strong><b>{p.fact.num}</b> {p.fact.unit}</strong>}
-      {!result && note && <em>{note}</em>}
+      {p.fact && <strong><b>{p.fact.num}</b> {p.fact.unit}</strong>}
+      {note && <em>{note}</em>}
     </>
   );
   return p.href ? <Link href={p.href} className="tile">{inside}</Link> : <button type="button" className="tile" onClick={onOpen}>{inside}</button>;

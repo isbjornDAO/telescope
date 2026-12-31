@@ -5,14 +5,16 @@ export type Point = [lat: number, lon: number];
 export interface Spot { at: Point; width: number; /** It stays exactly where it is, and the others make room. */ held?: boolean }
 
 export const BALL = 520;
-/** How far in it goes for one project or one country. */
-export const CLOSE = 2.6;
+/** How far in it goes for one project. */
+export const CLOSE = 3.2;
+/** And at most, for one small country. Its circles need the room, or they end up in the next one. */
+const CLOSEST = 4.6;
 
 /** Ten times the number is one step wider. Without a number it is a dot. `many` is for when every topic is on the map. */
 export function widthOf(n: number | undefined, many: boolean): number {
-  if (!n) return many ? 8 : 13;
+  if (!n) return many ? 7 : 13;
   const steps = Math.log10(Math.max(1, n));
-  return Math.round(many ? 9 + 2 * steps : 16 + 4.6 * steps);
+  return Math.round(many ? 5 + 2.5 * steps : 9 + 5.4 * steps);
 }
 
 const ball = ([lat, lon]: Point) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
@@ -79,5 +81,5 @@ export function frame(spots: Spot[]): { at: Point; zoom: number } {
   const middle: Point = [Math.asin(sum[2] / long) / RAD, Math.atan2(sum[1], sum[0]) / RAD];
   const reach = Math.max(0, ...spots.map((s) => Math.acos(Math.min(1, project(s.at, middle).z)) / RAD));
   if (!spots.length || reach > 32) return { at: faceTo(spots), zoom: 1 };
-  return { at: middle, zoom: Math.min(CLOSE, Math.max(1, 0.8 / Math.sin((reach + 7) * RAD))) };
+  return { at: middle, zoom: Math.min(CLOSEST, Math.max(1, 0.8 / Math.sin((reach + 7) * RAD))) };
 }
