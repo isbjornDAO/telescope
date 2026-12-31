@@ -16,6 +16,7 @@ process.env.WORLD_ADMIN_ADDRESSES = ADMIN;
 
 import { EVERY_TEAM, OURS, standAfter, waitsForYes } from "@/lib/partners";
 import { siteEntries } from "@/lib/search";
+import { findStory } from "@/lib/stories";
 import { setSession } from "@/lib/world/session";
 import { GET as list, PATCH as change } from "@/app/api/admin/organisations/route";
 import { GET as feed } from "@/app/api/forum/feed/route";
@@ -118,7 +119,17 @@ describe("the switch", () => {
 describe("the live site before anybody agreed", () => {
   it("shows no organisation's news or trips, on any page of the stream", async () => {
     for (const query of ["", "view=official", "place=news", "sort=busy", "team=ember", "teams=ember,rfcx", "board=energy"])
-      expect(Array.from(teamsIn(await stream(query))).filter((t) => !OURS.includes(t))).toEqual([]);
+      expect(Array.from(teamsIn((await stream(query)).filter((i) => !i.key?.startsWith("story:")))).filter((t) => !OURS.includes(t))).toEqual([]);
+  });
+
+  it("lets Isbjorn's story stand in for them, open to everyone, until they speak for themselves", async () => {
+    const stories = async (query = "") => (await stream(query)).filter((i) => i.key?.startsWith("story:")).map((i) => i.key);
+    expect((await stream("board=energy")).find((i) => i.key === "story:ember")).toMatchObject({ official: false, canReply: true });
+    expect((await stories("board=energy")).every((key) => findStory(key.slice(6))?.cat === "Energy")).toBe(true);
+    for (const query of ["view=official", "place=news", "place=people", "view=building"]) expect(await stories(query)).toEqual([]);
+    await switchOn("ember");
+    expect(await stories("board=energy")).not.toContain("story:ember");
+    expect((await stream("board=energy")).some((i) => i.key === NEWS)).toBe(true);
   });
 
   it("says not here about their page, their news and reactions to it, and still opens the story", async () => {

@@ -51,7 +51,7 @@ export const Face = ({ name }: { name: string }) => <i className="face" aria-hid
 export function ByTeam({ story, onOpen }: Pick<Props, "story" | "onOpen">) {
   const { people = [], ledBy } = peopleOf(story.id);
   const lead = people[0]?.name ?? ledBy?.name;
-  if (!usePublicTeams().includes(story.id)) return null;
+  if (!usePublicTeams().includes(story.id)) return <p>{story.dek}</p>;
   return (
     <div className="by-team">
       {lead && (

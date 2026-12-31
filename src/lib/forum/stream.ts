@@ -8,7 +8,7 @@ import type { Viewer } from "@/lib/world/audience";
 import { WorldError } from "@/lib/world/errors";
 import { canReadThread, readablePosts } from "@/lib/world/forum-access";
 import { describeAudience, describeMissing, isRestricted, parseAudience } from "@/lib/world/audience";
-import { ABOUT_NEWS, ORG_NEWS, aboutTeams, isShared, isUnderNews, subjectTime, teamUpdates, titleOf, type Subject } from "./about";
+import { ABOUT_NEWS, ORG_NEWS, aboutTeams, isShared, isUnderNews, storySubjects, subjectTime, teamUpdates, titleOf, type Subject } from "./about";
 import { authorsOf } from "./authors";
 import { linkedIn, linkedOf, subjectOf } from "./linked";
 import { confirmedTeams, isOrgNews, isStory, officialAmong, startedByVerified, updateView } from "./official";
@@ -42,12 +42,16 @@ async function threadsBefore(where: Prisma.ThreadWhereInput, before: Date | null
   return found.slice(0, need);
 }
 
-/** News nobody has talked about yet, from teams that are public. Items from one day are set a second apart, so a page never cuts between them. */
-export async function quietUpdates(filter: { board?: string | null; teams?: string[] | null }, before: Date | null) {
+/**
+ * News nobody has talked about yet, from teams that are public. With `stories`, what Isbjorn wrote about the other
+ * teams stands in for theirs. Items from one day are set a second apart, so a page never cuts between them.
+ */
+export async function quietUpdates({ stories, ...filter }: { board?: string | null; teams?: string[] | null; stories?: boolean }, before: Date | null) {
   const [linked, shown] = await Promise.all([linkedIn(filter), publicTeams()]);
-  const updates = [...teamUpdates({ ...filter, today: new Date().toISOString().slice(0, 10) }), ...linked]
-    .filter((s) => shown.includes(s.team.id))
-    .sort((a, b) => subjectTime(b) - subjectTime(a));
+  const updates = [
+    ...[...teamUpdates({ ...filter, today: new Date().toISOString().slice(0, 10) }), ...linked].filter((s) => shown.includes(s.team.id)),
+    ...(stories ? storySubjects(filter).filter((s) => !shown.includes(s.team.id)) : []),
+  ].sort((a, b) => subjectTime(b) - subjectTime(a));
   const talkedAbout = await prisma.thread.findMany({
     where: { about: { in: updates.map((u) => u.key) }, NOT: { deleted: true } },
     select: { about: true },
@@ -118,7 +122,7 @@ export async function streamPage({
   const pinned = pins && !before ? await pinnedIn(board!, viewer) : [];
   const [threads, updates] = await Promise.all([
     threadsBefore(where, before, limit + 1, viewer, (t) => !(pins && t.pinnedAt) && (!people || !isUnderNews(t.about)) && !(place === "official" && isStory(t.about))),
-    people ? [] : quietUpdates({ board, teams }, before),
+    people ? [] : quietUpdates({ board, teams, stories: !place }, before),
   ]);
   const all: ({ at: number } & ({ row: Row } | { subject: Subject }))[] = [
     ...threads.map((row) => ({ at: row.bumpedAt.getTime(), row })),

@@ -354,6 +354,7 @@ html { scrollbar-gutter: auto; }
 .story-row > .by-project { grid-area: who; }
 .story-row > .story-big { grid-area: tile; }
 .story-row > .by-team, .story-row > p { grid-area: team; }
+.story-row > p { max-width: 62ch; font-size: var(--type-2); line-height: 1.45; color: var(--quiet); }
 .story-title { grid-area: title; font-size: var(--type-3); font-weight: 700; letter-spacing: var(--tight); line-height: 1.25; text-wrap: balance; }
 .story-row:hover .story-title { color: var(--link); }
 .story-open::after { content: ""; position: absolute; inset: 0; }
@@ -492,8 +493,8 @@ html { scrollbar-gutter: auto; }
 @media (min-width: 1080px) {
   .story-both { grid-template: auto 1fr / minmax(0, 1fr) 368px; gap: 32px 40px; }
   .story-both > aside { grid-area: 1 / 2 / 3 / 3; }
-  .story-both:has(> aside:empty) { grid-template: auto / minmax(0, 1fr); }
   .story-both > aside:empty { display: none; }
+  .story-both > aside:empty + .talk-here { grid-area: 1 / 2 / 3 / 3; }
   .story-both:has(> aside > *) .story-head .by-project { display: none; } /* it is beside the headline */
 }
 
@@ -649,6 +650,10 @@ html { scrollbar-gutter: auto; }
 @keyframes waiting { to { opacity: .45; } }
 /* A page with one thing to say. */
 .lost { display: grid; justify-items: start; gap: 14px; }
+/* A missing story, team or person has no picture, so its page starts below the snow like any other. */
+.pictured-page:has(> .lost) { margin-top: 0; padding-top: 22px; }
+.sky-edge:has(+ .pictured-page > .lost) { min-height: 226px; }
+.sky-edge:has(+ .pictured-page > .lost) .sky-strip-bear { bottom: min(1.65vw, max(10px, 50px - 1.85vw)); }
 .lost > .nothing, .lost > .waiting { justify-self: stretch; }
 .nothing { display: grid; justify-items: start; gap: 14px; padding: 26px; border-radius: var(--round-l); background: var(--panel); font-size: var(--type-2); font-weight: 600; }
 .feature { display: grid; justify-items: start; gap: 14px; padding: clamp(22px, 3.6vw, 44px); border-radius: var(--round-l); background: #1a2d5e; color: #fff; }
@@ -1503,7 +1508,8 @@ button.player:hover > svg { transform: scale(1.06); }
   .rail h2 { display: block; margin: 20px 0 6px; padding: 0 10px; font-size: var(--type-1); font-weight: 600; color: var(--quiet); }
 }
 @media (min-width: 1120px) {
-  .community-side { display: grid; gap: 12px; align-content: start; position: sticky; top: 14px; align-self: start; max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: none; }
+  /* It moves with the page until its own end shows, then waits there. */
+  .community-side { display: grid; gap: 12px; align-content: start; position: sticky; bottom: 14px; align-self: end; min-height: calc(100vh - 28px); }
 }
 
 /* ── Build: tabs, the topic map, the topic cards ─────────── */
@@ -1773,7 +1779,6 @@ details.profile-panel { display: block; font-size: var(--type-1); line-height: 1
 .org-work > * + * { border: 0; }
 .org-work h2:not(.story-title) { font-size: var(--type-2); font-weight: 600; }
 .org-work .story-row { padding: 0; }
-.org-work .story-row p { font-size: var(--type-2); color: var(--quiet); }
 .org-work .more-link svg, .profile-panel .fine svg { display: inline; width: 14px; height: 14px; vertical-align: -2px; }
 .org-stats { display: flex; flex-wrap: wrap; gap: 12px 32px; }
 .org-stats a:hover b { color: var(--link); }

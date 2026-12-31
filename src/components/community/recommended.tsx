@@ -12,6 +12,8 @@ import { STORIES, storyBoard } from "@/lib/stories";
 
 /** Pixels a second. */
 const PACE = 9;
+/** Fewer than this is no row. */
+const FEW = 3;
 
 /** Accounts to follow, drifting by. Verified people first, then the organisations. */
 export function Recommended({ board }: { board?: string }) {
@@ -20,7 +22,7 @@ export function Recommended({ board }: { board?: string }) {
   const people = new Map(useExperts(board).flatMap(({ first: { author } }) => (author.address && author.verified ? [[author.address, author] as const] : [])));
   const publicTeams = usePublicTeams();
   const teams = STORIES.filter((s) => publicTeams.includes(s.id) && (!board || storyBoard(s) === board));
-  if (!teams.length && !people.size) return null;
+  if (teams.length + people.size < FEW) return null;
   return (
     <section className="recommended" aria-labelledby="recommended">
       <h2 id="recommended">Who to follow</h2>
