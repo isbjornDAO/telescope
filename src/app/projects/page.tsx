@@ -1,78 +1,114 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { useAccount } from "wagmi";
 import { Button } from "@/components/ui/button";
 import { BuildPageShell } from "@/components/build/build-page-shell";
 import { ProjectForm, PROJECTS_URL } from "@/components/projects/project-form";
 import { ProjectWindow } from "@/components/projects/project-window";
-import { fromOpen, fromOurs, ProjectTile, type AnyProject } from "@/components/projects/tile";
-import { TOPIC_LOOK } from "@/components/projects/topics";
+import { fromOurs, KNOWN_PROJECTS, ProjectTile, type AnyProject } from "@/components/projects/tile";
+import { TopicCards, TopicMap } from "@/components/projects/topic-map";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { WorldGate } from "@/components/world/world-gate";
 import { useEntries } from "@/hooks/use-entries";
 import { useWorldQuery } from "@/hooks/use-world";
-import { OPEN_PROJECTS } from "@/lib/open-projects";
-import { BUILDER_TOPICS, TOPIC_LABELS, type BoardProject, type BuilderKind } from "@/lib/world/builder-board";
+import { amount, findImpact, nowAt } from "@/lib/impact";
+import { isBuilderTopic, matchesProject, TOPIC_LABELS, topicTiles, type BoardProject, type BuilderKind, type BuilderTopic } from "@/lib/world/builder-board";
 
 const KINDS = [
   { id: "all", label: "All" },
   { id: "software", label: "Software" },
   { id: "hardware", label: "Hardware" },
 ] as const;
+const TOP_SEARCHES = ["Solar", "Reef", "Satellite", "Bird", "Farm"];
 
 export default function ProjectsPage() {
   const { address } = useAccount();
   const router = useRouter();
-  const opened = useSearchParams().get("project");
+  const params = useSearchParams();
+  const opened = params.get("project");
+  const asked = params.get("topic");
+  const topic = isBuilderTopic(asked) ? asked : null;
   const { data, isError, refetch } = useWorldQuery<{ projects: BoardProject[] }>(["builder-projects"], PROJECTS_URL);
   const { entries } = useEntries();
   const [kind, setKind] = useState<BuilderKind | "all">("all");
+  const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
-  // People's own projects come first in every category. The open ones are there from the start.
-  const all: AnyProject[] = [...(data?.projects ?? []).map(fromOurs), ...OPEN_PROJECTS.map(fromOpen)];
-  const shown = all.filter((p) => kind === "all" || p.kind === kind);
-  const open = all.find((p) => p.id === opened);
-  const show = (id: string | null) => router.replace(id ? `/projects?project=${id}` : "/projects", { scroll: false });
+  // People's own projects come first in every topic.
+  const all: AnyProject[] = [...(data?.projects ?? []).map(fromOurs), ...KNOWN_PROJECTS];
+  const found = all.filter((p) => matchesProject(p, query));
+  const shown = found.filter((p) => kind === "all" || p.kind === kind);
+  const tiles = topicTiles(shown);
+  const searching = Boolean(query.trim());
+  const list = topic || searching ? shown.filter((p) => !topic || p.topic === topic) : null;
+  const open = all.find((p) => p.id === opened && !p.href);
+
+  const hrefOf = (to: BuilderTopic | null) => (to ? `/projects?topic=${to}` : "/projects");
+  const show = (id: string | null) => {
+    const next = new URLSearchParams(topic ? { topic } : {});
+    if (id) next.set("project", id);
+    router.replace(next.size ? `/projects?${next}` : "/projects", { scroll: false });
+  };
+  const resultOf = (id: string) => {
+    const entry = entries.find((e) => e.project.id === id && e.check === "in");
+    return entry && `${amount(nowAt(entry))} ${findImpact(entry.impact)?.unit ?? ""}`.trim();
+  };
+  const noteOf = (id: string) => (entries.some((e) => e.project.id === id) ? "In the tournament" : undefined);
 
   return (
     <BuildPageShell
       title="Projects"
       actions={
-        <Button type="button" onClick={() => setAdding(true)} >
-          <Plus aria-hidden="true" /> Add your project
+        <Button type="button" onClick={() => setAdding(true)}>
+          <Plus aria-hidden="true" /> Add a project
         </Button>
       }
     >
-      <div className="kinds" role="group" aria-label="Kind of project">
-        {KINDS.map(({ id, label }) => (
-          <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>
-            <b>{label}</b>
-            <span>{all.filter((p) => id === "all" || p.kind === id).length}</span>
-          </button>
-        ))}
+      <div className="find">
+        <label className="find-box">
+          <Search aria-hidden="true" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects" aria-label="Search projects" />
+        </label>
+        <div className="find-top" role="group" aria-label="Top searches">
+          <span>Top searches</span>
+          {TOP_SEARCHES.map((word) => (
+            <button key={word} type="button" aria-pressed={query === word} onClick={() => setQuery(query === word ? "" : word)}>{word}</button>
+          ))}
+        </div>
+        <div className="kinds" role="group" aria-label="Software or hardware">
+          {KINDS.map(({ id, label }) => (
+            <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>
+              <b>{label}</b>
+              <span>{found.filter((p) => (id === "all" || p.kind === id) && (!topic || p.topic === topic)).length}</span>
+            </button>
+          ))}
+        </div>
       </div>
       {isError && <p className="fine">Projects from people here did not load. <Button type="button" variant="link" onClick={() => void refetch()}>Try again</Button></p>}
 
-      <div className="isles">
-        {BUILDER_TOPICS.map((topic) => {
-          const here = shown.filter((p) => p.topic === topic);
-          const { Icon, tone } = TOPIC_LOOK[topic];
-          if (!here.length) return null;
-          return (
-            <section key={topic} className="isle" style={{ "--tone": tone } as CSSProperties} aria-labelledby={`topic-${topic}`}>
-              <h2 id={`topic-${topic}`}><Icon aria-hidden="true" /> {TOPIC_LABELS[topic]}</h2>
-              <div className="tiles">
-                {here.map((p) => (
-                  <ProjectTile key={p.id} project={p} onOpen={() => show(p.id)} note={entries.some((e) => e.project.id === p.id) ? "In the tournament" : undefined} />
-                ))}
-              </div>
-            </section>
-          );
-        })}
-      </div>
+      {list ? (
+        <>
+          <nav className="kinds topic-row" aria-label="Topics">
+            <Link href={hrefOf(null)} scroll={false} aria-current={!topic || undefined}><b>All topics</b><span>{shown.length}</span></Link>
+            {tiles.map((t) => (
+              <Link key={t.topic} href={hrefOf(t.topic)} scroll={false} aria-current={topic === t.topic || undefined}><b>{TOPIC_LABELS[t.topic]}</b><span>{t.count}</span></Link>
+            ))}
+          </nav>
+          <h2 className="sr-only" aria-live="polite">{topic ? TOPIC_LABELS[topic] : "Found"}, {list.length}</h2>
+          <div className="tiles">
+            {list.map((p) => <ProjectTile key={p.id} project={p} onOpen={() => show(p.id)} result={resultOf(p.id)} note={noteOf(p.id)} />)}
+          </div>
+          {!list.length && <p className="find-none">Nothing here yet. <Button type="button" variant="link" onClick={() => setAdding(true)}>Add the first one</Button></p>}
+        </>
+      ) : (
+        <>
+          <TopicMap tiles={tiles} hrefOf={hrefOf} />
+          <TopicCards tiles={tiles} hrefOf={hrefOf} />
+        </>
+      )}
 
       {open && (
         <ProjectWindow
@@ -86,7 +122,7 @@ export default function ProjectsPage() {
       )}
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="happening project-window">
-          <DialogTitle>Add your project</DialogTitle>
+          <DialogTitle>Add a project</DialogTitle>
           <DialogDescription className="happening-text">It shows here, on your profile, and you can enter it in the tournament.</DialogDescription>
           <WorldGate message="Connect to add your project.">
             <ProjectForm onDone={(saved) => { setAdding(false); void refetch().then(() => show(saved.id)); }} />

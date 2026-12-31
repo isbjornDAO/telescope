@@ -14,8 +14,8 @@ community you join, with mods, rules and pinned posts. Verified people look
 clearly different from everyone else.
 `/community/vote` holds the open question and the treasury’s books.
 
-Build and Calendar are the engine. Build’s submenu is Projects · Research (coming
-soon) · Tournaments (routes stay `/research`, `/projects`, `/tournaments`). A
+Build and Calendar are the engine. Build’s submenu is Projects · Tournaments ·
+Research (locked, not a link) (routes stay `/research`, `/projects`, `/tournaments`). A
 project enters a tournament only with a recent result and a link that proves it;
 an admin checks it, then people vote. No judges’ points.
 
@@ -66,7 +66,7 @@ scoring or voting; you do not need it for anything else.
 - `src/components/site-frame.tsx` puts pages in one of four places: Home, Community, plain pages under the sky, and pages that open with a picture (one story, team or person). No page sits on a white sheet.
 - `src/components/profile/`, `src/app/profile/[address]/` — a person. Notes on a profile are signed with the session's own name.
 - `src/app/research/` — continuous research bounties, paper archive.
-- `src/app/projects/` — what people are building, in columns by topic (`src/lib/world/builder-board.ts`). Not the shop/admin Project directory.
+- `src/app/projects/` — what is being built, by topic: a map, a card for each topic, and `?topic=` for its list. Counting is in `src/lib/world/builder-board.ts`; the real projects and teams, each with the page it was checked against, are in `src/lib/open-projects.json`. Not the shop/admin Project directory.
 - `src/app/tournaments/` — seasons, brackets, entries (GTM + Local Systems; Research links out).
 - `src/app/calendar/`, `src/lib/happenings.ts`, `src/lib/ics.ts` — Discord events and team trips on one calendar. It still shows the trips when Discord does not answer.
 - `src/app/shop/` — things to buy with coins earned in Community.

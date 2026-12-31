@@ -10,6 +10,10 @@ export const BUILDER_TOPICS = ["energy", "oceans", "forests", "air", "wildlife",
 export const BUILDER_KINDS = ["software", "hardware"] as const;
 export const BUILDER_COLUMNS = ["EXPLORING", "BUILDING", "SHIPPING", "LIVE", "PAUSED"] as const;
 
+/** What a project is. The parts of the bar on each topic's card. "people" is anything listed by somebody here. */
+export const BUILDER_PARTS = ["data", "maps", "models", "apps", "sensors", "machines", "people"] as const;
+
+export type BuilderPart = (typeof BUILDER_PARTS)[number];
 export type BuilderTopic = (typeof BUILDER_TOPICS)[number];
 export type BuilderKind = (typeof BUILDER_KINDS)[number];
 export type BuilderColumn = (typeof BUILDER_COLUMNS)[number];
@@ -25,6 +29,30 @@ export const TOPIC_LABELS: Record<BuilderTopic, string> = {
   tech: "Tech and data",
   gov: "Policy",
   other: "Everything else",
+};
+
+/** The same topics where there is little room. */
+export const TOPIC_SHORT: Record<BuilderTopic, string> = {
+  energy: "Energy",
+  oceans: "Oceans",
+  forests: "Land",
+  air: "Air",
+  wildlife: "Wildlife",
+  food: "Food",
+  waste: "Waste",
+  tech: "Tech",
+  gov: "Policy",
+  other: "Other",
+};
+
+export const PART_LABELS: Record<BuilderPart, string> = {
+  data: "Open data",
+  maps: "Maps",
+  models: "Models",
+  apps: "Apps",
+  sensors: "Sensors",
+  machines: "Machines",
+  people: "From people here",
 };
 
 export const KIND_LABELS: Record<BuilderKind, string> = { software: "Software", hardware: "Hardware" };
@@ -62,6 +90,58 @@ export function groupByTopic<T extends { topic: BuilderTopic }>(cards: T[]): Rec
   const out = Object.fromEntries(BUILDER_TOPICS.map((topic) => [topic, [] as T[]])) as Record<BuilderTopic, T[]>;
   for (const card of cards) out[card.topic].push(card);
   return out;
+}
+
+export interface Sorted { topic: BuilderTopic; part: BuilderPart }
+export interface TopicTile<T> { topic: BuilderTopic; count: number; parts: { part: BuilderPart; count: number }[]; cards: T[] }
+
+/** One tile for each topic that has something in it, biggest first. The counts are what is really there. */
+export function topicTiles<T extends Sorted>(cards: T[]): TopicTile<T>[] {
+  const groups = groupByTopic(cards);
+  return BUILDER_TOPICS.map((topic) => ({
+    topic,
+    count: groups[topic].length,
+    parts: BUILDER_PARTS.map((part) => ({ part, count: groups[topic].filter((c) => c.part === part).length }))
+      .filter((p) => p.count)
+      .sort((a, b) => b.count - a.count),
+    cards: groups[topic],
+  }))
+    .filter((t) => t.count)
+    .sort((a, b) => b.count - a.count);
+}
+
+/** Splits the tiles, in order, into rows of about the same total, so the map keeps true sizes on a phone. */
+export function mapRows<T extends { count: number }>(tiles: T[], rows: number): { count: number; tiles: T[] }[] {
+  const out: { count: number; tiles: T[] }[] = [];
+  let left = tiles.reduce((sum, t) => sum + t.count, 0);
+  let i = 0;
+  for (let row = rows; row > 0 && i < tiles.length; row--) {
+    const aim = left / row;
+    const here = { count: tiles[i].count, tiles: [tiles[i++]] };
+    // Take the next one only if that lands closer to an even share.
+    while (i < tiles.length && (row === 1 || Math.abs(here.count + tiles[i].count - aim) < Math.abs(here.count - aim))) {
+      here.count += tiles[i].count;
+      here.tiles.push(tiles[i++]);
+    }
+    left -= here.count;
+    out.push(here);
+  }
+  return out;
+}
+
+/** Every word has to be somewhere in what the project says about itself. */
+export function matchesProject(p: Sorted & { title: string; line: string; kind: BuilderKind | null }, query: string): boolean {
+  const text = [p.title, p.line, TOPIC_LABELS[p.topic], PART_LABELS[p.part], p.kind && KIND_LABELS[p.kind]].join(" ").toLowerCase();
+  return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => text.includes(word));
+}
+
+/** Two letters for a project without a logo: "Global Fishing Watch" is GF, "farmOS" is Fa. */
+export function initialsOf(title: string): string {
+  const words = title.split(/[\s\-_.,:;!?/&()'\"]+/).filter(Boolean);
+  if (!words.length) return "?";
+  if (words.length > 1) return (Array.from(words[0])[0] + Array.from(words[1])[0]).toUpperCase();
+  const [first, second = ""] = Array.from(words[0]);
+  return first.toUpperCase() + second.toLowerCase();
 }
 
 interface Row {
