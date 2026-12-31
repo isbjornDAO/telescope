@@ -34,7 +34,7 @@ A home is the town the team works from, or the one place a project is about. No 
 | Ember | London, UK | https://ember-energy.org/contact-us/ | 215 countries in its power data | The data covers 215 countries |
 | En-ROADS | Washington, DC, USA | https://www.idealist.org/en/nonprofit/21f218a75b734bbf8dc019e6559f120f-climate-interactive-washington | 1.8 million+ people have tried its models | Users of our climate simulators—En-ROADS and C-ROADS—growing at a rate of 12% every 6 months. |
 | Energy Policy Simulator | San Francisco, USA | https://energyinnovation.org/about/contact-us/ | 48 US states with their own model | EPS models now available for dozens of countries and subnational areas, including 48 U.S. states. |
-| Energy Sparks | Bath, UK | https://opencharities.uk/ew/1189273 | 8,100 tonnes of CO₂ saved by schools in 2025/26 | Emissions, 2025/26 total: 8,100 tonnes of CO₂ |
+| Energy Sparks | Bath, UK | https://opencharities.uk/ew/1189273 | 8,100 tonnes of CO₂ schools saved in 2025/26 | Emissions, 2025/26 total: 8,100 tonnes of CO₂ |
 | evcc | Bersenbrück, Germany | https://evcc.io/en/impressum/ |  |  |
 | Falling Fruit | Boulder, USA | https://www.coloradogives.org/organization/fallingfruit | 1,963,678 places to pick food | 1,963,678 locations |
 | FarmBot | San Luis Obispo, USA | https://farm.bot/blogs/news/hello-new-farmbot-warehouse | 1,000+ schools and colleges bought one | Over 1,000 educational institutions have purchased FarmBot kits to engage and inspire the next generation |
