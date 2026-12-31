@@ -40,7 +40,7 @@
 /* It goes on to both sides and, where many stack, upwards: what is half in view fades out instead of being cut. */
 .explore-timeline { --fade: 28px; }
 @media (max-width: 767px) { .explore-timeline { --fade: 8px; } } /* after the line above, or it loses to it */
-.explore-timeline .vis-timeline { mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(transparent, #000 24px); mask-composite: intersect; }
+.explore-timeline .vis-timeline .vis-panel.vis-center, .explore-timeline .vis-timeline .vis-panel.vis-vertical { mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(transparent, #000 24px); mask-composite: intersect; } /* the stories and the year lines fade, the months and the year written under them do not */
 .explore-timeline[data-opening] .vis-item.earlier { visibility: hidden; } /* where the screen is too narrow to keep the older ones out, they wait for the first move */
 .explore-timeline .vis-timeline .vis-panel.vis-center { border-bottom: 1px solid #ffffff80; }
 .explore-timeline .vis-timeline .vis-item { border: 0; background: none; color: inherit; }
