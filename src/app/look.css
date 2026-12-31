@@ -340,12 +340,10 @@ html { scrollbar-gutter: auto; }
 .stories-both { display: grid; gap: 16px; }
 .stories-both > * { min-width: 0; }
 .stories-list { border-radius: var(--round-l); background: var(--panel); overflow: hidden; }
-/* No card and no news while nobody here has agreed to be public: then the page is one column. */
-.stories-both > aside:empty, .story-both > aside:empty { display: none; }
 @media (min-width: 1080px) {
   .stories-both { grid-template: auto 1fr / minmax(0, 1fr) 368px; gap: 0 24px; }
   .stories-both > aside { grid-area: 1 / 2 / 3 / 3; }
-  .stories-both:has(> aside:empty), .story-both:has(> aside:empty) { grid-template: none; }
+  .stories-both:has(> aside:empty) { grid-template-columns: minmax(0, 1fr); }
   .stories-list:has(~ .stories-list) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
   .stories-list ~ .stories-list { border-top: 1px solid var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
 }
@@ -357,8 +355,6 @@ html { scrollbar-gutter: auto; }
 .story-row > .by-project { grid-area: who; }
 .story-row > .story-big { grid-area: tile; }
 .story-row > .by-team, .story-row > p { grid-area: team; }
-.story-row:not(:has(> .by-team, > p)) { grid-template-rows: 1fr 1fr 0; } /* just a name so far: name and headline sit in the middle */
-.story-row:not(:has(> .by-team, > p)) > .by-project { align-self: end; }
 .story-title { grid-area: title; font-size: var(--type-3); font-weight: 700; letter-spacing: var(--tight); line-height: 1.25; text-wrap: balance; }
 .story-row:hover .story-title { color: var(--link); }
 .story-open::after { content: ""; position: absolute; inset: 0; }
@@ -372,17 +368,15 @@ html { scrollbar-gutter: auto; }
 /* Whose it is, one tap to keep up with them, and their people. The row's own link lies under these. */
 .by-project, .by-team { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-width: 0; pointer-events: none; }
 .by-project > *, .by-team > * { pointer-events: auto; }
-.by-project > a { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.by-project > a, .by-project > span { font-size: var(--type-2); line-height: 1.3; }
-.by-project > a > :not(.mark-face), .by-project > span { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; min-width: 0; }
-.by-project b { overflow: hidden; font-weight: 700; text-overflow: ellipsis; }
-.by-project small { flex: none; font-size: var(--type-1); color: var(--quiet); }
-.by-project > a small { margin-left: 4px; }
+.by-project > .by-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: var(--type-2); line-height: 1.3; }
+.by-project > .by-name > :not(.mark-face) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; min-width: 0; }
+.by-project > .by-name b { overflow: hidden; font-weight: 700; text-overflow: ellipsis; }
+.by-project > .by-name small { flex: none; margin-left: 4px; font-size: var(--type-1); color: var(--quiet); }
 .by-project > a:hover b, .by-team > a:hover { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 .by-project .mark-face { flex: none; width: 36px; }
 .by-project .follow { flex: none; margin-left: auto; }
 .by-project.big .mark-face { width: 46px; }
-.by-project.big > a small { flex: 1 0 100%; margin-left: 0; }
+.by-project.big > .by-name small { flex: 1 0 100%; margin-left: 0; }
 .by-project .mark-face, .team-mark .mark-face { aspect-ratio: 1; border-radius: var(--round-mark); }
 .by-project .mark-face img, .team-mark .mark-face img { width: 78%; box-shadow: none; }
 .by-team { justify-content: space-between; align-self: end; margin-right: -8px; }
@@ -450,10 +444,9 @@ html { scrollbar-gutter: auto; }
 
 @media (max-width: 639px) {
   .story-row { grid-template: "who" "title" "tile" "team" / minmax(0, 1fr); gap: 10px; padding: 16px 14px 10px; }
-  .story-row:not(:has(> .by-team, > p)) { grid-template-rows: none; padding-bottom: 6px; }
-  .story-row .by-project > a > :not(.mark-face), .by-project.big > a > :not(.mark-face) { display: grid; grid-template-columns: auto minmax(0, 1fr); }
-  .story-row .by-project > a small, .by-project.big > a small { grid-column: 1 / -1; margin-left: 0; }
-  .by-project > a b, .story-row .by-project > a small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .story-row .by-project > .by-name > :not(.mark-face), .by-project.big > .by-name > :not(.mark-face) { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .story-row .by-project > .by-name small, .by-project.big > .by-name small { grid-column: 1 / -1; margin-left: 0; }
+  .by-project > .by-name b, .story-row .by-project > .by-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .story-row .story-big { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 0; padding: 10px 12px; }
   .story-row .story-topic { gap: 0; font-size: 0; } /* fits its box */
   .story-row .story-big .story-number { display: flex; align-items: center; gap: 10px; }
@@ -471,6 +464,8 @@ html { scrollbar-gutter: auto; }
 /* The story on the left, who is behind it on the right. The same two columns as the list. */
 .story-both { display: grid; gap: 28px; margin-top: 26px; }
 .story-both > * { min-width: 0; }
+/* No card for an organisation that is not public here: the talk takes its place. */
+.story-both > aside:empty, .stories-both > aside:empty { display: none; }
 .story-head .by-project { margin-bottom: 14px; }
 .story-head h1 { font-size: var(--type-5); line-height: 1.08; font-weight: 700; letter-spacing: var(--tighter); text-wrap: balance; }
 .story-head .story-meta { margin-top: 10px; }
@@ -493,6 +488,7 @@ html { scrollbar-gutter: auto; }
   .story-both { grid-template: auto 1fr / minmax(0, 1fr) 368px; gap: 32px 40px; }
   .story-both > aside { grid-area: 1 / 2 / 3 / 3; }
   .story-both:has(.project-card) .story-head .by-project { display: none; } /* it is beside the headline */
+  .story-both > aside:empty + .talk-here { grid-area: 1 / 2 / 3 / 3; }
 }
 
 /* ── Footer ────────────────────────────────────────────── */
@@ -555,7 +551,9 @@ html { scrollbar-gutter: auto; }
 .closer-map .ol-zoom { inset: auto 18px 18px auto; background: none; display: grid; gap: 8px; }
 .closer-map .ol-zoom button { width: 48px; height: 48px; margin: 0; border-radius: 50%; background: #fff; color: #13224a; font-size: var(--type-3); font-weight: 700; }
 .closer-map .ol-rotate { display: none; }
-.closer-words { position: absolute; left: 0; bottom: 0; right: 84px; padding: 70px 20px 20px; display: grid; gap: 3px; background: linear-gradient(transparent, rgb(10 20 52 / .74) 40%, rgb(10 20 52 / .88)); pointer-events: none; }
+.closer-words { position: absolute; left: 0; bottom: 0; right: 84px; padding: 70px 20px 20px; display: grid; gap: 3px; pointer-events: none; isolation: isolate; }
+/* Dark behind the words, and gone before the zoom buttons. */
+.closer-words::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent, rgb(10 20 52 / .74) 40%, rgb(10 20 52 / .88)); mask-image: linear-gradient(90deg, #000 calc(100% - 90px), transparent); }
 .closer-words b { font-size: var(--type-4); font-weight: 700; letter-spacing: var(--tight); line-height: 1.05; }
 .closer-words .photo-credit { color: #dcebfb; padding: 0; }
 .closer-shut { position: absolute; right: 18px; top: 18px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--sun); color: #13224a; }

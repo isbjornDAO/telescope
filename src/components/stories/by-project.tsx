@@ -28,20 +28,20 @@ interface Props { story: Story; big?: boolean; /** A word or two beside the name
 
 /** Whose story it is, and one tap to keep up with them. Only their name while they have not agreed to be public here. */
 export function ByProject({ story, big, note, onOpen }: Props) {
-  const name = (
-    <span>
-      <b>{story.by}</b>
-      <OrgTick id={story.id} />
-      {note && <small>{note}</small>}
-    </span>
+  const shown = usePublicTeams().includes(story.id);
+  const who = (
+    <>
+      <TeamMark team={story} />
+      <span>
+        <b>{story.by}</b>
+        {shown && <OrgTick id={story.id} />}
+        {note && <small>{note}</small>}
+      </span>
+    </>
   );
-  if (!usePublicTeams().includes(story.id)) return <div className="by-project">{name}</div>;
   return (
     <div className={big ? "by-project big" : "by-project"}>
-      <Link href={`/organisations/${story.id}`} onClick={here(story.id, onOpen)}>
-        <TeamMark team={story} />
-        {name}
-      </Link>
+      {shown ? <Link href={`/organisations/${story.id}`} onClick={here(story.id, onOpen)} className="by-name">{who}</Link> : <span className="by-name">{who}</span>}
       <FollowButton id={story.id} name={story.by} small />
     </div>
   );
@@ -49,11 +49,12 @@ export function ByProject({ story, big, note, onOpen }: Props) {
 
 export const Face = ({ name }: { name: string }) => <i className="face" aria-hidden="true">{faceOf(name)}</i>;
 
-/** Who is on it, and where else to follow them. Nobody is named before their organisation agreed. */
+/** Who is on it, and where else to follow them. What the story says while they are not public here. */
 export function ByTeam({ story, onOpen }: Pick<Props, "story" | "onOpen">) {
+  const shown = usePublicTeams().includes(story.id);
+  if (!shown) return <p>{story.dek}</p>;
   const { people = [], ledBy } = peopleOf(story.id);
   const lead = people[0]?.name ?? ledBy?.name;
-  if (!usePublicTeams().includes(story.id)) return null;
   return (
     <div className="by-team">
       {lead && (
