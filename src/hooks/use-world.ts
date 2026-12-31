@@ -34,6 +34,8 @@ export function useWorldQuery<T>(key: unknown[], url: string | null, options?: P
     queryFn: () => worldFetch<T>(url as string),
     enabled: !!url && (options?.enabled ?? true),
     staleTime: 10_000,
+    // "Not here" and "not yours" are answers. Asking again only keeps people waiting.
+    retry: (times, error) => times < 2 && !(error instanceof WorldApiError && error.status < 500),
     ...options,
   });
 }

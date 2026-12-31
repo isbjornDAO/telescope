@@ -144,11 +144,6 @@ html { scrollbar-gutter: auto; }
 .top-nav .retro-subnav-wrapper:first-child .retro-subnav-item { border-radius: var(--round-full); }
 .top-nav .retro-subnav-item:hover, .dark .top-nav .retro-subnav-item:hover { background: rgb(255 255 255 / .16); color: #fff; }
 .top-nav .retro-subnav-item.active, .dark .top-nav .retro-subnav-item.active { background: #fff; color: #13224a; }
-.top-nav .retro-subnav-chevron { margin-left: 5px; opacity: .6; }
-.top-nav .retro-submenu, .dark .top-nav .retro-submenu { top: 44px; min-width: 180px; padding: 6px; border-radius: var(--round-m); background: var(--panel); box-shadow: var(--lift-2); }
-.top-nav .retro-submenu::before, .dark .top-nav .retro-submenu::before { top: -8px; height: 8px; background: none; }
-.top-nav .retro-submenu-item, .dark .top-nav .retro-submenu-item { height: 40px; border-radius: var(--round-s); font-size: var(--type-1); font-weight: 600; color: var(--ink); }
-.top-nav .retro-submenu-item:hover, .dark .top-nav .retro-submenu-item:hover { background: var(--sunk); color: var(--ink); }
 .top-bar-tools { display: flex; align-items: center; gap: 8px; }
 .top-bar-tools > * { flex: none; }
 .top-bar-tools > button, .top-bar-tools > .button { min-height: var(--control); padding: 0 16px; border: 0; border-radius: var(--round-full); background: rgb(255 255 255 / .18); color: #fff; font-size: var(--type-2); font-weight: 600; }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { BadgeCheck } from "lucide-react";
 import { useAccount } from "wagmi";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Aurora } from "@/components/aurora";
 import { ConnectDiscordButton } from "@/components/connect-discord-button";
 import { AddWork, EditProfile, GiveBadge, Verify } from "@/components/profile/forms";
@@ -14,7 +14,7 @@ import { SocialLinks } from "@/components/social-links";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { ErrorBlock } from "@/components/world/primitives";
 import { useUserDiscord } from "@/hooks/use-user-discord";
-import { useWorldQuery, useWorldSession } from "@/hooks/use-world";
+import { useWorldQuery, useWorldSession, WorldApiError } from "@/hooks/use-world";
 import { ago } from "@/lib/ago";
 import type { Verified } from "@/lib/forum/authors";
 import type { EntryView } from "@/lib/impact";
@@ -46,6 +46,33 @@ interface Stats { level?: number; discordId?: string; username?: string }
 const isAddress = (s: string) => /^0x[0-9a-f]{40}$/i.test(s);
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
+/** Proves the account is yours, and makes it the first time. Everything on the page then loads again. */
+function SignInButton({ children }: { children: string }) {
+  const { signIn } = useWorldSession();
+  return (
+    <>
+      <Button type="button" onClick={() => signIn.mutate()} disabled={signIn.isPending}>{signIn.isPending ? "Check your wallet" : children}</Button>
+      {signIn.error && <p role="alert">{signIn.error instanceof WorldApiError ? signIn.error.message : "It was not signed. Try again."}</p>}
+    </>
+  );
+}
+
+function NewHere({ address = "" }: { address?: string }) {
+  return (
+    <div className="person">
+      <header className="person-top">
+        <Aurora />
+        <RetroPixelAvatar face avatarUrl={null} seed={address} size={112} alt="" />
+        <div>
+          <h1>{short(address)}</h1>
+          <p>Your page is ready to set up. It is free.</p>
+        </div>
+        <div className="person-tools"><SignInButton>Set up my profile</SignInButton></div>
+      </header>
+    </div>
+  );
+}
+
 export default function ProfilePage() {
   const key = decodeURIComponent(String(useParams().address));
   const router = useRouter();
@@ -61,6 +88,8 @@ export default function ProfilePage() {
   const { data: discord } = useUserDiscord(stats?.discordId ?? "");
 
   if (isLoading) return <div className="grid gap-5" aria-busy="true"><i className="waiting" /><i className="waiting" /></div>;
+  // Connected, but never signed: there is no account yet, so there is nothing to load. One tap makes it.
+  if (mine && !isSignedIn && error instanceof WorldApiError && error.status === 404) return <NewHere address={address} />;
   if (error || !profile) return <ErrorBlock error={error} />;
 
   const name = profile.handle ?? discord?.global_name ?? discord?.username ?? stats?.username ?? (address ? short(address) : profile.name);
@@ -86,6 +115,7 @@ export default function ProfilePage() {
         </div>
         {(mine || me?.isAdmin) && (
           <div className="person-tools">
+            {mine && !isSignedIn && <SignInButton>Sign in to edit</SignInButton>}
             {mine && isSignedIn && <EditProfile profile={profile} onSaved={refetch} />}
             {me?.isAdmin && <Verify target={address || profile.handle || key} verified={profile.verified ?? null} onSaved={refetch} />}
             {me?.isAdmin && <GiveBadge target={profile.handle || address || key} onSaved={refetch} />}

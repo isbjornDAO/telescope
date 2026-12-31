@@ -35,7 +35,7 @@ export interface TabItem {
 /**
  * Tabs: Stories, Community, Build (Projects · Research · Tournaments), Calendar, Shop.
  * There is no Home tab: the logo goes home.
- * Submenus open on hover and on keyboard focus.
+ * The bar has no drop-downs: each page carries its own tabs. `submenu` only fills the phone menu.
  */
 export const TABS: TabItem[] = [
   {
@@ -134,10 +134,8 @@ export function PageNavigation() {
   return (
     <nav className="top-nav" aria-label="Main">
       <ul className="top-nav-list">
-        {tabs.map(({ href, label, icon: Icon, match, submenu }, index) => {
+        {tabs.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
-          const hasSubmenu = Boolean(submenu && submenu.length > 0);
-          const isLast = index === tabs.length - 1;
 
           return (
             <li
@@ -156,28 +154,6 @@ export function PageNavigation() {
                 <span>{label}</span>
                 {href === "/calendar" && <OnAir />}
               </Link>
-
-              {hasSubmenu && submenu && (
-                <div
-                  className={cn(
-                    "retro-submenu",
-                    isLast ? "right-0 left-auto" : "left-0"
-                  )}
-                >
-                  <ul className="flex flex-col py-1">
-                    {submenu.map((subItem) => (
-                      <li key={subItem.href}>
-                        <Link
-                          href={subItem.href}
-                          className="retro-submenu-item"
-                        >
-                          {subItem.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </li>
           );
         })}
