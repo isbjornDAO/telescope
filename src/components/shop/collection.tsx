@@ -62,11 +62,11 @@ const noteOn = ({ example, status, checks }: Collection) =>
     : checks ? "Not in the shop. Its maker can still see this page." : "Not in the shop. Only you can see this page.";
 
 /** For whoever made it, and for whoever checks it. */
-function Tend({ collection: { slug, status, checks } }: { collection: Collection }) {
+function Tend({ collection: { slug, status, checks, seen } }: { collection: Collection }) {
   const router = useRouter();
   const [sure, setSure] = useState(false);
   const send = useWorldMutation(async (said: "shown" | "refused" | "gone") => {
-    await worldFetch(`/api/shop/collections/${slug}`, said === "gone" ? { method: "DELETE" } : { method: "PATCH", body: { status: said } });
+    await worldFetch(`/api/shop/collections/${slug}`, said === "gone" ? { method: "DELETE" } : { method: "PATCH", body: { status: said, seen } });
     if (said === "gone") router.push("/shop");
     router.refresh();
   }, [COLLECTIONS_KEY]);

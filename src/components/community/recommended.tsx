@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { ringOn } from "@/components/community/person-card";
 import { OrgTick } from "@/components/organisation/confirmed";
 import { TeamMark } from "@/components/mark";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
@@ -25,7 +26,7 @@ export function Recommended({ board }: { board?: string }) {
   const publicTeams = usePublicTeams();
   const teams = STORIES.filter((s) => publicTeams.includes(s.id) && (!board || storyBoard(s) === board));
   const all = [
-    ...Array.from(people, ([id, p]) => ({ id, name: p.name, href: `/profile/${id}`, face: <><RetroPixelAvatar face avatarUrl={p.avatar} seed={id} size={56} alt="" /><Tick kind="person" size={20} /></> })),
+    ...Array.from(people, ([id, p]) => ({ id, name: p.name, href: `/profile/${id}`, face: <><span className="ringed" data-ring={ringOn(p)}><RetroPixelAvatar face avatarUrl={p.avatar} seed={id} size={56} alt="" /></span><Tick kind="person" size={20} /></> })),
     ...teams.map((team) => ({ id: team.id, name: team.by, href: `/organisations/${team.id}`, face: <><TeamMark team={team} /><OrgTick id={team.id} size={20} /></> })),
   ].filter(({ id }) => id.toLowerCase() !== me?.address?.toLowerCase());
   if (all.length < FEW) return null;

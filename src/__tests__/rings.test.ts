@@ -86,6 +86,49 @@ it("gives a verified person the blue ring, everyone else their best medal, and a
   expect(medalsFrom([])).toEqual({ medals: Array(6).fill(null), counts: Array(6).fill(0), best: null, won: 0 });
 });
 
+it("draws the same ring on every other face, whatever case the address comes in", async () => {
+  const CAT = "0x00000000000000000000000000000000000000Cc";
+  const STRANGER = "0x00000000000000000000000000000000000000dd";
+  db.user.rows.push({ id: "u3", address: CAT, handle: "cat", username: null, discordId: null, level: 1, verifiedTeam: "map" });
+  jest.resetModules();
+  const { ringsOf } = await import("@/lib/forum/authors");
+  const ring = await ringsOf([ANA.toUpperCase().replace("0X", "0x"), BEN, CAT.toLowerCase(), STRANGER, null, undefined]);
+  expect(ring(ANA)).toBe("bronze");
+  expect(ring(BEN)).toBeUndefined();
+  expect(ring(CAT)).toBe("verified");
+  for (const nobody of [STRANGER, null, undefined, ""]) expect(ring(nobody)).toBeUndefined();
+  // Nobody asked for, nothing looked up.
+  const asked = jest.spyOn(db.user, "findMany");
+  expect((await ringsOf([null, undefined]))(ANA)).toBeUndefined();
+  expect(asked).not.toHaveBeenCalled();
+});
+
+it("rings a signed line of live chat and never a nameless one", async () => {
+  db.chatMessage.rows.length = 0;
+  const line = (ago: number, anonymous: boolean) => db.chatMessage.rows.push({ id: newId(), room: "guide", address: ANA, text: `said ${ago}`, anonymous, removed: false, createdAt: new Date(Date.now() - ago) });
+  line(9000, false);
+  line(8000, true);
+  jest.resetModules();
+  const { readChat } = await import("@/lib/forum/chat");
+  const [signed, hidden] = await readChat("guide");
+  expect(signed).toMatchObject({ author: { name: "ana", address: ANA }, ring: "bronze" });
+  // The same person without their name: no address, and no ring to tell a regular from a newcomer.
+  expect(hidden.author).toEqual({ name: "Anonymous", address: null, avatar: null, verified: null });
+  expect(hidden.ring).toBeUndefined();
+});
+
+it("rings the people who run a community, and the examples that stand in for them", async () => {
+  db.boardMember.rows.length = 0;
+  db.boardMember.rows.push({ id: newId(), board: "energy", address: ANA, mod: true, asked: false, createdAt: new Date(1) }, { id: newId(), board: "energy", address: BEN, mod: true, asked: false, createdAt: new Date(2) });
+  jest.resetModules();
+  const { communities } = await import("@/lib/forum/communities");
+  const energy = (await communities(null)).find((c) => c.name === "energy")!;
+  expect(energy.mods).toEqual([{ address: ANA, name: "ana", avatar: null, ring: "bronze" }, { address: BEN, name: "ben", avatar: null, ring: undefined }]);
+  const { EXAMPLE_OPS } = await import("@/lib/forum/examples");
+  expect(EXAMPLE_OPS.map((p) => p.ring)).toContain("verified");
+  expect(EXAMPLE_OPS.every((p) => p.address.startsWith("example-"))).toBe(true);
+});
+
 it("shows every ring on an empty preview, on made-up bears only", () => {
   const authors = examplePage({ place: "people" }).items.flatMap((item) => [(item as ThreadView).first!, ...(item as ThreadView).latest].map((p) => p.author));
   expect(authors.every((a) => a.address === null && a.trophies)).toBe(true);

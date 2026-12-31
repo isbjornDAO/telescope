@@ -13,7 +13,7 @@ import { PuppetWindow } from "@/components/shop/puppet-window";
 import { Shelf } from "@/components/shop/shelf";
 import { AnyOffer } from "@/components/shop/trade";
 import { ask, closeOver, openOver, toShelf, useAddress } from "@/components/shop/use-address";
-import { MARKET_KEY, useMarket } from "@/components/shop/use-market";
+import { MARKET_KEY, useAsleep, useMarket } from "@/components/shop/use-market";
 import { useShelf } from "@/components/shop/use-shelf";
 import { useStepAside } from "@/components/shop/use-step-aside";
 import { SignInContext } from "@/components/sign-in/context";
@@ -32,7 +32,7 @@ export function Puppets({ open }: { open: boolean }) {
   const prices = useMemo(() => pricesOf(view), [view]);
   const last = useMemo(() => lastSales(view), [view]);
   const waiting = loading && open;
-  const shelf = useShelf(address, view, prices, mine, waiting);
+  const shelf = useShelf(address, view, prices, me, mine, waiting, useAsleep(view, me).length > 0);
   const [offering, setOffering] = useState(false);
   const { aside, comeBack, signIn } = useStepAside(me);
 

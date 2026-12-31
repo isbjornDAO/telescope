@@ -3,11 +3,15 @@ import { prisma } from "@/lib/prisma";
 import { isUnderNews } from "@/lib/forum/about";
 import { flaggerKey, reactorKey } from "@/lib/forum/reactions";
 import { PACE } from "@/lib/world/config";
+import { hmacHex } from "@/lib/world/crypto";
 import { WorldError } from "@/lib/world/errors";
 import { isPlatformAdmin } from "@/lib/world/session";
 
 interface Account { id?: string; address: string; discordId?: string | null }
 type Lately = { gte: Date };
+
+/** A link to upload to is kept under a key made for that, never under an address. */
+export const uploaderKey = (address: string) => hmacHex("upload", address.toLowerCase());
 
 /** Older rows kept an address the way the wallet spelled it. */
 const by = (address: string): Prisma.StringFilter => ({ equals: address, mode: "insensitive" });
@@ -31,7 +35,7 @@ const WROTE = {
     return sent.filter((f) => f.who === flaggerKey(f.postId, address)).length;
   },
   notes: ({ address }, createdAt) => prisma.wallMessage.count({ where: { createdAt, authorAddress: by(address) } }),
-  uploads: ({ address }, createdAt) => prisma.post.count({ where: { createdAt, walletAddress: by(address), imageHash: { not: null } } }),
+  uploads: ({ address }, createdAt) => prisma.uploadLink.count({ where: { createdAt, who: uploaderKey(address) } }),
   works: async ({ id }, createdAt) => {
     if (!id) return 0;
     const made = await Promise.all([
@@ -44,6 +48,12 @@ const WROTE = {
     return made.reduce((sum, n) => sum + n, 0);
   },
 } satisfies Record<keyof typeof PACE, (account: Account, lately: Lately) => Promise<number>>;
+
+/** Remembers one more link to upload to, so asking for links is paced even when nothing is posted. Yesterday's are forgotten. */
+export async function linkedUpload(account: Account) {
+  await prisma.uploadLink.create({ data: { who: uploaderKey(account.address) } });
+  await prisma.uploadLink.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 86_400_000) } } });
+}
 
 /** Call it with the account the session belongs to, before the first write. It says the same thing every time. */
 export async function pace(account: Account, doing: keyof typeof PACE) {

@@ -30,7 +30,7 @@ interface Props {
 
 /** All 1,000 puppets: what to see, a search, traits, and the puppets themselves. */
 export function Shelf({ shelf, view, me, prices, last, onOpen }: Props) {
-  const { show, shows, typed, setTyped, picked, sort, list, sold, waiting } = shelf;
+  const { show, shows, typed, setTyped, picked, sort, list, sold, owns, waiting } = shelf;
   const [much, setMuch] = useState(AT_FIRST);
   const [narrowing, setNarrowing] = useState(false);
   const narrow = useRef<HTMLButtonElement>(null);
@@ -39,6 +39,8 @@ export function Shelf({ shelf, view, me, prices, last, onOpen }: Props) {
   // A new question starts at the top of its answer.
   useEffect(() => setMuch(AT_FIRST), [show, typed, picked, sort]);
   useEffect(() => setPicks([]), [show, me]);
+  // Once a puppet is for sale it is not picked any more, however its window was left.
+  useEffect(() => setPicks((had) => (had.some((id) => prices.has(id)) ? had.filter((id) => !prices.has(id)) : had)), [prices]);
 
   const total = show === "sold" ? sold.length : list.length;
   const sorted = prices.size > 0 && show !== "sold";
@@ -74,7 +76,7 @@ export function Shelf({ shelf, view, me, prices, last, onOpen }: Props) {
         <ul className="puppets" aria-busy="true">{Array.from({ length: 12 }, (_, i) => <li key={i}><i className="waiting" /></li>)}</ul>
       ) : !total ? (
         <p className="shelf-none">
-          {show === "all" || !shelf.found.length ? "No puppet like that." : show === "sale" ? "None of these is for sale right now." : show === "sold" ? "None of these was ever sold." : "None of these is yours."}{" "}
+          {show === "all" || !shelf.found.length ? "No puppet like that." : show === "sale" ? "None of these is for sale right now." : show === "sold" ? "None of these was ever sold." : owns ? "None of these is yours." : "You have no puppets yet."}{" "}
           {show !== "all" && shelf.found.length > 0 ? <Button type="button" variant="link" onClick={() => ask({ show: null })}>See all {shelf.found.length.toLocaleString("en-GB")}</Button> : <Button type="button" variant="link" onClick={() => { setTyped(""); clear(); }}>Show all 1,000</Button>}
         </p>
       ) : show === "sold" ? (

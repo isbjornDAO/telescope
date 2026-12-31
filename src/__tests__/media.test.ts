@@ -6,6 +6,7 @@ import {
   isVideoUrl,
   resolveAttachment,
 } from "@/lib/storage/media"
+import { presignMediaUpload } from "@/lib/storage/r2"
 
 describe("inspectMedia", () => {
   it("accepts a jpeg under the image cap", () => {
@@ -65,5 +66,27 @@ describe("isVideoUrl", () => {
     expect(isVideoUrl("https://media.example/media/2026/09/a.mp4")).toBe(true)
     expect(isVideoUrl("https://media.example/a.webm?x=1")).toBe(true)
     expect(isVideoUrl("https://media.example/a.jpg")).toBe(false)
+  })
+})
+
+describe("presignMediaUpload", () => {
+  const keys = { R2_ACCOUNT_ID: "acct", R2_ACCESS_KEY_ID: "test-id", R2_SECRET_ACCESS_KEY: "test-secret", R2_BUCKET_NAME: "bucket", R2_PUBLIC_URL: "https://media.example" }
+  afterEach(() => {
+    for (const key of Object.keys(keys)) delete process.env[key]
+  })
+
+  it("signs the type and the size into the link, so a picture's link takes only that picture", async () => {
+    Object.assign(process.env, keys)
+    const link = await presignMediaUpload({ contentType: "image/png", size: 1000 })
+    if (!link.ok) throw new Error(link.error)
+    expect(new URL(link.uploadUrl).searchParams.get("X-Amz-SignedHeaders")).toBe("content-length;content-type;host")
+    expect(link.url).toMatch(/^https:\/\/media\.example\/media\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.png$/)
+    expect(link.contentType).toBe("image/png")
+  })
+
+  it("makes no link for what is not a picture or a video, or while storage is off", async () => {
+    expect(await presignMediaUpload({ contentType: "image/png", size: 1000 })).toMatchObject({ ok: false, status: 503 })
+    Object.assign(process.env, keys)
+    expect(await presignMediaUpload({ contentType: "text/html", size: 1000 })).toMatchObject({ ok: false, status: 400 })
   })
 })

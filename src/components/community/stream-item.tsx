@@ -2,7 +2,7 @@
 
 import { Children, Fragment, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, Lock, MessageCircle, Share } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Lock, MessageCircle, Share, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TeamMark } from "@/components/mark";
 import { PostMedia } from "@/components/forum/post-media";
@@ -61,7 +61,7 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
     <article className="said">
       {team ? <TeamHead subject={team} /> : thread && <PostHead thread={thread} about={subject} />}
       <div className="said-in">
-        {team ? <News subject={team} /> : thread && first && <Body post={first} title={thread.subject} event={thread.event} />}
+        {team ? <News subject={team} /> : thread && first && <Body post={first} title={thread.subject} event={thread.event} whole={startOpen} />}
         {(team || first) && (
           <div className="said-actions">
             <Reactions target={team ? team.key : first!.id} from={team ? item.reactions : first!.reactions}>
@@ -138,7 +138,7 @@ async function share(path: string) {
 const whole = (words: string) => words.replace(/ /g, "\u00a0");
 
 /** Who it is from, the same on every post, reply and piece of news: the name and its tick, then the rest in small grey. */
-function Head({ face, name, href, tick, menu, opens, children }: { face: ReactNode; name: string; href?: string | null; tick?: ReactNode; menu?: ReactNode; /** Puts the name inside whatever opens on it. */ opens?: (name: ReactElement) => ReactNode; children: ReactNode }) {
+function Head({ face, name, href, tick, rank, menu, opens, children }: { face: ReactNode; name: string; href?: string | null; tick?: ReactNode; /** After the name and its tick. */ rank?: ReactNode; menu?: ReactNode; /** Puts the name inside whatever opens on it. */ opens?: (name: ReactElement) => ReactNode; children: ReactNode }) {
   const named = href ? <Link href={href}>{name}</Link> : <span>{name}</span>;
   return (
     <header className="said-head">
@@ -147,6 +147,7 @@ function Head({ face, name, href, tick, menu, opens, children }: { face: ReactNo
         <p className="said-name">
           {opens ? opens(named) : named}
           {tick}
+          {rank}
         </p>
         <p className="said-facts">
           {Children.toArray(children).map((fact, i) => (
@@ -167,7 +168,16 @@ function PersonHead({ post, closed = post.audienceLabel, menu, size, children }:
   const picture = <RetroPixelAvatar face={Boolean(author.address)} avatarUrl={author.avatar} seed={seed} size={size} alt="" />;
   const profile = author.address && `/profile/${author.address}`;
   const ring = ringOn(author);
-  const { verified } = author;
+  const { verified, trophies } = author;
+  const best = trophies?.best ?? undefined;
+  // How many trophies, beside the name. A tap on it goes to the profile, where they are.
+  const won = trophies?.won ? (
+    <>
+      <Trophy aria-hidden="true" />
+      {trophies.won}
+      <span className="sr-only"> {trophies.won === 1 ? "trophy" : "trophies"}</span>
+    </>
+  ) : null;
   return (
     <Head
       face={
@@ -179,6 +189,7 @@ function PersonHead({ post, closed = post.audienceLabel, menu, size, children }:
       href={profile}
       opens={(name) => <PersonCard post={post}>{name}</PersonCard>}
       tick={verified && <Tick kind="person" />}
+      rank={won && <PersonCard post={post}>{profile ? <Link href={profile} className="said-rank" data-ring={best} tabIndex={-1}>{won}</Link> : <span className="said-rank" data-ring={best}>{won}</span>}</PersonCard>}
       menu={menu}
     >
       {verified && <OrgLink id={verified.team}>{verified.role ? `${verified.role}, ${verified.name}` : verified.name}</OrgLink>}
@@ -327,12 +338,12 @@ function Answer({ post, threadId, signed }: { post: PostView; /** Only when this
 }
 
 /** What they wrote, then what it shows. A link that opens into a video or a card is not written out twice. */
-function Body({ post, title, event }: { post: PostView; title?: string | null; event?: ThreadView["event"] }) {
+function Body({ post, title, event, whole }: { post: PostView; title?: string | null; event?: ThreadView["event"]; /** On its own page, where nothing folds. */ whole?: boolean }) {
   const { media, text } = mediaIn(post.comment);
   return (
     <>
       {title && <h2>{title}</h2>}
-      {text && <Words>{text}</Words>}
+      {text && <Words whole={whole}>{text}</Words>}
       {media && <MediaCard media={media} />}
       {post.imageHash && <PostMedia src={post.imageHash} alt="Added to this post" className="said-picture" />}
       {event && (

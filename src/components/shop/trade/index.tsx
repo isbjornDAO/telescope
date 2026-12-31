@@ -12,9 +12,10 @@ import { avax } from "@/lib/market/money";
 import { nameOf } from "@/lib/market/puppets";
 import { isMine, listingOf, nameOfOwner, offersBy, offersFor, offersTrades, ownerOf } from "@/lib/market/read";
 import type { MarketView, Price } from "@/lib/market/types";
-import { AllDown, Buy, Down, Offer, PlainMoney, SayYes, Sell, TakeBack } from "./panels";
+import { useAsleep } from "@/components/shop/use-market";
+import { AllDown, Buy, Down, Offer, OldDown, PlainMoney, SayYes, Sell, TakeBack } from "./panels";
 import { Row } from "./parts";
-import { until, type Deed } from "./terms";
+import { oldOf, until, type Deed } from "./terms";
 import { takeWish, useTrade, wish } from "./use-trade";
 
 interface Panel { do: Deed["do"]; seen?: Price }
@@ -68,6 +69,8 @@ function OnePuppet({ id, view, me }: One) {
     if (panel.do === "yes" && seen) return <SayYes {...common} id={id} seen={seen} />;
     if (panel.do === "back" && seen) return <TakeBack {...common} seen={seen} />;
     if (running?.do === "money") return <PlainMoney {...common} most={running.most} />;
+    // The way out when the shop has lost track of a price.
+    if (running?.do === "all-down") return <AllDown {...common} />;
   }
 
   const may = offersTrades(view);
@@ -162,10 +165,11 @@ export function SellMany({ ids, view, me, onClose }: { ids: number[]; view: Mark
   );
 }
 
-/** A few quiet lines under "Yours": your open offers, money that waits, and taking everything down. Nothing when there is nothing. */
+/** A few quiet lines under "Yours": your open offers, money that waits, what you signed long ago, and taking everything down. Nothing when there is nothing. */
 export function YourTrades({ view, me }: { view: MarketView; me: string | null }) {
   const trade = useTrade("yours", me);
   const [open, setOpen] = useState<Panel | null>(null);
+  const old = useAsleep(view, me);
   const { data: saved } = useReadContract({ address: WAVAX, abi: erc20Abi, functionName: "balanceOf", args: [me as Address], chainId: CHAIN_ID, query: { enabled: !!me, refetchInterval: 30_000 } });
   if (!me) return null;
 
@@ -181,14 +185,14 @@ export function YourTrades({ view, me }: { view: MarketView; me: string | null }
     const common = { trade, view, me, onBack: () => setOpen(null), onDone: () => setOpen(null) };
     return (
       <section className="trade-yours">
-        {panel.do === "back" && panel.seen ? <TakeBack {...common} seen={panel.seen} /> : panel.do === "all-down" ? <AllDown {...common} prices={selling} offers={offers.length} /> : <PlainMoney {...common} most={running?.do === "money" ? running.most : undefined} />}
+        {panel.do === "back" && panel.seen ? <TakeBack {...common} seen={panel.seen} /> : panel.do === "all-down" ? <AllDown {...common} prices={selling} offers={offers.length} /> : panel.do === "old-down" ? <OldDown {...common} count={old.length} /> : <PlainMoney {...common} most={running?.do === "money" ? running.most : undefined} />}
       </section>
     );
   }
-  if (!offers.length && !free && selling < 2) return null;
+  if (!offers.length && !free && !old.length && selling < 2) return null;
   return (
     <section className="trade-yours" aria-label="Your offers and prices">
-      {(offers.length > 0 || free) && (
+      {(offers.length > 0 || free || old.length > 0) && (
         <ul className="trade-offers">
           {offers.map((o) => (
             <li key={o.hash}>
@@ -204,9 +208,16 @@ export function YourTrades({ view, me }: { view: MarketView; me: string | null }
               <Button type="button" variant="plain" size="sm" onClick={() => setOpen({ do: "money" })}>Turn it into plain AVAX</Button>
             </li>
           )}
+          {old.length > 0 && (
+            <li>
+              <p>{oldOf(old)}</p>
+              <p className="fine">Still signed, so {old.length === 1 ? "it" : "they"} could count again.</p>
+              <Button type="button" variant="plain" size="sm" onClick={() => setOpen({ do: "old-down" })}>Take {old.length === 1 ? "it" : "them"} down</Button>
+            </li>
+          )}
         </ul>
       )}
-      {offers.length + selling > 1 && <Button type="button" variant="quiet" onClick={() => setOpen({ do: "all-down" })}>Take everything down</Button>}
+      {offers.length + selling + old.length > 1 && <Button type="button" variant="quiet" onClick={() => setOpen({ do: "all-down" })}>Take everything down</Button>}
     </section>
   );
 }

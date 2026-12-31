@@ -45,6 +45,8 @@ export interface Collection extends CollectionCard {
   yours: boolean;
   /** You decide whether others see it. */
   checks: boolean;
+  /** Names exactly what you are looking at, so a yes cannot land on something that took its address in the meantime. Only for whoever checks. */
+  seen?: string;
 }
 
 /** How many pictures a collection has. Three fill its card. */
@@ -57,7 +59,7 @@ const TAKEN = ["puppets", "new"];
 /** The addresses to try for a name, best first: "reef-garden", then "reef-garden-2". */
 export const slugsFor = (slug: string): string[] => [...(slug && !TAKEN.includes(slug) ? [slug] : []), ...Array.from({ length: 8 }, (_, i) => `${slug || "collection"}-${i + 2}`)];
 
-export const cardOf = ({ slug, name, cover, by, pieces, status, example }: Omit<Collection, "few" | "count" | "yours" | "checks">): CollectionCard => ({
+export const cardOf = ({ slug, name, cover, by, pieces, status, example }: Omit<Collection, "few" | "count" | "yours" | "checks" | "seen">): CollectionCard => ({
   slug, name, cover, by, status, few: pieces.slice(0, 3).map((p) => p.picture), count: pieces.length, ...(example && { example }),
 });
 

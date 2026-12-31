@@ -12,8 +12,8 @@ interface Where { params: { slug: string } }
 /** An admin has looked: everybody sees it, or nobody does. */
 export const PATCH = handle(async (req: NextRequest, { params }: Where) => {
   if (!isPlatformAdmin(await requireWorldUser(req))) throw new WorldError("For admins only.", 403);
-  const { status } = await parseBody(req, z.object({ status: z.enum(["shown", "refused"]) }));
-  await checkCollection(params.slug, status);
+  const { status, seen } = await parseBody(req, z.object({ status: z.enum(["shown", "refused"]), seen: z.string().regex(/^[0-9a-f]{24}$/) }));
+  await checkCollection(params.slug, seen, status);
   return ok({ status });
 });
 

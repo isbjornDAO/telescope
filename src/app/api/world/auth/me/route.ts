@@ -5,6 +5,7 @@ import { budgetFor } from "@/lib/world/scout";
 import { currentSeasonNumber } from "@/lib/world/queries";
 import { displayName } from "@/lib/world/privacy";
 import { prisma } from "@/lib/prisma";
+import { ringsOf } from "@/lib/forum/authors";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export const GET = handle(async (req: NextRequest) => {
   if (!session) return ok({ signedIn: false }, noStore);
   const user = await findOrCreateByAddress(session.address);
   const seasonNumber = await currentSeasonNumber();
-  const [faction, region, offers, reviews] = await Promise.all([
+  const [faction, region, offers, reviews, ring] = await Promise.all([
     user.factionId ? prisma.faction.findUnique({ where: { id: user.factionId }, select: { name: true, slug: true } }) : null,
     user.regionId ? prisma.region.findUnique({ where: { id: user.regionId }, select: { name: true, slug: true } }) : null,
     prisma.scoutMatch.count({
@@ -26,6 +27,7 @@ export const GET = handle(async (req: NextRequest) => {
       },
     }),
     prisma.review.count({ where: { reviewerId: user.id, submittedAt: null } }),
+    ringsOf([user.address]),
   ]);
   return ok(
     {
@@ -40,6 +42,7 @@ export const GET = handle(async (req: NextRequest) => {
       region,
       isAdmin: isWorldAdmin(user),
       verifiedTeam: user.verifiedTeam,
+      ring: ring(user.address),
       isElder: user.nodeType === "ELDER",
       scoutBudget: budgetFor(user, seasonNumber),
       pendingOffers: offers,

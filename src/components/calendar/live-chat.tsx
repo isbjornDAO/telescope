@@ -2,10 +2,10 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, BadgeCheck, SendHorizontal, X } from "lucide-react";
+import { ArrowDown, SendHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { OrgLink } from "@/components/organisation/org-link";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
+import { Tick } from "@/components/tick";
 import { useAdminStatus } from "@/hooks/use-admin-status";
 import { useChat, type Line } from "@/hooks/use-chat";
 import { useAnonymous, useDraft } from "@/hooks/use-draft";
@@ -47,7 +47,7 @@ function Room({ room }: { room: string }) {
         return setError(`Keep it under ${LONGEST} characters.`);
       }
       if (!hello) setText("");
-      await say(words, anonymous, { name: (!anonymous && name) || "Anonymous", address: (!anonymous && address) || null, avatar: null, verified: null });
+      await say(words, anonymous, { name: (!anonymous && name) || "Anonymous", address: (!anonymous && address) || null, avatar: null, verified: null }, anonymous ? undefined : me?.ring);
     } catch (e) {
       // Back in the box, in front of anything typed since.
       if (words && !hello) setText([words, typed.current].filter(Boolean).join(" "));
@@ -116,19 +116,17 @@ function Room({ room }: { room: string }) {
   );
 }
 
-function Message({ line: { author, seed, text, sending }, onRemove }: { line: Line; onRemove?: () => void }) {
+function Message({ line: { author, seed, text, sending, ring }, onRemove }: { line: Line; onRemove?: () => void }) {
   const profile = author.address && `/profile/${author.address}`;
   const face = <RetroPixelAvatar face={Boolean(author.address)} avatarUrl={author.avatar} seed={seed} size={24} alt="" />;
   return (
     <li className="chat-line" data-sending={sending ? "" : undefined}>
-      {profile ? <Link href={profile} className="said-face" tabIndex={-1} aria-hidden="true">{face}</Link> : <span className="said-face">{face}</span>}
+      {profile ? <Link href={profile} className="said-face ringed" data-ring={ring} tabIndex={-1} aria-hidden="true">{face}</Link> : <span className="said-face ringed">{face}</span>}
       <p>
         {profile ? <Link href={profile}><b>{author.name}</b></Link> : <b>{author.name}</b>}{" "}
         {author.verified && (
           <>
-            <OrgLink id={author.verified.team} className="said-verified">
-              <BadgeCheck aria-hidden="true" /> {author.verified.role ? `${author.verified.role}, ${author.verified.name}` : author.verified.name}
-            </OrgLink>{" "}
+            <span title={author.verified.role ? `${author.verified.role}, ${author.verified.name}` : author.verified.name}><Tick kind="person" size={14} /></span>{" "}
           </>
         )}
         <span>{text}</span>

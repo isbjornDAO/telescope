@@ -182,15 +182,16 @@ export interface Payment {
   cleared: { maker: Address; counter: bigint }[];
 }
 
-/** What a payment did, in Seaport's own words. Null when it is not there after 15 seconds, "failed" when it did not go through. */
+/**
+ * What a payment did, in Seaport's own words. Null when it is not there,
+ * "failed" when it did not go through. It looks once: anybody can send any
+ * name here, and whoever really paid asks again by themselves.
+ */
 export async function payment(tx: Hash): Promise<Payment | "failed" | null> {
-  const find = () =>
-    client.getTransactionReceipt({ hash: tx }).catch((error) => {
-      if (error instanceof TransactionReceiptNotFoundError) return null;
-      throw error;
-    });
-  let receipt = await find();
-  for (let waited = 0; !receipt && waited < 15; waited++) receipt = (await wait(SECOND), await find());
+  const receipt = await client.getTransactionReceipt({ hash: tx }).catch((error) => {
+    if (error instanceof TransactionReceiptNotFoundError) return null;
+    throw error;
+  });
   if (!receipt) return null;
   if (receipt.status !== "success") return "failed";
   const { timestamp } = await client.getBlock({ blockNumber: receipt.blockNumber });

@@ -13,13 +13,13 @@ import { Recommended } from "@/components/community/recommended";
 import { Say } from "@/components/community/say";
 import { Stream } from "@/components/community/stream";
 import { StreamItem } from "@/components/community/stream-item";
-import { CommunityAbout, CommunityHead, useCommunities } from "@/components/community/communities";
+import { CommunityAbout, CommunityHead, useCommunities, useOffered } from "@/components/community/communities";
 import { useActivityTracker } from "@/hooks/use-activity-tracker";
 import { useAbout, useConversation, usePublicTeams } from "@/hooks/use-forum";
 import { useFollowing } from "@/lib/follow";
 import { findSubject } from "@/lib/forum/about";
 import type { PostKind } from "@/lib/forum/types";
-import { FORUM_BOARDS } from "@/lib/forum-boards";
+import { FORUM_BOARDS, RETIRED } from "@/lib/forum-boards";
 import { findStory, storyBoard, type Story } from "@/lib/stories";
 import { glide } from "@/lib/utils";
 
@@ -36,7 +36,10 @@ export function Community() {
   const view = building ? "building" : undefined;
   const kind = feed === "compete" ? feed : undefined;
   const publicTeams = usePublicTeams();
+  // A name nobody offers: an old blockchain board keeps its posts and takes no new ones, anything else is not here.
+  const gone = useOffered(board) === false;
   if (about) return <Subject about={about} />;
+  if (gone && !RETIRED.has(board!)) return <Alone missing="This community is not here.">{null}</Alone>;
   if (team && !publicTeams.includes(team.id)) return <Alone missing board={storyBoard(team)}>{null}</Alone>;
   if (team)
     return (
@@ -50,9 +53,9 @@ export function Community() {
   return (
     <Frame board={board} view={view}>
       {board ? <CommunityTop board={board} /> : <h1 className="sr-only">{building ? "Building" : "Community"}</h1>}
-      <Write pick={board ?? "gen"} placeholder={building ? "Show what you are building" : board && title !== "General" ? `Say something about ${title}` : "What are you working on?"} starts={building ? "build" : null} />
+      {!gone && <Write pick={board ?? "gen"} placeholder={building ? "Show what you are building" : board && title !== "General" ? `Say something about ${title}` : "What are you working on?"} starts={building ? "build" : null} />}
       <Recommended board={board} />
-      <Stream key={`${view}${board}`} board={board} view={view} kind={kind} empty={<p className="stream-note">{building ? "Nobody has shown a project yet. Yours can be the first." : "Quiet here. Be the first to post."}</p>} />
+      <Stream key={`${view}${board}`} board={board} view={view} kind={kind} empty={<p className="stream-note">{gone ? "This community is closed." : building ? "Nobody has shown a project yet. Yours can be the first." : "Quiet here. Be the first to post."}</p>} />
     </Frame>
   );
 }
@@ -109,13 +112,13 @@ function Subject({ about }: { about: string }) {
   return <Alone missing={!isLoading && !data} board={findSubject(about)?.board}>{data && <StreamItem key={about} item={data.item} posts={data.posts} open />}</Alone>;
 }
 
-function Alone({ children, missing, board }: { children: ReactNode; missing: boolean; board?: string }) {
+function Alone({ children, missing, board }: { children: ReactNode; /** True, or the words to say instead. */ missing: boolean | string; board?: string }) {
   return (
     <Frame board={board}>
       <Link href={board ? `/community?board=${board}` : "/community"} className="talk-back">
         <ArrowLeft aria-hidden="true" /> {FORUM_BOARDS.find((b) => b.name === board)?.title ?? "Community"}
       </Link>
-      {missing ? <p className="home-empty">This conversation is not here, or it is not open to you.</p> : children || <div className="home-waiting" aria-label="Loading"><span className="!h-64" /></div>}
+      {missing ? <p className="home-empty">{missing === true ? "This conversation is not here, or it is not open to you." : missing}</p> : children || <div className="home-waiting" aria-label="Loading"><span className="!h-64" /></div>}
     </Frame>
   );
 }
