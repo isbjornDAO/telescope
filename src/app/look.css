@@ -361,9 +361,9 @@ html { scrollbar-gutter: auto; }
 
 /* Where else to find somebody. */
 .socials { display: flex; flex-wrap: wrap; gap: 8px; }
-.socials a { display: inline-flex; align-items: center; gap: 8px; min-height: var(--control); padding: 0 16px; border-radius: var(--round-full); background: var(--sunk); font-size: var(--type-2); font-weight: 600; }
+.socials a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-s); padding: 0 12px; border-radius: var(--round-full); background: var(--panel); font-size: var(--type-1); font-weight: 600; }
 .socials a:hover { background: var(--ink); color: var(--ice); }
-.socials svg { width: 18px; height: 18px; flex: none; }
+.socials svg { width: 16px; height: 16px; flex: none; }
 
 /* ── One story: the photo opens like a lens ────────────── */
 
@@ -464,12 +464,12 @@ html { scrollbar-gutter: auto; }
 .org-land { height: clamp(210px, 27vw, 330px); }
 .org-land-3d { width: 100%; height: 100%; opacity: 0; transition: opacity .8s; cursor: grab; }
 .org-land-3d[data-ready] { opacity: 1; }
-.land-sun { position: absolute; right: 18px; bottom: 16px; left: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: #fff; font-size: var(--type-2); font-weight: 600; pointer-events: none; }
+.land-sun { position: absolute; top: 16px; right: 16px; left: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 14px; color: #fff; font-size: var(--type-2); font-weight: 600; pointer-events: none; }
 .land-sun[hidden] { display: none; }
 .land-sun button { display: inline-flex; align-items: center; gap: 8px; min-height: var(--control); padding: 0 20px; border-radius: var(--round-full); background: var(--sun); color: #13224a; font-size: var(--type-2); font-weight: 700; pointer-events: auto; }
 .land-sun svg { width: 17px; height: 17px; fill: currentColor; }
 .land-sun b { font-variant-numeric: tabular-nums; }
-.org-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 16px 20px; padding: 0 clamp(0px, 2vw, 26px); }
+.org-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 16px 20px; }
 .org-head > .mark-face { width: clamp(92px, 11vw, 132px); margin-top: -46px; aspect-ratio: 1; border-radius: var(--round-mark); border: 5px solid var(--ice); position: relative; }
 .org-head > .mark-face img { width: 74%; box-shadow: none; }
 .org-head h1 { font-size: var(--type-5); line-height: .98; font-weight: 700; letter-spacing: var(--tighter); overflow-wrap: anywhere; }
@@ -908,7 +908,8 @@ html { scrollbar-gutter: auto; }
 }
 @media (max-width: 480px) {
   .say { grid-template-columns: 34px minmax(0, 1fr); gap: 9px; }
-  .say-tools { margin-left: -43px; }
+  .say-tools { margin-left: -43px; gap: 4px; }
+  .say-tools > [aria-label="Add an emoji"] { display: none; }
   .say-tools .say-pick { max-width: 132px; }
   .say-who span, .say-who svg:last-child { display: none; }
   .say > .retro-avatar, .say > img { width: 34px !important; height: 34px !important; }
@@ -1035,8 +1036,8 @@ body, .retro-box { transition: background-color 1.2s; }
 .form .form-check { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .form .form-check input { width: 22px; min-height: 22px; accent-color: var(--ink); }
 .form .form-trap { position: absolute; left: -9999px; width: 1px; min-height: 0; height: 1px; padding: 0; }
-.player { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--round-m); background: linear-gradient(140deg, #1a2d5e, #1d6ea8); color: #fff; font-size: var(--type-2); }
-.player > svg { width: 54px; height: 54px; padding: 15px; border-radius: 50%; background: var(--sun); color: #13224a; fill: currentColor; }
+.player { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 0 16px; text-align: left; aspect-ratio: 16 / 9; border: 0; border-radius: var(--round-m); background: linear-gradient(140deg, #1a2d5e, #1d6ea8); color: #fff; font-size: var(--type-2); }
+.player > svg { flex: none; width: 54px; height: 54px; padding: 15px; border-radius: 50%; background: var(--sun); color: #13224a; fill: currentColor; }
 button.player:hover > svg { transform: scale(1.06); }
 .player[data-site="X"] { aspect-ratio: auto; height: 520px; background: #fff; }
 .player-out { aspect-ratio: auto; padding: 20px; font-weight: 700; }
@@ -1129,7 +1130,7 @@ button.player:hover > svg { transform: scale(1.06); }
   .race-words { position: absolute; inset: 0 auto auto 0; }
 }
 @media (max-width: 640px) {
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  .tiles { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .climb li:not([data-end]) span { display: none; }
   .climb li { width: 11px; height: 11px; margin: -5px 0 0 -5px; }
 }
@@ -1155,3 +1156,7 @@ button.player:hover > svg { transform: scale(1.06); }
 .person-top .said-verified { font-size: var(--type-1); }
 .person-side .tiles { margin-top: 12px; }
 .site-footer nav svg { display: inline; width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+
+.fine details { margin-top: 6px; }
+.fine summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.fine summary:hover { color: var(--link); }

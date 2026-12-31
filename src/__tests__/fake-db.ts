@@ -7,6 +7,8 @@ function matches(value: any, want: any): boolean {
     if (op === "in") return w.includes(value);
     if (op === "notIn") return !w.includes(value);
     if (op === "lt") return value < w;
+    if (op === "gte") return value >= w;
+    if (op === "not") return !matches(value ?? null, w);
     if (op === "startsWith") return typeof value === "string" && value.startsWith(w);
     if (op === "contains") return typeof value === "string" && value.toLowerCase().includes(w.toLowerCase());
     if (op === "equals") return String(value).toLowerCase() === String(w).toLowerCase();
@@ -21,6 +23,7 @@ function holds(row: Row, where: Row = {}): boolean {
     if (want === undefined) return true;
     if (key === "OR") return want.some((w: Row) => holds(row, w));
     if (key === "NOT") return !holds(row, want);
+    if (key === "AND") return want.every((w: Row) => holds(row, w));
     if (key.includes("_")) return holds(row, want);
     return matches(row[key], want);
   });
@@ -37,7 +40,7 @@ export function table(rows: Row[], extend: (row: Row, include: Row) => Row = (r)
     return take ? out.slice(0, take) : out;
   };
   const change = (row: Row, data: Row) => {
-    for (const [k, v] of Object.entries(data)) row[k] = v && typeof v === "object" && "increment" in v ? row[k] + v.increment : v;
+    for (const [k, v] of Object.entries(data)) row[k] = v && typeof v === "object" && "increment" in v ? row[k] + v.increment : v && typeof v === "object" && "decrement" in v ? row[k] - v.decrement : v;
     return row;
   };
   const create = async ({ data }: Row) => {
@@ -52,6 +55,7 @@ export function table(rows: Row[], extend: (row: Row, include: Row) => Row = (r)
     findFirst: async (q: Row) => find(q)[0] ?? null,
     findUnique: async (q: Row) => find(q)[0] ?? null,
     findUniqueOrThrow: async (q: Row) => find(q)[0],
+    groupBy: async ({ by: [key] }: Row) => Array.from(new Set(rows.map((r) => r[key]))).map((v) => ({ [key]: v, _count: { _all: rows.filter((r) => r[key] === v).length } })),
     count: async (q: Row) => find(q).length,
     create,
     update: async ({ where, data }: Row) => change(raw(where)!, data),
@@ -59,7 +63,7 @@ export function table(rows: Row[], extend: (row: Row, include: Row) => Row = (r)
       const had = raw(where);
       return had ? change(had, update) : create({ data });
     },
-    updateMany: async ({ where, data }: Row) => void rows.filter((r) => holds(r, where)).forEach((r) => change(r, data)),
+    updateMany: async ({ where, data }: Row) => ({ count: rows.filter((r) => holds(r, where)).map((r) => change(r, data)).length }),
     deleteMany: async ({ where }: Row) => {
       const kept = rows.filter((r) => !holds(r, where));
       rows.splice(0, rows.length, ...kept);
@@ -80,7 +84,7 @@ export function forumDb() {
     posts: post.rows.filter((p) => p.threadId === t.id).sort((a, b) => a.createdAt - b.createdAt),
     _count: { posts: post.rows.filter((p) => p.threadId === t.id).length },
   }));
-  const db: Row = { board, thread, post, reaction: table([]), postFlag: table([], undefined, { settled: false }), user: table([]), builderProject: table([]) };
+  const db: Row = { board, thread, post, reaction: table([]), postFlag: table([], undefined, { settled: false }), user: table([]), builderProject: table([]), linkedPost: table([]), liveEvent: table([]), impactEntry: table([]), rankedBallot: table([]), badge: table([]), userBadge: table([]), boardMember: table([], undefined, { mod: false, asked: false }) };
   db.$transaction = async (work: any) => (typeof work === "function" ? work(db) : Promise.all(work));
-  return db as Row & Record<"board" | "thread" | "post" | "reaction" | "postFlag" | "user" | "builderProject", ReturnType<typeof table>>;
+  return db as Row & Record<"board" | "thread" | "post" | "reaction" | "postFlag" | "user" | "builderProject" | "boardMember" | "liveEvent" | "impactEntry" | "rankedBallot", ReturnType<typeof table>>;
 }

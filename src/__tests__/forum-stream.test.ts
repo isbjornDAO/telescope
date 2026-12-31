@@ -21,7 +21,8 @@ import { GET as search } from "@/app/api/search/route";
 import { GET as listFlags, PATCH as settle, POST as flag } from "@/app/api/forum/flags/route";
 import { DELETE as remove } from "@/app/api/forum/posts/[postId]/route";
 import { POST as react } from "@/app/api/forum/reactions/route";
-import { POST as reply } from "@/app/api/forum/threads/[threadId]/route";
+import { PATCH as pin, POST as reply } from "@/app/api/forum/threads/[threadId]/route";
+import { GET as listCommunities, PATCH as chooseMod, POST as joinCommunity } from "@/app/api/forum/communities/route";
 import { POST as start } from "@/app/api/forum/boards/[boardName]/threads/route";
 
 const ANA = "0x00000000000000000000000000000000000000aa";
@@ -65,7 +66,7 @@ const everything = async (ask: object = {}) => {
 };
 
 beforeEach(() => {
-  for (const t of ["board", "thread", "post", "reaction", "postFlag", "user"] as const) db[t].rows.length = 0;
+  for (const t of ["board", "thread", "post", "reaction", "postFlag", "user", "boardMember"] as const) db[t].rows.length = 0;
   db.board.rows.push({ id: "b1", name: "energy", title: "Energy", audience: null }, { id: "b2", name: "defi", title: "DeFi", audience: null });
   const person = { username: null, discordId: null, level: 3, xp: 5, coins: 5, crewMemberships: [] };
   db.user.rows.push({ ...person, id: "u1", address: ANA, handle: "ana" }, { ...person, id: "u2", address: BEN, handle: null }, { ...person, id: "u3", address: ADMIN, handle: "mod" });
@@ -110,7 +111,7 @@ describe("the stream", () => {
 
   it("shows the conversation in place of the news once somebody talks about it", async () => {
     thread(1, { about: NEWS });
-    const items = await everything({ team: "ember" });
+    const items = await everything({ teams: ["ember"] });
     expect(items.some((i) => i.type === "update" && i.key === NEWS)).toBe(false);
     expect(items.filter((i) => i.type === "thread" && i.about === NEWS)).toHaveLength(1);
     expect(items.every((i) => (i.type === "thread" ? i.about : i.key)?.includes("ember"))).toBe(true);
@@ -214,7 +215,7 @@ describe("reactions", () => {
 
   it("works on news nobody has talked about, and not on what you cannot read", async () => {
     expect((await send(ANA, { target: NEWS, emoji: "💚", on: true })).status).toBe(200);
-    const item = (await everything({ team: "ember" })).find((i) => i.type === "update" && i.key === NEWS);
+    const item = (await everything({ teams: ["ember"] })).find((i) => i.type === "update" && i.key === NEWS);
     expect(item?.reactions).toEqual([{ emoji: "💚", count: 1, mine: false }]);
     thread(1, { audience: ELDERS });
     expect((await send(BEN, { target: db.post.rows[0].id, emoji: "👍", on: true })).status).toBe(404);
@@ -295,5 +296,44 @@ describe("search", () => {
     thread(1, { subject: "Secret seal survey", audience: ELDERS });
     thread(2, { subject: "Open topic" }, [{}, { comment: "the seal is safe", audience: ELDERS }]);
     expect(await find("seal", BEN)).toEqual([]);
+  });
+});
+
+describe("communities and their mods", () => {
+  const join = (who: string | null, board = "energy", more: object = {}) => joinCommunity(as(who, { board, on: true, ...more }));
+  const energy = async (who: string | null) => (await (await listCommunities(as(who))).json()).communities.find((c: any) => c.name === "energy");
+
+  it("counts members and never says who they are", async () => {
+    expect((await join(null)).status).toBe(401);
+    await join(ANA);
+    await join(ANA, "energy", { ask: true });
+    expect(await energy(BEN)).toEqual({ name: "energy", members: 1, mods: [], joined: false, mod: false, asked: false });
+    expect((await energy(ADMIN)).asking).toEqual([{ name: "ana", address: ANA }]);
+  });
+
+  it("lets only an admin choose a mod, and nobody make themselves one", async () => {
+    await join(ANA, "energy", { mod: true });
+    expect((await chooseMod(as(ANA, { board: "energy", address: ANA, mod: true }))).status).toBe(403);
+    expect((await energy(ANA)).mod).toBe(false);
+    expect((await chooseMod(as(ADMIN, { board: "energy", address: ANA, mod: true }))).status).toBe(200);
+    expect((await energy(null)).mods).toEqual([{ name: "ana", address: ANA }]);
+  });
+
+  it("lets a mod pin and take down in their own community, and only what they may read", async () => {
+    db.board.rows.push({ id: "b3", name: "oceans", title: "Oceans", audience: null });
+    db.boardMember.rows.push({ board: "energy", address: BEN, mod: true });
+    const [here, there, closed] = [thread(1), thread(2, { boardId: "b3" }), thread(3, { audience: ELDERS })];
+    thread(9);
+    const press = (id: string, who = BEN) => pin(as(who, { pinned: true }), { params: { threadId: id } });
+    expect((await press(here, ANA)).status).toBe(403);
+    expect((await press(there)).status).toBe(403);
+    expect((await press(closed)).status).toBe(404);
+    expect((await press(here)).status).toBe(200);
+    const items = (await everything({ board: "energy", place: "people" })) as any[];
+    expect(items[0]).toMatchObject({ id: here, pinned: true });
+    expect(items.filter((i) => i.id === here)).toHaveLength(1);
+    const postIn = (id: string) => db.post.rows.find((p) => p.threadId === id)!.id;
+    expect((await settle(as(BEN, { postId: postIn(there), keep: false }))).status).toBe(403);
+    expect((await settle(as(BEN, { postId: postIn(here), keep: false }))).status).toBe(200);
   });
 });

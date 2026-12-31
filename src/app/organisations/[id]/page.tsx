@@ -136,12 +136,15 @@ export default function OrganisationPage({ params }: Props) {
               </a>
             </section>
           )}
-          <p className="fine">
-            {story.by !== "Isbjorn" && `From their own public pages, checked ${shortDate(CHECKED)}. ${story.by} has not confirmed this page yet. `}
-            The land above is {place}, {LANDSCAPE_KM} km across, in the light it has right now.{" "}
-            {relief > 0 && `Real heights, ${relief.toLocaleString("en-GB")} m from lowest to highest${stretch > 1 ? `, drawn ${stretch} times taller` : ""}. `}
-            Photo {sightingDate({ ...SIGHTINGS[story.id], date: landDay(story.id) })}. Contains modified Copernicus Sentinel data.
-          </p>
+          <div className="fine">
+            {story.by !== "Isbjorn" && <p>From their public pages, {shortDate(CHECKED)}. Not confirmed by {story.by} yet.</p>}
+            <details>
+              <summary>About the land above</summary>
+              {place}, {LANDSCAPE_KM} km across, in the light it has right now.{" "}
+              {relief > 0 && `Real heights, ${relief.toLocaleString("en-GB")} m from lowest to highest${stretch > 1 ? `, drawn ${stretch} times taller` : ""}. `}
+              Photo {sightingDate({ ...SIGHTINGS[story.id], date: landDay(story.id) })}. Contains modified Copernicus Sentinel data.
+            </details>
+          </div>
         </aside>
         <TeamTalk team={story} />
       </div>

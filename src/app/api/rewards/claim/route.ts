@@ -36,7 +36,8 @@ export async function POST(request: NextRequest) {
       const paid = await tx.user.updateMany({ where: { id: user.id, coins: { gte: reward.xpRequired } }, data: { coins: { decrement: reward.xpRequired } } });
       if (!paid.count) throw new WorldError("You need more coins for that.", 400);
       const claim = await tx.claim.create({ data: { userId: user.id, rewardId: reward.id, coinsSpent: reward.xpRequired } });
-      return { claim, coins: user.coins - reward.xpRequired };
+      const { coins } = await tx.user.findUniqueOrThrow({ where: { id: user.id }, select: { coins: true } });
+      return { claim, coins };
     });
     return NextResponse.json({ success: true, claim, newCoins: coins });
   } catch (error) {

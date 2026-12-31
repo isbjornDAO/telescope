@@ -14,7 +14,7 @@ const rows: Record<string, unknown[]> = {
   user: [secretUser],
   claim: [{ id: "c1", claimedAt: new Date(), user: secretUser, reward: null }],
   project: [{ id: "p1", name: "Listed", description: null, createdAt: new Date() }],
-  reward: [{ id: "r1", totalAvailable: 5, claimed: 1, claims: [{ id: "c1", userId: "u1" }] }],
+  reward: [{ id: "r1", name: "Badge", xpRequired: 1, totalAvailable: 5, claimed: 1, claims: [{ id: "c1", userId: "u1" }] }],
 };
 const model = (name: string) => ({
   count: async () => (calls.push(`${name}.count`), 1),
