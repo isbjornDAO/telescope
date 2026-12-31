@@ -1954,10 +1954,15 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .ringed { position: relative; display: block; flex: none; --rk-w: 2px; --rk-gap: 2px; --rk-1: var(--line); --rk-2: var(--line); }
 .ringed > * { border-radius: 50%; overflow: hidden; }
 .ringed::after { content: ""; position: absolute; inset: calc(0px - var(--rk-gap) - var(--rk-w)); border-radius: 50%; background: linear-gradient(135deg, var(--rk-1), var(--rk-2)); pointer-events: none; -webkit-mask: radial-gradient(farthest-side, #0000 calc(100% - var(--rk-w) - .5px), #000 calc(100% - var(--rk-w))); mask: radial-gradient(farthest-side, #0000 calc(100% - var(--rk-w) - .5px), #000 calc(100% - var(--rk-w))); }
-.ringed[data-ring="bronze"] { --rk-1: #d6905c; --rk-2: #874619; }
-.ringed[data-ring="silver"] { --rk-1: #a9b8c8; --rk-2: #5f7083; }
-.ringed[data-ring="gold"] { --rk-1: #f2bd3a; --rk-2: #a87400; }
+:is(.ringed, .said-rank)[data-ring="bronze"] { --rk-1: #d6905c; --rk-2: #874619; }
+:is(.ringed, .said-rank)[data-ring="silver"] { --rk-1: #a9b8c8; --rk-2: #5f7083; }
+:is(.ringed, .said-rank)[data-ring="gold"] { --rk-1: #f2bd3a; --rk-2: #a87400; }
 .ringed[data-ring="verified"] { --rk-1: #3f9bff; --rk-2: #1668d9; }
+/* How many trophies somebody has, beside their name, in the colour of the best one. */
+.said-rank { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 0 7px 0 5px; border-radius: var(--round-full); background: color-mix(in srgb, var(--rk-1) 24%, transparent); color: color-mix(in srgb, var(--rk-2) 72%, var(--ink)); font-size: var(--type-1); line-height: 20px; font-variant-numeric: tabular-nums; vertical-align: -1.5px; white-space: nowrap; }
+.said-rank svg { width: 13px; height: 13px; }
+.dark .said-rank { color: var(--rk-1); }
+.said-head a.said-rank:hover { background: color-mix(in srgb, var(--rk-1) 38%, transparent); text-decoration: none; }
 
 /* The card a mouse opens on a person's picture or name. */
 .person-card { width: 288px; padding: 16px; border: 1px solid var(--line); border-radius: var(--round-l); background: var(--panel); color: var(--ink); box-shadow: var(--lift-2); }
