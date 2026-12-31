@@ -22,7 +22,8 @@ export const WORLD_NONCE_COOKIE = "world_nonce";
 const SESSION_DAYS = 30;
 const NONCE_MINUTES = 10;
 
-const isProd = process.env.NEXT_PUBLIC_ENVIRONMENT === "production";
+/** Vercel serves every address over https, the previews too. */
+const secure = Boolean(process.env.VERCEL) || process.env.NEXT_PUBLIC_ENVIRONMENT === "production";
 
 const publicClient = createPublicClient({
   chain: avalanche,
@@ -72,7 +73,7 @@ export function issueNonce(res: NextResponse): string {
   res.cookies.set(WORLD_NONCE_COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isProd,
+    secure,
     path: "/",
     maxAge: NONCE_MINUTES * 60,
   });
@@ -104,7 +105,7 @@ export function setSession(res: NextResponse, address: Address) {
   res.cookies.set(WORLD_SESSION_COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isProd,
+    secure,
     path: "/",
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });

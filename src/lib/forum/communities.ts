@@ -19,6 +19,8 @@ export interface CommunityView {
   asking?: Person[];
 }
 export interface Person { name: string; address: string; avatar: string | null }
+/** Somebody who helps run the place, and where. */
+export interface Helper extends Person { boards: string[]; role?: string }
 
 const offered = (name: string) => {
   if (!FORUM_BOARDS.some((b) => b.name === name)) throw new WorldError("That community is not here.", 404);

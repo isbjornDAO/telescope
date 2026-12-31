@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { Link } from "next-view-transitions";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { Talk } from "@/components/community/stream-item";
 import { StorySticker } from "@/components/explore/story-sticker";
 import { ByProject } from "@/components/stories/by-project";
+import { ProjectCard } from "@/components/stories/project-card";
 import { StoryLens } from "@/components/stories/story-lens";
-import { StoryPhoto } from "@/components/stories/story-photo";
-import { StoryMeta, StoryNumber } from "@/components/stories/story-row";
+import { StoryMeta, StoryRow, StoryTile } from "@/components/stories/story-row";
+import { teamOf } from "@/lib/organisations";
 import { satUrl } from "@/lib/sightings";
-import { STORIES, findStory } from "@/lib/stories";
+import { STORIES, findStory, newestFirst } from "@/lib/stories";
 
 interface Props {
   params: { id: string };
@@ -31,30 +31,28 @@ export default function StoryPage({ params }: Props) {
   if (!story) notFound();
 
   const more = STORIES.filter((s) => s.id !== story.id)
-    .sort((a, b) => Number(b.cat === story.cat) - Number(a.cat === story.cat))
+    .sort((a, b) => Number(b.cat === story.cat) - Number(a.cat === story.cat) || newestFirst(a, b))
     .slice(0, 3);
 
   return (
     <article className="story">
       <StoryLens story={story} />
-      <header className="story-head">
-        <ByProject story={story} big />
-        <h1>{story.head}</h1>
-        <p>{story.dek}</p>
-        <StoryMeta story={story} />
-      </header>
-      <div className="story-main">
-        <aside>
-          <StoryNumber story={story} />
-          <p>
-            Source: {story.src}. Status: {story.stage.toLowerCase()}.
+      <div className="story-both">
+        <div>
+          <header className="story-head">
+            <ByProject story={story} note={teamOf(story.id).does} big />
+            <h1>{story.head}</h1>
+            <StoryMeta story={story} />
+          </header>
+          <StoryTile story={story} />
+          <div className="story-body">
+            {story.body.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+          <p className="fine">
+            Source: {story.src}. Status: {story.stage.toLowerCase()}. Telescope wrote this from {story.by}&rsquo;s own pages.
           </p>
-          <p>Telescope wrote this from {story.by}&rsquo;s own pages.</p>
-        </aside>
-        <div className="story-body">
-          {story.body.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
           <div className="story-actions">
             {story.url && (
               <a href={story.url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "plain" })}>
@@ -63,18 +61,17 @@ export default function StoryPage({ params }: Props) {
             )}
             <StorySticker storyId={story.id} />
           </div>
-          <Talk about={`story:${story.id}`} />
         </div>
+        <aside>
+          <ProjectCard story={story} plain />
+        </aside>
+        <Talk about={`story:${story.id}`} />
       </div>
-      <section className="story-more">
-        <h2>Look somewhere else</h2>
-        <div className="home-four story-three">
+      <section className="story-more" aria-labelledby="more">
+        <h2 id="more">More stories</h2>
+        <div className="stories-list">
           {more.map((s) => (
-            <Link key={s.id} href={`/stories/${s.id}`}>
-              <StoryPhoto story={s} sizes="(min-width: 900px) 330px, 50vw" grow />
-              <StoryMeta story={s} />
-              <h3>{s.head}</h3>
-            </Link>
+            <StoryRow key={s.id} story={s} />
           ))}
         </div>
       </section>

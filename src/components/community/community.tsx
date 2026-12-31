@@ -8,13 +8,15 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { CommunitySide } from "@/components/community/community-side";
 import { FollowButton } from "@/components/community/follow-button";
 import { Rail } from "@/components/community/rail";
+import { PulseFold } from "@/components/community/pulse";
 import { Recommended } from "@/components/community/recommended";
 import { Say } from "@/components/community/say";
 import { Stream } from "@/components/community/stream";
 import { StreamItem } from "@/components/community/stream-item";
-import { CommunityAbout, CommunityHead } from "@/components/community/communities";
+import { CommunityAbout, CommunityHead, useCommunities } from "@/components/community/communities";
 import { useActivityTracker } from "@/hooks/use-activity-tracker";
 import { useAbout, useConversation, usePublicTeams } from "@/hooks/use-forum";
+import { useFollowing } from "@/lib/follow";
 import { findSubject } from "@/lib/forum/about";
 import type { PostKind } from "@/lib/forum/types";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
@@ -30,8 +32,8 @@ export function Community() {
   // `feed` is how older links ask for the same things.
   const feed = ask.get("feed");
   const building = ask.get("view") === "building" || feed === "build";
-  const busy = feed === "busy";
   const view = building ? "building" : undefined;
+  const kind = feed === "compete" ? feed : undefined;
   const publicTeams = usePublicTeams();
   if (about) return <Subject about={about} />;
   if (team && !publicTeams.includes(team.id)) return <Alone missing board={storyBoard(team)}>{null}</Alone>;
@@ -43,12 +45,39 @@ export function Community() {
         <Stream team={team.id} />
       </Frame>
     );
+  if (!board && !view && !kind) return <Everything following={feed === "following"} />;
   return (
     <Frame board={board} view={view}>
       {board ? <CommunityTop board={board} /> : <h1 className="sr-only">{building ? "Building" : "Community"}</h1>}
       <Write pick={board ?? "gen"} placeholder={building ? "Show what you are building" : board && title !== "General" ? `Say something about ${title}` : "What are you working on?"} starts={building ? "build" : null} />
       <Recommended board={board} />
-      <Stream key={`${view}${busy}${board}`} board={board} busy={busy} view={view} kind={feed === "compete" ? "compete" : undefined} empty={<p className="stream-note">{building ? "Nobody has shown a project yet. Yours can be the first." : "Quiet here. Be the first to post."}</p>} />
+      <Stream key={`${view}${board}`} board={board} view={view} kind={kind} empty={<p className="stream-note">{building ? "Nobody has shown a project yet. Yours can be the first." : "Quiet here. Be the first to post."}</p>} />
+    </Frame>
+  );
+}
+
+/** All posts in one timeline: the liveliest first, or only what you follow. */
+function Everything({ following }: { following: boolean }) {
+  const teams = useFollowing().following;
+  const boards = useCommunities().flatMap((c) => (c.joined ? c.name : []));
+  const here = (on: boolean) => (on ? "page" : undefined);
+  return (
+    <Frame>
+      <h1 className="sr-only">Community</h1>
+      <div className="talk-top">
+        <nav className="page-tabs" aria-label="Posts">
+          <Link href="/community" scroll={false} aria-current={here(!following)}>Top</Link>
+          <Link href="/community?feed=following" scroll={false} aria-current={here(following)}>Following</Link>
+        </nav>
+        <Write pick="gen" placeholder="What are you working on?" />
+      </div>
+      <PulseFold />
+      <Recommended />
+      {following ? (
+        <Stream key="following" teams={teams} boards={boards} empty={<p className="stream-note">Follow an organisation above, or join a community. What they post shows here.</p>} />
+      ) : (
+        <Stream key="top" top empty={<p className="stream-note">Quiet here. Be the first to post.</p>} />
+      )}
     </Frame>
   );
 }
@@ -135,16 +164,19 @@ function Write({ pick, placeholder, starts = null }: { pick: string; placeholder
   const box = useRef<HTMLTextAreaElement>(null);
   const place = useRef<HTMLDivElement>(null);
   const [away, setAway] = useState(false);
+  const [ended, setEnded] = useState(false);
   useEffect(() => {
     if (!place.current) return;
-    const watch = new IntersectionObserver(([e]) => setAway(!e.isIntersecting && e.boundingClientRect.top < 0));
+    const end = document.querySelector("footer");
+    const watch = new IntersectionObserver((seen) => seen.forEach((e) => (e.target === end ? setEnded(e.isIntersecting) : setAway(!e.isIntersecting && e.boundingClientRect.top < 0))));
     watch.observe(place.current);
+    if (end) watch.observe(end);
     return () => watch.disconnect();
   }, []);
   return (
     <div className="talk-write" ref={place}>
       <Say ref={box} place={{ pick }} placeholder={placeholder} kind={kind} onKind={setKind} />
-      {away && (
+      {away && !ended && (
         <Button
           type="button"
           className="write-again"

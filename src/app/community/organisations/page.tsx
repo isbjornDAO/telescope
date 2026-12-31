@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ArrowLeft } from "lucide-react";
 import { Frame } from "@/components/community/community";
 import { Recommended } from "@/components/community/recommended";
 import { Stream } from "@/components/community/stream";
@@ -20,12 +21,10 @@ export default async function OfficialPage({ searchParams }: { searchParams: { s
   return (
     <Suspense>
       <Frame>
-        <header className="official-head">
-          <h1 className="talk-title">{all ? "Organisations" : "Official"}</h1>
-          <Link href={all ? "/community/organisations" : "/community/organisations?show=all"}>{all ? "Their posts" : "All organisations"}</Link>
-        </header>
+        <h1 className="sr-only">{all ? "Organisations" : "Official"}</h1>
         {all ? (
           <>
+            <Link href="/community/organisations" className="talk-back"><ArrowLeft aria-hidden="true" /> Official</Link>
             <ul className="org-list">
               {STORIES.filter((s) => shown.includes(s.id)).map((story) => (
                 <li key={story.id}>

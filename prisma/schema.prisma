@@ -1199,3 +1199,16 @@ model Partner {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 }
+
+/// How somebody feels about the climate on one day: 0 is deep worry, 4 is high hope. `who` is a keyed hash made for
+/// that day, so the row does not say which account it was, and only totals ever leave the server.
+model PulseVote {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// 2026-12-31, the same day everywhere.
+  day       String
+  who       String
+  feel      Int
+  createdAt DateTime @default(now())
+
+  @@unique([day, who])
+}

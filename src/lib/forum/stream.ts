@@ -82,6 +82,7 @@ export async function streamPage({
   viewer,
   board,
   teams,
+  boards = [],
   place,
   kind,
   building = false,
@@ -91,6 +92,8 @@ export async function streamPage({
   viewer: Viewer;
   board?: string | null;
   teams?: string[] | null;
+  /** With `teams`, also everything in these communities. */
+  boards?: string[];
   place?: Place | null;
   kind?: PostKind | null;
   /** Only posts a project card points at, or that their author marked as building. */
@@ -102,7 +105,7 @@ export async function streamPage({
     board: board ? { name: board } : { name: { notIn: Array.from(RETIRED) } },
     ...(kind && { kind }),
     AND: [
-      ...(teams ? [aboutTeams(teams)] : []),
+      ...(teams ? [{ OR: [aboutTeams(teams), { board: { name: { in: boards } } }] }] : []),
       ...(place === "news" ? [ABOUT_NEWS] : []),
       ...(place === "experts" ? [await startedByVerified()] : []),
       ...(place === "official" ? [{ OR: [...ORG_NEWS.OR, await startedByVerified()] }] : []),
