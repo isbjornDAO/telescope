@@ -18,12 +18,18 @@ export const GOODS: Good[] = [
 /** The database wins where it has the same thing, by name. */
 export const missingGoods = (names: string[]) => GOODS.filter((g) => !names.some((n) => n.trim().toLowerCase() === g.name.toLowerCase()));
 
-/** What the buy button says, and whether it can be pressed. `coins` is null until they are counted, or when nobody is signed in. */
-export function buyState(good: { xpRequired: number; available: number; hasClaimed: boolean }, signedIn: boolean, coins: number | null) {
+export const WAIT = "One moment…";
+
+/**
+ * What stands between you and the thing, and whether it can be bought. `available` is null until the shop has counted,
+ * `coins` is null until yours are counted, or when nobody is signed in.
+ */
+export function buyState(good: { xpRequired: number; available: number | null; hasClaimed: boolean }, signedIn: boolean, coins: number | null) {
   if (good.hasClaimed) return { label: "Yours", can: false };
-  if (good.available < 1) return { label: "Sold out", can: false };
+  if (good.available !== null && good.available < 1) return { label: "Sold out", can: false };
+  if (good.available === null) return { label: WAIT, can: false };
   if (!signedIn) return { label: "Connect to buy", can: true };
-  if (coins === null) return { label: "Buy", can: false };
+  if (coins === null) return { label: WAIT, can: false };
   const short = good.xpRequired - coins;
   return short > 0 ? { label: `${short.toLocaleString("en-GB")} more to go`, can: false } : { label: "Buy", can: true };
 }

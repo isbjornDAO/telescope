@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { handle, ok, parseBody } from "@/lib/world/api";
+import { pace } from "@/lib/world/pace";
 import { requireWorldUser } from "@/lib/world/session";
 import { getCurrentSeason } from "@/lib/world/seasons";
 import { sha256Hex } from "@/lib/world/crypto";
@@ -19,6 +20,7 @@ const schema = z.object({
 export const POST = handle(async (req: NextRequest) => {
   const user = await requireWorldUser(req);
   const body = await parseBody(req, schema);
+  await pace(user, "works");
   const season = await getCurrentSeason();
   const expiresAt = season && season.endsAt > new Date() ? season.endsAt : new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
   const intent = await prisma.scoutIntent.create({

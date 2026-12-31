@@ -6,6 +6,7 @@ import { Tournament } from "@prisma/client";
 import { handle, ok, parseBody } from "@/lib/world/api";
 import { awardBadge, COMPETED } from "@/lib/world/badges";
 import { WorldError } from "@/lib/world/errors";
+import { pace } from "@/lib/world/pace";
 import { requireWorldUser } from "@/lib/world/session";
 import { isCrewMember } from "@/lib/world/queries";
 import { getCurrentSeason, submissionsOpen } from "@/lib/world/seasons";
@@ -87,6 +88,7 @@ export const POST = handle(async (req: NextRequest) => {
     allianceId = alliance.id;
   }
 
+  await pace(user, "works");
   const entry = await prisma.entry.create({
     data: {
       seasonId: season.id,

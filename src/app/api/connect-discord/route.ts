@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { verifyMessage } from "viem";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { isStartingName, nameFrom } from "@/lib/world/new-user";
+import { findOrCreateByAddress } from "@/lib/world/session";
 
 // Never executed at build time: this route touches the database.
 export const dynamic = "force-dynamic";
@@ -54,24 +56,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
     }
 
-    // Update the user record
-
-    // Add more detailed logging for the database operation
-    const user = await prisma.user.upsert({
-      where: { address },
-      create: {
-        address,
-        xp: 0,
-        level: 1,
-        streak: 0,
-        longestStreak: 0,
-        discordId,
-        username,
-      },
-      update: {
-        discordId,
-        username,
-      },
+    // Someone who has not picked a name yet goes by their Discord one.
+    const before = await findOrCreateByAddress(address);
+    const user = await prisma.user.update({
+      where: { id: before.id },
+      data: { discordId, username, handle: isStartingName(before.handle) ? await nameFrom(username) : undefined },
     });
 
     return NextResponse.json({ 

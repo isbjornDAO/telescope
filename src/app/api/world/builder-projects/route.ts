@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { handle, ok, parseBody } from "@/lib/world/api";
 import { WorldError } from "@/lib/world/errors";
+import { pace } from "@/lib/world/pace";
 import { requireWorldUser } from "@/lib/world/session";
 import { isEmoji } from "@/lib/forum/reactions";
 import { startThread } from "@/lib/forum/write";
@@ -53,6 +54,7 @@ export const POST = handle(async (req: NextRequest) => {
     crewId = crew.id;
   }
 
+  await pace(user, "works");
   const { threadId } = body.tell
     ? await startThread(user, boardOf(body.topic as BuilderTopic), {
         subject: body.title,
