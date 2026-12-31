@@ -316,13 +316,13 @@
       }
     },
     "forest": {
-      "does": "Free, real-time data on the world's forests",
+      "does": "Open data on how the world's land changes",
       "socials": {
         "x": "https://x.com/globalforests",
         "instagram": "https://www.instagram.com/globalforests"
       },
-      "note": "It is now called Global Nature Watch.",
-      "noteUrl": "https://globalnaturewatch.org/",
+      "note": "Called Global Forest Watch until September 2026.",
+      "noteUrl": "https://www.wri.org/news/release-global-forest-watch-becomes-global-nature-watch-expanding-cover-more-land-ecosystems",
       "news": [
         {
           "date": "2026-12-21",

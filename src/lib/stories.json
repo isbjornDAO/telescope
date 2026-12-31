@@ -223,19 +223,19 @@
     "art": "forest",
     "cat": "Forests",
     "head": "Weekly alerts now flag vegetation loss anywhere on Earth",
-    "dek": "Global Forest Watch's DIST-ALERT covers grasslands, wetlands and crops as well as forests.",
+    "dek": "Global Nature Watch's DIST-ALERT covers grasslands, wetlands and crops as well as forests.",
     "num": "30 m",
     "unit": "detail, refreshed weekly",
     "place": "Worldwide",
     "stage": "Live",
-    "by": "Global Forest Watch",
+    "by": "Global Nature Watch",
     "when": "Mar 2026",
-    "src": "Global Forest Watch blog",
+    "src": "Global Nature Watch blog",
     "url": "https://globalnaturewatch.org/blog/data-and-tools/global-vegetation-disturbance-deforestation-alerts/",
-    "site": "https://www.globalforestwatch.org/",
+    "site": "https://globalnaturewatch.org/",
     "body": [
-      "DIST-ALERT, now on Global Forest Watch, flags places where at least 30% of vegetation cover has been lost compared with the same period in the past three years.",
-      "Earlier alerts covered tropical forests only. This one covers forests worldwide, plus grasslands, savannas, wetlands and crops, at 30 m resolution with weekly updates. It was built by the University of Maryland and NASA's OPERA project."
+      "DIST-ALERT, on Global Nature Watch, flags places where at least 30% of vegetation cover has been lost compared with the same period in the past three years.",
+      "Earlier alerts covered tropical forests only. This one covers forests worldwide, plus grasslands, savannas, wetlands and crops, at 30 m resolution with weekly updates. It was built by the University of Maryland and NASA's OPERA project. Until September 2026, Global Nature Watch was called Global Forest Watch."
     ]
   },
   {
@@ -264,18 +264,18 @@
     "cat": "Forests",
     "head": "One open map for the world's restoration projects",
     "dek": "Restor puts restoration and conservation sites on a single map. Costa Rica alone lists more than 5,000.",
-    "num": "125,000+",
+    "num": "343,766",
     "unit": "sites on the map",
     "place": "Costa Rica and worldwide",
     "stage": "Live",
     "by": "Restor",
     "when": "2026",
-    "src": "Earthshot Prize",
-    "url": "https://earthshotprize.org/winners-finalists/restor",
+    "src": "Restor and the Earthshot Prize",
+    "url": "https://about.restor.eco/about-us",
     "site": "https://restor.eco/",
     "body": [
       "Restor is an open data platform that puts restoration and conservation sites on one map, so anyone can see where the work is happening.",
-      "It launched in 2021, the year it was an Earthshot Prize finalist, and now lists more than 125,000 sites, over 5,000 of them in Costa Rica."
+      "It launched in 2021, the year it was an Earthshot Prize finalist, and now counts 343,766 sites, over 5,000 of them in Costa Rica."
     ]
   },
   {

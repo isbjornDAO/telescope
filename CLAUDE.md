@@ -52,7 +52,7 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/shop.ts` — what the shop always sells. `src/lib/socials.ts` — links on profiles.
 - `src/components/search/`, `src/lib/search.ts`, `src/app/api/search/` — one search for everything. It never names a closed conversation.
 - `src/lib/stories.json` — the stories. Every number needs a source. `src/app/stories/` shows them.
-- `src/components/explore/`, `src/lib/explore/` — other ways to see the stories (globe, web, timeline, magazine), stickers and faces. Each library loads only when its view opens.
+- `src/components/explore/`, `src/lib/explore/` — other ways to see the stories (web, timeline, magazine), stickers and faces. The Earth with everyone on it is in `src/app/projects/`. Each library loads only when its view opens.
 - `src/app/look.css` — the look: colours, type, panels, homepage, stories. Loaded after `globals.css` and overrides the older `retro-*` classes. Change the look here. Sizes, weights, corners and heights come only from the scale at the top; `src/__tests__/look.test.ts` checks it. Buttons only from `src/components/ui/button.tsx`. Archivo is the only typeface, one width, no serif. The logos are drawn files in `public/logos/`: Telescope in the bars, Isbjorn (Iggy) beside "Made by Isbjorn".
 - `src/components/earth/`, `src/lib/earth.ts` — the Earth the bear looks at (plain WebGL, no library). `src/components/site-frame.tsx` puts every page under the same sky.
 - `src/lib/sightings.ts`, `public/sat/` — a real satellite photo for each story, with what it shows and the date. A new story needs one: `scripts/satellite.py`.
