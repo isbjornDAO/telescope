@@ -341,6 +341,487 @@
       "socials": {
         "github": "https://github.com/google/cameratrapai"
       }
+    },
+    "kakapo": {
+      "does": "Looks after New Zealand's nature and wildlife",
+      "help": "https://www.doc.govt.nz/our-work/kakapo-recovery/get-involved/",
+      "watch": "https://www.youtube.com/docgovtnz",
+      "stats": [
+        {
+          "num": "8.6M",
+          "unit": "hectares of land in its care",
+          "src": "https://www.doc.govt.nz/globalassets/documents/about-doc/annual-reports/annual-report-2026/annual-report-2026.pdf"
+        },
+        {
+          "num": "53",
+          "unit": "marine reserves and sanctuaries",
+          "src": "https://www.doc.govt.nz/globalassets/documents/about-doc/annual-reports/annual-report-2026/annual-report-2026.pdf"
+        }
+      ],
+      "plan": {
+        "url": "https://www.doc.govt.nz/globalassets/documents/conservation/threats-and-impacts/pf2050/action-plan-2026-2030.pdf",
+        "items": [
+          {
+            "by": "2030",
+            "what": "Rakiura on track to be free of predators and a safe haven for kākāpō"
+          },
+          {
+            "by": "2030",
+            "what": "One New Zealand city free of predators"
+          },
+          {
+            "by": "2040",
+            "what": "Subantarctic World Heritage area free of mammal pests"
+          }
+        ]
+      },
+      "news": [
+        {
+          "date": "2026-12-23",
+          "title": "Innovation investment for Fiordland islands",
+          "url": "https://www.doc.govt.nz/news/media-releases/2026-media-releases/innovation-investment-for-fiordland-islands/"
+        },
+        {
+          "date": "2026-12-22",
+          "title": "Water dragon concerns at Levin reserve",
+          "url": "https://www.doc.govt.nz/news/media-releases/2026-media-releases/water-dragon-concerns-at-levin-reserve/"
+        },
+        {
+          "date": "2026-12-18",
+          "title": "Taranaki sea spurge infestation stamped out",
+          "url": "https://www.doc.govt.nz/news/media-releases/2026-media-releases/taranaki-sea-spurge-infestation-stamped-out/"
+        }
+      ],
+      "socials": {
+        "instagram": "https://www.instagram.com/docgovtnz",
+        "linkedin": "https://www.linkedin.com/company/docgovtnz",
+        "youtube": "https://www.youtube.com/docgovtnz"
+      }
+    },
+    "bilby": {
+      "does": "Fenced havens for Australia's rare animals",
+      "help": "https://www.australianwildlife.org/support-us",
+      "watch": "https://www.youtube.com/channel/UCCAuftd0CLk8SWTd0KMzs7g",
+      "stats": [
+        {
+          "num": "77%",
+          "unit": "of native mammal species protected, by its own count",
+          "src": "https://www.australianwildlife.org/"
+        },
+        {
+          "num": "55%",
+          "unit": "less late dry season wildfire over 5M+ hectares",
+          "src": "https://www.australianwildlife.org/about-us/our-impact"
+        }
+      ],
+      "plan": {
+        "url": "https://www.australianwildlife.org/about-us/our-10-year-strategy",
+        "items": [
+          {
+            "by": "2035",
+            "what": "$100 million a year for Australia's landscapes and wildlife"
+          },
+          {
+            "by": "2025–2035",
+            "what": "Grow its reach to 5% of the Australian continent"
+          }
+        ]
+      },
+      "news": [
+        {
+          "date": "2026-12-22",
+          "title": "A very Australian Christmas: meet our native festive flora",
+          "url": "https://www.australianwildlife.org/news-and-resources/news/a-very-australian-christmas"
+        },
+        {
+          "date": "2026-12-21",
+          "title": "First chick banded in new effort to protect WA's iconic black cockatoos",
+          "url": "https://www.australianwildlife.org/news-and-resources/press-release/first-chick-banded-in-new-effort-to-protect-was-iconic-black"
+        },
+        {
+          "date": "2026-12-15",
+          "title": "Feral camels: A growing threat to Australia's desert ecosystems",
+          "url": "https://www.australianwildlife.org/news-and-resources/news/feral-camels"
+        }
+      ],
+      "socials": {
+        "x": "https://x.com/awconservancy",
+        "instagram": "https://www.instagram.com/australianwildlifeconservancy",
+        "linkedin": "https://www.linkedin.com/company/australian-wildlife-conservancy",
+        "youtube": "https://www.youtube.com/channel/UCCAuftd0CLk8SWTd0KMzs7g"
+      }
+    },
+    "spoonbill": {
+      "does": "Protects birds and wetlands in Hong Kong",
+      "help": "https://cms.hkbws.org.hk/cms/en/support/donation-en",
+      "watch": "https://www.youtube.com/channel/UC6sgIZzXtXnCk1lbXEr8Svw",
+      "stats": [
+        {
+          "num": "600+",
+          "unit": "hectares of fishponds managed with fish farmers",
+          "src": "https://cms.hkbws.org.hk/cms/index.php/work-tw/habitat-mgmt-tw/fishpond-scheme-tw"
+        },
+        {
+          "num": "482",
+          "unit": "volunteers in its 2026 sparrow count",
+          "src": "https://cms.hkbws.org.hk/cms/join-us-tw/zh-tw/project-tw/resarch-and-conservation-tw/sparrow-tw/sparrow-census-2026"
+        }
+      ],
+      "plan": {
+        "url": "https://cms.hkbws.org.hk/cms/en/hkbws/work/endangered-species/bfs-en/bfs-issap-2026-2036-en",
+        "items": []
+      },
+      "news": [
+        {
+          "date": "2026-12-14",
+          "title": "Beyond Recovery: New 10-Year Plan Targets Emerging Threats to the Black-faced Spoonbill",
+          "url": "https://cms.hkbws.org.hk/cms/en/hkbws/work/endangered-species/bfs-en/bfs-issap-2026-2036-en"
+        }
+      ],
+      "visit": {
+        "title": "Half a day as a fish farmer in Yuen Long",
+        "from": "2027-01-23",
+        "to": "2027-01-24",
+        "what": "Tour a fishpond and its birds, then try five of a fish farmer's jobs. Adults on Saturday 23 January, families with a child aged 7 to 14 on Sunday 24 January. The page is in Chinese.",
+        "price": "HK$400 an adult, HK$350 a person in the family group",
+        "url": "https://cms.hkbws.org.hk/cms/fpmenu/fp-public-activities/biennial-event-workshop-2027"
+      },
+      "socials": {
+        "instagram": "https://www.instagram.com/hkbws1957",
+        "linkedin": "https://hk.linkedin.com/company/hkbws",
+        "youtube": "https://www.youtube.com/channel/UC6sgIZzXtXnCk1lbXEr8Svw"
+      }
+    },
+    "lynx": {
+      "does": "Spain's ministry for nature and climate",
+      "help": "https://www.miteco.gob.es/en/parques-nacionales-oapn/red-parques-nacionales/programa-voluntariado/voluntariado-participantes.html",
+      "stats": [
+        {
+          "num": "542",
+          "unit": "breeding or territorial females in 2025",
+          "src": "https://www.miteco.gob.es/es/prensa/ultimas-noticias/2026/junio/la-poblacion-de-lince-iberico-alcanzo-los-2-663-ejemplares-en-20.html"
+        },
+        {
+          "num": "424",
+          "unit": "lynx released from 2011 to 2025",
+          "src": "https://www.miteco.gob.es/es/prensa/ultimas-noticias/2026/junio/la-poblacion-de-lince-iberico-alcanzo-los-2-663-ejemplares-en-20.html"
+        }
+      ],
+      "plan": {
+        "url": "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/publicaciones/estrategias/Estrategia_conservacion_lince%2013.02.2025.pdf",
+        "items": [
+          {
+            "by": "2030",
+            "what": "Eight new lynx populations, each with at least 5 breeding females"
+          },
+          {
+            "by": "2030",
+            "what": "Unnatural lynx deaths below 18.3% a year"
+          },
+          {
+            "by": "2040",
+            "what": "At least 750 breeding females in connected populations"
+          }
+        ]
+      },
+      "news": [
+        {
+          "date": "2026-12-22",
+          "title": "MITECO publishes two guides on agrivoltaics and on encouraging biodiversity at solar plants",
+          "url": "https://www.miteco.gob.es/es/prensa/ultimas-noticias/2026/diciembre/el-miteco-publica-dos-guias-sobre-agrovoltaica-y-fomento-de-la-b.html"
+        },
+        {
+          "date": "2026-09-16",
+          "title": "MITECO finishes returning 84 hectares of wetland to nature around Doñana in Seville",
+          "url": "https://www.miteco.gob.es/es/prensa/ultimas-noticias/2026/septiembre/el-miteco-finaliza-la-renaturalizacion-de-84-ha-de-humedal-en-el.html"
+        },
+        {
+          "date": "2026-05-12",
+          "title": "Iberian lynx breeding season ends with good results at the El Acebuche and Zarza de Granadilla centres: 31 cubs born",
+          "url": "https://www.miteco.gob.es/es/prensa/ultimas-noticias/2026/mayo/finaliza-la-temporada-de-cria-del-lince-iberico-con-buenos-resul.html"
+        }
+      ],
+      "socials": {
+        "x": "https://x.com/mitecogob",
+        "instagram": "https://www.instagram.com/miteco.gob"
+      }
+    },
+    "husk": {
+      "does": "Builds solar grids for villages",
+      "help": "https://www.huskpowersystems.com/Careers",
+      "stats": [
+        {
+          "num": "400+",
+          "unit": "communities served, as of January 2025",
+          "src": "https://www.huskpowersystems.com/news-insights-articles/husk-electrifies-200-new-communities-in-12-months-doubling-its-fleet-of-solar-minigrids-and-cementing-global-leadership-position"
+        },
+        {
+          "num": "30,000+",
+          "unit": "small businesses served, as of January 2025",
+          "src": "https://www.huskpowersystems.com/news-insights-articles/husk-electrifies-200-new-communities-in-12-months-doubling-its-fleet-of-solar-minigrids-and-cementing-global-leadership-position"
+        }
+      ],
+      "plan": {
+        "url": "https://www.huskpowersystems.com/quater-reports/q4-report---2025",
+        "items": [
+          {
+            "by": "2030",
+            "what": "2 GW of energy assets in place across the Global South"
+          },
+          {
+            "by": "2030",
+            "what": "30 million customers served"
+          }
+        ]
+      },
+      "news": [
+        {
+          "date": "2026-07-15",
+          "title": "NASIDA, NASEB, NASERC, AEDC, Husk Power Convene Nasarawa Roundtable to Design State Power Market",
+          "url": "https://www.huskpowersystems.com/news-insights-articles/nasida-naseb-naserc-aedc-husk-power-convene-nasarawa-roundtable-to-design-state-power-market"
+        },
+        {
+          "date": "2025-11-25",
+          "title": "Husk launches AI-enabled distributed energy resources (DER) platform, dedicated to powering prosperity for 30 million in the Global South",
+          "url": "https://www.huskpowersystems.com/news-insights-articles/husk-launches-ai-enabled-distributed-energy-resources-(der)-platform-dedicated-to-powering-prosperity-for-30-million-in-the-global-south"
+        },
+        {
+          "date": "2025-05-08",
+          "title": "BEEM, a Husk company, launched to rapidly scale India's 30-gigawatt residential rooftop solar market",
+          "url": "https://www.huskpowersystems.com/news-insights-articles/beem-a-husk-company-launched-to-rapidly-scale-indias-30-gigawatt-residential-rooftop-solar-market"
+        }
+      ],
+      "socials": {
+        "x": "https://x.com/huskpowersystem",
+        "instagram": "https://www.instagram.com/huskpower",
+        "linkedin": "https://www.linkedin.com/company/husk-power-systems"
+      }
+    },
+    "ghana": {
+      "does": "Helps Ghana's coast look after its sea",
+      "help": "https://henmpoano.org/become-a-volunteer/",
+      "stats": [
+        {
+          "num": "1,500+",
+          "unit": "people benefiting from its protected area project",
+          "src": "https://henmpoano.org/ova_por/empowering-coastal-communities-towards-inclusive-management-of-ghanas-first-marine-protected-area/"
+        },
+        {
+          "num": "200,000",
+          "unit": "mangrove seedlings it aims to plant",
+          "src": "https://henmpoano.org/ova_por/the-afri100-project/"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-10-12",
+          "title": "PRESS RELEASE: Hen Mpoano opposes offshore gold reconnaissance in Ghana's waters, citing legal, environmental and monitoring concerns",
+          "url": "https://henmpoano.org/press-release-hen-mpoano-opposes-offshore-gold-reconnaissance-in-ghanas-waters-citing-legal-environmental-and-monitoring-concerns/"
+        },
+        {
+          "date": "2026-09-29",
+          "title": "Zoning Ghana's First Marine Protected Area: Local Knowledge Guides Zoning Across 20 Communities",
+          "url": "https://henmpoano.org/zoning-ghanas-first-marine-protected-area-local-knowledge-guides-zoning-across-20-communities/"
+        },
+        {
+          "date": "2026-05-06",
+          "title": "Hen Mpoano's Novel Clam Depuration Technology Gains Ministerial Attention in Ada",
+          "url": "https://henmpoano.org/hen-mpoanos-novel-clam-depuration-technology-gains-ministerial-attention-in-ada/"
+        }
+      ],
+      "socials": {
+        "x": "https://x.com/henmpoano",
+        "instagram": "https://www.instagram.com/henmpoano"
+      }
+    },
+    "ecuador": {
+      "does": "Protects land and water around the world",
+      "help": "https://www.nature.org/en-us/get-involved/how-to-help/",
+      "watch": "https://www.youtube.com/user/natureconservancy",
+      "stats": [
+        {
+          "num": "2M ha",
+          "unit": "of forests and wetlands protected in Ecuador",
+          "src": "https://www.nature.org/en-us/about-us/where-we-work/latin-america/ecuador/"
+        },
+        {
+          "num": "86",
+          "unit": "countries and territories it works in",
+          "src": "https://www.nature.org/en-us/newsroom/state-of-the-worlds-mangroves-2026/"
+        }
+      ],
+      "plan": {
+        "url": "https://www.nature.org/en-us/what-we-do/our-priorities/",
+        "items": [
+          {
+            "by": "2030",
+            "what": "Conserve 4 billion hectares of ocean"
+          },
+          {
+            "by": "2030",
+            "what": "Avoid or store 3 billion tonnes of CO2 a year"
+          },
+          {
+            "by": "2030",
+            "what": "Help 100 million people at risk of climate emergencies"
+          }
+        ]
+      },
+      "news": [
+        {
+          "date": "2026-12-29",
+          "title": "EU Deforestation Regulation Takes Effect: A Major Milestone for the World's Forests",
+          "url": "https://www.nature.org/en-us/newsroom/eudr-major-milestone-forests/"
+        },
+        {
+          "date": "2026-12-22",
+          "title": "Five More Guam Sihek Living in the Wild at Palmyra Atoll",
+          "url": "https://www.nature.org/en-us/newsroom/hi-5-more-sihek/"
+        },
+        {
+          "date": "2026-12-18",
+          "title": "The Nature Conservancy's Statement in Response to the Marine Stewardship Council's (MSC) Fisheries Program Revision",
+          "url": "https://www.nature.org/en-us/newsroom/statement-msc-fisheries-program-revisions/"
+        }
+      ],
+      "socials": {
+        "x": "https://x.com/nature_org",
+        "instagram": "https://www.instagram.com/nature_org",
+        "linkedin": "https://www.linkedin.com/company/the-nature-conservancy",
+        "youtube": "https://www.youtube.com/user/natureconservancy",
+        "bluesky": "https://bsky.app/profile/nature.org"
+      }
+    },
+    "reefseed": {
+      "does": "Australia's research agency for tropical seas",
+      "help": "https://www.aims.gov.au/careers/internships",
+      "watch": "https://www.youtube.com/@AustralianMarineScience",
+      "stats": [
+        {
+          "num": "10,000+",
+          "unit": "young corals placed on nine Maldivian reef sites",
+          "src": "https://www.aims.gov.au/sites/default/files/2026-10/AIMS%20Annual%20Report%202025-26.pdf"
+        },
+        {
+          "num": "19M+",
+          "unit": "coral larvae raised in one spawning season",
+          "src": "https://www.aims.gov.au/sites/default/files/2026-10/AIMS%20Annual%20Report%202025-26.pdf"
+        }
+      ],
+      "plan": {
+        "url": "https://www.aims.gov.au/sites/default/files/2025-09/AIMS%20Strategy%202040.pdf",
+        "items": []
+      },
+      "news": [
+        {
+          "date": "2026-12-02",
+          "title": "Scientists lure wild crown-of-thorns starfish using a natural attractant",
+          "url": "https://www.aims.gov.au/information-centre/news-and-stories/scientists-lure-wild-crown-thorns-starfish-using-natural-attractant"
+        },
+        {
+          "date": "2026-09-22",
+          "title": "Centenarian sea cucumbers at risk of over-fishing",
+          "url": "https://www.aims.gov.au/information-centre/news-and-stories/centenarian-sea-cucumbers-risk-over-fishing"
+        },
+        {
+          "date": "2026-08-11",
+          "title": "Relief for recovering Reef as monsoon cools waters",
+          "url": "https://www.aims.gov.au/information-centre/news-and-stories/relief-recovering-reef-monsoon-cools-waters"
+        }
+      ],
+      "socials": {
+        "x": "https://x.com/aims_gov_au",
+        "instagram": "https://www.instagram.com/australianmarinescience",
+        "youtube": "https://www.youtube.com/@AustralianMarineScience"
+      }
+    },
+    "imazon": {
+      "does": "Watches over the Amazon by satellite",
+      "help": "https://imazon.org.br/doe",
+      "watch": "https://www.youtube.com/@ImazonInstitucional",
+      "stats": [
+        {
+          "num": "13",
+          "unit": "protected areas it helped create",
+          "src": "https://imazon.org.br/sobre/principais-contribuicoes"
+        },
+        {
+          "num": "1,040",
+          "unit": "studies published in 35 years",
+          "src": "https://imazon.org.br/sobre/quem-somos"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-17",
+          "title": "Fires in Pará leave the Amazon with its second-largest area of degraded forest for a November in 18 years",
+          "url": "https://imazon.org.br/noticias/queimadas-no-para-deixam-segunda-maior-area-de-floresta-degradada-na-amazonia-dos-ultimos-18-anos-em-novembro"
+        },
+        {
+          "date": "2026-12-15",
+          "title": "Imazon boosts forest restoration in Paragominas settlements with three tractors and farm equipment",
+          "url": "https://imazon.org.br/noticias/imazon-potencializa-a-restauracao-florestal-em-assentamentos-de-paragominas-com-a-entrega-de-tres-tratores-e-implementos-agricolas"
+        },
+        {
+          "date": "2026-12-11",
+          "title": "Acre more than doubles its logging, and for the second year running all of it is in authorised areas, Simex shows",
+          "url": "https://imazon.org.br/noticias/acre-mais-que-duplica-a-exploracao-de-madeira-e-pelo-segundo-ano-seguido-alcanca-100-de-areas-autorizadas-aponta-simex"
+        }
+      ],
+      "socials": {
+        "x": "https://x.com/Imazon",
+        "instagram": "https://www.instagram.com/imazonoficial",
+        "linkedin": "https://www.linkedin.com/company/imazon",
+        "youtube": "https://www.youtube.com/@ImazonInstitucional"
+      }
+    },
+    "breathe": {
+      "does": "Helps cities clean up their air",
+      "watch": "https://www.youtube.com/@BreatheCities",
+      "stats": [
+        {
+          "num": "16",
+          "unit": "cities have joined, on five continents",
+          "src": "https://breathecities.org/who-we-are/"
+        },
+        {
+          "num": "88M+",
+          "unit": "people whose air it aims to clean",
+          "src": "https://breathecities.org/who-we-are/"
+        }
+      ],
+      "plan": {
+        "url": "https://breathecities.org/why-we-do-it/climate-crisis/",
+        "items": [
+          {
+            "by": "2030",
+            "what": "Cut air pollution and climate emissions by 30% in its cities"
+          }
+        ]
+      },
+      "news": [
+        {
+          "date": "2026-11-18",
+          "title": "Breathe Cities' Cecilia Vaca Jones Highlights Urban Clean Air Progress Following New WRI and ClientEarth Report",
+          "url": "https://breathecities.org/european-clean-air-progress-wri-clientearth/"
+        },
+        {
+          "date": "2026-11-10",
+          "title": "Sofia's First Clean Air Week: Driving Bold Action on Transport and Clean Heating",
+          "url": "https://breathecities.org/sofias-first-clean-air-week-driving-bold-action-on-transport-and-clean-heating/"
+        },
+        {
+          "date": "2026-11-02",
+          "title": "Sustaining Long-Term Policy Progress Towards Cleaner Air",
+          "url": "https://breathecities.org/sustaining-long-term-policy-progress-towards-cleaner-air/"
+        }
+      ],
+      "socials": {
+        "x": "https://x.com/breathecities",
+        "instagram": "https://www.instagram.com/breathecities",
+        "linkedin": "https://www.linkedin.com/company/breathe-cities",
+        "youtube": "https://www.youtube.com/@BreatheCities"
+      }
     }
   }
 }

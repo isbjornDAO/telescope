@@ -315,5 +315,205 @@
       "Isbjorn's Arctic observation map follows sea ice on Hudson Bay day by day, and the weeks polar bears spend on land when the ice is gone.",
       "It is built from open sea ice records and is in progress."
     ]
+  },
+  {
+    "id": "kakapo",
+    "art": "cam",
+    "cat": "Wildlife",
+    "head": "New Zealand's kākāpō reach 325 birds",
+    "dek": "A record season added 90 chicks to a parrot that was down to 51 in 1995.",
+    "num": "325",
+    "unit": "kākāpō alive",
+    "place": "New Zealand",
+    "stage": "Recovering",
+    "by": "Department of Conservation NZ",
+    "when": "Sep 2026",
+    "src": "Department of Conservation, 1 September 2026",
+    "url": "https://www.doc.govt.nz/news/media-releases/2026-media-releases/kakapo-population-reaches-new-milestone/",
+    "site": "https://www.doc.govt.nz/",
+    "body": [
+      "New Zealand's Department of Conservation added 90 chicks from the 2026 breeding season to the official count on 1 September, a record for one season.",
+      "The recovery programme began in 1995 with 51 birds. It runs with Te Rūnanga o Ngāi Tahu and Meridian Energy."
+    ]
+  },
+  {
+    "id": "bilby",
+    "art": "cam",
+    "cat": "Wildlife",
+    "head": "Bilbies quadruple in five years at Australian sanctuaries",
+    "dek": "Australian Wildlife Conservancy's 2026 census estimates 5,330 across the sites it runs or shares.",
+    "num": "5,330",
+    "unit": "greater bilbies at its sites",
+    "place": "Australia",
+    "stage": "Recovering",
+    "by": "Australian Wildlife Conservancy",
+    "when": "Dec 2026",
+    "src": "Australian Wildlife Conservancy, 17 December 2026",
+    "url": "https://www.australianwildlife.org/news-and-resources/news/2026-a-year-of-discovery-recovery-and-35-years-of-conservation",
+    "site": "https://www.australianwildlife.org/",
+    "body": [
+      "Australian Wildlife Conservancy's 2026 census estimated 5,330 greater bilbies across its sanctuaries and partnership sites, more than four times the 2021 figure.",
+      "The count covers those sites, not all of Australia. Growth at Newhaven and Mallee Cliffs National Park contributed."
+    ]
+  },
+  {
+    "id": "spoonbill",
+    "art": "cam",
+    "cat": "Wildlife",
+    "head": "Black-faced spoonbills hit a record for the eighth year",
+    "dek": "More than 200 experts and volunteers counted them along the East Asian coast in January.",
+    "num": "7,746",
+    "unit": "birds counted, up 9.4%",
+    "place": "East Asia",
+    "stage": "Recovering",
+    "by": "Hong Kong Bird Watching Society",
+    "when": "Mar 2026",
+    "src": "Hong Kong Bird Watching Society, 20 March 2026",
+    "url": "https://cms.hkbws.org.hk/cms/en/hkbws/work/endangered-species/bfs-en/bfs-census-en-2026",
+    "site": "https://cms.hkbws.org.hk/cms/en/",
+    "body": [
+      "The yearly census, led by the Hong Kong Bird Watching Society, found 7,746 black-faced spoonbills on 9 to 11 January 2026, 665 more than the year before.",
+      "Taiwan held 4,719 of them. Japan's count fell 17.2%, which the society links to unstable weather during the census."
+    ]
+  },
+  {
+    "id": "lynx",
+    "art": "cam",
+    "cat": "Wildlife",
+    "head": "The Iberian lynx count passes 2,600",
+    "dek": "Spain and Portugal counted 262 more cats in 2025 than the year before.",
+    "num": "2,663",
+    "unit": "lynx counted in 2025",
+    "place": "Spain and Portugal",
+    "stage": "Recovering",
+    "by": "MITECO",
+    "when": "Jun 2026",
+    "src": "MITECO, 5 June 2026",
+    "url": "https://www.miteco.gob.es/es/prensa/ultimas-noticias/2026/junio/la-poblacion-de-lince-iberico-alcanzo-los-2-663-ejemplares-en-20.html",
+    "site": "https://www.miteco.gob.es/es.html",
+    "body": [
+      "The 2025 census counted 2,663 Iberian lynx, up 10.9% from 2,401 in 2024. Of these, 952 were cubs.",
+      "Spain had 2,269 and Portugal 394. The ministry says to read the total as a minimum."
+    ]
+  },
+  {
+    "id": "husk",
+    "art": "sun",
+    "cat": "Energy",
+    "head": "Village solar grids reach 2.2 million people",
+    "dek": "Husk builds small local grids in India and Nigeria.",
+    "num": "2.2M+",
+    "unit": "people served, by its own count",
+    "place": "India and Nigeria",
+    "stage": "In use",
+    "by": "Husk Power Systems",
+    "when": "Q1 2026",
+    "src": "Husk Power Systems, Q1 2026 report",
+    "url": "https://www.huskpowersystems.com/quater-reports/q1-report---2026",
+    "site": "https://www.huskpowersystems.com/",
+    "body": [
+      "Husk Power Systems says its minigrids have benefited more than 2.2 million people, with more than 66,000 customers connected.",
+      "The figures come from the company's own report for the first quarter of 2026. It also says it has avoided more than 80,000 tonnes of CO2."
+    ]
+  },
+  {
+    "id": "ghana",
+    "art": "boat",
+    "cat": "Oceans",
+    "head": "Ghana declares its first marine protected area",
+    "dek": "Fishing communities will help run the waters around Cape Three Points.",
+    "num": "703 km²",
+    "unit": "of sea protected",
+    "place": "Western Region, Ghana",
+    "stage": "Declared",
+    "by": "Hen Mpoano",
+    "when": "Apr 2026",
+    "src": "Mongabay, 14 April 2026",
+    "url": "https://news.mongabay.com/short-article/2026/04/ghana-declares-its-first-marine-protected-area/",
+    "site": "https://henmpoano.org/",
+    "body": [
+      "Ghana declared 703 square kilometres of sea around Greater Cape Three Points protected on 14 April 2026.",
+      "Twenty-one communities have representatives in the groups that will help manage it. The Ghanaian nonprofit Hen Mpoano worked on the planning and design."
+    ]
+  },
+  {
+    "id": "ecuador",
+    "art": "coral",
+    "cat": "Oceans",
+    "head": "Communities look after 100,000 hectares of Ecuador's mangroves",
+    "dek": "More than 45 agreements put local people in charge of using them sustainably.",
+    "num": "100,000+",
+    "unit": "hectares in community care",
+    "place": "Ecuador",
+    "stage": "In place",
+    "by": "The Nature Conservancy",
+    "when": "Sep 2026",
+    "src": "The Nature Conservancy, 30 September 2026",
+    "url": "https://www.nature.org/en-us/newsroom/state-of-the-worlds-mangroves-2026/",
+    "site": "https://www.nature.org/",
+    "body": [
+      "Ecuador has more than 45 sustainable use agreements covering over 100,000 hectares of mangrove, according to The Nature Conservancy's release on the State of the World's Mangroves 2026.",
+      "The report drew on more than 190 contributors in 30 countries. It finds the world's mangroves are now growing overall, with warnings about losses in some places."
+    ]
+  },
+  {
+    "id": "reefseed",
+    "art": "coral",
+    "cat": "Oceans",
+    "head": "The Maldives raises young corals to seed its reefs",
+    "dek": "Researchers placed 2,146 small devices carrying baby corals on 24 sites.",
+    "num": "2,146",
+    "unit": "coral devices placed",
+    "place": "Maldives",
+    "stage": "Trial",
+    "by": "Australian Institute of Marine Science",
+    "when": "Aug 2026",
+    "src": "Australian Institute of Marine Science, 26 August 2026",
+    "url": "https://www.aims.gov.au/information-centre/news-and-stories/year-2-reefseed-maldives-raises-more-young-corals",
+    "site": "https://www.aims.gov.au/",
+    "body": [
+      "The ReefSeed project collected more than 9 million gametes from 46 coral colonies, then placed 2,146 devices with young corals on 24 sites.",
+      "It is still a trial. About 20% of devices had at least one live coral after a year, and 66% did at the best site. The Maldives Marine Research Institute is a partner."
+    ]
+  },
+  {
+    "id": "imazon",
+    "art": "forest",
+    "cat": "Forests",
+    "head": "588 protected areas in the Amazon had no deforestation",
+    "dek": "That is over 80% of them, for the first half of 2026, by Imazon's satellite count.",
+    "num": "588",
+    "unit": "areas with zero deforestation",
+    "place": "Brazilian Amazon",
+    "stage": "Monitored",
+    "by": "Imazon",
+    "when": "Jul 2026",
+    "src": "Imazon, 24 July 2026",
+    "url": "https://imazon.org.br/noticias/mais-de-80-das-areas-protegidas-da-amazonia-tiveram-desmatamento-zero-no-primeiro-semestre",
+    "site": "https://imazon.org.br/",
+    "body": [
+      "Imazon recorded no deforestation from January to June 2026 in 588 protected areas: 330 Indigenous lands and 258 conservation units.",
+      "Across the whole Brazilian Amazon, 1,145 km² was cleared in the same months, 10% less than in the first half of 2025."
+    ]
+  },
+  {
+    "id": "breathe",
+    "art": "air",
+    "cat": "Air",
+    "head": "19 cities cut two kinds of air pollution by a fifth or more",
+    "dek": "Beijing and Warsaw made the biggest cuts in fine particles since 2010.",
+    "num": "19",
+    "unit": "cities down 20% or more",
+    "place": "Asia, Europe and the US",
+    "stage": "Published",
+    "by": "Breathe Cities",
+    "when": "Mar 2026",
+    "src": "Breathe Cities, Breathe Better report, March 2026",
+    "url": "https://breathecities.org/wp-content/uploads/2026/03/Breathe-Better-How-Leading-Cities-Have-Rapidly-Cut-Air-Pollution.pdf",
+    "site": "https://breathecities.org/",
+    "body": [
+      "Breathe Cities found 19 cities that each cut both fine particles (PM2.5) and nitrogen dioxide by at least 20% between 2010 and 2024.",
+      "Beijing's fine particles fell 48% and Warsaw's 46%. Nearly half of the 19 cities are in Central and East Asia."
+    ]
   }
 ]

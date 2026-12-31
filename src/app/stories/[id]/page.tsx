@@ -51,7 +51,7 @@ export default function StoryPage({ params }: Props) {
             ))}
           </div>
           <p className="fine">
-            Source: {story.src}. Status: {story.stage.toLowerCase()}. Telescope wrote this from {story.by}&rsquo;s own pages.
+            Source: {story.src}. Status: {story.stage.toLowerCase()}. Written by Telescope.
           </p>
           <div className="story-actions">
             {story.url && (

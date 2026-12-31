@@ -650,6 +650,76 @@
       "line": "Names the animals in camera trap photos."
     },
     {
+      "id": "husk",
+      "topic": "energy",
+      "sub": "Grids",
+      "kind": "hardware",
+      "part": "machines",
+      "line": "Small solar grids that power villages in India and Nigeria.",
+      "home": {
+        "town": "Fort Collins",
+        "country": "USA",
+        "at": [
+          40.59,
+          -105.08
+        ]
+      },
+      "fact": {
+        "num": "2.2 million+",
+        "n": 2200000,
+        "unit": "people served, by its own count",
+        "year": 2026,
+        "src": "https://www.huskpowersystems.com/quater-reports/q1-report---2026"
+      }
+    },
+    {
+      "id": "reefseed",
+      "title": "ReefSeed",
+      "topic": "oceans",
+      "sub": "Reefs and coasts",
+      "kind": "hardware",
+      "part": "machines",
+      "line": "A portable kit that raises baby corals to seed a reef.",
+      "home": {
+        "town": "Townsville",
+        "country": "Australia",
+        "at": [
+          -19.26,
+          146.82
+        ]
+      },
+      "fact": {
+        "num": "2,146",
+        "n": 2146,
+        "unit": "coral devices placed on reefs",
+        "year": 2026,
+        "src": "https://www.aims.gov.au/information-centre/news-and-stories/year-2-reefseed-maldives-raises-more-young-corals"
+      }
+    },
+    {
+      "id": "imazon",
+      "topic": "forests",
+      "sub": "Watching forests",
+      "kind": "software",
+      "part": "maps",
+      "line": "Checks the Brazilian Amazon for forest loss by satellite.",
+      "home": {
+        "town": "Belém",
+        "country": "Brazil",
+        "at": [
+          -1.46,
+          -48.49
+        ]
+      },
+      "fact": {
+        "num": "588",
+        "n": 588,
+        "unit": "protected areas it found with no clearing",
+        "year": 2026,
+        "src": "https://imazon.org.br/noticias/mais-de-80-das-areas-protegidas-da-amazonia-tiveram-desmatamento-zero-no-primeiro-semestre"
+      }
+    },
+    {
       "id": "map",
       "title": "Arctic observation map",
       "topic": "wildlife",
