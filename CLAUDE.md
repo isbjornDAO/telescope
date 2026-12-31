@@ -46,6 +46,7 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/forum/` — the forum on the server. `about.ts` names what a conversation can be about (`org:`, `story:`, `news:`, `trip:`), `stream.ts` reads, `write.ts` writes, `reactions.ts` counts. `src/hooks/use-forum.ts` is the browser's side.
 - `src/lib/forum/official.ts` — what is official (organisations' news and trips, and what verified people sign) and who may reply to it: verified people, under their own name. Stories and live events stay open. An organisation gets its tick once somebody who works there is verified.
 - `src/lib/forum/examples.ts` — made-up posts that fill an empty preview. Never on the live site, never beside a real post, never saved.
+- `src/lib/forum/example-people.ts` — real climate people and one piece each published, which the made-up bears share by title and link. Nobody there was asked: no account, no tick, no words of theirs.
 - `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — joining, mods, pins. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
 - `src/lib/impact.ts`, `src/lib/impact-entries.ts`, `src/app/api/impact/` — the impact tournament: dates, prizes, proof, one vote per account, totals hidden until the end.
 - `src/lib/live.ts` — live events that play on the calendar. Only known video sites go in a frame.
