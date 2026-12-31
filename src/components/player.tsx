@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useTheme } from "next-themes";
 import { ExternalLink, Play } from "lucide-react";
 import { SocialIcon } from "@/components/social-links";
 import { streamFrom, type Stream } from "@/lib/live";
@@ -18,15 +19,23 @@ const STILLS = ["maxresdefault", "hqdefault"];
 
 const here = () => (typeof location === "undefined" ? undefined : location.hostname);
 
+/** At night X draws its post dark, like the page round it. LinkedIn has one look only. */
+const atNight = (embed: string) => {
+  const url = new URL(embed);
+  url.searchParams.set("theme", "dark");
+  return url.href;
+};
+
 /** The other site's own frame. It may run its scripts and open its links in a new tab, and can touch nothing on this page. */
 function Frame({ stream, title, play }: { stream: Stream; title: string; play?: boolean }) {
+  const night = useTheme().resolvedTheme === "dark";
   if (!stream.embed) return null;
   return (
     <iframe
       className="player"
       data-site={stream.site}
       data-post={stream.post ? "" : undefined}
-      src={play ? withPlay(stream.embed) : stream.embed}
+      src={play ? withPlay(stream.embed) : stream.post && stream.site === "X" && night ? atNight(stream.embed) : stream.embed}
       title={title}
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
       allowFullScreen
