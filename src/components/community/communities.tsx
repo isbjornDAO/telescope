@@ -12,11 +12,28 @@ import type { CommunityView } from "@/lib/forum/communities";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 
 const ICONS: Record<string, LucideIcon> = { gen: MessagesSquare, energy: Sun, oceans: Waves, forests: Trees, air: Wind, wildlife: Bird, tech: Cpu, gov: Landmark, avax_art: Palette, bridge: HandHelping, b: Coffee };
-const TONES: Record<string, string> = { energy: "#ffd36b", oceans: "#5cc8f5", forests: "#6fd68a", air: "#b9c4ee", wildlife: "#ff9d76", tech: "#a5d8e6" };
+/** Two related colours for each, so a community is known by its mark. */
+const HUES: Record<string, [string, string]> = {
+  gen: ["#6fb8ff", "#3a68dc"],
+  energy: ["#ffb52e", "#ee5f2c"],
+  oceans: ["#35c9dc", "#1766cf"],
+  forests: ["#8fce55", "#178a58"],
+  air: ["#a9bde0", "#5f7fbd"],
+  wildlife: ["#ff9a62", "#cf3f4b"],
+  tech: ["#b594ff", "#6552e0"],
+  gov: ["#8ba3bb", "#3f5877"],
+  avax_art: ["#ff8fc0", "#b84fd0"],
+  bridge: ["#6fd9b4", "#23938f"],
+  b: ["#cfa57c", "#8a6040"],
+};
+/** Board names from the database that do not read well after "t/". */
+const SHORT: Record<string, string> = { gen: "general", gov: "policy", avax_art: "art", bridge: "newcomers", b: "random" };
+export const shortName = (board: string) => `t/${SHORT[board] ?? board}`;
 
 export function CommunityIcon({ name }: { name: string }) {
   const Icon = ICONS[name] ?? MessagesSquare;
-  return <i className="community-icon" style={{ background: TONES[name] ?? "#d5e2f0" }} aria-hidden="true"><Icon /></i>;
+  const [from, to] = HUES[name] ?? HUES.gen;
+  return <i className="community-icon" style={{ background: `linear-gradient(145deg, ${from}, ${to})` }} aria-hidden="true"><Icon /></i>;
 }
 
 const KEY = ["forum", "communities"];
@@ -56,7 +73,7 @@ export function CommunityHead({ board }: { board: string }) {
     <header className="community-head">
       <CommunityIcon name={board} />
       <div>
-        <h1 className="talk-title">{about.title}</h1>
+        <h1 className="talk-title">{shortName(board)}</h1>
         <p>{about.description}</p>
       </div>
       <Button type="button" variant={on ? "plain" : "sun"} disabled={busy} onClick={() => void act("POST", { board, on: !on })}>

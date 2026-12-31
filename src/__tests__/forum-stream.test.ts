@@ -163,8 +163,9 @@ describe("saying something", () => {
   });
 
   it("gives the first comment on some news a thread, and the next one a place in it", async () => {
-    const first = await (await post(ANA, "energy", { comment: "good news", about: NEWS, audience: ELDERS })).json();
-    const second = await (await post(BEN, "energy", { comment: "agreed", about: NEWS })).json();
+    for (const u of db.user.rows) u.verifiedTeam = "ember";
+    const first = await (await post(ANA, "energy", { comment: "good news", about: NEWS, audience: ELDERS, anonymous: false })).json();
+    const second = await (await post(BEN, "energy", { comment: "agreed", about: NEWS, anonymous: false })).json();
     expect(second.threadId).toBe(first.threadId);
     expect(db.thread.rows).toHaveLength(1);
     expect(db.thread.rows[0]).toMatchObject({ about: NEWS, subject: findSubject(NEWS)!.title });
@@ -308,7 +309,7 @@ describe("communities and their mods", () => {
     await join(ANA);
     await join(ANA, "energy", { ask: true });
     expect(await energy(BEN)).toEqual({ name: "energy", members: 1, mods: [], joined: false, mod: false, asked: false });
-    expect((await energy(ADMIN)).asking).toEqual([{ name: "ana", address: ANA }]);
+    expect((await energy(ADMIN)).asking).toEqual([{ name: "ana", address: ANA, avatar: null }]);
   });
 
   it("lets only an admin choose a mod, and nobody make themselves one", async () => {
@@ -316,7 +317,7 @@ describe("communities and their mods", () => {
     expect((await chooseMod(as(ANA, { board: "energy", address: ANA, mod: true }))).status).toBe(403);
     expect((await energy(ANA)).mod).toBe(false);
     expect((await chooseMod(as(ADMIN, { board: "energy", address: ANA, mod: true }))).status).toBe(200);
-    expect((await energy(null)).mods).toEqual([{ name: "ana", address: ANA }]);
+    expect((await energy(null)).mods).toEqual([{ name: "ana", address: ANA, avatar: null }]);
   });
 
   it("lets a mod pin and take down in their own community, and only what they may read", async () => {

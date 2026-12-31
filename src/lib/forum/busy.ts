@@ -3,9 +3,9 @@ import { RETIRED } from "@/lib/forum-boards";
 import { isRestricted, parseAudience, type Viewer } from "@/lib/world/audience";
 import { canReadThread } from "@/lib/world/forum-access";
 import { isUnderNews } from "./about";
-import { linkOf } from "./linked";
+import { confirmedTeams, officialAmong, updateView } from "./official";
 import { reactionsOn } from "./reactions";
-import { quietUpdates, viewThreads, withBoard, type Place, type Row } from "./stream";
+import { projectThreads, quietUpdates, viewThreads, withBoard, type Place, type Row } from "./stream";
 import type { StreamItem, StreamPage } from "./types";
 
 const DAY = 86_400_000;
@@ -51,13 +51,16 @@ async function lately(viewer: Viewer) {
 }
 
 /** The busiest conversations first. In Stories the newest news fills the rest, so a quiet week still shows something. */
-export async function busyPage({ viewer, board, teams, place, limit = 20 }: { viewer: Viewer; board?: string | null; teams?: string[] | null; place?: Place | null; limit?: number }): Promise<StreamPage> {
+export async function busyPage({ viewer, board, teams, place, building = false, limit = 20 }: { viewer: Viewer; board?: string | null; teams?: string[] | null; place?: Place | null; building?: boolean; limit?: number }): Promise<StreamPage> {
   const now = Date.now();
-  const [{ rows, said, reacted }, quiet] = await Promise.all([lately(viewer), place === "people" ? [] : quietUpdates({ board, teams }, null)]);
+  const [{ rows, said, reacted }, quiet] = await Promise.all([lately(viewer), place === "people" || building ? [] : quietUpdates({ board, teams }, null)]);
+  const official = place === "official" ? await officialAmong(rows) : null;
+  const projects = building ? await projectThreads() : null;
   const fits = (t: Row) =>
     (!board || t.board.name === board) &&
     (!teams || teams.includes(t.about?.split(":")[1] ?? "")) &&
-    (!place || isUnderNews(t.about) === (place === "news"));
+    (!projects || t.kind === "build" || projects.includes(t.id)) &&
+    (official ? official.has(t.id) : !place || isUnderNews(t.about) === (place === "news"));
   const top = [
     ...rows.filter(fits).map((row) => ({ row, heat: heat(said.get(row.id) ?? 0, reacted.get(row.id) ?? 0, (now - row.bumpedAt.getTime()) / DAY) })),
     ...quiet.map((update) => ({ update, heat: heat(0, reacted.get(update.subject.key) ?? 0, 0) })),
@@ -66,14 +69,15 @@ export async function busyPage({ viewer, board, teams, place, limit = 20 }: { vi
     .sort((a, b) => b.heat - a.heat)
     .slice(0, limit);
 
-  const [views, reactions] = await Promise.all([
+  const [views, reactions, confirmed] = await Promise.all([
     viewThreads(top.flatMap((x) => ("row" in x ? [x.row] : [])), viewer),
     reactionsOn(top.flatMap((x) => ("update" in x ? [x.update.subject.key] : [])), viewer.address),
+    confirmedTeams(),
   ]);
   const items = top.flatMap((x): StreamItem[] => {
     if ("update" in x) {
       const { subject, at } = x.update;
-      return [{ type: "update", key: subject.key, at: new Date(at).toISOString(), reactions: reactions.get(subject.key) ?? [], linked: linkOf(subject) }];
+      return [updateView(subject, at, reactions.get(subject.key) ?? [], viewer, confirmed)];
     }
     const view = views.get(x.row.id)!;
     return view.first || isUnderNews(view.about) ? [view] : [];

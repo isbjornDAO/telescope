@@ -1,4 +1,5 @@
-import { streamFrom, videoIn } from "./live";
+import { streamFrom } from "./live";
+import { mediaIn } from "./post-media";
 
 /** A video people can watch on the calendar: one somebody shared in Community, or one Telescope picked. */
 export interface VideoView {
@@ -29,8 +30,10 @@ export function pictureOf(link: string | null | undefined): string | null {
   return key && `/api/videos/picture/${key.site}/${key.id}`;
 }
 
-/** What somebody wrote next to the link, for when the site gives no title. */
-export function wordsBeside(comment: string): string {
-  const words = comment.replace(videoIn(comment) ?? "", "").trim().split("\n")[0].trim();
-  return words.length > 90 ? `${words.slice(0, 89).trimEnd()}…` : words;
+/** The video in somebody's words, if there is one, and what they wrote beside it. A post on X or LinkedIn has a card instead. */
+export function videoIn(comment: string): { url: string; words: string } | null {
+  const { media, text } = mediaIn(comment);
+  if (!media || media.site) return null;
+  const words = text.replace(media.url, "").trim().split("\n")[0].trim();
+  return { url: media.url, words: words.length > 90 ? `${words.slice(0, 89).trimEnd()}…` : words };
 }

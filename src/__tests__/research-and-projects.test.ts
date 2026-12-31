@@ -4,7 +4,10 @@ import {
   nextLiveAfterClose,
   wordCount,
 } from "@/lib/world/research";
-import { groupByTopic, isBuilderColumn, isBuilderTopic, topicOf } from "@/lib/world/builder-board";
+import { KNOWN_PROJECTS } from "@/components/projects/tile";
+import { TEAM_PROJECTS } from "@/lib/open-projects";
+import { STORIES } from "@/lib/stories";
+import { BUILDER_PARTS, groupByTopic, initialsOf, isBuilderColumn, isBuilderKind, isBuilderTopic, mapRows, matchesProject, topicOf, topicTiles } from "@/lib/world/builder-board";
 import { webAddress } from "@/lib/world/web-address";
 
 describe("research event succession", () => {
@@ -103,5 +106,50 @@ describe("projects board", () => {
     expect(webAddress.safeParse("https://example.org/a").success).toBe(true);
     expect(webAddress.safeParse("javascript:alert(1)").success).toBe(false);
     expect(webAddress.safeParse("data:text/html,hi").success).toBe(false);
+  });
+});
+
+describe("finding a project", () => {
+  const cards = KNOWN_PROJECTS;
+
+  it("counts what is really there", () => {
+    const tiles = topicTiles(cards);
+    expect(tiles.reduce((n, t) => n + t.count, 0)).toBe(cards.length);
+    for (const t of tiles) {
+      expect(t.cards).toHaveLength(t.count);
+      expect(t.parts.reduce((n, p) => n + p.count, 0)).toBe(t.count);
+    }
+    expect(tiles.map((t) => t.count)).toEqual([...tiles.map((t) => t.count)].sort((a, b) => b - a));
+    expect(topicTiles([])).toEqual([]);
+  });
+
+  it("splits the map into even rows without losing a topic", () => {
+    const tiles = [9, 8, 7, 6, 5, 4, 1].map((count) => ({ count }));
+    const rows = mapRows(tiles, 3);
+    expect(rows.flatMap((r) => r.tiles)).toEqual(tiles);
+    expect(rows.map((r) => r.count)).toEqual([17, 13, 10]);
+    expect(mapRows([{ count: 2 }], 3)).toHaveLength(1);
+    expect(mapRows([], 3)).toEqual([]);
+  });
+
+  it("finds a project by any of its words", () => {
+    const whales = cards.filter((p) => matchesProject(p, "whale photo"));
+    expect(whales.map((p) => p.id)).toEqual(["happywhale"]);
+    expect(cards.filter((p) => matchesProject(p, " "))).toHaveLength(cards.length);
+    for (const word of ["solar", "bird", "reef", "satellite", "farm"]) expect(cards.filter((p) => matchesProject(p, word)).length).toBeGreaterThan(1);
+  });
+
+  it("names a project without a logo in two letters", () => {
+    expect(["Global Fishing Watch", "farmOS", "En-ROADS", "!"].map(initialsOf)).toEqual(["GF", "Fa", "ER", "?"]);
+  });
+
+  it("lists every team once, and a known topic, kind and part for everything", () => {
+    expect(TEAM_PROJECTS.map((t) => t.id).sort()).toEqual(STORIES.map((s) => s.id).sort());
+    expect(new Set(cards.map((p) => p.id)).size).toBe(cards.length);
+    for (const p of cards) {
+      expect(isBuilderTopic(p.topic) && isBuilderKind(p.kind)).toBe(true);
+      expect(BUILDER_PARTS).toContain(p.part);
+      if (p.open) expect(webAddress.safeParse(p.open.url).success).toBe(true);
+    }
   });
 });

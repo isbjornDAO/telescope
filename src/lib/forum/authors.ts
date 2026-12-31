@@ -27,7 +27,7 @@ const KEEP = 15 * 60_000;
 const avatars = new Map<string, { url: string | null; until: number }>();
 
 /** The picture somebody has on Discord, or Discord's own default for them. */
-async function discordAvatar(id: string): Promise<string | null> {
+export async function discordAvatar(id: string): Promise<string | null> {
   const kept = avatars.get(id);
   if (kept && kept.until > Date.now()) return kept.url;
   let url: string | null = null;

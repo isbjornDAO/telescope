@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isId, requireReadablePost } from "@/lib/forum/readable";
 import { assertLooksAfter, looksAfter } from "@/lib/forum/communities";
+import { examplesAllowed, exampleThread, hasPosts, orExamples } from "@/lib/forum/examples";
 import { wholeThread } from "@/lib/forum/stream";
 import { addReply, Say } from "@/lib/forum/write";
 import { handle, noStore, ok, parseBody } from "@/lib/world/api";
@@ -17,7 +18,11 @@ interface Where { params: { threadId: string } }
 const gone = () => new WorldError("This conversation is not here.", 404);
 
 export const GET = handle(async (req: NextRequest, { params }: Where) => {
-  if (!isId(params.threadId)) throw gone();
+  if (!isId(params.threadId)) {
+    const example = examplesAllowed() && exampleThread(params.threadId);
+    if (example && !(await orExamples(hasPosts, () => false))) return ok(example, noStore);
+    throw gone();
+  }
   return ok(await wholeThread(params.threadId, await viewerFromRequest(req)), noStore);
 });
 

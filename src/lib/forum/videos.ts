@@ -2,8 +2,7 @@ import { unstable_cache } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { FORUM_BOARDS, RETIRED } from "@/lib/forum-boards";
 import { prisma } from "@/lib/prisma";
-import { videoIn } from "@/lib/live";
-import { pictureOf, videoKey, wordsBeside, type VideoView } from "@/lib/videos";
+import { pictureOf, videoIn, videoKey, type VideoView } from "@/lib/videos";
 import list from "@/lib/videos.json";
 import type { Viewer } from "@/lib/world/audience";
 import { canReadThread } from "@/lib/world/forum-access";
@@ -63,9 +62,9 @@ export async function listVideos(viewer: Viewer): Promise<VideoView[]> {
   const threads = await viewThreads(open, viewer);
   const shared = open.flatMap((row) => {
     const t = threads.get(row.id)!;
-    const url = t.first && videoIn(t.first.comment);
+    const video = t.first && videoIn(t.first.comment);
     // An event has its own place on the calendar.
-    return url && !t.event ? [{ url, title: t.subject || wordsBeside(t.first!.comment), id: t.id, board: t.board, threadId: t.id, replies: t.posts - 1 }] : [];
+    return video && !t.event ? [{ url: video.url, title: t.subject || video.words, id: t.id, board: t.board, threadId: t.id, replies: t.posts - 1 }] : [];
   });
   const picks = list.picks.map((p) => {
     const { name, title } = FORUM_BOARDS.find((b) => b.name === p.board)!;

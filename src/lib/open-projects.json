@@ -9,7 +9,8 @@
       "kind": "hardware",
       "line": "A microscope you can build that photographs the plankton in a jar of seawater.",
       "url": "https://fairscope.github.io/PlanktoScope/",
-      "code": "https://github.com/fairscope/PlanktoScope"
+      "code": "https://github.com/fairscope/PlanktoScope",
+      "part": "sensors"
     },
     {
       "id": "openctd",
@@ -19,7 +20,8 @@
       "kind": "hardware",
       "line": "Reads salt, temperature and depth near the coast, at a price a school can pay.",
       "url": "https://www.southernfriedscience.com/the-openctd-open-source-oceanography-for-everyone/",
-      "code": "https://github.com/OceanographyforEveryone/OpenCTD"
+      "code": "https://github.com/OceanographyforEveryone/OpenCTD",
+      "part": "sensors"
     },
     {
       "id": "audiomoth",
@@ -29,7 +31,8 @@
       "kind": "hardware",
       "line": "A pocket-size recorder that listens for animals in wild places.",
       "url": "https://www.openacousticdevices.info/audiomoth",
-      "code": "https://github.com/OpenAcousticDevices"
+      "code": "https://github.com/OpenAcousticDevices",
+      "part": "sensors"
     },
     {
       "id": "snappergps",
@@ -38,7 +41,8 @@
       "kind": "hardware",
       "line": "A tiny, low-power tag that shows where an animal has been.",
       "url": "https://snappergps.info/",
-      "code": "https://github.com/SnapperGPS"
+      "code": "https://github.com/SnapperGPS",
+      "part": "sensors"
     },
     {
       "id": "sensorcommunity",
@@ -48,7 +52,8 @@
       "kind": "hardware",
       "line": "Build an air sensor, hang it outside, and your street joins a world map.",
       "url": "https://sensor.community/en/",
-      "code": "https://github.com/opendata-stuttgart"
+      "code": "https://github.com/opendata-stuttgart",
+      "part": "sensors"
     },
     {
       "id": "airgradient",
@@ -58,7 +63,8 @@
       "kind": "hardware",
       "line": "An air monitor with open designs that you can build from a kit.",
       "url": "https://www.airgradient.com/",
-      "code": "https://github.com/airgradienthq/arduino"
+      "code": "https://github.com/airgradienthq/arduino",
+      "part": "sensors"
     },
     {
       "id": "openenergymonitor",
@@ -68,7 +74,8 @@
       "kind": "hardware",
       "line": "Sensors that show where a home's power goes: sockets, solar and heat pump.",
       "url": "https://openenergymonitor.org/",
-      "code": "https://github.com/openenergymonitor"
+      "code": "https://github.com/openenergymonitor",
+      "part": "sensors"
     },
     {
       "id": "libresolar",
@@ -78,7 +85,8 @@
       "kind": "hardware",
       "line": "Open designs for solar chargers and battery control.",
       "url": "https://libre.solar",
-      "code": "https://github.com/LibreSolar"
+      "code": "https://github.com/LibreSolar",
+      "part": "machines"
     },
     {
       "id": "fieldkit",
@@ -88,7 +96,8 @@
       "kind": "hardware",
       "line": "Weatherproof stations that send readings from rivers, soil and sky.",
       "url": "https://www.fieldkit.org/",
-      "code": "https://github.com/fieldkit"
+      "code": "https://github.com/fieldkit",
+      "part": "sensors"
     },
     {
       "id": "mayfly",
@@ -98,7 +107,8 @@
       "kind": "hardware",
       "line": "A small board that logs stream and weather sensors for months.",
       "url": "https://www.envirodiy.org/mayfly/hardware/",
-      "code": "https://github.com/EnviroDIY"
+      "code": "https://github.com/EnviroDIY",
+      "part": "sensors"
     },
     {
       "id": "preciousplastic",
@@ -108,7 +118,8 @@
       "kind": "hardware",
       "line": "Plans for machines that turn plastic waste into new things.",
       "url": "https://www.preciousplastic.com/",
-      "code": "https://github.com/ONEARMY"
+      "code": "https://github.com/ONEARMY",
+      "part": "machines"
     },
     {
       "id": "farmbot",
@@ -118,7 +129,8 @@
       "kind": "hardware",
       "line": "A robot that plants, waters and weeds a vegetable bed.",
       "url": "https://farm.bot",
-      "code": "https://github.com/FarmBot"
+      "code": "https://github.com/FarmBot",
+      "part": "machines"
     },
     {
       "id": "oursci",
@@ -126,7 +138,8 @@
       "topic": "food",
       "kind": "hardware",
       "line": "A handheld meter for soil health and how nourishing a crop is.",
-      "url": "https://www.our-sci.net/reflectometer/"
+      "url": "https://www.our-sci.net/reflectometer/",
+      "part": "sensors"
     },
     {
       "id": "orcahello",
@@ -136,7 +149,8 @@
       "kind": "software",
       "line": "Listens to live underwater sound and warns when endangered orcas are near.",
       "url": "https://en.reset.org/open-source-ai-orcahello-listens-to-whales-to-protect-them-better/",
-      "code": "https://github.com/orcasound"
+      "code": "https://github.com/orcasound",
+      "part": "models"
     },
     {
       "id": "treetracker",
@@ -146,7 +160,8 @@
       "kind": "software",
       "line": "Follows each planted tree with a photo and a place, so growers can be paid.",
       "url": "https://greenstand.org/",
-      "code": "https://github.com/Greenstand"
+      "code": "https://github.com/Greenstand",
+      "part": "apps"
     },
     {
       "id": "deepforest",
@@ -156,7 +171,8 @@
       "kind": "software",
       "line": "Finds every tree crown, and many birds, in photos from the air.",
       "url": "https://github.com/weecology/DeepForest",
-      "code": "https://github.com/weecology/DeepForest"
+      "code": "https://github.com/weecology/DeepForest",
+      "part": "models"
     },
     {
       "id": "opendronemap",
@@ -166,7 +182,8 @@
       "kind": "software",
       "line": "Turns photos from a drone, a balloon or a kite into maps and 3D land.",
       "url": "https://opendronemap.org/",
-      "code": "https://github.com/OpenDroneMap/ODM"
+      "code": "https://github.com/OpenDroneMap/ODM",
+      "part": "maps"
     },
     {
       "id": "codecarbon",
@@ -176,7 +193,8 @@
       "kind": "software",
       "line": "Counts the carbon your code gives off while it runs.",
       "url": "https://codecarbon.io/",
-      "code": "https://github.com/mlco2/codecarbon"
+      "code": "https://github.com/mlco2/codecarbon",
+      "part": "apps"
     },
     {
       "id": "airqo",
@@ -186,7 +204,8 @@
       "kind": "software",
       "line": "Live air quality for cities across Africa, from monitors built there.",
       "url": "https://airqo.net",
-      "code": "https://github.com/airqo-platform"
+      "code": "https://github.com/airqo-platform",
+      "part": "data"
     },
     {
       "id": "pypsaearth",
@@ -196,7 +215,8 @@
       "kind": "software",
       "line": "A model of the energy system of any country, for planning a clean one.",
       "url": "https://github.com/pypsa-meets-earth/pypsa-earth",
-      "code": "https://github.com/pypsa-meets-earth/pypsa-earth"
+      "code": "https://github.com/pypsa-meets-earth/pypsa-earth",
+      "part": "models"
     },
     {
       "id": "oed",
@@ -206,7 +226,8 @@
       "kind": "software",
       "line": "Shows everyone in a building how much power it uses.",
       "url": "https://github.com/OpenEnergyDashboard/OED",
-      "code": "https://github.com/OpenEnergyDashboard/OED"
+      "code": "https://github.com/OpenEnergyDashboard/OED",
+      "part": "apps"
     },
     {
       "id": "pudl",
@@ -216,7 +237,8 @@
       "kind": "software",
       "line": "Turns messy US energy reports into clean data anyone can use.",
       "url": "https://github.com/catalyst-cooperative/pudl",
-      "code": "https://github.com/catalyst-cooperative/pudl"
+      "code": "https://github.com/catalyst-cooperative/pudl",
+      "part": "data"
     },
     {
       "id": "klimatkollen",
@@ -226,7 +248,8 @@
       "kind": "software",
       "line": "Shows if Swedish towns and companies are keeping their climate promises.",
       "url": "https://github.com/Klimatbyran/klimatkollen",
-      "code": "https://github.com/Klimatbyran/klimatkollen"
+      "code": "https://github.com/Klimatbyran/klimatkollen",
+      "part": "data"
     },
     {
       "id": "openfood",
@@ -236,7 +259,8 @@
       "kind": "software",
       "line": "An online market that connects local farmers with the people nearby.",
       "url": "https://github.com/openfoodfoundation/openfoodnetwork",
-      "code": "https://github.com/openfoodfoundation/openfoodnetwork"
+      "code": "https://github.com/openfoodfoundation/openfoodnetwork",
+      "part": "apps"
     },
     {
       "id": "openlittermap",
@@ -245,7 +269,8 @@
       "kind": "software",
       "line": "Photograph litter where it lies and it joins an open map.",
       "url": "https://openlittermap.com",
-      "code": "https://github.com/OpenLitterMap/openlittermap-web"
+      "code": "https://github.com/OpenLitterMap/openlittermap-web",
+      "part": "maps"
     },
     {
       "id": "karrot",
@@ -254,7 +279,383 @@
       "topic": "waste",
       "kind": "software",
       "line": "Helps local groups run pickups together, like saving food from the bin.",
-      "url": "https://karrot.world"
+      "url": "https://karrot.world",
+      "part": "apps"
+    },
+    {
+      "id": "evcc",
+      "title": "evcc",
+      "owner": "evcc-io",
+      "topic": "energy",
+      "kind": "software",
+      "line": "Charges an electric car at the right time, alongside your heat pump and home battery.",
+      "url": "https://evcc.io/en/",
+      "code": "https://github.com/evcc-io/evcc",
+      "part": "apps",
+      "source": "https://evcc.io/en/"
+    },
+    {
+      "id": "pvlib",
+      "title": "pvlib",
+      "owner": "pvlib",
+      "topic": "energy",
+      "kind": "software",
+      "line": "Works out how much power a solar system will make.",
+      "url": "https://pvlib-python.readthedocs.io/",
+      "code": "https://github.com/pvlib/pvlib-python",
+      "part": "models",
+      "source": "https://pvlib-python.readthedocs.io/en/latest/"
+    },
+    {
+      "id": "openstef",
+      "title": "OpenSTEF",
+      "owner": "OpenSTEF",
+      "topic": "energy",
+      "kind": "software",
+      "line": "Forecasts the load on a power grid, hours to days ahead.",
+      "url": "https://lfenergy.org/projects/openstef/",
+      "code": "https://github.com/OpenSTEF",
+      "part": "models",
+      "source": "https://lfenergy.org/projects/openstef/"
+    },
+    {
+      "id": "openmeteo",
+      "title": "Open-Meteo",
+      "owner": "open-meteo",
+      "topic": "tech",
+      "kind": "software",
+      "line": "A weather API built on open data from national weather services.",
+      "url": "https://open-meteo.com/",
+      "code": "https://github.com/open-meteo/open-meteo",
+      "part": "data",
+      "source": "https://open-meteo.com/en/about"
+    },
+    {
+      "id": "farmos",
+      "title": "farmOS",
+      "owner": "farmOS",
+      "topic": "food",
+      "kind": "software",
+      "line": "Farm management, planning and record keeping on the web.",
+      "url": "https://farmos.org/",
+      "code": "https://github.com/farmOS/farmOS",
+      "part": "apps",
+      "source": "https://farmos.org/"
+    },
+    {
+      "id": "litefarm",
+      "title": "LiteFarm",
+      "topic": "food",
+      "kind": "software",
+      "line": "Free farm management for growers who want to farm sustainably.",
+      "url": "https://www.litefarm.org/",
+      "part": "apps",
+      "source": "https://en.reset.org/open-source-platform-litefarm-supports-sustainable-farmers/"
+    },
+    {
+      "id": "openfoodfacts",
+      "title": "Open Food Facts",
+      "topic": "food",
+      "kind": "software",
+      "line": "A free food database that grades the footprint of products from A+ to F.",
+      "url": "https://world.openfoodfacts.org/",
+      "part": "data",
+      "source": "https://world.openfoodfacts.org/green-score"
+    },
+    {
+      "id": "policyradar",
+      "title": "Climate Policy Radar",
+      "topic": "gov",
+      "kind": "software",
+      "line": "Climate laws, policies and court cases in one searchable place.",
+      "url": "https://climatepolicyradar.org/",
+      "part": "data",
+      "source": "https://climatepolicyradar.org/what-we-do"
+    },
+    {
+      "id": "climatewatch",
+      "title": "Climate Watch",
+      "topic": "gov",
+      "kind": "software",
+      "line": "Shows how each country is doing against its Paris Agreement pledge.",
+      "url": "https://www.climatewatchdata.org",
+      "part": "data",
+      "source": "https://www.wri.org/initiatives/climate-watch"
+    },
+    {
+      "id": "enroads",
+      "title": "En-ROADS",
+      "topic": "gov",
+      "kind": "software",
+      "line": "Try climate policies and see the warming they lead to by 2100.",
+      "url": "https://www.climateinteractive.org/tools/en-roads/",
+      "part": "models",
+      "source": "https://climate.mit.edu/posts/mit-technology-powers-new-accessible-climate-solutions-simulator"
+    },
+    {
+      "id": "mangrove",
+      "title": "Global Mangrove Watch",
+      "topic": "forests",
+      "kind": "software",
+      "line": "Monthly alerts of mangrove loss, read from satellites.",
+      "url": "https://www.globalmangrovewatch.org/",
+      "part": "maps",
+      "source": "https://www.wetlands.org/publication/global-mangrove-watch-gmw-mangrove-alerts-turning-the-tide-on-mangrove-loss/"
+    },
+    {
+      "id": "sepal",
+      "title": "SEPAL",
+      "topic": "forests",
+      "kind": "software",
+      "line": "FAO's free tool for turning satellite pictures into forest and land maps.",
+      "url": "https://www.fao.org/in-action/sepal/home/en",
+      "part": "maps",
+      "source": "https://www.fao.org/in-action/sepal/overview/en"
+    },
+    {
+      "id": "inaturalist",
+      "title": "iNaturalist",
+      "topic": "wildlife",
+      "kind": "software",
+      "line": "Record living things, get help naming them, and share the record with science.",
+      "url": "https://www.inaturalist.org/",
+      "part": "apps",
+      "source": "https://inaturalist.org/pages/about"
+    },
+    {
+      "id": "birdnet",
+      "title": "BirdNET",
+      "owner": "BirdNET-Team",
+      "topic": "wildlife",
+      "kind": "software",
+      "line": "Recognises birds by their sound.",
+      "url": "https://birdnet.cornell.edu/",
+      "code": "https://github.com/BirdNET-Team",
+      "part": "models",
+      "source": "https://www.birds.cornell.edu/ccb/birdnet"
+    },
+    {
+      "id": "wildbook",
+      "title": "Wildbook",
+      "owner": "WildMeOrg",
+      "topic": "wildlife",
+      "kind": "software",
+      "line": "Matches photos of the same animal across time and place.",
+      "url": "https://www.wildme.org/platforms.html",
+      "code": "https://github.com/WildMeOrg/Wildbook",
+      "part": "models",
+      "source": "https://docs.wildme.org/"
+    },
+    {
+      "id": "movebank",
+      "title": "Movebank",
+      "topic": "wildlife",
+      "kind": "software",
+      "line": "Where researchers keep, share and study animal tracking data.",
+      "url": "https://www.movebank.org/",
+      "part": "data",
+      "source": "https://www.movebank.org/cms/movebank-content/about-movebank"
+    },
+    {
+      "id": "reefcloud",
+      "title": "ReefCloud",
+      "topic": "oceans",
+      "kind": "software",
+      "line": "Reads photos of coral reefs with machine learning and shares the results.",
+      "url": "https://reefcloud.ai/",
+      "part": "models",
+      "source": "https://icriforum.org/reef-cloud-launched-open-access-coral-reef-monitoring-tool/"
+    },
+    {
+      "id": "happywhale",
+      "title": "Happywhale",
+      "topic": "wildlife",
+      "kind": "software",
+      "line": "Send a photo of a whale or dolphin and find out which one it is.",
+      "url": "https://happywhale.com",
+      "part": "apps",
+      "source": "https://aiforgood.itu.int/inside-the-impact-turning-whale-photographs-into-conservation-data/"
+    },
+    {
+      "id": "argo",
+      "title": "Argo",
+      "topic": "oceans",
+      "kind": "hardware",
+      "line": "A fleet of drifting robot floats that measure the ocean, with all data free.",
+      "url": "https://argo.ucsd.edu/",
+      "part": "sensors",
+      "source": "https://argo.ucsd.edu/?p=2181"
+    },
+    {
+      "id": "openlca",
+      "title": "openLCA",
+      "topic": "air",
+      "kind": "software",
+      "line": "Measures the footprint of a product over its whole life.",
+      "url": "https://www.openlca.org/",
+      "part": "apps",
+      "source": "https://www.openlca.org/"
+    },
+    {
+      "id": "openrepair",
+      "title": "Open Repair Alliance",
+      "owner": "openrepair",
+      "topic": "waste",
+      "kind": "software",
+      "line": "Repair groups recording what breaks, and what they mend, in one shared way.",
+      "url": "https://openrepair.org",
+      "code": "https://github.com/openrepair",
+      "part": "data",
+      "source": "https://standard.openrepair.org/about.html"
+    },
+    {
+      "id": "ifixit",
+      "title": "iFixit",
+      "topic": "waste",
+      "kind": "software",
+      "line": "Free repair guides that anyone can edit.",
+      "url": "https://www.ifixit.com/",
+      "part": "apps",
+      "source": "https://www.ifixit.com/Info/FAQ"
+    },
+    {
+      "id": "cloudcarbon",
+      "title": "Cloud Carbon Footprint",
+      "owner": "cloud-carbon-footprint",
+      "topic": "air",
+      "kind": "software",
+      "line": "Estimates the energy and carbon behind your cloud computing.",
+      "url": "https://cloudcarbonfootprint.org",
+      "code": "https://github.com/cloud-carbon-footprint/cloud-carbon-footprint",
+      "part": "apps",
+      "source": "https://github.com/cloud-carbon-footprint/cloud-carbon-footprint/"
+    },
+    {
+      "id": "opensprinkler",
+      "title": "OpenSprinkler",
+      "owner": "OpenSprinkler",
+      "topic": "food",
+      "kind": "hardware",
+      "line": "A watering controller that adjusts to the weather.",
+      "url": "https://opensprinkler.com",
+      "code": "https://github.com/OpenSprinkler",
+      "part": "machines",
+      "source": "https://opensprinkler.com"
+    }
+  ],
+  "teams": [
+    {
+      "id": "ember",
+      "topic": "energy",
+      "kind": "software",
+      "part": "data",
+      "line": "A yearly review of the world's electricity, with the data open."
+    },
+    {
+      "id": "ocf",
+      "topic": "energy",
+      "kind": "software",
+      "part": "models",
+      "line": "Quartz Solar forecasts sunshine power for the grid every 15 minutes."
+    },
+    {
+      "id": "emaps",
+      "topic": "energy",
+      "kind": "software",
+      "part": "data",
+      "line": "Shows how clean each grid is, hour by hour, in an app and an API."
+    },
+    {
+      "id": "watttime",
+      "topic": "energy",
+      "kind": "software",
+      "part": "data",
+      "line": "Tells thermostats, cars and batteries when power is cleanest."
+    },
+    {
+      "id": "pypsa",
+      "topic": "energy",
+      "kind": "software",
+      "part": "models",
+      "line": "Plans power systems. Grid operators and the IEA use it."
+    },
+    {
+      "id": "trace",
+      "topic": "air",
+      "kind": "software",
+      "part": "data",
+      "line": "Free, independent emissions data for every country."
+    },
+    {
+      "id": "openaq",
+      "topic": "air",
+      "kind": "software",
+      "part": "data",
+      "line": "Air quality readings from around the world in one free database."
+    },
+    {
+      "id": "carbonplan",
+      "topic": "air",
+      "kind": "software",
+      "part": "data",
+      "line": "OffsetsDB puts the main carbon offset registries side by side."
+    },
+    {
+      "id": "fishing",
+      "topic": "oceans",
+      "kind": "software",
+      "part": "maps",
+      "line": "Matches satellite images with ship signals to map fishing at sea."
+    },
+    {
+      "id": "coral",
+      "topic": "oceans",
+      "kind": "software",
+      "part": "maps",
+      "line": "Maps the world's shallow reefs from satellite images."
+    },
+    {
+      "id": "moana",
+      "topic": "oceans",
+      "kind": "hardware",
+      "part": "sensors",
+      "line": "Fishing boats carry sensors that log ocean temperature as they work."
+    },
+    {
+      "id": "forest",
+      "topic": "forests",
+      "kind": "software",
+      "part": "maps",
+      "line": "Satellite alerts for forests, grasslands, wetlands and crops."
+    },
+    {
+      "id": "rfcx",
+      "topic": "forests",
+      "kind": "hardware",
+      "part": "sensors",
+      "line": "Guardians listen in the trees and send logging alerts to rangers."
+    },
+    {
+      "id": "restor",
+      "topic": "forests",
+      "kind": "software",
+      "part": "maps",
+      "line": "Restoration and conservation sites on a single map."
+    },
+    {
+      "id": "species",
+      "topic": "wildlife",
+      "kind": "software",
+      "part": "models",
+      "line": "Names the animals in camera trap photos."
+    },
+    {
+      "id": "map",
+      "title": "Arctic observation map",
+      "topic": "wildlife",
+      "kind": "software",
+      "part": "maps",
+      "line": "Follows sea ice and bear seasons from open data."
     }
   ]
 }

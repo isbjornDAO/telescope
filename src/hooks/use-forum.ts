@@ -15,18 +15,21 @@ export interface Filter {
   /** Only these teams: the ones a visitor follows. */
   teams?: string[];
   place?: Place;
+  /** What organisations and verified people put out, or posts tied to a project. */
+  view?: "official" | "building";
   kind?: PostKind;
   /** What people talked about lately comes first. */
   busy?: boolean;
 }
 
 const LIVE = 20_000;
-const asked = ({ board, team, teams, place, kind, busy }: Filter) =>
+const asked = ({ board, team, teams, place, view, kind, busy }: Filter) =>
   new URLSearchParams({
     ...(board && { board }),
     ...(team && { team }),
     ...(teams && { teams: teams.join(",") }),
     ...(place && { place }),
+    ...(view && { view }),
     ...(kind && { kind }),
     ...(busy && { sort: "busy" }),
   }).toString();
@@ -77,6 +80,12 @@ export function useTalkPerTeam() {
   return data?.teams;
 }
 
+/** Organisations with a verified person here. Only these get the organisation tick. */
+export function useConfirmed() {
+  const { data } = useQuery({ queryKey: ["forum", "confirmed"], queryFn: () => worldFetch<{ teams: string[] }>("/api/forum/official"), staleTime: 5 * 60_000, retry: false });
+  return data?.teams;
+}
+
 /** What verified people started lately. */
 export function useExperts(board?: string) {
   const { data } = useQuery({ queryKey: ["forum", "experts", board], queryFn: () => worldFetch<StreamPage>(streamUrl({ place: "experts", board }, null)), staleTime: 5 * 60_000, retry: false });
@@ -119,6 +128,8 @@ export function useReactions(target: string, from: Reaction[]) {
   const toggle = async (emoji: string) => {
     setError(null);
     const had = list;
+    // An example is not in the database. It still moves, so you can feel how it works.
+    if (target.startsWith("example-")) return setList(flip(had, emoji, !had.find((r) => r.emoji === emoji)?.mine));
     try {
       if (!(await ready())) return;
       const on = !had.find((r) => r.emoji === emoji)?.mine;

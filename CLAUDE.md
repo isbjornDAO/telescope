@@ -14,8 +14,8 @@ community you join, with mods, rules and pinned posts. Verified people look
 clearly different from everyone else.
 `/community/vote` holds the open question and the treasury’s books.
 
-Build and Calendar are the engine. Build’s submenu is Projects · Research (coming
-soon) · Tournaments (routes stay `/research`, `/projects`, `/tournaments`). A
+Build and Calendar are the engine. Build’s submenu is Projects · Tournaments ·
+Research (locked, not a link) (routes stay `/research`, `/projects`, `/tournaments`). A
 project enters a tournament only with a recent result and a link that proves it;
 an admin checks it, then people vote. No judges’ points.
 
@@ -44,6 +44,8 @@ scoring or voting; you do not need it for anything else.
 - `src/app/page.tsx` — homepage, one screen.
 - `src/components/community/` — the Community page. `community.tsx` lays it out, `stream-item.tsx` is one post or one piece of team news, `say.tsx` is every box you type in, `emoji.tsx` the reactions. Text goes through `words.tsx` (react-markdown, no HTML or outside pictures).
 - `src/lib/forum/` — the forum on the server. `about.ts` names what a conversation can be about (`org:`, `story:`, `news:`, `trip:`), `stream.ts` reads, `write.ts` writes, `reactions.ts` counts. `src/hooks/use-forum.ts` is the browser's side.
+- `src/lib/forum/official.ts` — what is official (organisations' news and trips, and what verified people sign) and who may reply to it: verified people, under their own name. Stories and live events stay open. An organisation gets its tick once somebody who works there is verified.
+- `src/lib/forum/examples.ts` — made-up posts that fill an empty preview. Never on the live site, never beside a real post, never saved.
 - `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — joining, mods, pins. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
 - `src/lib/impact.ts`, `src/lib/impact-entries.ts`, `src/app/api/impact/` — the impact tournament: dates, prizes, proof, one vote per account, totals hidden until the end.
 - `src/lib/live.ts`, `src/components/calendar/` — live events that play on the calendar. Only known video sites go in a frame.
@@ -66,7 +68,7 @@ scoring or voting; you do not need it for anything else.
 - `src/components/site-frame.tsx` puts pages in one of four places: Home, Community, plain pages under the sky, and pages that open with a picture (one story, team or person). No page sits on a white sheet.
 - `src/components/profile/`, `src/app/profile/[address]/` — a person. Notes on a profile are signed with the session's own name.
 - `src/app/research/` — continuous research bounties, paper archive.
-- `src/app/projects/` — what people are building, in columns by topic (`src/lib/world/builder-board.ts`). Not the shop/admin Project directory.
+- `src/app/projects/` — what is being built, by topic: a map, a card for each topic, and `?topic=` for its list. Counting is in `src/lib/world/builder-board.ts`; the real projects and teams, each with the page it was checked against, are in `src/lib/open-projects.json`. Not the shop/admin Project directory.
 - `src/app/tournaments/` — seasons, brackets, entries (GTM + Local Systems; Research links out).
 - `src/app/calendar/`, `src/lib/happenings.ts`, `src/lib/ics.ts` — Discord events and team trips on one calendar. It still shows the trips when Discord does not answer.
 - `src/app/shop/` — things to buy with coins earned in Community.

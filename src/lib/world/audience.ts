@@ -57,6 +57,8 @@ export interface Viewer {
   factionSlug?: string | null;
   regionSlug?: string | null;
   crewSlugs?: string[] | null;
+  /** An admin checked that they work with an organisation. Says who may reply to official posts, never who may read. */
+  verified?: boolean;
 }
 
 const RANK: Record<NodeType, number> = { NODE: 0, ANCHOR: 1, ELDER: 2 };

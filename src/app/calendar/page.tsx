@@ -18,10 +18,10 @@ import { useWorldSession } from "@/hooks/use-world";
 import type { EventView } from "@/lib/forum/types";
 import { clockTime, comingUp, onDay, when, type Happening } from "@/lib/happenings";
 import { saveToCalendar } from "@/lib/ics";
-import { onStage, phaseOf, until, videoIn } from "@/lib/live";
+import { onStage, phaseOf, until } from "@/lib/live";
 import { shortDate } from "@/lib/organisations";
 import { findStory } from "@/lib/stories";
-import { wordsBeside, type VideoView } from "@/lib/videos";
+import { videoIn, type VideoView } from "@/lib/videos";
 
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "short" });
 const ALL = "All";
@@ -63,8 +63,8 @@ function WatchVideo({ id }: { id: string }) {
   const listed = videos.find((v) => v.id === id);
   // An older one has left the list, but its link still works.
   const { data: talk, isLoading: asking } = useConversation(!listed && !isLoading && !id.startsWith("pick-") ? id : undefined);
-  const url = talk?.thread.first && videoIn(talk.thread.first.comment);
-  const older: VideoView | null = url ? { id, url, title: talk.thread.subject || wordsBeside(talk.thread.first!.comment) || "A video", by: null, board: talk.thread.board, threadId: id, replies: talk.thread.posts - 1 } : null;
+  const shared = talk?.thread.first && videoIn(talk.thread.first.comment);
+  const older: VideoView | null = shared ? { id, url: shared.url, title: talk.thread.subject || shared.words || "A video", by: null, board: talk.thread.board, threadId: id, replies: talk.thread.posts - 1 } : null;
   const video = listed ?? older;
   return (
     <>

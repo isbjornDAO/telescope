@@ -21,6 +21,7 @@
     "@dicebear/core": "^9.4.3",
     "@dicebear/lorelei": "^9.4.3",
     "@hookform/resolvers": "^3.9.0",
+    "@opensea/seaport-js": "6.3.0",
     "@prisma/client": "5.19.1",
     "@privy-io/react-auth": "^3.54.0",
     "@privy-io/wagmi": "^4.0.20",

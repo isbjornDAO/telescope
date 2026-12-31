@@ -9,7 +9,7 @@ process.env.WORLD_ENCRYPTION_KEY = "test-key-for-forum-tests-only";
 
 import { listVideos, stillOf } from "@/lib/forum/videos";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
-import { pictureOf, wordsBeside } from "@/lib/videos";
+import { pictureOf, videoIn } from "@/lib/videos";
 import list from "@/lib/videos.json";
 
 const ANA = "0x00000000000000000000000000000000000000aa";
@@ -92,8 +92,9 @@ describe("still pictures", () => {
 });
 
 it("takes a title from the words beside the link", () => {
-  expect(wordsBeside(`Night walk\nmore\n${link("aaaaaaaaaaa")}`)).toBe("Night walk");
-  expect(wordsBeside(link("aaaaaaaaaaa"))).toBe("");
+  expect(videoIn(`Night walk\nmore\n${link("aaaaaaaaaaa")}`)).toEqual({ url: link("aaaaaaaaaaa"), words: "Night walk" });
+  expect(videoIn(link("aaaaaaaaaaa"))?.words).toBe("");
+  expect(videoIn("https://x.com/somebody/status/1")).toBeNull();
 });
 
 it("gives every pick a topic that exists and a real video id", () => {

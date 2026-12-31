@@ -1153,3 +1153,31 @@ model ChatMessage {
 
   @@index([room, createdAt])
 }
+
+/// A price somebody signed for a puppet: a listing, or an offer. The signature is the promise. The puppet and the money stay in their own wallets until Seaport swaps them.
+model MarketOrder {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  /// Seaport's own name for the order.
+  hash      String    @unique
+  /// "listing" or "offer".
+  kind      String
+  /// Null for an offer on any puppet.
+  tokenId   Int?
+  maker     String
+  /// Who bought, or who said yes.
+  taker     String?
+  /// In wei.
+  price     String
+  order     Json
+  signature String
+  startsAt  DateTime
+  endsAt    DateTime
+  /// "open", "sold" or "cancelled".
+  status    String    @default("open")
+  txHash    String?
+  closedAt  DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([kind, status, tokenId])
+  @@index([maker])
+}
