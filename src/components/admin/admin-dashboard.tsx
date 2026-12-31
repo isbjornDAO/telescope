@@ -313,6 +313,9 @@ export function AdminDashboard({
             <Link href="/admin/flags" className="snow-button-secondary text-xs gap-1.5 inline-flex">
               Flagged posts
             </Link>
+            <Link href="/admin/organisations" className="snow-button-secondary text-xs gap-1.5 inline-flex">
+              Organisations
+            </Link>
             <Link href="/admin/claims" className="snow-button-secondary text-xs gap-1.5 inline-flex">
               <Gift className="h-3.5 w-3.5" />
               Claims Log

@@ -22,9 +22,12 @@ export async function worldFetch<T = unknown>(
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
     credentials: "same-origin",
     cache: "no-store",
+  }).catch(() => {
+    // The browser says "Failed to fetch" here, which tells nobody what to do.
+    throw new WorldApiError("No connection. Check your internet and try again.", 503);
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new WorldApiError((data as { error?: string }).error || `Request failed (${res.status})`, res.status);
+  if (!res.ok) throw new WorldApiError((data as { error?: string }).error || "That did not work. Try again.", res.status);
   return data as T;
 }
 

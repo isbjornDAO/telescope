@@ -289,8 +289,14 @@ describe("search", () => {
 
   it("finds open topics by title or by words inside them", async () => {
     const id = thread(1, { subject: "Heat pumps" }, [{ comment: "mine hums at night" }]);
-    expect((await find("heat"))[0]).toMatchObject({ kind: "Topics", href: `/forum/thread/${id}` });
+    expect((await find("heat"))[0]).toMatchObject({ kind: "Posts", href: `/forum/thread/${id}` });
     expect((await find("hums"))[0]).toMatchObject({ href: `/forum/thread/${id}` });
+  });
+
+  it("finds people by the name they chose, with or without the @, and never by one we lent them", async () => {
+    db.user.rows.push({ id: "u9", address: "0x9", handle: "member_abcdefg", username: null, level: 1 });
+    expect((await find("@ana"))[0]).toMatchObject({ kind: "People", title: "@ana" });
+    expect(await find("member")).toEqual([]);
   });
 
   it("never names a closed topic, or quotes a closed reply", async () => {
