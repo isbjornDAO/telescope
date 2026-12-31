@@ -70,7 +70,8 @@ function Tend({ collection: { slug, status, checks, seen } }: { collection: Coll
     if (said === "gone") router.push("/shop");
     router.refresh();
   }, [COLLECTIONS_KEY]);
-  if (send.isError) return <p role="alert" className="said-error">{(send.error as Error).message}</p>;
+  // It may have changed meanwhile. One press shows what is there now, with the buttons for it.
+  if (send.isError) return <p role="alert" className="said-error">{(send.error as Error).message} <Button type="button" variant="link" onClick={() => { send.reset(); router.refresh(); }}>Look again</Button></p>;
   if (sure)
     return (
       <>

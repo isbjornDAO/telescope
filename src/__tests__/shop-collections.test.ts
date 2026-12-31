@@ -92,7 +92,7 @@ describe("a project's collection", () => {
     await DELETE(as(MAKER), { params: { slug: "reef-photos" } });
     await send(MAKER, { line: "Something else entirely." });
     const late = await check(ADMIN, "reef-photos", "shown", seen);
-    expect([late.status, await late.json()]).toEqual([409, { error: "That collection has changed. Look at it again." }]);
+    expect([late.status, await late.json()]).toEqual([409, { error: "That collection has changed." }]);
     expect(await seenBy(null)).toEqual([]);
     for (const junk of [undefined, "", "reef-photos", { $ne: null }]) expect((await PATCH(as(ADMIN, { status: "shown", seen: junk }), { params: { slug: "reef-photos" } })).status).toBe(422);
     expect((await check(ADMIN, "reef-photos", "shown")).status).toBe(200);

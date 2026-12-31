@@ -88,7 +88,7 @@ const gone = () => new WorldError("That collection is not here.", 404);
 /** An admin has looked at it: at the one they saw, not at whatever has that address by now. */
 export async function checkCollection(slug: string, seen: string, status: Exclude<Standing, "waiting">) {
   const { count } = await prisma.shopCollection.updateMany({ where: { slug, id: seen }, data: { status, checkedAt: new Date() } });
-  if (!count) throw new WorldError("That collection has changed. Look at it again.", 409);
+  if (!count) throw new WorldError("That collection has changed.", 409);
 }
 
 /** Gone for good. For its maker and admins. */

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { table } from "./fake-db";
 
 const db: any = {
-  user: table([]), reward: table([], undefined, { active: true, claimed: 0 }), claim: table([]),
+  user: table([]), reward: table([], (r, inc) => (inc.claims ? { ...r, claims: db.claim.rows.filter((c: { rewardId: string }) => c.rewardId === r.id) } : r), { active: true, claimed: 0 }), claim: table([]),
   builderProject: table([], (p) => ({ ...p, owner: db.user.rows.find((u: any) => u.id === p.ownerId) })),
   impactEntry: table([], undefined, { checkNote: null }), rankedBallot: table([]), badge: table([]), userBadge: table([]),
 };
@@ -34,6 +34,7 @@ import { setSession } from "@/lib/world/session";
 import { GET as list, POST as enter } from "@/app/api/impact/route";
 import { PATCH as change } from "@/app/api/impact/[id]/route";
 import { POST as vote } from "@/app/api/impact/vote/route";
+import { GET as goods } from "@/app/api/rewards/route";
 import { POST as claim } from "@/app/api/rewards/claim/route";
 
 const [ANA, BEN, ADMIN] = ["aa", "bb", "cc"].map((x) => `0x${x.padStart(40, "0")}`);
@@ -138,6 +139,22 @@ describe("the shop", () => {
     expect((await buy(BEN, key.id)).status).toBe(400);
     expect(db.user.rows[1].coins).toBe(100);
     expect((await buy(BEN, "f".repeat(24))).status).toBe(404);
+  });
+});
+
+describe("what the shop says is yours", () => {
+  const [puppet] = GOODS;
+  const seenBy = async (address?: string) => {
+    const list: { name: string; hasClaimed: boolean; available: number }[] = await (await goods(new NextRequest(`http://localhost/api/rewards${address ? `?address=${address}` : ""}`))).json();
+    return Object.fromEntries(list.map((g) => [g.name, [g.hasClaimed, g.available]]));
+  };
+
+  it("is yours however the wallet spells its address, and nobody else's", async () => {
+    await claim(as(ANA, { rewardId: puppet.id }));
+    expect(await seenBy(ANA.replace("aa", "AA"))).toEqual({ Puppet: [true, 49], "Mysterious Key": [false, 1] });
+    expect(await seenBy(ANA)).toEqual(await seenBy(ANA.replace("aa", "AA")));
+    expect(await seenBy(BEN)).toEqual({ Puppet: [false, 49], "Mysterious Key": [false, 1] });
+    expect(await seenBy("not-an-address")).toEqual(await seenBy());
   });
 });
 

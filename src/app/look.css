@@ -831,6 +831,7 @@ span.puppet-picture img { object-fit: cover; }
   .shop .profile-who { grid-template: "face ." auto "words words" auto "foot foot" auto "acts acts" auto / auto minmax(0, 1fr); }
   .shop .profile-acts { margin-top: 14px; }
   .shop .profile-acts > * { flex: 1 1 auto; padding: 0 12px; }
+  .shop .profile-acts > .said-error { padding: 6px 0; }
   .shop .profile-foot .shop-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; width: 100%; }
   .shop .profile-foot dd small { display: block; margin: 0; }
 }
