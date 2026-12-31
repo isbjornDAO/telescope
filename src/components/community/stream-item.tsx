@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Children, Fragment, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Lock, MessageCircle, Share } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { Reactions } from "@/components/community/emoji";
 import { MediaCard } from "@/components/community/media";
 import { OrgTick } from "@/components/organisation/confirmed";
 import { OrgLink } from "@/components/organisation/org-link";
+import { PersonCard, ringOn } from "@/components/community/person-card";
 import { PostMenu } from "@/components/community/post-menu";
 import { Say } from "@/components/community/say";
 import { Words } from "@/components/community/words";
@@ -137,13 +138,14 @@ async function share(path: string) {
 const whole = (words: string) => words.replace(/ /g, "\u00a0");
 
 /** Who it is from, the same on every post, reply and piece of news: the name and its tick, then the rest in small grey. */
-function Head({ face, name, href, tick, menu, children }: { face: ReactNode; name: string; href?: string | null; tick?: ReactNode; menu?: ReactNode; children: ReactNode }) {
+function Head({ face, name, href, tick, menu, opens, children }: { face: ReactNode; name: string; href?: string | null; tick?: ReactNode; menu?: ReactNode; /** Puts the name inside whatever opens on it. */ opens?: (name: ReactElement) => ReactNode; children: ReactNode }) {
+  const named = href ? <Link href={href}>{name}</Link> : <span>{name}</span>;
   return (
     <header className="said-head">
       {face}
       <div>
         <p className="said-name">
-          {href ? <Link href={href}>{name}</Link> : <span>{name}</span>}
+          {opens ? opens(named) : named}
           {tick}
         </p>
         <p className="said-facts">
@@ -160,15 +162,22 @@ function Head({ face, name, href, tick, menu, children }: { face: ReactNode; nam
   );
 }
 
-function PersonHead({ post: { author, seed, audienceLabel }, closed = audienceLabel, menu, size, children }: { post: PostView; /** Who can read it, when that is not everyone. */ closed?: string | null; menu?: ReactNode; size: number; children: ReactNode }) {
-  const face = <RetroPixelAvatar face={Boolean(author.address)} avatarUrl={author.avatar} seed={seed} size={size} alt="" />;
+function PersonHead({ post, closed = post.audienceLabel, menu, size, children }: { post: PostView; /** Who can read it, when that is not everyone. */ closed?: string | null; menu?: ReactNode; size: number; children: ReactNode }) {
+  const { author, seed } = post;
+  const picture = <RetroPixelAvatar face={Boolean(author.address)} avatarUrl={author.avatar} seed={seed} size={size} alt="" />;
   const profile = author.address && `/profile/${author.address}`;
+  const ring = ringOn(author);
   const { verified } = author;
   return (
     <Head
-      face={profile ? <Link href={profile} className="said-face" tabIndex={-1} aria-hidden="true">{face}</Link> : <span className="said-face">{face}</span>}
+      face={
+        <PersonCard post={post}>
+          {profile ? <Link href={profile} className="said-face ringed" data-ring={ring} tabIndex={-1} aria-hidden="true">{picture}</Link> : <span className="said-face ringed" data-ring={ring}>{picture}</span>}
+        </PersonCard>
+      }
       name={author.name}
       href={profile}
+      opens={(name) => <PersonCard post={post}>{name}</PersonCard>}
       tick={verified && <Tick kind="person" />}
       menu={menu}
     >
