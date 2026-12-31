@@ -129,7 +129,7 @@ function Calendar() {
       </div>
 
       <Dialog open={!!open} onOpenChange={(on) => !on && setOpen(null)}>
-        <DialogContent className="happening">
+        <DialogContent className="happening happening-photo">
           {open && (
             <>
               {(open.stream || open.photo) && <Still url={open.stream} photo={open.photo} />}
