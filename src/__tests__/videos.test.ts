@@ -30,7 +30,7 @@ const later = (minutes: number) => {
   jest.spyOn(Date, "now").mockReturnValue(at);
 };
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => void jest.restoreAllMocks());
 beforeEach(() => {
   for (const t of ["board", "thread", "post", "liveEvent", "user"] as const) db[t].rows.length = 0;
   db.board.rows.push({ id: "b1", name: "wildlife", title: "Wildlife", audience: null });

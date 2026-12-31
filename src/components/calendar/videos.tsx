@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAnonymous } from "@/hooks/use-draft";
@@ -14,10 +15,10 @@ import { satThumb } from "@/lib/sightings";
 import { channelOf, pictureOf, type Watch } from "@/lib/videos";
 
 /** The video's own still picture, or the place it is about seen from above, or a plain sky. */
-export function Still({ url, photo }: { url?: string | null; photo?: string | null }) {
+export function Still({ url, photo, play }: { url?: string | null; photo?: string | null; /** It can be watched now. */ play?: boolean }) {
   const [failed, setFailed] = useState(false);
   const picture = (!failed && pictureOf(url)) || (photo && satThumb(photo));
-  return <span className="still">{picture && <img src={picture} alt="" loading="lazy" onError={() => setFailed(true)} />}</span>;
+  return <span className="still">{picture && <img src={picture} alt="" loading="lazy" onError={() => setFailed(true)} />}{play && <Play aria-hidden="true" />}</span>;
 }
 
 /** Shares a video the way any post is made, so replies, reactions and moderation all work on it. */

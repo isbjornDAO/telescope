@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarPlus, Radio } from "lucide-react";
+import { Bell, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StreamItem } from "@/components/community/stream-item";
 import { CancelEvent, EventWindow } from "@/components/calendar/event-form";
@@ -94,7 +94,7 @@ function AboutEvent({ event, phase, onChange }: { event: EventView; phase: Phase
       <div className="story-actions">
         {phase === "soon" && (
           <Button type="button" onClick={() => saveToCalendar({ id: event.id, name: event.title, starts: event.startsAt, ends: event.endsAt, text: event.text, place: event.streamUrl ?? undefined })}>
-            <CalendarPlus aria-hidden="true" /> Add to my calendar
+            <Bell aria-hidden="true" /> Remind me
           </Button>
         )}
         {canHost && <Button type="button" variant="plain" onClick={() => setChanging(true)}>Change it</Button>}

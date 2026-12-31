@@ -22,7 +22,7 @@ function timeOf(h: Happening): [string, string] {
   if (h.over) return [String(from.getDate()), MONTH.format(from)];
   if (h.onNow) return ["On", "now"];
   const minutes = Math.round((to.getTime() - from.getTime()) / 60_000);
-  if (h.kind === "event") return [CLOCK.format(from), minutes >= 90 ? `${Math.round(minutes / 30) / 2} hours` : minutes >= 60 ? "1 hour" : minutes ? `${minutes} min` : ""];
+  if (h.kind === "event") return [CLOCK.format(from), minutes === 60 ? "1 hour" : minutes % 60 ? `${minutes} min` : minutes ? `${minutes / 60} hours` : ""];
   const days = Math.round(minutes / 1440) + 1;
   return days > 1 ? [String(days), "days"] : ["All", "day"];
 }
@@ -54,7 +54,7 @@ function Row({ h, onOpen }: { h: Happening; onOpen: (h: Happening) => void }) {
       ) : (
         !h.over && <Button type="button" variant="plain" size="sm" title="Puts it in your own calendar" aria-label={`Remind me: ${h.title}`} onClick={() => save(h)}><Bell aria-hidden="true" /> Remind me</Button>
       )}
-      {(h.stream || h.photo) && <Still url={h.stream} photo={h.photo} />}
+      {(h.stream || h.photo) && <Still url={h.stream} photo={h.photo} play={!!h.stream && (h.over || h.onNow)} />}
     </li>
   );
 }
