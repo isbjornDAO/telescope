@@ -72,7 +72,8 @@ scoring or voting; you do not need it for anything else.
 - `src/app/projects/` — what is being built, by topic: a map, a card for each topic, and `?topic=` for its list. Counting is in `src/lib/world/builder-board.ts`; the real projects and teams, each with the page it was checked against, are in `src/lib/open-projects.json`. Not the shop/admin Project directory.
 - `src/app/tournaments/` — seasons, brackets, entries (GTM + Local Systems; Research links out).
 - `src/app/calendar/`, `src/lib/happenings.ts`, `src/lib/ics.ts` — Discord events and team trips on one calendar. It still shows the trips when Discord does not answer.
-- `src/app/shop/` — things to buy with coins earned in Community.
+- `src/app/shop/`, `src/components/shop/`, `src/lib/collections/` — the shop: the Puppets, two things for coins earned in Community, and collections that projects make themselves (`/shop/new`). An admin says yes on the collection's own page before others see it. Made-up examples fill a preview only.
+- `src/lib/market/`, `src/app/api/market/` — the Puppets' real past sales, and trading them for AVAX between people's own wallets (Seaport). Trading is off unless `MARKET_OPEN` is exactly `true`: only Bear says when.
 - `src/lib/world/config.ts` — every tunable number for tournaments. Change numbers here only.
 - `src/lib/world/{trust,voting,retention,scout,research}.ts` — scoring / succession engines, pure functions with tests.
 - `src/lib/world/{audience,forum-access}.ts` — who can read a post. Pure, tested.

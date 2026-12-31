@@ -12,9 +12,6 @@ export type Sort = (typeof SORTS)[number];
 /** How many cards or sales show before "Show more". It fills rows of two, three, five and six. */
 export const AT_FIRST = 30;
 
-/** They fill the shop window until three puppets are for sale. */
-const SHOWPIECES = [2, 64, 633];
-
 /** The colour behind each puppet, taken from its picture. It shows until the picture is there. */
 const GROUNDS: Record<string, string> = {
   Grey: "#babdbf", "Dark Red": "#734041", "Dark Purple": "#656467", "Ferdy Orange": "#b56856", "Bear Blue": "#629df7",
@@ -36,10 +33,6 @@ export function lastSales(view: MarketView): Map<number, Sale> {
   for (const s of view.sales) if (!sales.has(s.id)) sales.set(s.id, s);
   return sales;
 }
-
-/** The three in the shop window: the cheapest ones for sale, then ones worth stopping for. */
-export const inTheWindow = (prices: Map<number, Price>): number[] =>
-  Array.from(new Set([...Array.from(prices.keys()).slice(0, 3), ...SHOWPIECES])).slice(0, 3);
 
 /** Those for sale by price, then everybody else by number. */
 export function inOrder(ids: number[], prices: Map<number, Price>, sort: Sort): number[] {
@@ -74,15 +67,15 @@ export function pickedIn(ask: URLSearchParams): Picked {
 /** One of a list, or the first when the address says something else. */
 export const oneOf = <T extends string>(all: readonly T[], said: string | null): T => all.find((x) => x === said) ?? all[0];
 
-/** The shop's address with some of it changed. Null takes a part out. */
-export function addressWith(search: string, changes: Record<string, string | number | null>): string {
+/** A page of the shop with some of what it asks for changed. Null takes a part out. */
+export function addressWith(page: string, search: string, changes: Record<string, string | number | null>): string {
   const next = new URLSearchParams(search);
   for (const [key, value] of Object.entries(changes)) {
     if (value === null || value === "") next.delete(key);
     else next.set(key, String(value));
   }
   const ask = next.toString();
-  return ask ? `/shop?${ask}` : "/shop";
+  return ask ? `${page}?${ask}` : page;
 }
 
 /** "14 Aug 2026", the same day for everybody. */

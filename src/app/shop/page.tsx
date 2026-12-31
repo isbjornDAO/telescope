@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Shop } from "@/components/shop/shop";
-import { serverFeatures } from "@/env";
-import { isPuppet, nameOf, pictureOf } from "@/lib/market/puppets";
 
-/** A puppet that somebody shares shows its own picture. */
-export function generateMetadata({ searchParams }: { searchParams: { puppet?: string } }): Metadata {
-  const id = Number(searchParams.puppet);
-  if (!isPuppet(id)) return { title: "Shop" };
-  const about = { title: nameOf(id), description: "One of 1,000 puppets on a mission to the Arctic.", images: pictureOf(id) };
-  return { title: about.title, description: about.description, openGraph: about, twitter: { ...about, card: "summary" } };
-}
+export const metadata: Metadata = { title: "Shop", description: "Puppets, and collections made by climate projects." };
 
-export default function ShopPage() {
-  return <Shop open={serverFeatures().marketOpen} />;
+export default function ShopPage({ searchParams }: { searchParams: { puppet?: string } }) {
+  // Puppets had this address before they had a page of their own.
+  if (searchParams.puppet) redirect(`/shop/puppets?puppet=${encodeURIComponent(searchParams.puppet)}`);
+  return <Shop />;
 }

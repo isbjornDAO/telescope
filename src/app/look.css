@@ -561,23 +561,47 @@ html { scrollbar-gutter: auto; }
 .shop { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
 :where(.shop) h2 { font-size: var(--type-4); line-height: 1.2; font-weight: 700; letter-spacing: var(--tight); }
 :where(.shop, .shop-over) :is(b, small) { font-variant-numeric: tabular-nums; }
-:where(.shop, .shop-over) small { font-size: var(--type-1); font-weight: 400; color: var(--quiet); }
+:where(.shop, .shop-over, .create) small { font-size: var(--type-1); font-weight: 400; color: var(--quiet); }
 :where(.shop, .shop-over) b + small { margin-left: 7px; }
 
-/* The window: three puppets, what they cost, one thing to press. */
-.shop-front { display: grid; gap: 16px; padding: 12px; border-radius: var(--round-l); background: var(--panel); }
-.shop-three { order: -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.shop-three li:nth-child(3) { display: none; }
-.shop-about { display: grid; gap: 14px; padding: 0 4px 4px; }
-.shop-about header p, .shop-about dt, .shop-about dd > span { color: var(--quiet); }
-.shop-about header p { text-wrap: balance; }
-.shop-about dl { display: grid; gap: 2px; }
-.shop-about dl > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); }
-.shop-about dd b { font-weight: 600; }
-.shop-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.shop-do > .button:not(:only-of-type) { flex: 1 1 auto; padding: 0 14px; }
-.shop-do .waiting { flex: 0 1 180px; min-height: var(--control); border-radius: var(--round-full); }
-.shop-do p { font-size: var(--type-1); color: var(--quiet); }
+/* The front: the puppets in the big window, coins and last sales beside it, all in the same three columns as the cards. */
+.shop-front { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.shop-feature { position: relative; isolation: isolate; display: grid; align-content: end; gap: 12px; min-height: 360px; padding: 16px; border-radius: var(--round-l); overflow: hidden; color: #fff; }
+.shop-feature img { z-index: -2; object-fit: cover; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.shop-feature:hover img { transform: scale(1.03); }
+.shop-feature::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 36%, rgb(10 22 60 / .82)); }
+.feature-name b { display: flex; align-items: center; gap: 8px; font-size: var(--type-5); line-height: 1.15; font-weight: 700; letter-spacing: var(--tighter); }
+.shop-feature dl { display: flex; padding: 10px 0; border-radius: var(--round-m); background: rgb(10 22 60 / .5); backdrop-filter: blur(12px); }
+.shop-feature dl > div { flex: 1 1 auto; padding: 0 16px; }
+.shop-feature dl > div + div { border-left: 1px solid rgb(255 255 255 / .22); }
+.shop-feature dt, .shop-feature small { font-size: var(--type-1); color: rgb(255 255 255 / .82); }
+.shop-feature dd { white-space: nowrap; }
+.shop-side { padding: 14px 16px 10px; border-radius: var(--round-l); background: var(--panel); }
+.shop-side header { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 24px; margin-bottom: 6px; }
+.shop-side h2 { font-size: var(--type-3); }
+.shop-side header :is(p, a, button) { min-height: 0; font-size: var(--type-1); }
+.side-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: calc(100% + 16px); margin: 0 -8px; padding: 6px 8px; border-radius: var(--round-m); text-align: left; transition: background-color .15s; }
+.side-row:hover { background: var(--sunk); }
+.side-row img { width: 48px; height: 48px; object-fit: cover; border-radius: var(--round-s); image-rendering: pixelated; }
+.side-row b { font-weight: 600; }
+.side-row span :is(b, small) { display: block; margin: 0; }
+.side-price { text-align: right; }
+
+/* Every collection: its cover, a few of its pictures, and whose it is. */
+.shop-collections header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cards .waiting { min-height: 0; aspect-ratio: 4 / 3; border-radius: var(--round-l); }
+.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; height: 100%; padding-bottom: 12px; border-radius: var(--round-l); overflow: hidden; background: var(--panel); transition: transform .2s, box-shadow .2s; }
+a.card:hover { transform: translateY(-3px); box-shadow: var(--lift-2); }
+.card-cover { position: relative; aspect-ratio: 3 / 2; margin-bottom: 10px; overflow: hidden; background: linear-gradient(120deg, #bfe3ff, #8fc3f5); }
+.card-cover > img { object-fit: cover; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+a.card:hover .card-cover > img { transform: scale(1.05); }
+.card-few, .card > .mark-face { display: none; }
+.card-name, .card-count { padding: 0 12px; }
+.card-name :is(b, small) { display: block; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-name b { font-weight: 600; }
+.card-count { font-size: var(--type-1); color: var(--quiet); }
+.card-count small::before { content: "·"; margin: 0 4px; }
 
 .puppet { position: relative; display: block; width: 100%; text-align: left; }
 .puppet-picture { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--round-m); }
@@ -586,18 +610,8 @@ html { scrollbar-gutter: auto; }
 .puppet > :is(b, span) { display: block; }
 .puppet > b { margin-top: 8px; font-weight: 500; }
 .puppet > span b { font-weight: 700; }
-.puppet > .price-tag { position: absolute; left: 8px; bottom: 8px; padding: 4px 11px; border-radius: var(--round-full); background: var(--panel); color: var(--ink); font-size: var(--type-1); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* What coins buy. */
-.shop-coins header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: var(--control); margin-bottom: 8px; }
-:where(.shop, .shop-over) :is(p, li) a { font-weight: 500; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
-.shop-coins .coins { padding: 6px 16px; border-radius: var(--round-full); background: var(--panel); }
-.shop-coins ul { display: grid; gap: 12px; }
-.coin-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 12px 16px 12px 12px; border-radius: var(--round-m); background: var(--panel); text-align: left; }
-.coin-item:hover { background: var(--sunk); }
-.coin-item img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--round-s); image-rendering: pixelated; }
-.coin-item b { font-weight: 600; }
-.coin-item span :is(b, small) { display: block; margin: 0; }
+:where(.shop-side, .shop-over, .shelf-sold) :is(p, li) a:not(.side-row) { font-weight: 500; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 
 /* All of them. */
 .shelf-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 8px; margin-bottom: 16px; }
@@ -641,6 +655,40 @@ html { scrollbar-gutter: auto; }
 .shelf-more { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
 .shelf-none { padding: 24px 0; color: var(--quiet); }
 
+/* A collection's own page has the same top as a person's and an organisation's. */
+.shop .profile-cover img { object-fit: cover; }
+.shop .profile-face .mark-face img { width: 100%; padding: 0; border-radius: 0; object-fit: cover; }
+.shop .profile-face .mark-face i[data-emoji] { font-size: 2.75rem; } /* fits its box */
+.shop .profile-acts .waiting { width: 160px; min-height: var(--control); border-radius: var(--round-full); }
+.shop .profile-foot p { font-size: var(--type-1); color: var(--quiet); }
+.profile-counts small { margin: 0 2px; font-size: var(--type-1); }
+span.puppet-picture { position: relative; overflow: hidden; background: var(--sunk); }
+span.puppet-picture img { object-fit: cover; }
+
+/* A project makes one: the form, and its card beside it. */
+.create { display: grid; gap: 12px; align-items: start; }
+.create .form { margin: 0; }
+.create h1 { font-size: var(--type-4); line-height: 1.2; }
+.create .card { box-shadow: var(--lift-1); }
+.create-pictures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.create-pictures[data-over] .create-add { border-color: var(--link); color: var(--link); }
+.create-picture { position: relative; min-width: 0; }
+.create-picture > button:first-child { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: var(--round-m); overflow: hidden; }
+.create-picture > button[aria-pressed="true"] { outline: 3px solid var(--sun); outline-offset: 2px; }
+.create-picture img { width: 100%; height: 100%; object-fit: cover; }
+.create-picture button > span { position: absolute; left: 6px; bottom: 6px; padding: 2px 10px; border-radius: var(--round-full); background: var(--sun); color: #13224a; font-size: var(--type-1); font-weight: 700; }
+.create-picture .create-out { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: var(--control-s); height: var(--control-s); border-radius: var(--round-full); background: rgb(10 22 60 / .6); color: #fff; }
+.create-out svg { width: 16px; height: 16px; }
+.create-picture > input { min-height: var(--control-s); margin-top: 6px; padding: 4px 10px; }
+.create-add { display: grid; place-content: center; justify-items: center; gap: 4px; aspect-ratio: 1; padding: 12px; border: 2px dashed var(--line); border-radius: var(--round-m); color: var(--quiet); text-align: center; }
+.create-add:hover { border-color: var(--link); color: var(--link); }
+.create-add svg { width: 26px; height: 26px; }
+.create-add b { font-weight: 600; }
+.create-add[data-first] { grid-column: 1 / -1; aspect-ratio: auto; min-height: 200px; }
+.create-project { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.create-project > .button:only-child { justify-self: start; }
+.create-send { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+
 /* One of them, over the page. The site's own cross makes way for one beside the title. */
 .shop-over { align-content: start; max-height: 92vh; overflow-y: auto; }
 .shop-over:focus-visible { outline: none; }
@@ -651,6 +699,8 @@ html { scrollbar-gutter: auto; }
 .over-price b { font-size: var(--type-4); font-weight: 700; letter-spacing: var(--tight); color: var(--ink); }
 .over-price span { margin-right: 8px; }
 .happening.item-window { max-width: 420px; }
+.happening.piece-window { max-width: 560px; }
+.piece-window p small { display: block; margin: 4px 0 0; }
 .item-window img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--round-m); image-rendering: pixelated; }
 .coin-way > i { display: block; height: 6px; margin-bottom: 10px; border-radius: var(--round-full); background: var(--sunk); }
 .coin-way > i > i { display: block; height: 100%; border-radius: var(--round-full); background: var(--link); }
@@ -666,7 +716,6 @@ html { scrollbar-gutter: auto; }
 .puppet-sales li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: baseline; padding: 6px 0; font-size: var(--type-1); }
 .puppet-sales b { font-weight: 600; }
 
-@media (max-width: 359px) { .coin-item { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; } .coin-item img { width: 56px; height: 56px; } }
 @media (max-width: 767px) {
   .happening.puppet-window { inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0 16px 24px; border-radius: 0 !important; transform: none; }
   .puppet-window > header { top: 0; margin: 0 -16px; padding: 8px 8px 8px 16px; }
@@ -674,16 +723,12 @@ html { scrollbar-gutter: auto; }
 @media (min-width: 640px) { .puppets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .puppets { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .puppets { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-@media (min-width: 540px) {
-  .shop-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .shop-three li:nth-child(3) { display: block; }
-  .shop-do > .button:not(:only-of-type) { flex: none; }
-}
 @media (min-width: 768px) {
-  .shop-front { padding: 16px; }
-  .shop-about { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 24px; padding: 0 4px; }
-  .shop-about dl { grid-row: span 2; }
-  .shop-coins ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop-front { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop-feature { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: end; min-height: 380px; padding: 20px; }
+  .create { grid-template-columns: minmax(0, 1fr) minmax(0, 392px); }
+  .create aside { position: sticky; top: 16px; }
+  .create-pictures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .shelf-tools .page-tabs { flex: 1 1 auto; }
   .shelf-find { flex: none; width: 280px; }
   .shelf-find input { font-size: var(--type-2); }
@@ -702,15 +747,29 @@ html { scrollbar-gutter: auto; }
   .puppet-about { grid-area: 2 / 2; }
 }
 @media (min-width: 1024px) { .puppet-window > .puppet-picture { image-rendering: pixelated; } }
-@media (min-width: 1280px) {
-  .shop-front { grid-template-columns: minmax(0, 1fr) auto; }
-  .shop-do > .button:not(:only-of-type) { padding: 0 16px; }
-  .shop-three { order: 0; grid-template-columns: repeat(3, 256px); }
-  .shop-three .puppet-picture { image-rendering: pixelated; }
-  .shop-about { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; padding: 0 0 0 12px; }
-  .shop-about dl { grid-row: auto; align-content: end; }
+@media (min-width: 900px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cards .waiting { aspect-ratio: 3 / 2; }
+  .card { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding-bottom: 14px; }
+  .card-cover { grid-column: 1 / -1; aspect-ratio: 2 / 1; margin-bottom: 14px; }
+  .card > .mark-face { display: grid; width: 44px; margin-left: 16px; aspect-ratio: 1; border-radius: var(--round-mark); }
+  .card > .mark-face i[data-emoji] { font-size: var(--type-4); }
+  .card-name { padding: 0; }
+  .card-count { padding: 0 16px 0 0; text-align: right; }
+  .card-count small { display: block; }
+  .card-count small::before { content: none; }
+  .card-few { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; }
+  .card-few > span { position: relative; width: 48px; height: 48px; border: 2px solid #fff; border-radius: var(--round-s); overflow: hidden; background: #fff; box-shadow: var(--lift-1); transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+  .card-few img { object-fit: cover; }
+  a.card:hover .card-few > span { transform: translateY(-6px); }
+  a.card:hover .card-few > span:nth-child(2) { transition-delay: .05s; }
+  a.card:hover .card-few > span:nth-child(3) { transition-delay: .1s; }
 }
-@media (prefers-reduced-motion: reduce) { .puppet .puppet-picture { transition: none; } .puppet:hover .puppet-picture { transform: none; } }
+@media (min-width: 1024px) {
+  .shop-front { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  .shop-feature { grid-column: span 2; grid-row: span 2; }
+}
+@media (prefers-reduced-motion: reduce) { .puppet .puppet-picture, .shop-feature img, .card, .card * { transition: none !important; } .puppet:hover .puppet-picture, .shop-feature:hover img, a.card:hover, a.card:hover * { transform: none !important; } }
 
 /* ── Shop: trading ─────────────────────────────────────── */
 
