@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useActor } from "@/hooks/use-forum";
 import { toast } from "@/hooks/use-toast";
 import { worldFetch } from "@/hooks/use-world";
-import type { CommunityView } from "@/lib/forum/communities";
+import type { CommunityView, Helper } from "@/lib/forum/communities";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 
 const ICONS: Record<string, LucideIcon> = { gen: MessagesSquare, energy: Sun, oceans: Waves, forests: Trees, air: Wind, wildlife: Bird, tech: Cpu, gov: Landmark, avax_art: Palette, bridge: HandHelping, b: Coffee };
@@ -37,10 +37,19 @@ export function CommunityIcon({ name }: { name: string }) {
 }
 
 const KEY = ["forum", "communities"];
-export function useCommunities() {
+function useAnswer() {
   const { address } = useActor();
-  const { data } = useQuery({ queryKey: [...KEY, address ?? null], queryFn: () => worldFetch<{ communities: CommunityView[] }>("/api/forum/communities"), staleTime: 60_000, retry: false });
-  return data?.communities ?? [];
+  return useQuery({ queryKey: [...KEY, address ?? null], queryFn: () => worldFetch<{ communities: CommunityView[]; ops?: Helper[] }>("/api/forum/communities"), staleTime: 60_000, retry: false }).data;
+}
+export const useCommunities = () => useAnswer()?.communities ?? [];
+
+/** Everybody who helps run a community, once each. On an empty preview, made-up people in their place. */
+export function useOps(): { people: Helper[]; example: boolean } {
+  const data = useAnswer();
+  const people = new Map<string, Helper>();
+  for (const { name, mods } of data?.communities ?? [])
+    for (const mod of mods) people.set(mod.address, { ...mod, boards: [...(people.get(mod.address)?.boards ?? []), name] });
+  return people.size ? { people: Array.from(people.values()), example: false } : { people: data?.ops ?? [], example: true };
 }
 
 function useAct() {
