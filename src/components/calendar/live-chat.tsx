@@ -2,10 +2,10 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, BadgeCheck, SendHorizontal, X } from "lucide-react";
+import { ArrowDown, SendHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { OrgLink } from "@/components/organisation/org-link";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
+import { Tick } from "@/components/tick";
 import { useAdminStatus } from "@/hooks/use-admin-status";
 import { useChat, type Line } from "@/hooks/use-chat";
 import { useAnonymous, useDraft } from "@/hooks/use-draft";
@@ -126,9 +126,7 @@ function Message({ line: { author, seed, text, sending, ring }, onRemove }: { li
         {profile ? <Link href={profile}><b>{author.name}</b></Link> : <b>{author.name}</b>}{" "}
         {author.verified && (
           <>
-            <OrgLink id={author.verified.team} className="said-verified">
-              <BadgeCheck aria-hidden="true" /> {author.verified.role ? `${author.verified.role}, ${author.verified.name}` : author.verified.name}
-            </OrgLink>{" "}
+            <span title={author.verified.role ? `${author.verified.role}, ${author.verified.name}` : author.verified.name}><Tick kind="person" size={14} /></span>{" "}
           </>
         )}
         <span>{text}</span>

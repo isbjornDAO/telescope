@@ -1076,7 +1076,6 @@ span.puppet-picture img { object-fit: cover; }
 .chat-line p { padding-top: 1px; font-size: var(--type-2); line-height: 1.45; overflow-wrap: anywhere; }
 .chat-line b { margin-right: 3px; font-weight: 700; }
 .chat-line a:hover b { text-decoration: underline; }
-.chat-line .said-verified { padding: 0 8px 0 5px; margin-right: 3px; vertical-align: 1px; }
 .chat-line .tool { min-width: 32px; min-height: 32px; margin: -4px -8px -4px 0; padding: 0; }
 .chat-line .tool svg { width: 16px; height: 16px; }
 .chat-new { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); box-shadow: var(--lift-1); }
