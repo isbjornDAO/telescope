@@ -20,10 +20,12 @@ export interface Filter {
   kind?: PostKind;
   /** What people talked about lately comes first. */
   busy?: boolean;
+  /** One person's address: only what they posted under their own name. */
+  by?: string;
 }
 
 const LIVE = 20_000;
-const asked = ({ board, team, teams, place, view, kind, busy }: Filter) =>
+const asked = ({ board, team, teams, place, view, kind, busy, by }: Filter) =>
   new URLSearchParams({
     ...(board && { board }),
     ...(team && { team }),
@@ -32,6 +34,7 @@ const asked = ({ board, team, teams, place, view, kind, busy }: Filter) =>
     ...(view && { view }),
     ...(kind && { kind }),
     ...(busy && { sort: "busy" }),
+    ...(by && { by }),
   }).toString();
 const streamUrl = (filter: Filter, before: string | null) => `/api/forum/feed?${asked(filter)}${before ? `&before=${encodeURIComponent(before)}` : ""}`;
 

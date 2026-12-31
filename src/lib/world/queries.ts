@@ -1,4 +1,5 @@
-import { verifiedAs } from "@/lib/forum/authors";
+import { discordAvatar, verifiedAs } from "@/lib/forum/authors";
+import { communitiesOf, eventsBy } from "@/lib/forum/person";
 import { impactEntriesOf } from "@/lib/impact-entries";
 import { Socials } from "@/lib/socials";
 import { cardView } from "@/lib/world/builder-board";
@@ -80,7 +81,7 @@ export async function alliedFactionIds(factionId: string | null, seasonNumber: n
 
 /** The three-layer public profile. Aggregates and proofs, never names unless chosen. */
 export async function publicProfile(user: User, opts: { owner?: boolean } = {}) {
-  const [aggregates, proofs, crews, faction, region, intents, entries, standingEvents, projects, impact, userBadges] = await Promise.all([
+  const [aggregates, proofs, crews, faction, region, intents, entries, standingEvents, projects, impact, userBadges, communities, events, avatar] = await Promise.all([
     loadTrustAggregates(user.id, user.trustScore),
     prisma.proof.findMany({
       where: { userId: user.id },
@@ -110,11 +111,16 @@ export async function publicProfile(user: User, opts: { owner?: boolean } = {}) 
       include: { badge: true },
       orderBy: { awardedAt: "desc" },
     }),
+    communitiesOf(user.address),
+    eventsBy(user.address),
+    user.discordId ? discordAvatar(user.discordId) : null,
   ]);
 
   return {
     handle: user.handle,
-    name: displayName(user),
+    // The name their posts carry.
+    name: user.handle || user.username || displayName(user),
+    avatar,
     bio: user.bio,
     nodeType: user.nodeType,
     band: aggregates.band,
@@ -125,6 +131,8 @@ export async function publicProfile(user: User, opts: { owner?: boolean } = {}) 
     socials: Socials.catch({}).parse(user.socials ?? {}),
     projects: projects.map(cardView),
     impact,
+    communities,
+    events,
     badges: userBadges.map((ub) => ({
       id: ub.badge.id,
       title: ub.badge.name,

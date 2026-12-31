@@ -145,7 +145,7 @@ export async function wholeThread(id: string, viewer: Viewer): Promise<Conversat
   return { thread: views.get(row.id)!, posts };
 }
 
-const labelOf = (audience: unknown) => {
+export const labelOf = (audience: unknown) => {
   const parsed = parseAudience(audience);
   return isRestricted(parsed) ? describeAudience(parsed) : null;
 };

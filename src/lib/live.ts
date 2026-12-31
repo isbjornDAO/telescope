@@ -55,6 +55,9 @@ export function streamFrom(link: string | null | undefined, host = "localhost"):
   return null;
 }
 
+/** An event stays on the calendar for two months after it ends, for anyone who missed it. */
+export const EVENT_KEPT = 60 * 86_400_000;
+
 export type Phase = "soon" | "live" | "over";
 
 export const phaseOf = (e: Pick<EventView, "startsAt" | "endsAt">, now = Date.now()): Phase =>

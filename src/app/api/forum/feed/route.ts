@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { findStory } from "@/lib/stories";
 import { busyPage } from "@/lib/forum/busy";
 import { examplePage, examplesAllowed, hasPosts, orExamples, withExamples } from "@/lib/forum/examples";
+import { postsBy } from "@/lib/forum/person";
 import { streamPage } from "@/lib/forum/stream";
 import { handle, noStore, ok } from "@/lib/world/api";
 import { viewerFromRequest } from "@/lib/world/viewer";
@@ -19,6 +20,7 @@ const KINDS = ["build", "compete"] as const;
  * `sort=busy` puts what people talked about lately first. `kind` is build or compete.
  * `examples` in the answer means some of it is made up, for an empty preview: see lib/forum/examples.ts.
  * `teams` is a list of team ids: the ones a visitor follows. It is read, used and forgotten.
+ * `by` is one person's address: what they posted under their own name. It stands alone, so the rest is not looked at.
  */
 export const GET = handle(async (req: NextRequest) => {
   const ask = req.nextUrl.searchParams;
@@ -34,13 +36,15 @@ export const GET = handle(async (req: NextRequest) => {
     before: Number.isNaN(before.getTime()) ? null : before,
   };
   const busy = ask.get("sort") === "busy";
+  const by = ask.get("by");
   const page = await orExamples(
     async () => {
       const viewer = await viewerFromRequest(req);
+      if (by !== null) return postsBy({ by, viewer, before: filter.before });
       const real = await (busy ? busyPage({ ...filter, viewer }) : streamPage({ ...filter, viewer }));
       return examplesAllowed() && !(await hasPosts()) ? withExamples(real, filter) : real;
     },
-    () => examplePage(filter)
+    () => (by === null ? examplePage(filter) : { items: [], next: null })
   );
   return ok(page, noStore);
 });

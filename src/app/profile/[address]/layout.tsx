@@ -1,19 +1,11 @@
-import { Metadata } from 'next'
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { nameInLink } from "./name";
 
-export async function generateMetadata({ params }: { params: { address: string } }): Promise<Metadata> {
-  return {
-    title: /^0x[0-9a-f]{40}$/i.test(params.address) ? `${params.address.slice(0, 6)}…${params.address.slice(-4)}` : decodeURIComponent(params.address),
-    description: `What they say and make on Telescope.`,
-    openGraph: {
-      images: [`/profile/${params.address}/opengraph-image`],
-    },
-  }
+export function generateMetadata({ params }: { params: { address: string } }): Metadata {
+  return { title: nameInLink(params.address), description: "What they say and make on Telescope." };
 }
 
-export default function Layout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  return children
-} 
+export default function Layout({ children }: { children: ReactNode }) {
+  return children;
+}
