@@ -9,7 +9,6 @@ import { siteConfig } from "@/lib/site";
 import { ThemeProvider } from "next-themes";
 import { Web3Provider } from "@/components/providers/web3";
 import { Toaster } from "@/components/ui/toaster";
-import { QuickBack } from "@/components/quick-back";
 import { SkyClock } from "@/components/sky-clock";
 import { OfflineReady } from "@/components/offline-ready";
 import { SiteFrame } from "@/components/site-frame";
@@ -86,7 +85,6 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: FIRST_LOOK }} />
         <ThemeProvider attribute="class" storageKey={TIME_KEY} defaultTheme="light" enableSystem={false}>
           <SkyClock />
-          <QuickBack />
           <Web3Provider>
             <SiteFrame>{children}</SiteFrame>
             <Toaster />
