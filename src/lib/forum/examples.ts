@@ -115,12 +115,15 @@ export const PASSED_ON = {
   restor: "https://www.linkedin.com/posts/restor-eco_restor-global-hub-for-nature-restoration-activity-7132361699445084161-jV9w",
 } as const;
 
-/** These come last of all, so every id above stays. A press on the card opens the post in its own site's frame. */
+/**
+ * These come last of all, so every id above stays. A press on the card opens the post in its own site's frame.
+ * The first from each site is lively enough to lead the timeline, so a preview shows both kinds at once.
+ */
 const PASSED: Example[] = [
-  { by: "kelp", board: "oceans", ago: 4, says: `Keeping this one for the next argument down at the harbour.\n${PASSED_ON.ships}`, about: "org:fishing", likes: [["🌊", 18], ["👍", 7]] },
+  { by: "kelp", board: "oceans", ago: 1, says: `Keeping this one for the next argument down at the harbour.\n${PASSED_ON.ships}`, about: "org:fishing", likes: [["🌊", 31], ["👍", 14]], replies: [["fern", "Save me a seat at that argument."], ["kelp", "Bring biscuits."]] },
   { by: "pip", board: "air", ago: 11, says: `My class asked to see this three times. I said yes three times.\n${PASSED_ON.ozone}`, likes: [["🌍", 16], ["👏", 5]], replies: [["duck", "Make that four. I am watching it again."]] },
   { by: "byte", board: "energy", ago: 16, says: `Sent this to my cousin, who puts panels on roofs for a living.\n${PASSED_ON.solar}`, about: "org:ember", likes: [["🔥", 11], ["👍", 9]] },
-  { by: "spanner", board: "energy", ago: 24, says: `The one I send when somebody asks where their electricity comes from.\n${PASSED_ON.power}`, likes: [["👍", 14]] },
+  { by: "spanner", board: "energy", ago: 2, says: `The one I send when somebody asks where their electricity comes from.\n${PASSED_ON.power}`, likes: [["👍", 29], ["🌍", 15]], replies: [["pip", "Borrowing this for Monday's class."]] },
   { by: "fern", board: "forests", ago: 40, says: `An old one, from 2023. It is still how I explain Restor to people.\n${PASSED_ON.restor}`, about: "org:restor", likes: [["💚", 12]] },
 ];
 

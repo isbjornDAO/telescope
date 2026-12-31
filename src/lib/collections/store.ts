@@ -35,15 +35,17 @@ async function viewsOf(rows: ShopCollection[], viewer: Viewer | null): Promise<C
   });
 }
 
-/** Everything this person may see: what still waits on top, then the newest. Examples stand in while there is nothing real to show them, and never beside it. */
+/** Everything this person may see: what still waits on top, then what of theirs got a no, then the newest. Examples stand in while there is nothing real to show them, and never beside it. */
 export const collectionsFor = (req: CookieSource): Promise<CollectionCard[]> =>
   orExamples(
     async () => {
       const viewer = await viewerOf(req);
       const newest = { orderBy: { createdAt: "desc" as const }, take: 60 };
       const waiting = viewer ? await prisma.shopCollection.findMany({ where: { status: "waiting", ...(!isPlatformAdmin(viewer) && { ownerId: viewer.id }) }, ...newest }) : [];
+      // A no is only its maker's to see, so they can find it again and delete it.
+      const refused = viewer ? await prisma.shopCollection.findMany({ where: { status: "refused", ownerId: viewer.id }, ...newest }) : [];
       const shown = await prisma.shopCollection.findMany({ where: { status: "shown" }, ...newest });
-      const real = (await viewsOf([...waiting, ...shown], viewer)).map(cardOf);
+      const real = (await viewsOf([...waiting, ...refused, ...shown], viewer)).map(cardOf);
       return real.length || !examplesAllowed() ? real : EXAMPLES.map(cardOf);
     },
     () => EXAMPLES.map(cardOf)
