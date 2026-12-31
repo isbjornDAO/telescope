@@ -148,7 +148,8 @@ describe("the official filter", () => {
   it("gives the organisation tick only where somebody is verified", async () => {
     thread(1, PLAIN, true);
     const teams = (await (await confirmed(as(null))).json()).teams;
-    expect([...teams].sort()).toEqual(["ember", "fishing"]);
+    // Isbjorn makes Telescope, so its own page is always confirmed.
+    expect([...teams].sort()).toEqual(["ember", "fishing", "map"]);
     const { items } = await stream("view=official&team=ember,trace");
     for (const i of items) expect(i.confirmed).toBe(i.key.startsWith("news:ember:"));
   });
@@ -173,9 +174,13 @@ describe("examples", () => {
     const page = await stream("place=people");
     expect(page.examples).toBe(true);
     expect(page.items.length).toBeGreaterThan(8);
-    for (const i of page.items) expect(i).toMatchObject({ example: true, canReply: false, first: { author: { address: null, verified: null } } });
+    for (const i of page.items) expect(i).toMatchObject({ example: true, canReply: false, first: { author: { address: null } } });
+    // Nobody made up is said to be checked, except the one that shows what a tick looks like, and it says so.
+    for (const { first } of page.items) if (first.author.verified) expect(first.author.verified).toMatchObject({ team: "map", role: "Example scientist" });
     expect((await examplesIn("view=building")).every((i: any) => i.kind === "build")).toBe(true);
-    expect(await examplesIn("view=official")).toEqual([]);
+    const official = await examplesIn("view=official");
+    expect(official).toHaveLength(1);
+    expect(official[0]).toMatchObject({ official: true, canReply: false, first: { author: { verified: { role: "Example scientist" } } } });
   });
 
   it("come once each, among the real news, however far you scroll", async () => {

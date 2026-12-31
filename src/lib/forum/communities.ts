@@ -1,6 +1,7 @@
 import type { User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
+import { discordAvatar } from "@/lib/forum/authors";
 import { WorldError } from "@/lib/world/errors";
 import { isPlatformAdmin } from "@/lib/world/session";
 
@@ -17,7 +18,7 @@ export interface CommunityView {
   /** People who asked, for admins only. */
   asking?: Person[];
 }
-export interface Person { name: string; address: string }
+export interface Person { name: string; address: string; avatar: string | null }
 
 const offered = (name: string) => {
   if (!FORUM_BOARDS.some((b) => b.name === name)) throw new WorldError("That community is not here.", 404);
@@ -32,10 +33,11 @@ export async function communities(user: User | null): Promise<CommunityView[]> {
     user ? prisma.boardMember.findMany({ where: { address: low(user.address) } }) : [],
     prisma.boardMember.findMany({ where: admin ? { OR: [{ mod: true }, { asked: true }] } : { mod: true }, orderBy: { createdAt: "asc" } }),
   ]);
-  const people = await prisma.user.findMany({ where: { address: { in: public_.map((m) => m.address), mode: "insensitive" } }, select: { address: true, handle: true, username: true } });
+  const people = await prisma.user.findMany({ where: { address: { in: public_.map((m) => m.address), mode: "insensitive" } }, select: { address: true, handle: true, username: true, discordId: true } });
+  const faces = new Map(await Promise.all(people.map(async (u) => [low(u.address), u.discordId ? await discordAvatar(u.discordId) : null] as const)));
   const person = (address: string): Person => {
     const p = people.find((u) => low(u.address) === address);
-    return { address, name: p?.handle || p?.username || `${address.slice(0, 6)}...${address.slice(-4)}` };
+    return { address, name: p?.handle || p?.username || `${address.slice(0, 6)}...${address.slice(-4)}`, avatar: faces.get(address) ?? null };
   };
   return FORUM_BOARDS.map(({ name }) => {
     const me = mine.find((m) => m.board === name);

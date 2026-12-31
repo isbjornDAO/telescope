@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CommunityAbout, shortName, useCommunities } from "@/components/community/communities";
-import { OrgTick } from "@/components/community/org-tick";
+import { OrgTick } from "@/components/organisation/confirmed";
 import { TeamMark } from "@/components/mark";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { useTalkPerTeam } from "@/hooks/use-forum";
@@ -107,7 +107,7 @@ function Active({ talk = {} }: { talk?: Record<string, TeamTalk> }) {
 
 /** The people who look after the communities, once each. Nothing until there is one. */
 function Mods() {
-  const runs = new Map<string, { person: Person & { avatar?: string | null }; boards: string[] }>();
+  const runs = new Map<string, { person: Person; boards: string[] }>();
   for (const { name, mods } of useCommunities())
     for (const person of mods) runs.set(person.address, { person, boards: [...(runs.get(person.address)?.boards ?? []), name] });
   if (!runs.size) return null;

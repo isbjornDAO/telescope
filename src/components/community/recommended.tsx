@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { OrgTick } from "@/components/community/org-tick";
+import { OrgTick } from "@/components/organisation/confirmed";
 import { TeamMark } from "@/components/mark";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { Tick } from "@/components/tick";

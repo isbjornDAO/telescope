@@ -12,7 +12,7 @@ import { Recommended } from "@/components/community/recommended";
 import { Say } from "@/components/community/say";
 import { Stream } from "@/components/community/stream";
 import { StreamItem } from "@/components/community/stream-item";
-import { CommunityHead } from "@/components/community/communities";
+import { CommunityAbout, CommunityHead } from "@/components/community/communities";
 import { useActivityTracker } from "@/hooks/use-activity-tracker";
 import { useAbout, useConversation } from "@/hooks/use-forum";
 import { findSubject } from "@/lib/forum/about";
@@ -31,7 +31,7 @@ export function Community() {
   const feed = ask.get("feed");
   const building = ask.get("view") === "building" || feed === "build";
   const busy = feed === "busy";
-  const kind = building ? "build" : feed === "compete" ? "compete" : undefined;
+  const view = building ? "building" : undefined;
   if (about) return <Subject about={about} />;
   if (team)
     return (
@@ -42,11 +42,11 @@ export function Community() {
       </Frame>
     );
   return (
-    <Frame board={board} view={building ? "building" : undefined}>
-      {board ? <CommunityHead board={board} /> : <h1 className="sr-only">{building ? "Building" : "Community"}</h1>}
+    <Frame board={board} view={view}>
+      {board ? <CommunityTop board={board} /> : <h1 className="sr-only">{building ? "Building" : "Community"}</h1>}
       <Write pick={board ?? "gen"} placeholder={building ? "Show what you are building" : board && title !== "General" ? `Say something about ${title}` : "What are you working on?"} starts={building ? "build" : null} />
       <Recommended board={board} />
-      <Stream key={`${kind}${busy}${board}`} board={board} busy={busy} kind={kind} empty={<p className="stream-note">{building ? "Nobody has shown a project yet. Yours can be the first." : "Quiet here. Be the first to post."}</p>} />
+      <Stream key={`${view}${busy}${board}`} board={board} busy={busy} view={view} kind={feed === "compete" ? "compete" : undefined} empty={<p className="stream-note">{building ? "Nobody has shown a project yet. Yours can be the first." : "Quiet here. Be the first to post."}</p>} />
     </Frame>
   );
 }
@@ -99,6 +99,17 @@ export function Frame({ children, board, team, view }: { children: ReactNode; bo
     </div>
   );
 }
+
+/** One community's name and Join. Its mods and rules are beside it, or folded away here on a smaller screen. */
+const CommunityTop = ({ board }: { board: string }) => (
+  <>
+    <CommunityHead board={board} />
+    <details className="about-fold">
+      <summary>Mods and rules</summary>
+      <CommunityAbout board={board} />
+    </details>
+  </>
+);
 
 function TeamHead({ team }: { team: Story }) {
   return (

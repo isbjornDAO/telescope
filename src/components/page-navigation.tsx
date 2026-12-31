@@ -63,14 +63,9 @@ export const TABS: TabItem[] = [
     match: (p: string) => p.startsWith("/community") || p.startsWith("/forum") || p.startsWith("/organisations"),
     submenu: [
       { href: "/community", label: "All posts" },
-      { href: "/community/organisations", label: "Organisations" },
-      { href: "/community?board=gen", label: "General" },
-      { href: "/community?board=energy", label: "Energy" },
-      { href: "/community?board=oceans", label: "Oceans" },
-      { href: "/community?board=forests", label: "Forests & Land" },
-      { href: "/community?board=air", label: "Air & Carbon" },
-      { href: "/community?board=wildlife", label: "Wildlife" },
-      { href: "/community?board=tech", label: "Tech & Data" },
+      { href: "/community/organisations", label: "Official" },
+      { href: "/community?view=building", label: "Building" },
+      { href: "/community#competing", label: "Competing", locked: true },
     ],
   },
   {

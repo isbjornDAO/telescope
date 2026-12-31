@@ -50,10 +50,13 @@ export async function officialAmong(threads: Started[]): Promise<Set<string>> {
   return official;
 }
 
-/** Organisations with a verified person. Only these get the organisation tick. */
+/** Isbjorn makes Telescope, so its own page needs nobody to vouch for it. */
+export const OURS = STORIES.filter((s) => s.by === "Isbjorn").map((s) => s.id);
+
+/** Organisations with a verified person. Only these, and our own, get the organisation tick. */
 export async function confirmedTeams(): Promise<Set<string>> {
   const people = await prisma.user.findMany({ where: VERIFIED, select: { verifiedTeam: true } });
-  return new Set(people.flatMap((p) => p.verifiedTeam ?? []));
+  return new Set([...OURS, ...people.flatMap((p) => p.verifiedTeam ?? [])]);
 }
 
 const CLOSED = "Only verified people and organisations can reply to official posts.";

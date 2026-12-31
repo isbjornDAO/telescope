@@ -35,6 +35,8 @@ interface SayProps {
   kind?: PostKind | null;
   onKind?: (kind: PostKind | null) => void;
   onSaid?: (threadId: string) => void;
+  /** Always under their own name: official posts take no anonymous replies. */
+  signed?: boolean;
 }
 
 const KINDS = [
@@ -42,13 +44,14 @@ const KINDS = [
 ] as const;
 
 /** The box you type in. You can write before you connect, and what you wrote is kept. */
-export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ place, placeholder, button = "Post", autoFocus, kind = null, onKind, onSaid }, ref) {
+export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ place, placeholder, button = "Post", autoFocus, kind = null, onKind, onSaid, signed }, ref) {
   const picks = "pick" in place;
   const { isConnected } = useAccount();
   const { me, address, name, ready } = useActor();
   const qc = useQueryClient();
   const [text, setText] = useDraft(picks ? "new" : JSON.stringify(place));
-  const [anonymous, setAnonymous] = useAnonymous();
+  const [hidden, setAnonymous] = useAnonymous();
+  const anonymous = hidden && !signed;
   const [spot, setSpot] = useState(picks ? place.pick : "");
   const [audience, setAudience] = useState<Audience>(EVERYONE);
   const [file, setFile] = useState<{ file: File; url: string } | null>(null);
@@ -171,7 +174,7 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
               />
             </>
           )}
-          {isConnected && (
+          {isConnected && !signed && (
             <button type="button" className="say-pick" aria-pressed={!anonymous} onClick={() => setAnonymous(!anonymous)} title="Tap to change">
               {anonymous ? "As Anonymous" : `As ${name}`}
             </button>
