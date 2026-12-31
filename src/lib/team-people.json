@@ -618,5 +618,213 @@
         "role": "Community Engagement Manager, Global Nature Watch"
       }
     ]
+  },
+  "kakapo": {
+    "peopleUrl": "https://www.doc.govt.nz/about-us/our-structure/senior-leadership-team/"
+  },
+  "bilby": {
+    "peopleUrl": "https://www.australianwildlife.org/about-us/leadership",
+    "people": [
+      {
+        "name": "Tim Allard",
+        "role": "Chief Executive Officer"
+      },
+      {
+        "name": "Nick Butcher",
+        "role": "Chairperson"
+      },
+      {
+        "name": "John Kanowski",
+        "role": "Chief Science Officer"
+      },
+      {
+        "name": "Tim White",
+        "role": "Chief Operations Officer"
+      },
+      {
+        "name": "James Hewitt",
+        "role": "Chief Partnerships & Growth Officer"
+      },
+      {
+        "name": "Heather Little",
+        "role": "Chief Philanthropy and Communications Officer"
+      }
+    ]
+  },
+  "spoonbill": {
+    "peopleUrl": "https://cms.hkbws.org.hk/cms/en/about-us/office-en",
+    "people": [
+      {
+        "name": "Yat-tung Yu",
+        "role": "Director"
+      },
+      {
+        "name": "Ming-chuan Woo",
+        "role": "Deputy Director"
+      },
+      {
+        "name": "Cheong-hang Yu",
+        "role": "Assistant Education Manager"
+      },
+      {
+        "name": "Chung-hoi Li",
+        "role": "Assistant Research Manager"
+      },
+      {
+        "name": "Suet-mei Wong",
+        "role": "Senior Conservation Officer"
+      },
+      {
+        "name": "Anna Louise Moulin",
+        "role": "Bird Ringing Coordinator"
+      }
+    ]
+  },
+  "lynx": {
+    "peopleUrl": "https://www.miteco.gob.es/es/ministerio/organizacion/organigrama.html"
+  },
+  "husk": {
+    "peopleUrl": "https://www.huskpowersystems.com/our-team",
+    "people": [
+      {
+        "name": "Manoj Sinha",
+        "role": "Founder & CEO"
+      },
+      {
+        "name": "Brad Mattson",
+        "role": "Board Chairman and CSO"
+      },
+      {
+        "name": "Nikhil Murarka",
+        "role": "Chief Operating Officer"
+      },
+      {
+        "name": "Kamal Lath",
+        "role": "Chief Financial Officer"
+      },
+      {
+        "name": "Baljit Singh",
+        "role": "Chief Sustainability Officer"
+      },
+      {
+        "name": "Olu Aruike",
+        "role": "VP of Business Development - West Africa"
+      }
+    ]
+  },
+  "ghana": {
+    "peopleUrl": "https://henmpoano.org/our-team/",
+    "people": [
+      {
+        "name": "Kofi Agbogah",
+        "role": "Director"
+      },
+      {
+        "name": "Stephen Kankam",
+        "role": "Deputy Director"
+      },
+      {
+        "name": "Delali Gamor",
+        "role": "Marine & Coastal Projects Manager"
+      },
+      {
+        "name": "Peter Canicius Kuusaana",
+        "role": "Fisheries Manager"
+      },
+      {
+        "name": "Doe Bona-Mensah",
+        "role": "Communications Co-ordinator"
+      },
+      {
+        "name": "K.A Koranteng",
+        "role": "Board Chair"
+      }
+    ]
+  },
+  "ecuador": {
+    "peopleUrl": "https://www.nature.org/en-us/about-us/who-we-are/our-people/",
+    "people": [
+      {
+        "name": "Jennifer Morris",
+        "role": "Chief Executive Officer"
+      },
+      {
+        "name": "Matt Brown",
+        "role": "Executive Vice President, Africa, Asia Pacific, Europe and Latin America"
+      },
+      {
+        "name": "Katharine Hayhoe",
+        "role": "Chief Scientist"
+      },
+      {
+        "name": "David Banks",
+        "role": "Chief Conservation Officer"
+      },
+      {
+        "name": "Nichole Barger",
+        "role": "Executive Vice President for Science"
+      },
+      {
+        "name": "Neel Broker",
+        "role": "Chief Operating Officer"
+      }
+    ]
+  },
+  "reefseed": {
+    "peopleUrl": "https://aims.gov.au/research-topics/featured-projects/reef-spawning-research-aims/reefseed",
+    "people": [
+      {
+        "name": "Cathie Page",
+        "role": "Scientist, AIMS"
+      },
+      {
+        "name": "Ahmed Najeeb",
+        "role": "Marine Research Coordinator, Maldives Marine Research Institute"
+      },
+      {
+        "name": "Crystle Wee",
+        "role": "PhD student, AIMS@JCU"
+      }
+    ]
+  },
+  "imazon": {
+    "peopleUrl": "https://imazon.org.br/sobre/quem-somos",
+    "people": [
+      {
+        "name": "Ritaumaria Pereira",
+        "role": "Executive Director"
+      },
+      {
+        "name": "Verônica Oki",
+        "role": "Administrative Director"
+      },
+      {
+        "name": "Salo Coslovsky",
+        "role": "Board President"
+      },
+      {
+        "name": "Márcia Hirota",
+        "role": "Board Vice-president"
+      },
+      {
+        "name": "Carlos Souza Jr.",
+        "role": "Associate Researcher"
+      },
+      {
+        "name": "Beto Veríssimo",
+        "role": "Associate Researcher"
+      }
+    ]
+  },
+  "breathe": {
+    "members": [
+      "Bloomberg Philanthropies",
+      "Clean Air Fund",
+      "C40 Cities"
+    ],
+    "ledBy": {
+      "name": "Clean Air Fund",
+      "url": "https://www.cleanairfund.org/"
+    }
   }
 }

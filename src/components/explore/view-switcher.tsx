@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { BookOpen, CalendarRange, Globe2, List, Waypoints } from "lucide-react";
+import { BookOpen, CalendarRange, List, Waypoints } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { VIEW_NAMES, type StoryView } from "@/lib/explore/views";
@@ -11,13 +11,12 @@ const loading = () => <p className="explore-note" role="status">Loading…</p>;
 
 /** Each view loads its own library, only when someone opens it. */
 const VIEWS = {
-  globe: dynamic(() => import("./globe-view"), { ssr: false, loading }),
   web: dynamic(() => import("./web-view"), { ssr: false, loading }),
   timeline: dynamic(() => import("./timeline-view"), { ssr: false, loading }),
   magazine: dynamic(() => import("./magazine-view"), { ssr: false, loading }),
 };
 
-const ICONS = { list: List, globe: Globe2, web: Waypoints, timeline: CalendarRange, magazine: BookOpen };
+const ICONS = { list: List, web: Waypoints, timeline: CalendarRange, magazine: BookOpen };
 const BUTTONS: { id: StoryView; label: string }[] = [{ id: "list", label: "List" }, ...VIEW_NAMES];
 
 export function ViewSwitcher({ view, onChange }: { view: StoryView; onChange: (view: StoryView) => void }) {

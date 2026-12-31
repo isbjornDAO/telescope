@@ -53,7 +53,9 @@ A home is the town the team works from, or the one place a project is about. No 
 | Green Web Foundation | Amsterdam, Netherlands | https://www.thegreenwebfoundation.org/wp-content/uploads/10-06-2026-KvK-Extract-English-Official-Stichting-The-Green-Web-Foundation.pdf | 950,718 websites checked in a day | 950,718 unique websites were checked using Green Web Checks in a 24-hour period in December 2025. |
 | Happywhale | Santa Cruz, USA | https://www.gbif.org/publisher/ea4fd823-5290-48d2-bd3d-c6224dabb136 | 148,000 sea mammals known by photo | It has since grown to a dataset of 148,000 individually identified marine mammals, from more than 2,000,000 photographs. |
 | Humanitarian OpenStreetMap | Washington, DC, USA | https://www.hotosm.org/contact/ | 174 million buildings mapped | 174mBUILDINGS MAPPED |
+| Husk Power Systems | Fort Collins, USA | https://www.huskpowersystems.com/Contact-Us | 2.2 million+ people served, by its own count | more than 2.2 million people, in its report for the first quarter of 2026 |
 | iFixit | San Luis Obispo, USA | https://www.ifixit.com/Info/Media | 100 million+ repairs done with its guides | 100M+ Successful Repairs |
+| Imazon | Belém, Brazil | https://imazon.org.br/sobre/quem-somos | 588 protected areas it found with no clearing | as on the story here |
 | iNaturalist | San Rafael, USA | https://www.inaturalist.org/pages/financials | 300 million+ sightings of living things | 300M + |
 | Insect Detect | Dossenheim, Germany | https://pmc.ncbi.nlm.nih.gov/articles/PMC10990185 | 16,921 insect visits tracked | This equals ~18.6% of the 16,921 total tracking IDs classified as insects in our present dataset |
 | Karrot |  |  | 3 tonnes of food saved a day | saving over 3 tonnes per day (2022-2023) across the groups. |
@@ -110,6 +112,7 @@ A home is the town the team works from, or the one place a project is about. No 
 | Quartz Solar Forecast | London, UK | https://openclimatefix.org/contact | 25,000 solar roofs it learned from | It is trained on 25,000 PV sites with over 5 years of PV history, which is available here. |
 | Rainforest Connection | San Francisco, USA | https://rfcx.org/get_involved | 750,000 hectares of rainforest protected | protect more than 750,000 hectares of rainforest (as on the story here) |
 | ReefCloud | Townsville, Australia | https://en.wikipedia.org/wiki/Australian_Institute_of_Marine_Science | 2,900+ people studying reefs with it | The ReefCloud platform features over 4.5 million survey images from more than 2,900 users |
+| ReefSeed | Townsville, Australia | https://www.aims.gov.au/about/contact-us | 2,146 coral devices placed on reefs | as on the story here |
 | Restor | Zurich, Switzerland | https://about.restor.eco/about-us | 343,766 nature sites on its map | Restor connects over 343,766 sites, 37,519 users, and 7,583 organizations. |
 | Sensor.Community | Stuttgart, Germany | https://sensor.community/en/ | 14,000+ air sensors in 70 countries | Until now the platform has grown to more than 14.000 sensors in over 70 countries (January 2022). |
 | SEPAL | Rome, Italy | https://www.fao.org/contact-us/en | 30,000+ people using it | As of June 2026, SEPAL reported more than 30,000 active users across 205 countries and territories. |
