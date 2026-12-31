@@ -27,6 +27,10 @@ sourced numbers. Drawn world outside, real world inside the lens.
 | "community and organizations should be talking ... together" | One stream. Teams and people differ by a small mark, not a separate page. |
 | "i want real photos" | Real, dated, credited photos carry a page. |
 | "utilize the good tech ... rather than just the slop" | Use a proven open-source part before writing one by hand. |
+| "it's inconsistent and it's unorderly ... refine" | Fix what is there before adding. One size, one edge, one kind of button. |
+| "do we need to have this much text?" | One line where there were three. |
+| "I really don't like this wide font" | Normal width only. |
+| "sub-communities ... and there's mods" | Each topic is a place you join, with its own mods, rules and pinned posts. |
 | "more of that golden hue on the other elements" | At dawn and dusk the light falls on panels and photos too, not only the sky. |
 
 Swiped yes: satellite photos, maps, 3D land, people in the field, giving, events.
@@ -36,23 +40,31 @@ Swiped no: colour effects, scroll tricks, decoration.
 
 - **Colour:** tokens in `src/app/look.css`. Blues of sky and ice do the work.
   Sun yellow `--sun` marks the one main action on a screen, so it keeps meaning.
-- **Type:** Archivo only. Get contrast from size and width: one very large
-  heading, then clearly smaller text.
+- **Type:** Archivo only, in its one normal width. Five sizes, no others: small
+  13, body 15, row title 17, section title 22, page title 28 to 36. Weights 400
+  to 700. Get contrast from weight and colour before size. The homepage title is
+  the only bigger text.
+- **Line up:** the bar at the top and every page share the same two edges, 1200
+  wide. Things in a row share a baseline and a height (32, 40 or 48). Tabs are
+  underlined words. Filters are small pills. Nothing else looks like either.
+- **Parts:** buttons, sizes, corners and colours come from the shared set. If a
+  page needs its own, the set is wrong or the page is. `look.test.ts` checks it.
+- **Same things, same row:** lists for things people scan. Cards only when a
+  picture is the point.
 - **Boldness:** one memorable thing per screen, with everything near it quiet.
 - **Containers:** use space and alignment to group things. Draw a box only
   around something you can act on. Boxes inside boxes make a page look like a
   form.
 - **Motion:** it answers a tap, or it is the sky. Respect reduced motion.
 - **Words:** plain, short, sentence case. Buttons say what happens. Money shows
-  as money, with no crypto wording. If cutting a third of the text loses
-  nothing, cut it.
+  as money, with no crypto wording. Write it, then cut half. No sentence that
+  explains what the page already shows.
 
 ### Example: an empty page
 
 - Weak: a grey icon in an outlined box, "No events scheduled".
-- Strong: a real photo of a place on the next trip, its date, and one yellow
-  button, "Join this trip". With no trip either, one line that invites the first
-  post.
+- Strong: "Be the first to post", then real things from nearby: the newest
+  stories, the next trip.
 
 ### Example: team news
 
@@ -77,6 +89,7 @@ Swiped no: colour effects, scroll tricks, decoration.
 
 - Cover the logo: you could still tell it is Telescope.
 - Squint: one thing stands out, and it is the right thing.
+- Draw a line down the left edge: everything starts on it.
 - On a phone, the first screen shows something to read or do.
 - A visitor can take part within one tap, or is told plainly why not.
 - Text over a photo is readable across the whole photo.

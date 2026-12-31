@@ -4,16 +4,22 @@ One product, called Telescope: climate solutions to read about, talk about and
 build. The site in this folder now carries the magazine's stories. `engine/` is
 the original standalone magazine (Rust), kept as the source of its map and art.
 
-Tabs: **Home**, **Stories**, **Community**, **Build**, **Calendar**, **Shop**. Signed-in people skip Home and land in Community.
+Tabs: **Stories**, **Community**, **Build**, **Calendar**, **Shop**. The logo goes to Home. Signed-in people skip Home and land in Community.
 
 Community (`/community`) is one page and the heart of the site: people's posts and
 teams' news and trips share one stream, and everything opens, reacts and gets
 answered in place. `?board=`, `?team=` and `?about=` filter it. News never sends
-people away: it is talked about here, with the source as a small link.
+people away: it is talked about here, with the source as a small link. Each topic is a
+community you join, with mods, rules and pinned posts. Verified people look
+clearly different from everyone else.
 `/community/vote` holds the open question and the treasury’s books.
 
-Build’s submenu is Research · Projects · Tournaments (routes stay
-`/research`, `/projects`, `/tournaments`).
+Build and Calendar are the engine. Build’s submenu is Projects · Research (coming
+soon) · Tournaments (routes stay `/research`, `/projects`, `/tournaments`). A
+project enters a tournament only with a recent result and a link that proves it;
+an admin checks it, then people vote. No judges’ points.
+
+When asked to refine, fix and cut. Do not add.
 
 Home is one screen: the bear, the Earth and two buttons. Nothing goes below it. Community is where you land to talk — no
 onboarding, no preamble before posting. If a change adds a step before someone
@@ -38,10 +44,14 @@ scoring or voting; you do not need it for anything else.
 - `src/app/page.tsx` — homepage, one screen.
 - `src/components/community/` — the Community page. `community.tsx` lays it out, `stream-item.tsx` is one post or one piece of team news, `say.tsx` is every box you type in, `emoji.tsx` the reactions. Text goes through `words.tsx` (react-markdown, no HTML or outside pictures).
 - `src/lib/forum/` — the forum on the server. `about.ts` names what a conversation can be about (`org:`, `story:`, `news:`, `trip:`), `stream.ts` reads, `write.ts` writes, `reactions.ts` counts. `src/hooks/use-forum.ts` is the browser's side.
+- `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — joining, mods, pins. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
+- `src/lib/impact.ts`, `src/lib/impact-entries.ts`, `src/app/api/impact/` — the impact tournament: dates, prizes, proof, one vote per account, totals hidden until the end.
+- `src/lib/live.ts`, `src/components/calendar/` — live events that play on the calendar. Only known video sites go in a frame.
+- `src/lib/shop.ts` — what the shop always sells. `src/lib/socials.ts` — links on profiles.
 - `src/components/search/`, `src/lib/search.ts`, `src/app/api/search/` — one search for everything. It never names a closed conversation.
 - `src/lib/stories.json` — the stories. Every number needs a source. `src/app/stories/` shows them.
-- `src/components/explore/`, `src/lib/explore/` — other ways to see the stories (globe, web, timeline, magazine, desktop), search, tour, stickers, faces and the category board. Each library loads only when its view opens.
-- `src/app/look.css` — the look: colours, type, panels, homepage, stories. Loaded after `globals.css` and overrides the older `retro-*` classes. Change the look here. Archivo is the only typeface, no serif. The logos are drawn files in `public/logos/`: Telescope in the bars, Isbjorn (Iggy) beside "Made by Isbjorn".
+- `src/components/explore/`, `src/lib/explore/` — other ways to see the stories (globe, web, timeline, magazine), stickers and faces. Each library loads only when its view opens.
+- `src/app/look.css` — the look: colours, type, panels, homepage, stories. Loaded after `globals.css` and overrides the older `retro-*` classes. Change the look here. Sizes, weights, corners and heights come only from the scale at the top; `src/__tests__/look.test.ts` checks it. Buttons only from `src/components/ui/button.tsx`. Archivo is the only typeface, one width, no serif. The logos are drawn files in `public/logos/`: Telescope in the bars, Isbjorn (Iggy) beside "Made by Isbjorn".
 - `src/components/earth/`, `src/lib/earth.ts` — the Earth the bear looks at (plain WebGL, no library). `src/components/site-frame.tsx` puts every page under the same sky.
 - `src/lib/sightings.ts`, `public/sat/` — a real satellite photo for each story, with what it shows and the date. A new story needs one: `scripts/satellite.py`.
 - `src/lib/places.{ts,json}`, `scripts/places.py` — the archive photo behind each story, its land heights and its timelapse frames. `src/components/stories/story-lens.tsx` swipes through time, `closer-look.tsx` zooms.
@@ -53,8 +63,7 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/sky-time.ts`, `src/components/sky-clock.tsx` — sky, hills, stars and the page itself follow the visitor's clock: dark at night, warm at dawn and dusk. The time sits in the top bar. There is no light or dark switch, on purpose.
 - `public/sw.js`, `src/app/manifest.ts` — the installable web app. It never stores the forum, profiles or API answers.
 - `src/lib/forum-boards.ts` — the forum boards, and the retired ones that are hidden but not deleted.
-- `src/components/site-frame.tsx` puts pages in one of four places: Home, Community, pages with a big title in the sky (`TITLED`: they start with `PageHead`), and pages that open with a picture (one story, team or person). No page sits on a white sheet.
-- `src/components/photo-panel.tsx` — what an empty page shows: a real, dated satellite photo and one button.
+- `src/components/site-frame.tsx` puts pages in one of four places: Home, Community, plain pages under the sky, and pages that open with a picture (one story, team or person). No page sits on a white sheet.
 - `src/components/profile/`, `src/app/profile/[address]/` — a person. Notes on a profile are signed with the session's own name.
 - `src/app/research/` — continuous research bounties, paper archive.
 - `src/app/projects/` — what people are building, in columns by topic (`src/lib/world/builder-board.ts`). Not the shop/admin Project directory.
