@@ -17,6 +17,11 @@ describe("inWords", () => {
     expect(said(z.object({ link: z.string().url("Paste the whole link") }), { link: "x" })).toEqual(["Paste the whole link."]);
   });
 
+  it("never names what the page fills in by itself", () => {
+    const schema = z.object({ target: z.string().min(1), projectId: z.string(), kind: z.enum(["a", "b"]), startsAt: z.string(), about: z.object({ boardSlug: z.string() }) });
+    expect(said(schema, { kind: "c", about: {} })).toEqual(["That did not work. Try again.", "That did not work. Try again.", "That did not work. Try again.", "Add the start time.", "That did not work. Try again."]);
+  });
+
   it("still says something useful without a field", () => {
     expect(said(z.string(), undefined)).toEqual(["Something is missing. Check what you filled in."]);
   });
