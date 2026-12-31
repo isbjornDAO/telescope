@@ -49,6 +49,8 @@ export interface WorldMe {
   faction?: { name: string; slug: string } | null;
   region?: { name: string; slug: string } | null;
   isAdmin?: boolean;
+  /** The project this person was checked to work for. */
+  verifiedTeam?: string | null;
   isElder?: boolean;
   scoutBudget?: { remaining: number; dailyRemaining: number; perSeason: number; used: number; extra: number };
   pendingOffers?: number;

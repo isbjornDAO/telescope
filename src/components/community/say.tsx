@@ -5,7 +5,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { useAccount } from "wagmi";
 import { useQueryClient } from "@tanstack/react-query";
 import TextareaAutosize from "react-textarea-autosize";
-import { ImagePlus, Loader2, X } from "lucide-react";
+import { Hammer, ImagePlus, Loader2, Trophy, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AudienceDropdown } from "@/components/forum/audience-picker";
 import { EmojiButton } from "@/components/community/emoji";
@@ -16,6 +16,7 @@ import { useAnonymous, useDraft } from "@/hooks/use-draft";
 import { toast } from "@/hooks/use-toast";
 import { worldFetch } from "@/hooks/use-world";
 import { findSubject } from "@/lib/forum/about";
+import type { PostKind } from "@/lib/forum/types";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { STORIES } from "@/lib/stories";
 import { inspectMedia, MEDIA_ACCEPT } from "@/lib/storage/media";
@@ -23,18 +24,26 @@ import { uploadMedia } from "@/lib/storage/upload-media";
 import { EVERYONE, serializeAudience, type Audience } from "@/lib/world/audience";
 
 /** Where the words go: into a conversation, onto something a team did, or somewhere the writer picks. */
-export type Place = { thread: string } | { about: string } | { pick: string };
+export type Place = { thread: string; /** The reply this one answers. */ replyTo?: string } | { about: string } | { pick: string };
 
 interface SayProps {
   place: Place;
   placeholder: string;
   button?: string;
   autoFocus?: boolean;
+  /** Something they are building, or a competition they are in. Optional, and only on a new post. */
+  kind?: PostKind | null;
+  onKind?: (kind: PostKind | null) => void;
   onSaid?: (threadId: string) => void;
 }
 
+const KINDS = [
+  { id: "build", label: "Building", hint: "Tap if this is something you are building", Icon: Hammer },
+  { id: "compete", label: "Competing", hint: "Tap if this is about a competition you are in", Icon: Trophy },
+] as const;
+
 /** The box you type in. You can write before you connect, and what you wrote is kept. */
-export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ place, placeholder, button = "Post", autoFocus, onSaid }, ref) {
+export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ place, placeholder, button = "Post", autoFocus, kind = null, onKind, onSaid }, ref) {
   const picks = "pick" in place;
   const { isConnected } = useAccount();
   const { me, address, name, ready } = useActor();
@@ -79,10 +88,11 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
         audience: serializeAudience(audience),
         imageHash: file ? await uploadMedia(file.file) : null,
       };
-      const { threadId, xpAwarded } = await worldFetch<{ threadId: string; xpAwarded: boolean }>(...request(place, spot, said));
+      const { threadId, xpAwarded } = await worldFetch<{ threadId: string; xpAwarded: boolean }>(...request(place, spot, onKind ? { ...said, kind } : said));
       setText("");
       setFile(null);
       setAudience(EVERYONE);
+      onKind?.(null);
       if (xpAwarded) toast({ title: "+1 XP and a coin for joining in today" });
       await Promise.all([qc.invalidateQueries({ queryKey: ["forum"] }), qc.invalidateQueries({ queryKey: ["userStats", address] })]);
       onSaid?.(threadId);
@@ -145,6 +155,12 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
             }}
           />
           <EmojiButton label="Add an emoji" onPick={addEmoji} />
+          {onKind &&
+            KINDS.map(({ id, label, hint, Icon }) => (
+              <button key={id} type="button" className="say-pick say-kind" aria-pressed={kind === id} aria-label={label} title={hint} onClick={() => onKind(kind === id ? null : id)}>
+                <Icon aria-hidden="true" /> <span>{label}</span>
+              </button>
+            ))}
           {picks && (
             <>
               <SpotPicker value={spot} onChange={setSpot} />
@@ -177,7 +193,7 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
 });
 
 function request(place: Place, spot: string, said: object): [string, { method: string; body: object }] {
-  if ("thread" in place) return [`/api/forum/threads/${place.thread}`, { method: "POST", body: said }];
+  if ("thread" in place) return [`/api/forum/threads/${place.thread}`, { method: "POST", body: { ...said, replyTo: place.replyTo } }];
   const about = findSubject("about" in place ? place.about : spot);
   return [`/api/forum/boards/${about?.board ?? spot}/threads`, { method: "POST", body: { ...said, about: about?.key } }];
 }

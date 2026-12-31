@@ -77,6 +77,12 @@ export function useTalkPerTeam() {
   return data?.teams;
 }
 
+/** What verified people started lately. */
+export function useExperts(board?: string) {
+  const { data } = useQuery({ queryKey: ["forum", "experts", board], queryFn: () => worldFetch<StreamPage>(streamUrl({ place: "experts", board }, null)), staleTime: 5 * 60_000, retry: false });
+  return (data?.items ?? []).flatMap((i) => (i.type === "thread" && i.first ? [{ id: i.id, posts: i.posts, first: i.first }] : []));
+}
+
 export const useAbout = (about: string | null) =>
   useQuery({
     queryKey: ["forum", "about", about],

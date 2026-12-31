@@ -1,11 +1,9 @@
 import Link from "next/link";
+import { SocialIcon } from "@/components/social-links";
+import { PLACES, type SocialPlace } from "@/lib/socials";
 
-const LINKS = [
-  ["Discord", "https://discord.gg/tyFug3Pz8G"],
-  ["X", "https://x.com/IsbjornDAO"],
-  ["Telegram", "https://t.me/iggyavax"],
-  ["GitHub", "https://github.com/isbjornDAO/telescope"],
-];
+/** X and Instagram, nothing else. Instagram joins once we have its address. */
+const LINKS: [SocialPlace, string][] = [["x", "https://x.com/IsbjornDAO"]];
 
 export function Footer() {
   return (
@@ -21,9 +19,9 @@ export function Footer() {
           Made by Isbjorn, for the bears.
         </p>
         <nav aria-label="Elsewhere">
-          {LINKS.map(([label, href]) => (
+          {LINKS.map(([place, href]) => (
             <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-              {label}
+              <SocialIcon place={place} /> {PLACES[place].name}
             </a>
           ))}
         </nav>

@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAccount } from "wagmi";
 import { Address } from "viem";
+import { useOnAir } from "@/hooks/use-happenings";
 import { useAdminStatus } from "@/hooks/use-admin-status";
 
 export interface SubmenuItem {
@@ -119,6 +120,11 @@ export const ADMIN_TAB: TabItem = {
 /** The tabs this person sees. */
 export const tabsFor = (isAdmin?: boolean) => [...TABS, ...(isAdmin ? [ADMIN_TAB] : [])];
 
+/** Shows on the Calendar tab while something is live. */
+export function OnAir() {
+  return useOnAir() ? <i className="on-air"><span className="sr-only">Live now</span></i> : null;
+}
+
 export function PageNavigation() {
   const pathname = usePathname() ?? "/";
   const { address, isConnected } = useAccount();
@@ -149,6 +155,7 @@ export function PageNavigation() {
               >
                 <Icon className="tab-icon" aria-hidden="true" />
                 <span>{label}</span>
+                {href === "/calendar" && <OnAir />}
                 {hasSubmenu && (
                   <ChevronDown className="retro-subnav-chevron h-3 w-3" />
                 )}

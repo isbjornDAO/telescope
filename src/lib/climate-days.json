@@ -1,0 +1,72 @@
+{
+  "_": "Dates from unep.org/international-days, polarbearsinternational.org and the COP30 decision on COP32 (unfccc.int, cp2025_L13). Checked 2026-12-31.",
+  "everyYear": [
+    {
+      "on": "01-26",
+      "title": "International Day of Clean Energy",
+      "by": "United Nations",
+      "text": "Clean power for everyone, and the people still waiting for it.",
+      "url": "https://www.un.org/en/observances/clean-energy-day",
+      "board": "energy"
+    },
+    {
+      "on": "02-27",
+      "title": "International Polar Bear Day",
+      "by": "Polar Bears International",
+      "text": "Mothers and cubs are in their snow dens now. The day is about keeping those dens safe.",
+      "url": "https://polarbearsinternational.org/act-now/awareness-events/international-polar-bear-day/",
+      "board": "wildlife"
+    },
+    {
+      "on": "03-30",
+      "title": "International Day of Zero Waste",
+      "by": "United Nations",
+      "text": "Using less, and using it again.",
+      "url": "https://www.un.org/en/observances/zero-waste-day",
+      "board": "gen"
+    },
+    {
+      "on": "04-22",
+      "title": "Earth Day",
+      "by": "United Nations",
+      "text": "The biggest day of the year for the planet.",
+      "url": "https://www.un.org/en/observances/earth-day",
+      "board": "gen"
+    },
+    {
+      "on": "05-22",
+      "title": "Day for Biological Diversity",
+      "by": "United Nations",
+      "text": "For every kind of living thing.",
+      "url": "https://www.un.org/en/observances/biological-diversity-day",
+      "board": "wildlife"
+    },
+    {
+      "on": "06-05",
+      "title": "World Environment Day",
+      "by": "United Nations",
+      "text": "A different country hosts it every year.",
+      "url": "https://www.worldenvironmentday.global/",
+      "board": "gen"
+    },
+    {
+      "on": "09-07",
+      "title": "Day of Clean Air for blue skies",
+      "by": "United Nations",
+      "text": "The air we breathe, and who measures it.",
+      "url": "https://www.cleanairblueskies.org/",
+      "board": "air"
+    }
+  ],
+  "once": [
+    {
+      "starts": "2027-11-08",
+      "ends": "2027-11-19",
+      "title": "COP32, the world climate summit",
+      "by": "In Addis Ababa, Ethiopia",
+      "text": "Two weeks where countries agree what they do next about the climate.",
+      "url": "https://unfccc.int/sites/default/files/resource/cp2025_L13_adv.pdf",
+      "board": "gov"
+    }
+  ]
+}

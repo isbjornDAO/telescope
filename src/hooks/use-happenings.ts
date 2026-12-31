@@ -1,12 +1,33 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { fromDiscord, trips, type DiscordEvent } from "@/lib/happenings";
+import { worldFetch } from "@/hooks/use-world";
+import type { EventView } from "@/lib/forum/types";
+import { fromDiscord, trips, worldDays, type DiscordEvent } from "@/lib/happenings";
+import { fromLive, phaseOf } from "@/lib/live";
 
-/** Live events from Discord and the teams' own trips, as one list. Trips show at once; events join when they load. */
+/** Telescope's own live events. Every page asks, for the dot on the Calendar tab, so the answer is kept a while. */
+export function useLiveEvents() {
+  const { data, refetch } = useQuery({
+    queryKey: ["events"],
+    queryFn: async () => (await worldFetch<{ events: EventView[] }>("/api/events")).events,
+    staleTime: 60_000,
+    refetchInterval: 5 * 60_000,
+    retry: false,
+  });
+  // The bar at the top can have the answer before the rest of the page is awake, and the two must match what the server drew.
+  const [awake, setAwake] = useState(false);
+  useEffect(() => setAwake(true), []);
+  return { data: awake ? data : undefined, refetch };
+}
+
+export const useOnAir = () => (useLiveEvents().data ?? []).some((e) => phaseOf(e) === "live");
+
+/** Everything on the calendar as one list. Trips and world days show at once; live events and Discord join when they load. */
 export function useHappenings() {
-  const { data } = useQuery({
+  const { data: events } = useLiveEvents();
+  const { data: discord } = useQuery({
     queryKey: ["discord", "events"],
     queryFn: async (): Promise<DiscordEvent[]> => {
       const res = await fetch("/api/discord/events");
@@ -15,5 +36,5 @@ export function useHappenings() {
     },
     staleTime: 5 * 60_000,
   });
-  return useMemo(() => [...(data ?? []).map((e) => fromDiscord(e)), ...trips()], [data]);
+  return useMemo(() => [...(events ?? []).map((e) => fromLive(e)), ...(discord ?? []).map((e) => fromDiscord(e)), ...trips(), ...worldDays()], [events, discord]);
 }

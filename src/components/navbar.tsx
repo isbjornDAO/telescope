@@ -10,7 +10,7 @@ import type { Address } from "viem";
 import { ConnectButton } from "@/components/connect-button";
 import { TopClock } from "@/components/sky-clock";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { PageNavigation, tabsFor } from "@/components/page-navigation";
+import { OnAir, PageNavigation, tabsFor } from "@/components/page-navigation";
 import { SearchEverything } from "@/components/search/search-everything";
 import { useAdminStatus } from "@/hooks/use-admin-status";
 
@@ -47,6 +47,7 @@ export function Navbar() {
                   <Link href={href} onClick={() => setIsOpen(false)} aria-current={match(pathname) ? "page" : undefined}>
                     <Icon className="mr-3 inline h-6 w-6" aria-hidden="true" />
                     {label}
+                    {href === "/calendar" && <OnAir />}
                   </Link>
                   {submenu && (
                     <ul>

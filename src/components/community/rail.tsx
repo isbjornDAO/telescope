@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bird, Building2, Coffee, Cpu, HandHelping, Landmark, MessagesSquare, Palette, Sparkles, Sun, Trees, Waves, Wind, type LucideIcon } from "lucide-react";
+import { TeamMark } from "@/components/mark";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { useFollowing } from "@/lib/follow";
-import { satThumb } from "@/lib/sightings";
 import { STORIES } from "@/lib/stories";
 import type { Filter } from "@/hooks/use-forum";
 
@@ -50,11 +50,10 @@ export function Rail({ board, team }: Filter) {
         })}
       </ul>
       <ul className="rail-teams">
-        {shown.map(({ id, by }) => (
-          <li key={id}>
-            <Link href={`/community?team=${id}`} scroll={false} aria-current={team === id ? "page" : undefined}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={satThumb(id)} alt="" width={26} height={26} loading="lazy" /> {by}
+        {shown.map((story) => (
+          <li key={story.id}>
+            <Link href={`/organisations/${story.id}`} aria-current={team === story.id ? "page" : undefined}>
+              <TeamMark team={story} /> {story.by}
             </Link>
           </li>
         ))}

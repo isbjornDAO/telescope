@@ -1,26 +1,29 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { CalendarPlus, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CalendarPlus, ChevronLeft, ChevronRight, Radio } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { AddDiscordServerDialog } from "@/components/add-discord-server-dialog";
-import { PageHead } from "@/components/page-head";
+import { EventWindow } from "@/components/calendar/event-form";
+import { LiveRoom, useNow } from "@/components/calendar/live-room";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { useHappenings } from "@/hooks/use-happenings";
-import { comingUp, dayKey, onDay, when, type Happening } from "@/lib/happenings";
+import { useHappenings, useLiveEvents } from "@/hooks/use-happenings";
+import { useWorldSession } from "@/hooks/use-world";
+import { clockTime, comingUp, dayKey, onDay, when, type Happening } from "@/lib/happenings";
 import { saveToCalendar } from "@/lib/ics";
+import { onStage } from "@/lib/live";
 import { shortDate } from "@/lib/organisations";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const monthName = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "short" });
-const clock = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const wholeDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 const timeOf = (h: Happening) =>
-  h.onNow ? "On now" : h.kind === "trip" ? `${shortDate(h.starts)} to ${shortDate(h.ends ?? h.starts)}` : clock.format(when(h.starts));
+  h.onNow ? "On now" : h.kind === "event" ? clockTime(h.starts) : h.ends && h.ends !== h.starts ? `${shortDate(h.starts)} to ${shortDate(h.ends)}` : shortDate(h.starts);
+const whoOf = (h: Happening) => (h.kind === "trip" ? `Run by ${h.by}` : h.by);
 
 /** Whole weeks, Monday first, that cover the month. */
 function weeks(month: Date): Date[] {
@@ -30,22 +33,57 @@ function weeks(month: Date): Date[] {
   return Array.from({ length: count }, (_, i) => new Date(y, m, 1 - lead + i));
 }
 
+/** The event somebody opened, or the one that is on. Otherwise how this works, in a line. */
+function Stage() {
+  const { data: events = [], refetch } = useLiveEvents();
+  const { me } = useWorldSession();
+  const asked = useSearchParams().get("event");
+  const now = useNow();
+  const [adding, setAdding] = useState(false);
+  const event = events.find((e) => e.id === asked) ?? onStage(events, now);
+  const host = !!(me?.isAdmin || me?.verifiedTeam);
+  return (
+    <>
+      {event ? (
+        <LiveRoom key={event.id} event={event} canHost={!!me?.isAdmin || (!!event.team && event.team === me?.verifiedTeam)} onChanged={refetch} />
+      ) : (
+        <section className="stage" aria-labelledby="stage">
+          <Radio aria-hidden />
+          <div>
+            <h2 id="stage">Live events play here</h2>
+            <p>Watch the stream and ask your questions beside it. Nothing is live right now.</p>
+          </div>
+          {!host && <Link href="/community" className={buttonVariants()}>Say who you want to hear from</Link>}
+        </section>
+      )}
+      {host && (
+        <p className="stage-tools">
+          <Button type="button" variant={event ? "plain" : "sun"} onClick={() => setAdding(true)}>Add a live event</Button>
+        </p>
+      )}
+      {adding && <EventWindow onClose={() => setAdding(false)} onDone={refetch} />}
+    </>
+  );
+}
+
 export default function CalendarPage() {
   const all = useHappenings();
   const next = comingUp(all);
+  const before = all.filter((h) => h.over).slice(-4).reverse();
+  const router = useRouter();
   const [month, setMonth] = useState(() => new Date());
   const [open, setOpen] = useState<Happening | null>(null);
   const [adding, setAdding] = useState(false);
   const today = dayKey(new Date());
   const turn = (by: number) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + by, 1));
+  const show = (h: Happening) => (h.room ? router.push(h.room) : setOpen(h));
 
   return (
-    <div>
-      <PageHead title="Calendar" line="Live events and trips you can join.">
-        <Button type="button" onClick={() => setAdding(true)} variant="plain">
-          <Plus aria-hidden /> Add your events
-        </Button>
-      </PageHead>
+    <div className="calendar-page">
+      <h1 className="sr-only">Calendar</h1>
+      <Suspense fallback={null}>
+        <Stage />
+      </Suspense>
 
       <div className="calendar">
         <section aria-labelledby="month" className="month">
@@ -66,7 +104,7 @@ export default function CalendarPage() {
                 <li key={day} data-out={date.getMonth() !== month.getMonth() || undefined} aria-current={day === today ? "date" : undefined}>
                   <time dateTime={day} aria-label={wholeDay.format(date)}>{date.getDate()}</time>
                   {on.slice(0, 2).map((h) => (
-                    <button key={h.id} type="button" data-kind={h.kind} onClick={() => setOpen(h)} title={h.title}>
+                    <button key={h.id} type="button" data-kind={h.kind} data-over={h.over} onClick={() => show(h)} title={h.title}>
                       <span>{h.title}</span>
                     </button>
                   ))}
@@ -80,25 +118,17 @@ export default function CalendarPage() {
         <section aria-labelledby="next" className="agenda">
           <h2 id="next">Coming up</h2>
           {next.length ? (
-            <ul>
-              {next.slice(0, 7).map((h, i) => (
-                <li key={h.id} data-kind={h.kind}>
-                  <button type="button" onClick={() => setOpen(h)}>
-                    {h.kind === "trip" && h.picture ? <Image src={h.picture} alt="" width={800} height={500} sizes={i ? "64px" : "(min-width: 960px) 420px, 100vw"} priority={!i} /> : /* eslint-disable-next-line @next/next/no-img-element */
-                    h.picture ? <img src={h.picture} alt="" /> : <i aria-hidden><b>{new Date(h.starts).getDate()}</b>{MONTH.format(new Date(h.starts))}</i>}
-                    <span>
-                      <span>{timeOf(h)}</span>
-                      <b>{h.title}</b>
-                      <span>{h.kind === "trip" ? `Run by ${h.by}` : h.by}</span>
-                      {h.kind === "trip" && <em className={buttonVariants()}>See the trip</em>}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <Days list={next.slice(0, 9)} show={show} />
           ) : (
-            <p className="fine">Nothing planned yet. Add your events and they show up here.</p>
+            <p className="fine">Nothing planned yet.</p>
           )}
+          {before.length > 0 && (
+            <>
+              <h2>Watch again</h2>
+              <Days list={before} show={show} />
+            </>
+          )}
+          <Button type="button" variant="link" onClick={() => setAdding(true)}>Show your Discord events here</Button>
         </section>
       </div>
 
@@ -106,20 +136,18 @@ export default function CalendarPage() {
         <DialogContent className="happening">
           {open && (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {open.kind === "trip" && open.picture && <img src={open.picture} alt="" className="happening-photo" />}
               <DialogTitle>{open.title}</DialogTitle>
               <p className="happening-when">
                 {timeOf(open)}
                 <br />
-                {open.kind === "trip" ? "Run by" : "With"} {open.by}
+                {whoOf(open)}
                 {open.place && <><br />{open.place}</>}
                 {open.going && <><br />{open.going} going</>}
               </p>
               <DialogDescription className="happening-text">{open.text}</DialogDescription>
               <div className="story-actions">
                 {open.talk && <Link href={open.talk} className={buttonVariants()}>Talk about it</Link>}
-                {open.join && <a href={open.join} target="_blank" rel="noreferrer" className={buttonVariants()}>Join on Discord</a>}
+                {open.join && <a href={open.join} target="_blank" rel="noreferrer" className={buttonVariants({ variant: open.kind === "event" ? "sun" : "plain" })}>{open.kind === "event" ? "Join on Discord" : "Read more"}</a>}
                 <Button
                   type="button"
                   variant="plain"
@@ -137,3 +165,20 @@ export default function CalendarPage() {
     </div>
   );
 }
+
+const Days = ({ list, show }: { list: Happening[]; show: (h: Happening) => void }) => (
+  <ul>
+    {list.map((h) => (
+      <li key={h.id}>
+        <button type="button" data-kind={h.kind} data-live={h.onNow} onClick={() => show(h)}>
+          <i aria-hidden><b>{when(h.starts).getDate()}</b>{MONTH.format(when(h.starts))}</i>
+          <span>
+            <b>{h.title}</b>
+            <span>{timeOf(h)}</span>
+            <span>{whoOf(h)}</span>
+          </span>
+        </button>
+      </li>
+    ))}
+  </ul>
+);

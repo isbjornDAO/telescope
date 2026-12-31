@@ -2,7 +2,6 @@ import type { LiveEvent } from "@prisma/client";
 import type { EventView } from "./forum/types";
 import { findStory } from "./stories";
 import type { Happening } from "./happenings";
-import { satUrl } from "./sightings";
 
 export const eventView = (e: LiveEvent): EventView => ({
   id: e.id,
@@ -56,6 +55,9 @@ export function streamFrom(link: string | null | undefined, host = "localhost"):
   return null;
 }
 
+/** The first link in somebody's words that plays here. */
+export const videoIn = (words: string): string | undefined => (words.match(/https:\/\/[^\s<>()\[\]"']+/g) ?? []).find((link) => streamFrom(link)?.embed);
+
 export type Phase = "soon" | "live" | "over";
 
 export const phaseOf = (e: Pick<EventView, "startsAt" | "endsAt">, now = Date.now()): Phase =>
@@ -84,7 +86,6 @@ export function fromLive(e: EventView, now = Date.now()): Happening {
     starts: e.startsAt,
     ends: e.endsAt,
     by: [e.guest, team?.by].filter(Boolean).join(", ") || "Telescope",
-    picture: team ? satUrl(team.id) : null,
     text: e.text,
     room: `/calendar?event=${e.id}`,
     onNow: phaseOf(e, now) === "live",

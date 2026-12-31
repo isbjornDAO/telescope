@@ -3,10 +3,12 @@
 import Link from "next/link";
 import type { Address } from "viem";
 import { useAccount } from "wagmi";
+import { TeamMark } from "@/components/mark";
 import { RankedVote } from "@/components/vote/ballot";
 import { useHappenings } from "@/hooks/use-happenings";
 import { useUserStats } from "@/hooks/use-user-stats";
-import { comingUp, when } from "@/lib/happenings";
+import { teamUpdates } from "@/lib/forum/about";
+import { clockTime, comingUp, dayKey } from "@/lib/happenings";
 import { shortDate } from "@/lib/organisations";
 import { getRankInfo } from "@/lib/xp";
 
@@ -15,8 +17,8 @@ export function CommunitySide() {
   return (
     <aside className="community-side">
       <Standing />
-      <RankedVote small />
       <ComingUp />
+      <RankedVote small />
       <details className="rules">
         <summary>House rules</summary>
         <ol>
@@ -29,12 +31,39 @@ export function CommunitySide() {
   );
 }
 
-/** The vote, inside the stream on screens with no room for a side column. */
-export const InBetween = () => (
+/** A little way down the stream: the news to talk about, and the vote on screens with no room for a side column. */
+export const InBetween = ({ board }: { board?: string }) => (
   <div className="between">
+    <NewsToTalkAbout board={board} />
     <RankedVote small />
   </div>
 );
+
+/** The newest from Stories, one line each. */
+function NewsToTalkAbout({ board }: { board?: string }) {
+  const news = teamUpdates({ board, today: dayKey(new Date()) }).filter((s) => s.kind === "news").slice(0, 3);
+  if (!news.length) return null;
+  return (
+    <section className="news-lines">
+      <h2>New in Stories. What do you think?</h2>
+      <ul>
+        {news.map(({ key, team, title, date }) => (
+          <li key={key}>
+            <Link href={`/community?about=${encodeURIComponent(key)}`}>
+              <TeamMark team={team} />
+              <span>
+                <b>{title}</b>
+                <span>
+                  {team.by}, {shortDate(date)}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function Standing() {
   const { address, isConnected } = useAccount();
@@ -53,10 +82,8 @@ function Standing() {
   );
 }
 
-const time = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-
 function ComingUp() {
-  const next = comingUp(useHappenings()).slice(0, 4);
+  const next = comingUp(useHappenings().filter((h) => h.kind !== "day")).slice(0, 4);
   if (!next.length) return null;
   return (
     <section className="coming-up">
@@ -64,9 +91,9 @@ function ComingUp() {
       <ul>
         {next.map((h) => (
           <li key={h.id}>
-            <Link href={h.talk ?? "/calendar"}>
+            <Link href={h.room ?? h.talk ?? "/calendar"}>
               <b>{h.title}</b>
-              <span>{h.onNow ? "On now" : h.kind === "trip" ? `${shortDate(h.starts)}, with ${h.by}` : time.format(when(h.starts))}</span>
+              <span>{h.onNow ? "On now" : h.kind === "trip" ? `${shortDate(h.starts)}, with ${h.by}` : clockTime(h.starts)}</span>
             </Link>
           </li>
         ))}

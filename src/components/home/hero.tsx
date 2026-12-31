@@ -38,7 +38,7 @@ export function HomeHero() {
                 Explore
               </Button>
               <Link href="/calendar" className={buttonVariants({ variant: "sky" })}>
-                <CalendarDays className="mr-2 h-5 w-5" aria-hidden="true" /> Live events
+                <CalendarDays aria-hidden="true" /> Live events
               </Link>
             </div>
           </>

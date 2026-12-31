@@ -39,6 +39,7 @@ export const GET = handle(async (req: NextRequest) => {
       faction,
       region,
       isAdmin: isWorldAdmin(user),
+      verifiedTeam: user.verifiedTeam,
       isElder: user.nodeType === "ELDER",
       scoutBudget: budgetFor(user, seasonNumber),
       pendingOffers: offers,

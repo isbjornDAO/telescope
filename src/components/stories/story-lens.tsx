@@ -86,7 +86,7 @@ export function StoryLens({ story }: { story: Story }) {
           )}
         </div>
         <Button type="button" className="story-closer" onClick={() => setCloser(true)}>
-          <ZoomIn className="mr-2 h-5 w-5" aria-hidden="true" /> Look closer
+          <ZoomIn aria-hidden="true" /> Look closer
         </Button>
       </div>
       <PhotoCredit story={story} date={at === null ? undefined : frames[at].date} />

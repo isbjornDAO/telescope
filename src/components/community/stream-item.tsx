@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Lock, MessageCircle, Share2 } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, CalendarDays, CornerDownRight, Hammer, Lock, MessageCircle, Share2, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TeamMark } from "@/components/mark";
 import { PostMedia } from "@/components/forum/post-media";
+import { Player } from "@/components/player";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { Reactions } from "@/components/community/emoji";
 import { PostMenu } from "@/components/community/post-menu";
@@ -14,9 +15,10 @@ import { Words } from "@/components/community/words";
 import { useAbout, useConversation } from "@/hooks/use-forum";
 import { toast } from "@/hooks/use-toast";
 import { ago } from "@/lib/ago";
-import { findSubject, isShared, type Subject } from "@/lib/forum/about";
+import { isShared, subjectOfItem, type Subject } from "@/lib/forum/about";
 import type { Author } from "@/lib/forum/authors";
-import type { PostView, StreamItem as Item, ThreadView, WithheldView } from "@/lib/forum/types";
+import type { PostKind, PostView, StreamItem as Item, ThreadView, WithheldView } from "@/lib/forum/types";
+import { until, videoIn } from "@/lib/live";
 import { shortDate, teamOf } from "@/lib/organisations";
 
 type AnyPost = PostView | WithheldView;
@@ -31,7 +33,7 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
   }, [answer, startOpen]);
 
   const thread = item.type === "thread" ? item : null;
-  const subject = findSubject(thread?.about ?? (item.type === "update" ? item.key : null));
+  const subject = subjectOfItem(item);
   const team = subject && isShared(subject) ? subject : null;
   const first = thread?.first ?? null;
   // Under a team's news every post is an answer. Under a person's post, the first one is the post itself.
@@ -45,7 +47,7 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
   };
 
   return (
-    <article className="said" data-team={team ? "" : undefined}>
+    <article className="said" data-from={team ? "team" : first?.author.verified ? "expert" : undefined}>
       {team ? <TeamPost subject={team} /> : thread && <PersonPost thread={thread} about={subject} />}
       <div className="said-actions">
         {(team || first) && <Reactions target={team ? team.key : first!.id} from={team ? item.reactions : first!.reactions} />}
@@ -58,7 +60,7 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
         </Button>
       </div>
       {open && (thread || posts) ? (
-        <Answers threadId={posts ? undefined : thread?.id} posts={posts} skip={team ? undefined : first?.id} />
+        <Answers threadId={thread?.id} posts={posts} skip={team ? undefined : first?.id} />
       ) : (
         preview.length > 0 && (
           <div className="answers">
@@ -68,7 +70,7 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
               </button>
             )}
             {preview.map((p) => (
-              <Answer key={p.id} post={p} />
+              <Answer key={p.id} post={p} threadId={thread?.id} />
             ))}
           </div>
         )
@@ -112,8 +114,17 @@ function PersonPost({ thread, about }: { thread: ThreadView; about?: Subject }) 
           {about ? <Link href={`/community?team=${about.team.id}`}>{about.team.by}</Link> : <Link href={`/community?board=${board.name}`}>{board.title}</Link>}
           <Link href={`/forum/thread/${thread.id}`}>{ago(first.createdAt)}</Link>
         </By>
+        {thread.kind && <Kind kind={thread.kind} />}
         {subject && <h2>{subject}</h2>}
         <Body post={first} />
+        {thread.event && (
+          <Link href={`/calendar?event=${thread.event.id}`} className="said-event">
+            <CalendarDays aria-hidden="true" />
+            <span>
+              <b>{thread.event.title}</b> {when(thread.event.startsAt, thread.event.endsAt)}
+            </span>
+          </Link>
+        )}
       </div>
       <PostMenu postId={first.id} mine={first.mine} />
     </div>
@@ -121,7 +132,7 @@ function PersonPost({ thread, about }: { thread: ThreadView; about?: Subject }) 
 }
 
 function TeamPost({ subject }: { subject: Subject }) {
-  const { team, kind, title, line, url, date } = subject;
+  const { team, kind, title, line, url, date, by } = subject;
   const visit = kind === "trip" ? teamOf(team.id).visit : undefined;
   return (
     <div className="said-team" data-kind={kind}>
@@ -144,7 +155,7 @@ function TeamPost({ subject }: { subject: Subject }) {
           </Link>
         ) : (
           <a href={url} target="_blank" rel="noopener noreferrer" className="said-source">
-            {visit ? "Book with them" : `Source: ${team.by}`} <ArrowUpRight aria-hidden="true" />
+            {visit ? "Book with them" : `Source: ${by ?? team.by}`} <ArrowUpRight aria-hidden="true" />
           </a>
         )}
       </div>
@@ -161,40 +172,60 @@ export function Talk({ about }: { about: string }) {
       <div className="said-actions">
         <Reactions target={about} from={data?.item.reactions ?? NONE} />
       </div>
-      <Answers posts={data?.posts ?? NONE} />
+      <Answers threadId={data?.item.type === "thread" ? data.item.id : undefined} posts={data?.posts ?? NONE} />
       <Say place={{ about }} placeholder="Say something about this story" />
     </section>
   );
 }
 
-/** Everything said, in order. */
+const KINDS = { build: { label: "Building", Icon: Hammer }, compete: { label: "Competing", Icon: Trophy } };
+
+function Kind({ kind }: { kind: PostKind }) {
+  const { label, Icon } = KINDS[kind];
+  return (
+    <p className="said-kind" data-kind={kind}>
+      <Icon aria-hidden="true" /> {label}
+    </p>
+  );
+}
+
+const when = (starts: string, ends: string, now = Date.now()) =>
+  now < Date.parse(starts) ? `starts in ${until(starts, now)}` : now < Date.parse(ends) ? "is on now" : "has ended. Watch it back";
+
+/** Everything said, in order. An answer to an answer sits under it. */
 function Answers({ threadId, posts, skip }: { threadId?: string; posts?: AnyPost[]; skip?: string }) {
-  const { data, isLoading, isError } = useConversation(threadId);
+  const { data, isLoading, isError } = useConversation(posts ? undefined : threadId);
   const all = (posts ?? data?.posts ?? []).filter((p) => p.id !== skip);
   if (isLoading) return <p className="answers fine">Loading the replies</p>;
   if (isError) return <p className="answers fine">The replies did not load. Open it again in a moment.</p>;
   if (!all.length) return null;
-  return (
-    <div className="answers">
-      {all.map((p) =>
-        "withheld" in p ? (
-          <p key={p.id} className="answer-closed">
-            <Lock aria-hidden="true" /> {p.requirement}
-          </p>
-        ) : (
-          <Answer key={p.id} post={p} />
-        )
-      )}
-    </div>
-  );
+  const here = new Set(all.map((p) => p.id));
+  const under = (id: string | null) => all.filter((p) => ("withheld" in p || !p.replyTo || !here.has(p.replyTo) ? null : p.replyTo) === id);
+  const show = (p: AnyPost, deep: number): ReactNode =>
+    "withheld" in p ? (
+      <p key={p.id} className="answer-closed">
+        <Lock aria-hidden="true" /> {p.requirement}
+      </p>
+    ) : (
+      <Fragment key={p.id}>
+        <Answer post={p} threadId={threadId} />
+        <Under posts={under(p.id)} show={show} deep={deep} />
+      </Fragment>
+    );
+  return <div className="answers">{under(null).map((p) => show(p, 0))}</div>;
 }
 
-function Answer({ post }: { post: PostView }) {
+/** Three steps in is as far as it goes, so words keep their room on a phone. */
+const Under = ({ posts, show, deep }: { posts: AnyPost[]; show: (p: AnyPost, deep: number) => ReactNode; deep: number }) =>
+  posts.length > 0 && <div className={deep < 3 ? "answers-under" : "answers-more"}>{posts.map((p) => show(p, deep + 1))}</div>;
+
+function Answer({ post, threadId }: { post: PostView; threadId?: string }) {
+  const [answering, setAnswering] = useState(false);
   return (
     <div className="answer">
       <Face author={post.author} seed={post.seed} size={32} />
       <div>
-        <div className="answer-words">
+        <div className="answer-words" data-from={post.author.verified ? "expert" : undefined}>
           <By author={post.author} label={post.audienceLabel}>
             {post.starter && <em>Started this</em>}
             <span>{ago(post.createdAt)}</span>
@@ -203,8 +234,14 @@ function Answer({ post }: { post: PostView }) {
         </div>
         <div className="said-actions">
           <Reactions target={post.id} from={post.reactions} />
+          {threadId && (
+            <Button type="button" variant="quiet" aria-label={`Reply to ${post.author.name}`} aria-expanded={answering} onClick={() => setAnswering(!answering)}>
+              <CornerDownRight aria-hidden="true" /> Reply
+            </Button>
+          )}
           <PostMenu postId={post.id} mine={post.mine} />
         </div>
+        {answering && threadId && <Say place={{ thread: threadId, replyTo: post.id }} placeholder={`Reply to ${post.author.name}`} button="Reply" autoFocus onSaid={() => setAnswering(false)} />}
       </div>
     </div>
   );
@@ -213,9 +250,16 @@ function Answer({ post }: { post: PostView }) {
 const Body = ({ post }: { post: PostView }) => (
   <>
     <Words>{post.comment}</Words>
+    <Video words={post.comment} />
     {post.imageHash && <PostMedia src={post.imageHash} alt="Added to this post" className="said-picture" />}
   </>
 );
+
+/** A link to a video plays right here. */
+function Video({ words }: { words: string }) {
+  const url = videoIn(words);
+  return url ? <Player url={url} title="Video in this post" /> : null;
+}
 
 function Face({ author, seed, size }: { author: Author; seed: string; size: number }) {
   const face = <RetroPixelAvatar face={Boolean(author.address)} avatarUrl={author.avatar} seed={seed} size={size} alt="" />;
@@ -228,7 +272,7 @@ function Face({ author, seed, size }: { author: Author; seed: string; size: numb
   );
 }
 
-function By({ author, label, children }: { author: Author; label: string | null; children: React.ReactNode }) {
+function By({ author, label, children }: { author: Author; label: string | null; children: ReactNode }) {
   return (
     <p className="said-by">
       {author.address ? (
@@ -238,7 +282,18 @@ function By({ author, label, children }: { author: Author; label: string | null;
       ) : (
         <b>{author.name}</b>
       )}
-      {author.level !== null && <em>Level {author.level}</em>}
+      {author.verified ? (
+        <Link href={`/organisations/${author.verified.team}`} className="said-verified">
+          <BadgeCheck aria-hidden="true" /> {author.verified.role ? `${author.verified.role}, ${author.verified.name}` : author.verified.name}
+        </Link>
+      ) : (
+        author.level !== null && <em>Level {author.level}</em>
+      )}
+      {author.badges.length > 0 && (
+        <span className="said-badges" role="img" aria-label={`Badges: ${author.badges.map((b) => b.name).join(", ")}`} title={author.badges.map((b) => b.name).join(", ")}>
+          {author.badges.map((b) => b.icon).join(" ")}
+        </span>
+      )}
       {children}
       {label && (
         <span className="said-closed">
