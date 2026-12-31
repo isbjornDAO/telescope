@@ -8,11 +8,11 @@ import { Stream } from "@/components/community/stream";
 import { ConnectDiscordButton } from "@/components/connect-discord-button";
 import { TeamMark } from "@/components/mark";
 import { OrgTick } from "@/components/organisation/confirmed";
+import { Badges, type ProfileBadge } from "@/components/profile/badges";
 import { Comments, useComments } from "@/components/profile/comments";
 import { EventRows } from "@/components/profile/events";
 import { AddWork, EditLinks, EditProfile, GiveBadge, Verify } from "@/components/profile/forms";
 import { CommunityRow, Counts, Panel, Profile, type ProfileTab } from "@/components/profile/layout";
-import { Medals, type Badge } from "@/components/profile/medals";
 import { Wall } from "@/components/profile/wall";
 import { fromOurs, ProjectTile } from "@/components/projects/tile";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
@@ -48,7 +48,7 @@ interface Person {
   events: EventView[];
   level: number;
   tags: string[];
-  badges: Badge[];
+  badges: ProfileBadge[];
   region: { name: string } | null;
   faction: { name: string } | null;
   shipped: { id: string; title: string; description: string | null }[];
@@ -179,7 +179,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
               <Link href={`/organisations/${team.id}`} className="profile-row"><TeamMark team={team} /> {team.by} <OrgTick id={team.id} /></Link>
             </Panel>
           )}
-          {person.badges.length > 0 && <Panel title="Badges"><Medals badges={person.badges} /></Panel>}
+          <Badges badges={person.badges} canClaim={own} onClaimed={refetch} />
           {communities.length > 0 && (
             <Panel title="Communities">
               <ul className="profile-list">

@@ -1244,6 +1244,9 @@ button.player:hover > svg { transform: scale(1.06); }
 .profile-cover .story-photo { height: 100%; }
 .profile-who { display: grid; grid-template: "face acts" auto "words words" auto "links links" auto "foot foot" auto / auto minmax(0, 1fr); column-gap: 20px; padding: 0 16px 16px; }
 .profile-face { grid-area: face; position: relative; width: 84px; height: 84px; margin-top: -32px; border: 4px solid var(--panel); border-radius: 50%; overflow: hidden; background: var(--panel); }
+/* A border on every person's picture: gold, and blue once they are verified. */
+.profile-face:not(:has(.mark-face)) { box-shadow: 0 0 0 3px var(--sun); }
+.profile-who:has(h1 [aria-label="Verified person"]) .profile-face { box-shadow: 0 0 0 3px #3f9bff; }
 .profile-face > * { width: 100% !important; height: 100% !important; border: 0; border-radius: 0; }
 .profile-face:has(.mark-face) { border-radius: var(--round-mark); }
 .profile-face .mark-face { aspect-ratio: 1; }
@@ -1274,7 +1277,8 @@ button.player:hover > svg { transform: scale(1.06); }
 .profile-side { border: 1px solid var(--line); border-radius: var(--round-l); background: var(--panel); }
 .profile-panel { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 12px 16px; font-size: var(--type-2); }
 .profile-panel + .profile-panel { border-top: 1px solid var(--line); }
-.profile-panel:has(.medals, .button) { align-items: center; }
+.profile-panel:has(.button) { align-items: center; }
+.profile-panel:has(.badges) { grid-template-columns: minmax(0, 1fr); }
 .profile-panel h2, .profile-panel h3, .profile-panel summary { font-size: var(--type-1); font-weight: 600; line-height: 24px; letter-spacing: 0; }
 .profile-panel > h2 { color: var(--quiet); }
 .profile-panel p + p, .profile-panel h3 { margin-top: 8px; }
@@ -1294,12 +1298,18 @@ details.profile-panel { display: block; font-size: var(--type-1); line-height: 1
 .profile-list { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .profile-list li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
 .profile-tools { display: flex; flex-wrap: wrap; gap: 8px; }
-.medals { display: flex; flex-wrap: wrap; gap: 8px; }
-.medal { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #fff; font-size: var(--type-3); transition: transform .15s; }
-.medal:hover { transform: scale(1.06); }
-.medal svg { width: 20px; height: 20px; }
-.medal-words { max-width: 260px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--round-m); background: var(--panel); color: var(--ink); font-size: var(--type-1); box-shadow: var(--lift-2); }
-.medal-words b { font-size: var(--type-2); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 14px 8px; }
+.badges li, .badges li > button:not(.button) { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; text-align: center; }
+.badges b { font-size: var(--type-1); font-weight: 500; line-height: 1.3; }
+.badges + .fine { margin-top: 12px; }
+.badge-mark { display: grid; place-items: center; width: 56px; height: 56px; color: #fff; transition: transform .2s; }
+.badge-mark > * { grid-area: 1 / 1; }
+.badge-mark > svg:first-child { width: 100%; height: 100%; }
+.badge-mark > b { font-size: var(--type-3); }
+.badge-open .badge-mark { opacity: .55; }
+.badges li:hover .badge-mark { opacity: 1; transform: rotate(-8deg) scale(1.06); }
+.badge-words { max-width: 260px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--round-m); background: var(--panel); color: var(--ink); font-size: var(--type-1); box-shadow: var(--lift-2); }
+.badge-words b { font-size: var(--type-2); }
 
 .profile-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
 .profile-main > [role="tabpanel"], .profile .stream { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -1356,6 +1366,4 @@ details.profile-panel { display: block; font-size: var(--type-1); line-height: 1
   .profile-panel { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--round-l); background: var(--panel); }
   .profile-panel > h2 { font-size: var(--type-2); color: var(--ink); }
   .profile-list { display: grid; gap: 10px; }
-  .medal { width: 46px; height: 46px; }
-  .medal svg { width: 24px; height: 24px; }
 }
