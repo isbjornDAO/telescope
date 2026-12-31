@@ -5,7 +5,7 @@
       "claude/project-thread-8nmzxx": true
     }
   },
-  "ignoreCommand": "[ \"$VERCEL_ENV\" = preview ] && [ \"$VERCEL_PROJECT_ID\" = prj_HoSSuXNLs4S9KVSoJbAECk1GsOBK ]",
+  "ignoreCommand": "[ \"$VERCEL_ENV\" = preview ] && case \"$VERCEL_PROJECT_ID $VERCEL_URL\" in *prj_HoSSuXNLs4S9KVSoJbAECk1GsOBK*|*\" telescope-6ii2-\"*) exit 0;; *) exit 1;; esac",
   "routes": [
     {
       "src": "/api/projects/(.*)",
