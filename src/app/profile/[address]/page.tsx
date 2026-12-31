@@ -81,7 +81,7 @@ export default function ProfilePage() {
   const same = (a?: string | null) => !!a && a.toLowerCase() === key.toLowerCase();
   const mine = (!!me?.signedIn && (same(me.address) || same(me.handle))) || same(account);
 
-  const { data: profile, isLoading, error, refetch } = useWorldQuery<Profile>(["profile", key, mine], mine && isSignedIn ? "/api/world/me" : `/api/world/profiles/${encodeURIComponent(key)}`);
+  const { data: profile, isLoading, error, refetch } = useWorldQuery<Profile>(["profile", key, mine && isSignedIn], mine && isSignedIn ? "/api/world/me" : `/api/world/profiles/${encodeURIComponent(key)}`);
   const address = profile?.address ?? (isAddress(key) ? key : undefined);
   const { data: stats } = useWorldQuery<Stats>(["userStats", address], address ? `/api/users/${address}/stats` : null);
   const { data: said = [] } = useWorldQuery<Said[]>(["userPosts", address], address ? `/api/users/${address}/forum-posts` : null);
