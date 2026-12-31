@@ -53,6 +53,8 @@ export interface ThreadView extends Standing {
   /** Everything said in it, the first post included. */
   posts: number;
   first: PostView | null;
+  /** What stands where the first post was, when it can't be shown: "Deleted by its author." */
+  gone?: string;
   /** The newest posts, oldest of them first. Never repeats the first post. */
   latest: PostView[];
   audienceLabel: string | null;

@@ -185,7 +185,7 @@ const KINDS = { build: "Building", compete: "Competing" };
 
 function PostHead({ thread, about }: { thread: ThreadView; about?: Subject }) {
   const { first, board, pinned, kind } = thread;
-  if (!first) return <p className="answer-closed">The first post here was taken down or deleted.</p>;
+  if (!first) return <p className="answer-closed">{thread.gone ?? "The first post here was taken down or deleted."}</p>;
   return (
     <PersonHead post={first} closed={thread.audienceLabel} size={40} menu={!thread.example && <PostMenu postId={first.id} mine={first.mine} thread={{ id: thread.id, pinned, board: board.name }} />}>
       {pinned && "Pinned"}

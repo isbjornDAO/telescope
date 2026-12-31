@@ -10,7 +10,7 @@ import { hmacHex } from "@/lib/world/crypto";
 import { WorldError } from "@/lib/world/errors";
 import { pace } from "@/lib/world/pace";
 import { awardPostXP } from "@/lib/xp-system";
-import { isShared, type Subject } from "./about";
+import { isShared, isUnderNews, titleOf, type Subject } from "./about";
 import { assertMayJoin, assertMayReply, isOrgNews } from "./official";
 import { threadAbout } from "./stream";
 
@@ -110,10 +110,9 @@ export async function addReply(actor: Actor, thread: Thread & { board: { name: s
   if (answered && !isRestricted(say.audience) && isRestricted(parseAudience(answered.audience))) say = { ...say, audience: parseAudience(answered.audience) };
   await pace(actor, "replies");
   const xp = await awardPostXP(actor.address);
-  // "Started this" only shows when they signed the first post too. Otherwise a signed reply would name an anonymous author.
-  const own =
-    thread.ownerAddress?.toLowerCase() === actor.address.toLowerCase() &&
-    Boolean(await prisma.post.findFirst({ where: { threadId: thread.id, isOp: true, anonymous: false }, select: { id: true } }));
+  const first = await firstOf(thread.id);
+  // "Started this" only shows when they signed the first post too, and it still stands. Otherwise a signed reply would name its author.
+  const own = thread.ownerAddress?.toLowerCase() === actor.address.toLowerCase() && Boolean(first?.isOp && first.anonymous === false && !first.removed);
 
   const [post] = await Promise.all([
     prisma.post.create({
@@ -134,7 +133,7 @@ export async function addReply(actor: Actor, thread: Thread & { board: { name: s
 
   if (![say.audience, parseAudience(thread.audience), parseAudience(thread.board.audience)].some(isRestricted))
     void notifyNewReply({
-      threadTitle: thread.subject || "Untitled Thread",
+      threadTitle: titleOf(thread, first) || "Untitled Thread",
       threadId: thread.id,
       boardName: thread.board.name,
       username: (!say.anonymous && actor.username) || undefined,
@@ -154,12 +153,24 @@ export async function commentOn(actor: Actor, subject: Subject, say: Say) {
   return addReply(actor, thread, say);
 }
 
-/** An author takes back their own words. The place stays, so replies still make sense; what was said is gone. */
+const firstOf = (threadId: string) =>
+  prisma.post.findFirst({ where: { threadId }, orderBy: { createdAt: "asc" }, select: { id: true, isOp: true, anonymous: true, removed: true } });
+
+/**
+ * An author takes back their own words. The place stays, so replies still make sense; what was said is gone.
+ * With the first post goes everything that came with it: its title, that it was something they are building, its
+ * place at the top, and "Started this" on anything else they said here. A headline is not theirs, so it stays.
+ */
 export async function deletePost(actor: Actor, postId: string) {
-  const post = await prisma.post.findUnique({ where: { id: postId }, select: { walletAddress: true } });
-  if (post?.walletAddress.toLowerCase() !== actor.address.toLowerCase()) throw new WorldError("That post is not here.", 404);
-  await prisma.post.update({ where: { id: postId }, data: { comment: "", imageHash: null, removed: "author" } });
+  const post = await prisma.post.findUnique({ where: { id: postId }, select: { walletAddress: true, threadId: true, removed: true } });
+  if (!post || post.walletAddress.toLowerCase() !== actor.address.toLowerCase()) throw new WorldError("That post is not here.", 404);
+  // What a moderator took down stays taken down.
+  await prisma.post.update({ where: { id: postId }, data: { comment: "", imageHash: null, removed: post.removed || "author" } });
   await prisma.reaction.deleteMany({ where: { target: postId } });
+  if ((await firstOf(post.threadId))?.id !== postId) return;
+  const { about } = await prisma.thread.findUniqueOrThrow({ where: { id: post.threadId }, select: { about: true } });
+  await prisma.post.updateMany({ where: { threadId: post.threadId }, data: { isOp: false } });
+  await prisma.thread.update({ where: { id: post.threadId }, data: { kind: null, pinnedAt: null, ...(!isUnderNews(about) && { subject: null }) } });
 }
 
 const xpOf = (xp: Awaited<ReturnType<typeof awardPostXP>>) => ({ xpAwarded: xp.xpAwarded, newXp: xp.newXp, newLevel: xp.newLevel });
