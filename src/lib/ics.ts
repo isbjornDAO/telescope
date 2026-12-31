@@ -1,4 +1,4 @@
-/** One event as a calendar file, for "Add to my calendar". A bare date (2027-01-31) makes it an all-day event. */
+/** One event as a calendar file, for "Remind me". A bare date (2027-01-31) makes it an all-day event. */
 export interface CalendarEntry { id: string; name: string; starts: string; ends?: string | null; text?: string; place?: string }
 
 const isDay = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -19,6 +19,9 @@ function times({ starts, ends }: CalendarEntry): string[] {
   return [`DTSTART:${stamp(from)}`, `DTEND:${stamp(ends ? new Date(ends) : new Date(from.getTime() + HOUR))}`];
 }
 
+/** Their own calendar tells them: a quarter of an hour before, or at nine the morning before a whole day. */
+const alarm = ({ name, starts }: CalendarEntry) => ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${clean(name)}`, `TRIGGER:-${isDay(starts) ? "PT15H" : "PT15M"}`, "END:VALARM"];
+
 export function ics(entry: CalendarEntry, now = new Date()): string {
   return [
     "BEGIN:VCALENDAR",
@@ -31,6 +34,7 @@ export function ics(entry: CalendarEntry, now = new Date()): string {
     `SUMMARY:${clean(entry.name)}`,
     ...(entry.text ? [`DESCRIPTION:${clean(entry.text)}`] : []),
     ...(entry.place ? [`LOCATION:${clean(entry.place)}`] : []),
+    ...alarm(entry),
     "END:VEVENT",
     "END:VCALENDAR",
     "",

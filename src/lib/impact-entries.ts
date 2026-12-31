@@ -66,7 +66,9 @@ export const impactEntriesOf = async (ownerId: string) => views(await prisma.imp
 
 /** Sign a project up with a result it already has. Entering again with better proof puts it back in the queue. */
 export async function enter(user: User, body: z.infer<typeof EnterBody>) {
-  if (stageOf(TOURNAMENT) === "over") throw new WorldError("This tournament has ended.", 409);
+  const stage = stageOf(TOURNAMENT);
+  if (stage === "soon") throw new WorldError("The tournament is not open yet.", 409);
+  if (stage === "over") throw new WorldError("This tournament has ended.", 409);
   const project = await prisma.builderProject.findUnique({ where: { id: body.projectId } });
   if (!project || project.ownerId !== user.id) throw new WorldError("Pick one of your own projects.", 403);
   const tournament_projectId = { tournament: TOURNAMENT.id, projectId: project.id };
@@ -108,7 +110,9 @@ export async function voteView(viewer: User | null): Promise<VoteView> {
 
 /** One vote each, for somebody else's project. You can change it until the end. */
 export async function vote(user: User, { entryId }: z.infer<typeof VoteBody>) {
-  if (stageOf(TOURNAMENT) === "over") throw new WorldError("Voting has closed.", 409);
+  const stage = stageOf(TOURNAMENT);
+  if (stage === "soon") throw new WorldError("Voting is not open yet.", 409);
+  if (stage === "over") throw new WorldError("Voting has closed.", 409);
   const entry = await prisma.impactEntry.findUnique({ where: { id: entryId } });
   if (!entry || entry.tournament !== TOURNAMENT.id || entry.check !== "in") throw new WorldError("This project is not in the tournament.", 404);
   if (entry.ownerId === user.id) throw new WorldError("Vote for somebody else's project.", 403);

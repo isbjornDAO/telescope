@@ -9,8 +9,8 @@ import {
   Boxes,
   Calendar,
   FlaskConical,
-  Gift,
   ShieldCheck,
+  ShoppingBag,
   Trophy,
   type LucideIcon,
 } from "lucide-react";
@@ -97,7 +97,7 @@ export const TABS: TabItem[] = [
   {
     href: "/shop",
     label: "Shop",
-    icon: Gift,
+    icon: ShoppingBag,
     badgeColor: "bg-[#54C301]",
     textColor: "text-[#47a601] dark:text-[#8ae446]",
     match: (p: string) => p.startsWith("/shop"),

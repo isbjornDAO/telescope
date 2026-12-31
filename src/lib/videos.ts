@@ -45,6 +45,9 @@ export function pictureOf(link: string | null | undefined): string | null {
   return key && `/api/videos/picture/${key.site}/${key.id}`;
 }
 
+/** The same for one video, however its link was written. */
+export const keyOf = (v: Watch) => pictureOf(v.url) ?? v.url ?? v.id;
+
 /** The video in somebody's words, if there is one, and what they wrote beside it. A post on X or LinkedIn has a card instead. */
 export function videoIn(comment: string): { url: string; words: string } | null {
   const { media, text } = mediaIn(comment);

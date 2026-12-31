@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { RETIRED } from "@/lib/forum-boards";
 import { prisma } from "@/lib/prisma";
-import { channelOf, PICKS, pictureOf, videoIn, videoKey, type Watch } from "@/lib/videos";
+import { channelOf, keyOf, PICKS, videoIn, videoKey, type Watch } from "@/lib/videos";
 import { canReadThread } from "@/lib/world/forum-access";
 import { viewThreads, withBoard } from "./stream";
 
@@ -74,17 +74,15 @@ export async function listVideos(): Promise<Watch[]> {
     if (!video || t.event) return [];
     return [{ id: t.id, channel: channelOf(t.board.name), url: video.url, title: t.subject || video.words, by: null, threadId: t.id, replies: t.posts - 1, at: row.createdAt.toISOString() }];
   });
-  // One that somebody shared again stays on its channel, now with a conversation.
-  const chosen = new Map(PICKS.map((p) => [keyOf(p), p.channel]));
+  // A pick keeps its channel and its calm title, also when somebody shares it again and it gets a conversation.
+  const chosen = new Map(PICKS.map((p) => [keyOf(p), p]));
   const seen = new Set<string>();
-  const once = [...shared.slice(0, SHOW).map((v) => ({ ...v, channel: chosen.get(keyOf(v)) ?? v.channel })), ...PICKS].filter((v) => !seen.has(keyOf(v)) && seen.add(keyOf(v)));
+  const once = [...shared.slice(0, SHOW).map((v) => ({ ...v, channel: chosen.get(keyOf(v))?.channel ?? v.channel })), ...PICKS].filter((v) => !seen.has(keyOf(v)) && seen.add(keyOf(v)));
   const videos = await Promise.all(
     once.map(async (v) => {
       const facts = await factsOf(v.url!);
-      return { ...v, gone: facts.gone, by: facts.by, title: facts.title ?? (v.title || "A video") };
+      return { ...v, gone: facts.gone, by: facts.by, title: chosen.get(keyOf(v))?.title ?? facts.title ?? (v.title || "A video") };
     })
   );
   return videos.flatMap(({ gone, ...v }) => (gone ? [] : [v]));
 }
-
-const keyOf = (v: Watch) => pictureOf(v.url) ?? v.url!;

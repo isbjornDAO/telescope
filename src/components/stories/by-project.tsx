@@ -51,10 +51,9 @@ export const Face = ({ name }: { name: string }) => <i className="face" aria-hid
 
 /** Who is on it, and where else to follow them. What the story says while they are not public here. */
 export function ByTeam({ story, onOpen }: Pick<Props, "story" | "onOpen">) {
-  const shown = usePublicTeams().includes(story.id);
-  if (!shown) return <p>{story.dek}</p>;
   const { people = [], ledBy } = peopleOf(story.id);
   const lead = people[0]?.name ?? ledBy?.name;
+  if (!usePublicTeams().includes(story.id)) return <p>{story.dek}</p>;
   return (
     <div className="by-team">
       {lead && (

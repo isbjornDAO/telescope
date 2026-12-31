@@ -1,4 +1,5 @@
 import { parseEther, type Address, type Hash } from "viem";
+import { isLiveSite } from "@/lib/live-site";
 import history from "./history.json";
 import { ISBJORN } from "./config";
 import type { MarketView, Price, Sale } from "./types";
@@ -8,6 +9,9 @@ export const SOLD_ON_SALVOR: Sale[] = history.sales.map((s) => ({ id: s.id, pric
 
 /** What is known without asking anybody. Shown until the market answers, and when it does not. */
 export const BEFORE: MarketView = { open: false, usd: null, royalty: null, owners: [], ownerOf: [], listings: [], offers: [], sales: SOLD_ON_SALVOR, checkedAt: null };
+
+/** Whether to offer a trade at all. While trading is off a preview still shows how it will work, and the live site has nothing to press. */
+export const offersTrades = (view: MarketView) => view.open || !isLiveSite();
 
 const same = (a?: string | null, b?: string | null) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 

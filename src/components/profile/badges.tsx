@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { Flag, MapPin, Mountain, Sprout, type LucideIcon } from "lucide-react";
 import { Panel } from "@/components/profile/layout";
 import { Button } from "@/components/ui/button";
@@ -20,10 +20,9 @@ function drawn(title: string): { Icon?: LucideIcon; colours: [string, string] } 
   return { colours: ["#8b9cf7", "#4650c4"] };
 }
 
-/** The same star as the verified tick, so every badge belongs to one family. */
-function BadgeMark({ title, icon }: { title: string; icon: string }) {
+/** The same star as the verified tick, so every badge and trophy belongs to one family. */
+export function Star({ colours, children }: { colours: [string, string]; children: ReactNode }) {
   const id = useId();
-  const { Icon, colours } = drawn(title);
   return (
     <span className="badge-mark" aria-hidden="true">
       <svg viewBox="-1 -1 26 26">
@@ -33,9 +32,14 @@ function BadgeMark({ title, icon }: { title: string; icon: string }) {
         <path fill={`url(#${id})`} d="M8.44 3.41Q12.00 -1.60 15.56 3.41Q21.62 2.38 20.59 8.44Q25.60 12.00 20.59 15.56Q21.62 21.62 15.56 20.59Q12.00 25.60 8.44 20.59Q2.38 21.62 3.41 15.56Q-1.60 12.00 3.41 8.44Q2.38 2.38 8.44 3.41Z" />
         <circle cx="12" cy="12" r="7.6" fill="none" stroke="#fff" strokeOpacity=".4" strokeWidth=".6" />
       </svg>
-      {Icon ? <Icon size={24} strokeWidth={2.2} /> : <b>{icon}</b>}
+      {children}
     </span>
   );
+}
+
+function BadgeMark({ title, icon }: { title: string; icon: string }) {
+  const { Icon, colours } = drawn(title);
+  return <Star colours={colours}>{Icon ? <Icon size={24} strokeWidth={2.2} /> : <b>{icon}</b>}</Star>;
 }
 
 function ToClaim({ claim, title, icon, onClaimed }: { claim: Claim; title: string; icon: string; onClaimed: () => void }) {

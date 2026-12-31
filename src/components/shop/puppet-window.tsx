@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Over } from "@/components/shop/over";
+import { Over, walkTo } from "@/components/shop/over";
 import { Money, Picture } from "@/components/shop/puppet";
 import { SoldWhere } from "@/components/shop/shelf";
 import { PuppetTrade } from "@/components/shop/trade";
@@ -32,13 +30,6 @@ export function PuppetWindow({ id, view, me, list, onWalk, onTrait, onClose }: P
   const narrowed = useRef(false);
   useEffect(() => { for (const next of [before, after]) new window.Image().src = pictureOf(next); }, [before, after]);
 
-  const walk = (e: KeyboardEvent) => {
-    const to = { ArrowLeft: before, ArrowRight: after }[e.key];
-    if (!to || e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest("input, select, textarea, [role='combobox'], [role='listbox']")) return;
-    e.preventDefault();
-    onWalk(to);
-  };
-
   const owner = ownerOf(view, id);
   const price = listingOf(view, id);
   const sales = view.sales.filter((s) => s.id === id);
@@ -46,13 +37,7 @@ export function PuppetWindow({ id, view, me, list, onWalk, onTrait, onClose }: P
     <Over
       title={nameOf(id)}
       className="puppet-window"
-      tools={
-        <>
-          <Button type="button" variant="quiet" size="icon" aria-label="Previous puppet" onClick={() => onWalk(before)}><ChevronLeft aria-hidden="true" /></Button>
-          <Button type="button" variant="quiet" size="icon" aria-label="Next puppet" onClick={() => onWalk(after)}><ChevronRight aria-hidden="true" /></Button>
-        </>
-      }
-      onKeyDown={walk}
+      {...walkTo(before, after, onWalk)}
       onClose={onClose}
       onClosed={() => (narrowed.current ? toShelf() : toCard(`[data-puppet="${id}"]`))}
     >

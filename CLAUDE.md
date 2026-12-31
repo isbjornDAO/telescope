@@ -48,7 +48,7 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/forum/examples.ts` — made-up posts that fill an empty preview. Never on the live site, never beside a real post, never saved.
 - `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — joining, mods, pins. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
 - `src/lib/impact.ts`, `src/lib/impact-entries.ts`, `src/app/api/impact/` — the impact tournament: dates, prizes, proof, one vote per account, totals hidden until the end.
-- `src/lib/live.ts`, `src/components/calendar/` — live events that play on the calendar. Only known video sites go in a frame.
+- `src/lib/live.ts` — live events that play on the calendar. Only known video sites go in a frame.
 - `src/lib/shop.ts` — what the shop always sells. `src/lib/socials.ts` — links on profiles.
 - `src/components/search/`, `src/lib/search.ts`, `src/app/api/search/` — one search for everything. It never names a closed conversation.
 - `src/lib/stories.json` — the stories. Every number needs a source. `src/app/stories/` shows them.
@@ -68,12 +68,17 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/forum-boards.ts` — the forum boards, and the retired ones that are hidden but not deleted.
 - `src/components/site-frame.tsx` puts pages in one of four places: Home, Community, plain pages under the sky, and pages that open with a picture (one story, team or person). No page sits on a white sheet.
 - `src/lib/badge-claims.ts`, `src/app/api/world/me/badges/` — badges people claim themselves: "Here in <month>" and "Avalanche since <year>" (first transaction, asked from Routescan in `src/lib/avalanche-age.ts`; its free API requires the credit under the badges).
+- `src/lib/trophies.ts` — the trophies on a profile and what bronze, silver and gold take. Counted from public or checked work as the page loads (`trophies-db.ts`), so nothing is stored. Only add one that real data can back.
 - `src/components/profile/`, `src/app/profile/[address]/` — a person. Notes on a profile are signed with the session's own name.
 - `src/app/research/` — continuous research bounties, paper archive.
 - `src/app/projects/` — what is being built, by topic: a map, a card for each topic, and `?topic=` for its list. Counting is in `src/lib/world/builder-board.ts`; the real projects and teams, each with the page it was checked against, are in `src/lib/open-projects.json`. Not the shop/admin Project directory.
 - `src/app/tournaments/` — seasons, brackets, entries (GTM + Local Systems; Research links out).
-- `src/app/calendar/`, `src/lib/happenings.ts`, `src/lib/ics.ts` — Discord events and team trips on one calendar. It still shows the trips when Discord does not answer.
-- `src/app/shop/` — things to buy with coins earned in Community.
+- `src/app/calendar/`, `src/components/calendar/` — day by day, with the month on the left. Today opens with the screen (`live-room.tsx`: what is on now, live chat beside it) and the TV guide (`guide.tsx`), then each day (`days.tsx`). What plays sits in the address: `?event=`, `?video=`.
+- `src/lib/guide.ts` — the TV guide, worked out from the clock alone, so everybody sees the same thing at the same time. Telescope's own picks are in `src/lib/videos.json`. A video somebody shares is an ordinary Community post (`src/lib/forum/videos.ts`). A visitor's browser asks YouTube for nothing until they press play: still pictures come through `/api/videos/picture`.
+- `src/lib/forum/chat.ts` — the live chat. The same answer for everyone, kept for a week; an anonymous line never carries its writer's address.
+- `src/lib/happenings.ts`, `src/lib/climate-days.json`, `src/lib/ics.ts` — live events, trips, world days and Discord events as one list. It still works when Discord does not answer.
+- `src/app/shop/`, `src/components/shop/`, `src/lib/collections/` — the shop: the Puppets, two things for coins earned in Community, and collections that projects make themselves (`/shop/new`). An admin says yes on the collection's own page before others see it. Made-up examples fill a preview only.
+- `src/lib/market/`, `src/app/api/market/` — the Puppets' real past sales, and trading them for AVAX between people's own wallets (Seaport). Trading is off unless `MARKET_OPEN` is exactly `true`: only Bear says when.
 - `src/lib/world/config.ts` — every tunable number for tournaments. Change numbers here only.
 - `src/lib/world/{trust,voting,retention,scout,research}.ts` — scoring / succession engines, pure functions with tests.
 - `src/lib/world/{audience,forum-access}.ts` — who can read a post. Pure, tested.

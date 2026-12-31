@@ -39,7 +39,7 @@ export async function presignMediaUpload(input: {
 
   const cfg = r2Config();
   if (!cfg) {
-    return { ok: false, error: "Media storage is not configured", status: 503 };
+    return { ok: false, error: "Adding pictures is not switched on yet.", status: 503 };
   }
 
   const now = new Date();

@@ -1048,6 +1048,8 @@ model BuilderProject {
   /// Stands for the project where others show a logo.
   emoji              String?
   videoUrl           String?
+  /// A name from lib/countries.json. It puts the project on the map.
+  country            String?
   /// Its post in Community.
   threadId           String?                @db.ObjectId
   category           BuilderProjectCategory @default(OTHER)
@@ -1225,4 +1227,29 @@ model Partner {
   changedAt DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+}
+
+/// A set of pictures that one project made for the shop. An admin looks at it before others see it. No prices and no trades in here.
+model ShopCollection {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  /// Its address: /shop/<slug>.
+  slug      String    @unique
+  /// The BuilderProject it belongs to, and the User who made it.
+  projectId String    @db.ObjectId
+  ownerId   String    @db.ObjectId
+  name      String
+  /// One sentence.
+  line      String
+  cover     String
+  /// A list of { name, picture }, in order.
+  items     Json
+  /// Its address on Avalanche, once it has one.
+  contract  String?
+  /// "waiting", "shown" or "refused".
+  status    String    @default("waiting")
+  checkedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([status, createdAt])
+  @@index([projectId])
 }

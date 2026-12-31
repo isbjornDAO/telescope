@@ -12,6 +12,8 @@ import { useAnonymous, useDraft } from "@/hooks/use-draft";
 import { useActor } from "@/hooks/use-forum";
 
 const LONGEST = 300;
+/** One tap says hello, when nobody has said anything yet. */
+const HELLOS = ["👋", "🐻‍❄️", "❄️", "🌍"];
 /** This close to the newest line still counts as reading along. */
 const NEAR = 40;
 
@@ -31,24 +33,24 @@ function Room({ room }: { room: string }) {
   const { list, waiting, heard, toEnd, onScroll } = useReading(isLoading ? null : lines, mine);
   const runs = Boolean(me?.isAdmin || admin?.isAdmin);
 
-  async function send() {
-    if (!text.trim() || sending) return;
+  async function send(hello?: string) {
+    if (!(hello ?? text).trim() || sending) return;
     setError(null);
     setSending(true);
     let words = "";
     try {
       if (!(await ready())) return;
-      words = typed.current.trim();
+      words = hello ?? typed.current.trim();
       if (!words) return;
       if (words.length > LONGEST) {
         words = "";
         return setError(`Keep it under ${LONGEST} characters.`);
       }
-      setText("");
+      if (!hello) setText("");
       await say(words, anonymous, { name: (!anonymous && name) || "Anonymous", address: (!anonymous && address) || null, avatar: null, verified: null });
     } catch (e) {
       // Back in the box, in front of anything typed since.
-      if (words) setText([words, typed.current].filter(Boolean).join(" "));
+      if (words && !hello) setText([words, typed.current].filter(Boolean).join(" "));
       setError(e instanceof Error ? e.message : "That did not go through. Your words are still here.");
     } finally {
       setSending(false);
@@ -77,7 +79,10 @@ function Room({ room }: { room: string }) {
               ))}
             </ol>
           ) : (
-            <p className="chat-empty">{isLoading ? "Loading the chat" : isError ? "The chat did not load. Try again in a moment." : "Be the first to say hello."}</p>
+            <div className="chat-empty">
+              <p>{isLoading ? "Loading the chat" : isError ? "The chat did not load. Try again in a moment." : "Say hello"}</p>
+              {!isLoading && !isError && <div>{HELLOS.map((h) => <button key={h} type="button" aria-label={`Send ${h}`} disabled={sending} onClick={() => void send(h)}>{h}</button>)}</div>}
+            </div>
           )}
         </div>
         {waiting && (
