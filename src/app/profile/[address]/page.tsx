@@ -73,6 +73,17 @@ function NewHere({ address = "" }: { address?: string }) {
   );
 }
 
+/** Nobody goes by this name, or nobody has signed in with this account. */
+function Nobody({ who }: { who: string }) {
+  return (
+    <div className="nothing">
+      <h1>No such person</h1>
+      <p className="break-all">{isAddress(who) ? `${short(who)} has no page here.` : `Nobody here is called ${who}.`}</p>
+      <Link href="/community" className={buttonVariants()}>See who is here</Link>
+    </div>
+  );
+}
+
 export default function ProfilePage() {
   const key = decodeURIComponent(String(useParams().address));
   const router = useRouter();
@@ -89,12 +100,14 @@ export default function ProfilePage() {
 
   if (isLoading) return <div className="grid gap-5" aria-busy="true"><i className="waiting" /><i className="waiting" /></div>;
   // Connected, but never signed: there is no account yet, so there is nothing to load. One tap makes it.
-  if (mine && !isSignedIn && error instanceof WorldApiError && error.status === 404) return <NewHere address={address} />;
+  if (error instanceof WorldApiError && error.status === 404) return mine && !isSignedIn ? <NewHere address={address} /> : <Nobody who={key} />;
   if (error || !profile) return <ErrorBlock error={error} />;
 
   const name = profile.handle ?? discord?.global_name ?? discord?.username ?? stats?.username ?? (address ? short(address) : profile.name);
   const level = stats?.level ?? profile.level ?? 1;
   const badges = profile.badges ?? [];
+  /** A page opened by name moves with the name. */
+  const saved = (handle: string) => (handle && !isAddress(key) && handle !== key.toLowerCase() ? router.replace(`/profile/${handle}`) : refetch());
 
   return (
     <div className="person">
@@ -116,7 +129,7 @@ export default function ProfilePage() {
         {(mine || me?.isAdmin) && (
           <div className="person-tools">
             {mine && !isSignedIn && <SignInButton>Sign in to edit</SignInButton>}
-            {mine && isSignedIn && <EditProfile profile={profile} onSaved={refetch} />}
+            {mine && isSignedIn && <EditProfile profile={profile} onSaved={saved} />}
             {me?.isAdmin && <Verify target={address || profile.handle || key} verified={profile.verified ?? null} onSaved={refetch} />}
             {me?.isAdmin && <GiveBadge target={profile.handle || address || key} onSaved={refetch} />}
           </div>
@@ -130,12 +143,14 @@ export default function ProfilePage() {
           {(!!profile.projects?.length || mine) && (
             <section>
               <h2>Projects</h2>
-              <div className="tiles">
-                {profile.projects?.map((p) => (
-                  <ProjectTile key={p.id} project={fromOurs(p)} onOpen={() => router.push(`/projects?project=${p.id}`)} note={profile.impact?.some((e) => e.project.id === p.id) ? "In the tournament" : undefined} />
-                ))}
-              </div>
-              {mine && <Link href="/projects" className={buttonVariants({ variant: "plain", className: "mt-3" })}>{profile.projects?.length ? "Your projects" : "Add your project"}</Link>}
+              {!!profile.projects?.length && (
+                <div className="tiles">
+                  {profile.projects.map((p) => (
+                    <ProjectTile key={p.id} project={fromOurs(p)} onOpen={() => router.push(`/projects?project=${p.id}`)} note={profile.impact?.some((e) => e.project.id === p.id) ? "In the tournament" : undefined} />
+                  ))}
+                </div>
+              )}
+              {mine && <Link href="/projects" className={buttonVariants({ variant: "plain" })}>{profile.projects?.length ? "Your projects" : "Add your project"}</Link>}
             </section>
           )}
           <section className="lines">

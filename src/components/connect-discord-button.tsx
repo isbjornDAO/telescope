@@ -4,7 +4,6 @@ import { useSignMessage } from "wagmi";
 import { useAccount } from "wagmi";
 import { signIn, useSession } from "next-auth/react";
 import { Button } from "./ui/button";
-import { buttonVariants } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect } from "react";
 
@@ -122,10 +121,9 @@ export function ConnectDiscordButton() {
         }
     };
 
-    return (<Button
-        onClick={handleConnectDiscord}
-        className={buttonVariants({ className: "w-full md:w-auto mt-2 md:mt-0" })}
-    >
-        Connect Discord
-    </Button>);
+    return (
+        <Button variant="plain" className="justify-self-start" onClick={handleConnectDiscord}>
+            Connect Discord
+        </Button>
+    );
 }

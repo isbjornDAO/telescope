@@ -9,13 +9,16 @@ import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { PLACES, SOCIAL_PLACES, type Socials } from "@/lib/socials";
 import { STORIES } from "@/lib/stories";
 
+/** The server names the field first ("socials.linkedin: That is not…"). People only need the sentence. */
+const plainly = (error: unknown) => (error as Error).message.replace(/(^|; )[a-z]+(\.[a-z0-9]+)*: /g, (_, start) => (start ? " " : "")) || "That did not save. Try again.";
+
 /** One small form in a window: opens from its button, saves, closes. */
-function FormWindow({ button, title, note, save, done, fields }: { button: string; title: string; note?: string; save: (form: FormData) => Promise<unknown>; done: () => void; fields: ReactNode }) {
+function FormWindow({ button, title, note, save, done, fields }: { button: string; title: string; note?: string; save: (form: FormData) => Promise<unknown>; done: (form: FormData) => void; fields: ReactNode }) {
   const [open, setOpen] = useState(false);
   const send = useWorldMutation(async (form: FormData) => {
     await save(form);
     setOpen(false);
-    done();
+    done(form);
   });
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -29,7 +32,7 @@ function FormWindow({ button, title, note, save, done, fields }: { button: strin
         <DialogDescription className="happening-text">{note}</DialogDescription>
         <form className="form form-bare" onSubmit={submit}>
           {fields}
-          {send.isError && <p role="alert" className="said-error form-wide">{(send.error as Error).message || "That did not save. Try again."}</p>}
+          {send.isError && <p role="alert" className="said-error form-wide">{plainly(send.error)}</p>}
           <Button type="submit" disabled={send.isPending}>{send.isPending ? "Saving…" : "Save"}</Button>
         </form>
       </DialogContent>
@@ -40,14 +43,14 @@ function FormWindow({ button, title, note, save, done, fields }: { button: strin
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 const TOPICS = FORUM_BOARDS.filter((b) => !["gen", "b", "bridge"].includes(b.name)).map((b) => b.title);
 
-export function EditProfile({ profile, onSaved }: { profile: { handle: string | null; bio: string | null; tags?: string[]; socials?: Socials }; onSaved: () => void }) {
+export function EditProfile({ profile, onSaved }: { profile: { handle: string | null; bio: string | null; tags?: string[]; socials?: Socials }; onSaved: (handle: string) => void }) {
   const mine = profile.tags ?? [];
   const topics = Array.from(new Set([...TOPICS, ...mine]));
   return (
     <FormWindow
       button="Edit profile"
       title="Your profile"
-      done={onSaved}
+      done={(form) => onSaved(text(form, "handle").toLowerCase())}
       save={(form) =>
         worldFetch("/api/world/me", {
           method: "PATCH",
@@ -56,7 +59,7 @@ export function EditProfile({ profile, onSaved }: { profile: { handle: string | 
       }
       fields={
         <>
-          <label className="form-wide">Name<input name="handle" defaultValue={profile.handle ?? ""} autoComplete="off" spellCheck={false} /></label>
+          <label className="form-wide">Name<input name="handle" defaultValue={profile.handle ?? ""} required={!!profile.handle} maxLength={24} autoCapitalize="none" autoComplete="off" spellCheck={false} /></label>
           <label className="form-wide">About you<textarea name="bio" defaultValue={profile.bio ?? ""} maxLength={280} rows={3} /></label>
           {SOCIAL_PLACES.map((p) => (
             <label key={p}>{PLACES[p].name}<input name={p} defaultValue={profile.socials?.[p] ?? ""} placeholder={PLACES[p].at ? "@name or link" : "https://"} autoComplete="off" spellCheck={false} /></label>
