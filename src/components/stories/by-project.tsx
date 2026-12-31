@@ -5,10 +5,9 @@ import { Link } from "next-view-transitions";
 import { FollowButton } from "@/components/community/follow-button";
 import { TeamMark } from "@/components/mark";
 import { OrgTick } from "@/components/organisation/confirmed";
-import { SocialIcon } from "@/components/social-links";
+import { SocialLinks } from "@/components/social-links";
 import { useFollowing } from "@/lib/follow";
 import { teamOf } from "@/lib/organisations";
-import { PLACES, SOCIAL_PLACES, type Socials } from "@/lib/socials";
 import { STORIES, type Story } from "@/lib/stories";
 import { faceOf, peopleOf } from "@/lib/team-people";
 
@@ -58,25 +57,8 @@ export function ByTeam({ story, onOpen }: Pick<Props, "story" | "onOpen">) {
           {people.length > 1 && ` + ${people.length - 1}`}
         </Link>
       )}
-      <SocialIcons of={teamOf(story.id).socials} name={story.by} />
+      <SocialLinks of={teamOf(story.id).socials} name={story.by} />
     </div>
-  );
-}
-
-/** The same places as SocialLinks, as marks only. */
-export function SocialIcons({ of: links, name }: { of?: Socials; name: string }) {
-  const places = SOCIAL_PLACES.filter((p) => links?.[p]);
-  if (!places.length) return null;
-  return (
-    <ul className="social-icons">
-      {places.map((p) => (
-        <li key={p}>
-          <a href={links![p]} target="_blank" rel="noopener noreferrer nofollow" aria-label={`${name} on ${PLACES[p].name}`} title={PLACES[p].name}>
-            <SocialIcon place={p} />
-          </a>
-        </li>
-      ))}
-    </ul>
   );
 }
 
