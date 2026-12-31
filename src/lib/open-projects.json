@@ -492,6 +492,7 @@
     {
       "id": "enroads",
       "title": "En-ROADS",
+      "owner": "climateinteractive",
       "topic": "gov",
       "sub": "Testing policies",
       "kind": "software",
@@ -519,6 +520,7 @@
     {
       "id": "sepal",
       "title": "SEPAL",
+      "owner": "openforis",
       "topic": "forests",
       "sub": "Watching forests",
       "kind": "software",
@@ -595,6 +597,7 @@
     {
       "id": "reefcloud",
       "title": "ReefCloud",
+      "owner": "ReefCloud",
       "topic": "oceans",
       "sub": "Reefs and coasts",
       "kind": "software",
@@ -657,6 +660,7 @@
     {
       "id": "ifixit",
       "title": "iFixit",
+      "owner": "iFixit",
       "topic": "waste",
       "sub": "Repair",
       "kind": "software",
@@ -1054,6 +1058,7 @@
     {
       "id": "plastic-odyssey",
       "title": "Plastic Odyssey",
+      "owner": "Plastic-Odyssey",
       "topic": "waste",
       "sub": "Plastic",
       "kind": "hardware",
