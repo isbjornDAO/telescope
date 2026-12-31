@@ -98,7 +98,7 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
       setFile(null);
       setAudience(EVERYONE);
       onKind?.(null);
-      if (xpAwarded) toast({ title: "+1 XP and a coin for joining in today" });
+      if (xpAwarded) toast({ title: "A coin for joining in today" });
       await Promise.all([qc.invalidateQueries({ queryKey: ["forum"] }), qc.invalidateQueries({ queryKey: ["userStats", address] })]);
       onSaid?.(threadId);
     } catch (e) {

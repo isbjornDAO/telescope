@@ -219,7 +219,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
             <summary>More about {name}</summary>
             <div>
               <p>
-                {since}, now at level {person.level}.
+                {since}.
                 {person.region && ` In ${person.region.name}.`}
                 {person.faction && ` Part of ${person.faction.name}.`}
               </p>
