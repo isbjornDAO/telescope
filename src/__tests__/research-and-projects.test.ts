@@ -151,10 +151,12 @@ describe("finding a project", () => {
 
   it("names a project without a logo in two letters", () => {
     expect(["Global Fishing Watch", "farmOS", "En-ROADS", "!"].map(initialsOf)).toEqual(["GF", "Fa", "ER", "?"]);
+    expect(["The Nature Conservancy", "Department of Conservation NZ", "The Of"].map(initialsOf)).toEqual(["NC", "DC", "TO"]);
   });
 
-  it("lists every team once, and a known topic, kind and shelf for everything", () => {
-    expect(TEAM_PROJECTS.map((t) => t.id).sort()).toEqual(STORIES.map((s) => s.id).sort());
+  it("lists a team once, only with a story here, and a known topic, kind and shelf for everything", () => {
+    expect(new Set(TEAM_PROJECTS.map((t) => t.id)).size).toBe(TEAM_PROJECTS.length);
+    for (const t of TEAM_PROJECTS) expect(STORIES.map((s) => s.id)).toContain(t.id);
     expect(new Set(cards.map((p) => p.id)).size).toBe(cards.length);
     for (const p of cards) {
       expect(isBuilderTopic(p.topic) && isBuilderKind(p.kind)).toBe(true);

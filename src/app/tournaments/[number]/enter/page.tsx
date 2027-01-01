@@ -2,13 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { notFound, useParams, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Pick } from "@/components/pick";
+import { ErrorBlock } from "@/components/world/primitives";
 import { WorldGate } from "@/components/world/world-gate";
 import { useDraft } from "@/hooks/use-draft";
-import { useWorldMutation, worldFetch } from "@/hooks/use-world";
+import { useWorldMutation, useWorldQuery, worldFetch, WorldApiError } from "@/hooks/use-world";
 
 const TRACKS = ["GTM", "LOCAL_SYSTEMS", "RESEARCH_PAPERS"] as const;
 type Track = (typeof TRACKS)[number];
@@ -27,6 +28,9 @@ export default function EnterPage() {
   const [track, setTrack] = useState<Track>("GTM");
   const [place, setPlace] = useState<(typeof PLACES)[number]>("Web");
   const [body, setBody] = useDraft(`entry:${number}:${track}`);
+  // Ask first, so nobody fills in a form that cannot be sent.
+  const season = useWorldQuery<{ phase: string }>(["season", number], `/api/world/seasons/${number}`);
+  if (season.error instanceof WorldApiError && [404, 422].includes(season.error.status)) notFound();
 
   const enter = useWorldMutation(async (entry: Record<string, unknown>) => {
     const { id } = await worldFetch<{ id: string }>("/api/world/entries", { method: "POST", body: entry });
@@ -44,7 +48,15 @@ export default function EnterPage() {
     <div>
       <Link href={`/tournaments/${number}`} className="talk-back"><ArrowLeft aria-hidden /> Back to the season</Link>
       <h1 className="page-title mt-3">Enter the tournament</h1>
-      <WorldGate message="Sign in to enter.">
+      {season.isLoading && <i className="waiting" aria-label="Loading" />}
+      {season.error && <ErrorBlock error={season.error} />}
+      {season.data && season.data.phase !== "building" && (
+        <div className="nothing mt-4">
+          <p>Entries for this one are closed.</p>
+          <Link href={`/tournaments/${number}`} className={buttonVariants()}>See how it went</Link>
+        </div>
+      )}
+      {season.data?.phase === "building" && <WorldGate message="Sign in to enter.">
         <form className="form" onSubmit={submit}>
           <label className="form-wide">
             What are you entering?
@@ -65,7 +77,7 @@ export default function EnterPage() {
           <Button type="submit" disabled={enter.isPending}>{enter.isPending ? "Entering…" : "Enter"}</Button>
           <p className="fine self-center">You can change it until entries close.</p>
         </form>
-      </WorldGate>
+      </WorldGate>}
     </div>
   );
 }

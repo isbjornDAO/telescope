@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { CommunityIcon, shortName } from "@/components/community/communities";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { Ring } from "@/lib/trophies";
 
 export interface ProfileTab { id: string; label: string; body: ReactNode }
 
@@ -12,6 +13,8 @@ interface Props {
   cover: ReactNode;
   /** Round for a person, its own mark for an organisation. */
   face: ReactNode;
+  /** A person's ring, as beside their posts. Null is a person whose ring is still pale. An organisation leaves it out. */
+  ring?: Ring | null;
   name: string;
   /** Beside the name: the tick. */
   mark?: ReactNode;
@@ -29,7 +32,7 @@ interface Props {
 }
 
 /** A person and an organisation share this page: who it is on top, what to know on the left, what they do on the right. */
-export function Profile({ cover, face, name, mark, line, more, links, actions, foot, side, tabs }: Props) {
+export function Profile({ cover, face, ring, name, mark, line, more, links, actions, foot, side, tabs }: Props) {
   const [picked, pick] = useState<string>();
   const shown = tabs?.find((t) => t.id === picked) ?? tabs?.[0];
   return (
@@ -37,7 +40,7 @@ export function Profile({ cover, face, name, mark, line, more, links, actions, f
       <header className="profile-top">
         <div className="profile-cover">{cover}</div>
         <div className="profile-who">
-          <div className="profile-face">{face}</div>
+          <div className={ring === undefined ? "profile-face" : "profile-face ringed"} data-ring={ring ?? undefined}>{face}</div>
           <div className="profile-words">
             <h1>{name} {mark}</h1>
             {line && <p>{line}</p>}

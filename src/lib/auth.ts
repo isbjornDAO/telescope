@@ -75,7 +75,8 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
-  debug: true,
+  // Its debug lines hold what Discord says about a person: never on the live site.
+  debug: process.env.NODE_ENV !== "production",
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 days

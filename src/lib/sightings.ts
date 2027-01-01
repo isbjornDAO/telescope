@@ -26,7 +26,20 @@ export const SIGHTINGS: Record<string, Sighting> = {
   rfcx: { what: "A river bend in the western Amazon, Brazil", date: "2025-07-14", point: [-6.12, -67.87] },
   restor: { what: "Dry forest coast, Guanacaste, Costa Rica", date: "2025-02-26", point: [10.85, -85.61] },
   species: { what: "Okavango Delta, Botswana", date: "2024-08-17", point: [-19.35, 22.85] },
+  kakapo: { what: "Whenua Hou, a kākāpō island, New Zealand", date: "2022-02-23", point: [-46.775, 167.6] },
+  bilby: { what: "Salt lakes at Newhaven, central Australia", date: "2025-09-17", point: [-22.89, 131.125] },
+  spoonbill: { what: "Deep Bay and Mai Po, Hong Kong", date: "2026-01-13", point: [22.485, 113.99] },
+  lynx: { what: "Dunes and marshes of Doñana, Spain", date: "2026-03-31", point: [36.9, -6.38] },
+  husk: { what: "The Benue River near Rukubi, Nigeria", date: "2026-12-16", point: [7.92, 8.3] },
+  ghana: { what: "The coast by Cape Three Points, Ghana", date: "2026-04-30", point: [4.76, -1.963] },
+  ecuador: { what: "Mangroves in the Gulf of Guayaquil, Ecuador", date: "2019-08-20", point: [-2.45, -79.85] },
+  reefseed: { what: "South Malé Atoll, Maldives", date: "2026-01-25", point: [3.95, 73.45] },
+  imazon: { what: "Anavilhanas, islands in the Rio Negro, Brazil", date: "2023-09-27", point: [-2.6, -60.8] },
+  breathe: { what: "Warsaw on the Vistula, Poland", date: "2026-07-30", point: [52.235, 20.967] },
   map: { what: "Ice breaking up at Churchill, Hudson Bay", date: "2026-06-23", point: [58.85, -93.9] },
+  // Not stories: the Arctic meetings on the calendar open with these.
+  svalbard: { what: "Kongsfjorden by Ny-Ålesund, Svalbard", date: "2025-08-31", point: [78.95, 12.1] },
+  disko: { what: "Ilulissat Icefjord, Greenland", date: "2026-07-29", point: [69.17, -50.9] },
 };
 
 /** 1600 x 1000. */

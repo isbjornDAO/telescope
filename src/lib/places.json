@@ -15,7 +15,17 @@
   "rfcx": "sentinel-s2-l2a-cogs/19/M/FP/2025/7/S2A_19MFP_20250714_1_L2A/",
   "restor": "sentinel-s2-l2a-cogs/16/P/FS/2025/2/S2C_16PFS_20250226_0_L2A/",
   "species": "sentinel-s2-l2a-cogs/34/K/FD/2024/8/S2B_34KFD_20240817_0_L2A/",
-  "map": "sentinel-s2-l2a-cogs/15/V/VF/2026/6/S2B_15VVF_20260623_0_L2A/"
+  "map": "sentinel-s2-l2a-cogs/15/V/VF/2026/6/S2B_15VVF_20260623_0_L2A/",
+  "kakapo": "sentinel-s2-l2a-cogs/58/G/FP/2022/2/S2A_58GFP_20220223_0_L2A/",
+  "bilby": "sentinel-s2-l2a-cogs/52/K/GV/2025/9/S2C_52KGV_20250917_0_L2A/",
+  "spoonbill": "sentinel-s2-l2a-cogs/49/Q/HE/2026/1/S2B_49QHE_20260113_0_L2A/",
+  "lynx": "sentinel-s2-l2a-cogs/29/S/QA/2026/3/S2B_29SQA_20260331_0_L2A/",
+  "husk": "sentinel-s2-l2a-cogs/32/N/MP/2026/12/S2A_32NMP_20261216_0_L2A/",
+  "ghana": "sentinel-s2-l2a-cogs/30/N/XL/2026/4/S2C_30NXL_20260430_0_L2A/",
+  "ecuador": "sentinel-s2-l2a-cogs/17/M/PT/2019/8/S2B_17MPT_20190820_0_L2A/",
+  "reefseed": "sentinel-s2-l2a-cogs/43/N/CE/2026/1/S2B_43NCE_20260125_0_L2A/",
+  "imazon": "sentinel-s2-l2a-cogs/20/M/QC/2023/9/S2B_20MQC_20230927_0_L2A/",
+  "breathe": "sentinel-s2-l2a-cogs/34/U/DC/2026/7/S2C_34UDC_20260730_0_L2A/"
  },
  "relief": {
   "ember": 88,
@@ -33,7 +43,17 @@
   "rfcx": 61,
   "restor": 434,
   "species": 13,
-  "map": 30
+  "map": 30,
+  "kakapo": 329,
+  "bilby": 27,
+  "spoonbill": 771,
+  "lynx": 67,
+  "husk": 217,
+  "ghana": 151,
+  "ecuador": 84,
+  "reefseed": 2,
+  "imazon": 67,
+  "breathe": 74
  },
  "series": {
   "map": [
@@ -73,6 +93,16 @@
   "rfcx": "2025-07-14",
   "restor": "2025-02-26",
   "species": "2024-08-17",
-  "map": "2026-06-23"
+  "map": "2026-06-23",
+  "kakapo": "2022-02-23",
+  "bilby": "2025-09-17",
+  "spoonbill": "2026-01-13",
+  "lynx": "2026-03-31",
+  "husk": "2026-12-16",
+  "ghana": "2026-04-30",
+  "ecuador": "2019-08-20",
+  "reefseed": "2026-01-25",
+  "imazon": "2023-09-27",
+  "breathe": "2026-07-30"
  }
 }

@@ -10,6 +10,11 @@ jest.mock("@/lib/discord/notify", () => ({ notifyNewThread: jest.fn(async () => 
 process.env.WORLD_ENCRYPTION_KEY = "test-key-for-forum-tests-only";
 
 import { STORIES } from "@/lib/stories";
+import { EXAMPLE_PEOPLE } from "@/lib/forum/example-people";
+import { examplePage, PASSED_ON } from "@/lib/forum/examples";
+import { topFirst } from "@/lib/forum/top";
+import type { Conversation, ThreadView } from "@/lib/forum/types";
+import { mediaIn } from "@/lib/post-media";
 import { teamOf } from "@/lib/organisations";
 import { setSession } from "@/lib/world/session";
 import { GET as feed } from "@/app/api/forum/feed/route";
@@ -183,6 +188,70 @@ describe("examples", () => {
     expect(official[0]).toMatchObject({ official: true, canReply: false, first: { author: { verified: { role: "Example scientist" } } } });
   });
 
+  it("pass on a real person's piece by its title and link, and never speak as them", async () => {
+    const threads: ThreadView[] = await examplesIn("place=people");
+    const whole: Conversation[] = await Promise.all(threads.map(async (t) => (await open(as(null), { params: { threadId: t.id } })).json()));
+    const authors = whole.flatMap((c) => c.posts).flatMap((p) => ("author" in p ? p.author.name : []));
+    expect(new Set(EXAMPLE_PEOPLE.map((p) => p.id)).size).toBe(EXAMPLE_PEOPLE.length);
+    for (const { name, role, page, piece } of EXAMPLE_PEOPLE) {
+      for (const link of [page, piece.url]) expect(link).toMatch(/^https:\/\/\S+$/);
+      // Once, as the first post of a conversation, with what it is called and who made it.
+      const shares = threads.filter((t) => t.first?.comment.includes(piece.url));
+      expect(shares).toHaveLength(1);
+      const [{ first, official }] = shares;
+      if (!first) throw new Error("A share has a first post.");
+      expect(first.comment).toContain(piece.title);
+      expect(first.comment).toContain(`${name}, ${role}`);
+      // A bear shares it, without a tick, and it is not put among what is official.
+      expect(first.author).toMatchObject({ address: null, verified: null });
+      expect(official).toBe(false);
+      // The link stands last, as people paste one. A video then plays in place, and its link is not written out as well.
+      expect(first.comment.endsWith(`\n${piece.url}`)).toBe(true);
+      const { media, text } = mediaIn(first.comment);
+      if (piece.url.includes("youtube.com/watch")) expect({ media, link: text.includes(piece.url) }).toEqual({ media: { url: piece.url, site: null }, link: false });
+      else expect({ media, link: text.includes(piece.url) }).toEqual({ media: null, link: true });
+      // Nobody real has an account here, or a line of their own.
+      expect(authors.filter((author) => author.includes(name))).toEqual([]);
+    }
+    // And on the live site none of them is named at all.
+    process.env.VERCEL_ENV = "production";
+    const live = JSON.stringify([await stream(""), await stream("place=people")]);
+    for (const { name } of EXAMPLE_PEOPLE) expect(live).not.toContain(name);
+  });
+
+  it("pass on an organisation's post from X or LinkedIn by its link alone, and open it in that site's own frame", async () => {
+    const threads: ThreadView[] = await examplesIn("place=people");
+    const links = Object.values<string>(PASSED_ON);
+    expect(new Set(links).size).toBe(links.length);
+    for (const url of links) {
+      const shares = threads.filter((t) => t.first?.comment.includes(url));
+      expect(shares).toHaveLength(1);
+      const [{ first, official }] = shares;
+      if (!first) throw new Error("A share has a first post.");
+      // A bear passes it on, without a tick, and it is not put among what is official.
+      expect(first.author).toMatchObject({ address: null, verified: null });
+      expect(official).toBe(false);
+      // The link stands last and is all there is of the post. Its card opens it, so the link is not written out as well.
+      expect(first.comment.endsWith(`\n${url}`)).toBe(true);
+      const { media, text } = mediaIn(first.comment);
+      expect(media).toMatchObject({ url, opens: true });
+      expect(text).not.toContain("https:");
+    }
+    // And on the live site none of them shows.
+    process.env.VERCEL_ENV = "production";
+    const live = JSON.stringify([await stream(""), await stream("place=people")]);
+    for (const url of links) expect(live).not.toContain(url);
+  });
+
+  it("lead a preview's timeline with a post from X and then one from LinkedIn, at any hour of the day", () => {
+    for (const hour of [0, 5, 11, 17, 23]) {
+      jest.useFakeTimers().setSystemTime(Date.UTC(2027, 0, 4, hour, 40));
+      const [first, second] = topFirst(examplePage({}).items) as ThreadView[];
+      expect([hour, first.first?.comment.endsWith(PASSED_ON.ships), second.first?.comment.endsWith(PASSED_ON.power)]).toEqual([hour, true, true]);
+    }
+    jest.useRealTimers();
+  });
+
   it("come once each, among the real news, however far you scroll", async () => {
     const seen: string[] = [];
     let before = "";
@@ -220,13 +289,13 @@ describe("examples", () => {
     expect([...db.thread.rows, ...db.post.rows, ...db.reaction.rows]).toEqual([]);
   });
 
-  it("stand in when there is no database, or it does not answer, and point only at real news and accounts", async () => {
+  it("stand in when there is no database, or it does not answer, and point only at real news, accounts and pieces", async () => {
     delete process.env.DATABASE_URL;
     const { items } = await stream("");
     const news = items.filter((i: any) => i.type === "update");
     expect(news.length).toBeGreaterThan(2);
     const talk = items.filter((i: any) => i.type === "thread");
-    const known = STORIES.flatMap((s) => Object.values(teamOf(s.id).socials ?? {}));
+    const known = [...STORIES.flatMap((s) => Object.values(teamOf(s.id).socials ?? {})), ...EXAMPLE_PEOPLE.map((p) => p.piece.url), ...Object.values<string>(PASSED_ON)];
     for (const url of talk.flatMap((t: any) => t.first.comment.match(/https:\S+/g) ?? [])) expect(url.includes("youtube.com/watch") || known.includes(url)).toBe(true);
 
     process.env.DATABASE_URL = "mongodb://test";

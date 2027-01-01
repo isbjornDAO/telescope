@@ -16,6 +16,18 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // Nobody else may show these pages inside a page of their own: a hidden frame is how a click gets stolen.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       { source: '/forum', destination: '/community', permanent: false },

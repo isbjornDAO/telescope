@@ -1187,7 +1187,7 @@ model MarketOrder {
   signature String
   startsAt  DateTime
   endsAt    DateTime
-  /// "open", "sold" or "cancelled".
+  /// "open", "sold", "cancelled" or "dropped" (signed and still good on the chain, but no longer offered here).
   status    String    @default("open")
   txHash    String?
   closedAt  DateTime?
@@ -1195,6 +1195,7 @@ model MarketOrder {
 
   @@index([kind, status, tokenId])
   @@index([maker])
+  @@index([status, endsAt])
 }
 
 /// How somebody feels about the climate on one day: 0 is deep worry, 4 is high hope. `who` is a keyed hash made for
@@ -1208,6 +1209,30 @@ model PulseVote {
   createdAt DateTime @default(now())
 
   @@unique([day, who])
+}
+
+/// One link to upload a picture or video to, so asking for links is paced like posting. Kept for a day.
+model UploadLink {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// A keyed hash of the asker's address: see lib/world/pace.ts.
+  who       String
+  createdAt DateTime @default(now())
+
+  @@index([who, createdAt])
+  @@index([createdAt])
+}
+
+/// Somebody follows a person or an organisation. How many is for everyone. Who is for nobody.
+model Follow {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// A keyed hash of the follower's address: see lib/forum/follows.ts.
+  who       String
+  /// A person's address, or a team id from lib/stories.json.
+  what      String
+  createdAt DateTime @default(now())
+
+  @@unique([who, what])
+  @@index([what])
 }
 
 /// Whether an organisation in lib/stories.json agreed to be public here. No row means nobody has asked it yet.

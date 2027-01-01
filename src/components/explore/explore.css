@@ -26,20 +26,39 @@
 .explore-few .explore-node .mark-face { width: 60px; }
 .explore-few .explore-node .mark-face i { font-size: var(--type-4); }
 .explore-few .explore-topic:not(.explore-hub) { width: 84px; height: 84px; font-size: var(--type-2); }
-@media (max-width: 767px) { .explore-few .explore-node { max-width: 104px; } }
+@media (max-width: 767px) {
+  .explore-few .explore-node { max-width: 104px; }
+  /* On a phone the dates stand close together, so the names stack. Smaller, the stack fits. */
+  .explore-timeline.explore-few .explore-node { max-width: 84px; font-size: var(--type-1); }
+  .explore-timeline.explore-few .explore-node .mark-face { width: 44px; }
+}
 
 /* The timeline. Long selectors, because the library's own styles may load later. */
 .explore-timeline { min-height: 0; margin: 0 calc(var(--edge) * -1); }
-@media (min-width: 768px) { .explore-timeline { margin-bottom: calc((var(--tall) - 400px) / 2); } } /* two rows do not need a tall panel */
+@media (min-width: 768px) { .explore-timeline { margin-bottom: max(0px, calc((var(--tall) - 460px) / 2)); } } /* three rows do not need a tall panel */
 .explore-timeline .vis-timeline, .explore-timeline .vis-timeline .vis-panel { border: 0; }
+/* It goes on to both sides and, where many stack, upwards: what is half in view fades out instead of being cut. */
+.explore-timeline { --fade: 28px; }
+@media (max-width: 767px) { .explore-timeline { --fade: 8px; } } /* after the line above, or it loses to it */
+.explore-timeline .vis-timeline .vis-panel.vis-center, .explore-timeline .vis-timeline .vis-panel.vis-vertical { mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(transparent, #000 24px); mask-composite: intersect; } /* the stories and the year lines fade, the months and the year written under them do not */
+.explore-timeline[data-opening] .vis-item.earlier { visibility: hidden; } /* where the screen is too narrow to keep the older ones out, they wait for the first move */
 .explore-timeline .vis-timeline .vis-panel.vis-center { border-bottom: 1px solid #ffffff80; }
 .explore-timeline .vis-timeline .vis-item { border: 0; background: none; color: inherit; }
 .explore-timeline .vis-timeline .vis-item-content { padding: 0; white-space: normal; }
 .explore-timeline .vis-timeline .vis-line { border-left: 1px solid #ffffff4d; }
 .explore-timeline .vis-timeline .vis-dot { border: 4px solid #fff; }
 .explore-timeline .vis-timeline .vis-box { cursor: pointer; }
-.explore-timeline .vis-box:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.explore-timeline .explore-node { pointer-events: none; }
+.explore-timeline .vis-box:hover .explore-node b, .explore-month [data-over] b { text-decoration: underline; text-underline-offset: 3px; }
+.explore-timeline :is(.explore-node, .explore-who) { pointer-events: none; }
+/* Several in one month: a short list, so they never pile out of the panel. */
+.explore-month { display: grid; gap: 6px; width: max-content; max-width: 200px; }
+.explore-month .explore-who { font-size: var(--type-1); }
+.explore-month .explore-who .mark-face { width: 28px; }
+@media (max-width: 767px) {
+  .explore-month { max-width: 132px; }
+  .explore-month .explore-who { gap: 6px; }
+  .explore-month .explore-who .mark-face { width: 24px; }
+}
 .explore-timeline .vis-time-axis .vis-text { padding: 6px 8px; color: var(--quiet); font-size: var(--type-1); }
 .explore-timeline .vis-time-axis .vis-grid.vis-minor { border-color: transparent; }
 .explore-timeline .vis-time-axis .vis-grid.vis-major { border-color: var(--line); }

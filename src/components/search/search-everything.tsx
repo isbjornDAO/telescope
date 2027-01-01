@@ -125,7 +125,7 @@ export function SearchEverything() {
                       <FoundIcon of={f} />
                       <span>
                         <b>{f.title}</b>
-                        <small>{f.note}</small>
+                        {f.note && <small>{f.note}</small>}
                       </span>
                     </Command.Item>
                   ))}

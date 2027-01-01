@@ -1,5 +1,5 @@
 {
-  "_": "Dates from unep.org/international-days, polarbearsinternational.org and the COP30 decision on COP32 (unfccc.int, cp2025_L13). Checked 2026-12-31.",
+  "_": "Yearly dates from unep.org/international-days and polarbearsinternational.org. COP32 from the COP30 decision (unfccc.int, cp2025_L13). Every other date from the page it links to. Checked 2026-12-31.",
   "everyYear": [
     {
       "on": "01-26",
@@ -35,7 +35,7 @@
       "text": "The biggest day of the year for the planet.",
       "url": "https://www.un.org/en/observances/earth-day",
       "board": "gen",
-      "photo": "svalbard"
+      "photo": "moana"
     },
     {
       "on": "05-22",
@@ -66,6 +66,166 @@
     }
   ],
   "once": [
+    {
+      "starts": "2027-01-06",
+      "ends": "2027-01-06",
+      "title": "In conversation with Kim Stanley Robinson",
+      "by": "Woodwell Climate Research Center",
+      "text": "A free evening with the writer in Falmouth, Massachusetts.",
+      "url": "https://www.woodwellclimate.org/project/woodwell-climate-conversations/",
+      "board": "gen"
+    },
+    {
+      "starts": "2027-01-12",
+      "ends": "2027-01-12",
+      "title": "Norway and the next International Polar Year",
+      "by": "Research Council of Norway, online",
+      "text": "A webinar in Norwegian, 12:00 to 14:00 in Oslo. Sign up to watch.",
+      "url": "https://www.forskningsradet.no/arrangementer/2027/ipy-norge-webinar/",
+      "board": "gen",
+      "photo": "svalbard"
+    },
+    {
+      "starts": "2027-01-14",
+      "ends": "2027-01-14",
+      "title": "How hot was 2026?",
+      "by": "Copernicus Climate Change Service",
+      "text": "Europe's climate service publishes its report on the whole year.",
+      "url": "https://climate.copernicus.eu/copernicus-november-2026-first-month-record-exceed-2degc-above-pre-industrial-levels",
+      "board": "air"
+    },
+    {
+      "starts": "2027-01-20",
+      "ends": "2027-01-20",
+      "title": "Monthly Climate Brief",
+      "by": "Climate Central, online",
+      "text": "The latest climate numbers and the season ahead. Live on Zoom at 12:00 in New York.",
+      "url": "https://www.climatecentral.org/climate-briefings",
+      "board": "air"
+    },
+    {
+      "starts": "2027-02-01",
+      "ends": "2027-02-04",
+      "title": "Arctic Frontiers",
+      "by": "In Tromsø, Norway, and online",
+      "text": "This year's theme is information and disinformation.",
+      "url": "https://arcticfrontiers.com/",
+      "board": "gov",
+      "photo": "svalbard"
+    },
+    {
+      "starts": "2027-02-16",
+      "ends": "2027-02-16",
+      "title": "Monthly Climate Brief",
+      "by": "Climate Central, online",
+      "text": "The latest climate numbers and the season ahead. Live on Zoom at 12:00 in New York.",
+      "url": "https://www.climatecentral.org/climate-briefings",
+      "board": "air"
+    },
+    {
+      "starts": "2027-02-26",
+      "ends": "2027-02-28",
+      "title": "Arctic Youth Conference",
+      "by": "In Nuuk, Greenland",
+      "text": "Made by young people from the Arctic, for young people.",
+      "url": "https://arctic-council.org/about/kingdom-of-denmarks-chairship-2025-2027/arctic-youth-conference-2027/",
+      "board": "gen",
+      "photo": "disko"
+    },
+    {
+      "starts": "2027-03-16",
+      "ends": "2027-03-18",
+      "title": "Arctic Biodiversity Summit",
+      "by": "In Nuuk, Greenland",
+      "text": "How to keep the wildlife of the far north.",
+      "url": "https://arctic-council.org/about/kingdom-of-denmarks-chairship-2025-2027/arctic-biodiversity-summit/",
+      "board": "wildlife",
+      "photo": "disko"
+    },
+    {
+      "starts": "2027-03-16",
+      "ends": "2027-03-16",
+      "title": "Monthly Climate Brief",
+      "by": "Climate Central, online",
+      "text": "The latest climate numbers and the season ahead. Live on Zoom at 12:00 in New York.",
+      "url": "https://www.climatecentral.org/climate-briefings",
+      "board": "air"
+    },
+    {
+      "starts": "2027-04-04",
+      "ends": "2027-04-09",
+      "title": "EGU General Assembly",
+      "by": "In Vienna, Austria, and online",
+      "text": "Earth, ocean and climate scientists share their newest work.",
+      "url": "https://meetingorganizer.copernicus.org/EGU27/sessionprogramme/pg-selection",
+      "board": "gen"
+    },
+    {
+      "starts": "2027-04-07",
+      "ends": "2027-04-09",
+      "title": "Ocean Decade Conference",
+      "by": "In Rio de Janeiro, Brazil",
+      "text": "Where the UN's ten years of ocean science have got to.",
+      "url": "https://events.eu4oceanobs.eu/e/2027-ocean-decade-conference",
+      "board": "oceans"
+    },
+    {
+      "starts": "2027-04-11",
+      "ends": "2027-04-20",
+      "title": "Arctic Science Summit Week",
+      "by": "In Hakodate, Japan",
+      "text": "Arctic researchers from many countries. Some meetings are online too.",
+      "url": "https://assw.info/news/assw-2027-second-circular-information-and-preparations-for-assw2027-in-hakodate",
+      "board": "gen",
+      "photo": "svalbard"
+    },
+    {
+      "starts": "2027-04-14",
+      "ends": "2027-04-14",
+      "title": "Monthly Climate Brief",
+      "by": "Climate Central, online",
+      "text": "The latest climate numbers and the season ahead. Live on Zoom at 12:00 in New York.",
+      "url": "https://www.climatecentral.org/climate-briefings",
+      "board": "air"
+    },
+    {
+      "starts": "2027-05-09",
+      "ends": "2027-05-11",
+      "title": "Our Ocean Conference",
+      "by": "In Halifax, Canada",
+      "text": "Countries and groups say what they will do for the sea.",
+      "url": "https://www.dal.ca/news/2026/10/26/global-ocean-summit-halifax.html",
+      "board": "oceans"
+    },
+    {
+      "starts": "2027-05-24",
+      "ends": "2027-05-26",
+      "title": "Rovaniemi Arctic Spirit",
+      "by": "In Rovaniemi, Finland",
+      "text": "The Arctic as a home, and how to keep it one.",
+      "url": "https://arcticcentre.org/?p=21241",
+      "board": "gen",
+      "photo": "svalbard"
+    },
+    {
+      "starts": "2027-05-31",
+      "ends": "2027-06-04",
+      "title": "Congress of Arctic Social Sciences",
+      "by": "In Nuuk, Greenland",
+      "text": "Research on life and people in the Arctic.",
+      "url": "https://iasc.info/events/106-12th-international-congress-of-arctic-social-sciences-icass-xii",
+      "board": "gen",
+      "photo": "disko"
+    },
+    {
+      "starts": "2027-06-07",
+      "ends": "2027-06-17",
+      "title": "UN climate talks",
+      "by": "UN Climate Change",
+      "text": "The working session on the way to COP32. No venue announced yet.",
+      "url": "https://unfccc.int/calendar/list",
+      "board": "gov"
+    },
     {
       "starts": "2027-11-08",
       "ends": "2027-11-19",

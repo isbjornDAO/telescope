@@ -28,14 +28,11 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    // Get user if wallet address provided
-    let user = null;
-    if (walletAddress) {
-      user = await prisma.user.findUnique({
-        where: { address: walletAddress },
-        select: { id: true },
-      });
-    }
+    // Whose it is, if they said. Accounts are kept in lower case, and older ones as the wallet spelled them.
+    const user = walletAddress && /^0x[0-9a-f]{40}$/i.test(walletAddress)
+      ? (await prisma.user.findUnique({ where: { address: walletAddress.toLowerCase() }, select: { id: true } })) ??
+        (await prisma.user.findFirst({ where: { address: { equals: walletAddress, mode: "insensitive" } }, select: { id: true } }))
+      : null;
 
     // Transform to include available count and claimed status
     // Who claimed what stays here; only the count leaves.

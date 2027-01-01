@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
         // Someone who has not picked a name yet cannot be looked for by the one we lent them.
         where: { OR: [{ handle: like, NOT: { handle: { startsWith: STARTING } } }, { username: like }] },
         take: MOST,
-        select: { address: true, handle: true, username: true, level: true },
+        select: { address: true, handle: true, username: true },
       }),
       prisma.builderProject.findMany({
         where: { OR: [{ title: like }, { summary: like }] },
@@ -62,7 +62,7 @@ export async function GET(req: NextRequest) {
 
     const found: Found[] = [
       ...topics,
-      ...people.map((p): Found => ({ kind: "People", title: isStartingName(p.handle) && p.username ? p.username : `@${p.handle}`, note: `Level ${p.level}`, href: `/profile/${p.address}` })),
+      ...people.map((p): Found => ({ kind: "People", title: isStartingName(p.handle) && p.username ? p.username : `@${p.handle}`, note: "", href: `/profile/${p.address}` })),
       ...projects.map((p): Found => ({ kind: "Projects", title: p.title, note: short(p.summary), href: `/projects?project=${p.id}` })),
     ];
     return NextResponse.json({ found }, { headers: { "Cache-Control": "private, no-store" } });

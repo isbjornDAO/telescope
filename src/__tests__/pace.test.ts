@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { NextRequest, NextResponse } from "next/server";
 import { forumDb, newId, table } from "./fake-db";
 
-const more = ["wallMessage", "crew", "entry", "proof", "scoutIntent", "scoutLog", "researchEvent"] as const;
+const more = ["wallMessage", "crew", "entry", "proof", "scoutIntent", "scoutLog", "researchEvent", "uploadLink"] as const;
 const db = Object.assign(forumDb(), Object.fromEntries(more.map((name) => [name, table([])])) as Record<(typeof more)[number], ReturnType<typeof table>>);
 const { create } = db.builderProject;
 db.builderProject.create = async (q) => ({ ...(await create(q)), updatedAt: new Date(), owner: { handle: "ana", address: "0xaa" }, crew: null });
@@ -21,7 +21,7 @@ import { flaggerKey, reactorKey } from "@/lib/forum/reactions";
 import { streamPage } from "@/lib/forum/stream";
 import { STORIES } from "@/lib/stories";
 import { PACE } from "@/lib/world/config";
-import { pace } from "@/lib/world/pace";
+import { pace, uploaderKey } from "@/lib/world/pace";
 import { setSession } from "@/lib/world/session";
 import { POST as start } from "@/app/api/forum/boards/[boardName]/threads/route";
 import { POST as flag } from "@/app/api/forum/flags/route";
@@ -54,7 +54,7 @@ const wrote: Record<Doing, (who: typeof ana) => unknown> = {
   reactions: ({ address }, target = newId()) => db.reaction.create({ data: { target, emoji: "🌊", who: reactorKey(target, address) } }),
   flags: ({ address }, postId = newId()) => db.postFlag.create({ data: { postId, who: flaggerKey(postId, address) } }),
   notes: ({ address }) => db.wallMessage.create({ data: { authorAddress: address } }),
-  uploads: ({ address }) => db.post.create({ data: { imageHash: "https://media/x", walletAddress: address } }),
+  uploads: ({ address }) => db.uploadLink.create({ data: { who: uploaderKey(address) } }),
   works: ({ id }) => {
     const [name, owner] = WORKS[turn++ % WORKS.length];
     return db[name].create({ data: { [owner]: id } });
@@ -146,7 +146,7 @@ describe("every way to write asks first, and saves nothing past the limit", () =
     ["an emoji", "reactions", () => db.reaction.rows, () => react(as(ANA, { target: talk().postId, emoji: "🐻‍❄️", on: true }))],
     ["a flag", "flags", () => db.postFlag.rows, () => flag(as(ANA, { postId: talk().postId }))],
     ["a note on a wall", "notes", () => db.wallMessage.rows, () => note(ANA)],
-    ["a link to upload to", "uploads", mine, () => upload(as(ANA, { contentType: "image/png", size: 10 }))],
+    ["a link to upload to", "uploads", () => db.uploadLink.rows, () => upload(as(ANA, { contentType: "image/png", size: 10 }))],
     ["a project", "works", () => db.builderProject.rows, () => project(ANA)],
     ["a crew", "works", () => db.crew.rows, () => startCrew(as(ANA, { name: `Crew ${newId()}` }))],
     ["an entry", "works", () => db.entry.rows, () => enter(as(ANA, { tournament: "GTM", title: "Warm homes", summary: "Forty homes, one winter, less heat lost.", url: "https://example.org" }))],
@@ -164,6 +164,19 @@ describe("every way to write asks first, and saves nothing past the limit", () =
     const refused = await call();
     expect([refused.status, await refused.json()]).toEqual([SLOW_DOWN.status, { error: SLOW_DOWN.message }]);
     expect(saved()).toHaveLength(kept);
+  });
+
+  it("counts every link to upload to, posted or not, and never keeps whose it was", async () => {
+    for (let i = 0; i < PACE.uploads.most; i++) expect((await upload(as(ANA, { contentType: "image/png", size: 10 }))).status).toBe(200);
+    expect(db.post.rows).toHaveLength(0);
+    expect((await upload(as(ANA, { contentType: "image/png", size: 10 }))).status).toBe(429);
+    expect((await upload(as(BEN, { contentType: "image/png", size: 10 }))).status).toBe(200);
+    expect(db.uploadLink.rows).toHaveLength(PACE.uploads.most + 1);
+    expect(JSON.stringify(db.uploadLink.rows)).not.toMatch(new RegExp(`${ANA.slice(2)}|${BEN.slice(2)}`, "i"));
+    // Yesterday's links are forgotten the next time anybody asks.
+    for (const row of db.uploadLink.rows) row.createdAt = new Date(Date.now() - 2 * 86_400_000);
+    expect((await upload(as(ANA, { contentType: "image/png", size: 10 }))).status).toBe(200);
+    expect(db.uploadLink.rows).toHaveLength(1);
   });
 
   it("lets go of an emoji at any pace", async () => {

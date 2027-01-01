@@ -12,8 +12,15 @@ async function draw(seed: string) {
   return uri;
 }
 
+/**
+ * A wallet says its address in mixed case and the database keeps it in lower case.
+ * Both are one person, so both must draw one face.
+ */
+export const faceSeed = (seed: string) => (/^0x[0-9a-f]{40}$/i.test(seed) ? seed.toLowerCase() : seed);
+
 /** A drawn face, always the same for the same seed. Made in the browser; the seed goes nowhere. */
-export function useFace(seed: string | null) {
+export function useFace(from: string | null) {
+  const seed = from && faceSeed(from);
   const [face, setFace] = useState<string | null>(null);
 
   useEffect(() => {

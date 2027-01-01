@@ -114,6 +114,7 @@ it("takes a title from the words beside the link", () => {
   expect(videoIn(`Night walk\nmore\n${link("aaaaaaaaaaa")}`)).toEqual({ url: link("aaaaaaaaaaa"), words: "Night walk" });
   expect(videoIn(link("aaaaaaaaaaa"))?.words).toBe("");
   expect(videoIn("https://x.com/somebody/status/1")).toBeNull();
+  expect(videoIn("https://www.linkedin.com/posts/somebody_activity-7158813794578624512-abCD")).toBeNull();
 });
 
 it("plays a shared video on its topic's channel, and the rest on Community's", () => {

@@ -22,16 +22,25 @@ const disk = async <T>(work: () => T): Promise<T> => {
   return world.database === "slow" ? silent() : work();
 };
 const open = () => rows.filter((r) => r.status === "open");
+/** Also what the shop took off its shelf: it is still signed. */
+const signed = () => rows.filter((r) => r.status === "open" || r.status === "dropped");
 const store: any = {
   __esModule: true,
   openNames: jest.fn(() => disk(() => open().map((r) => r.hash))),
   ordersNamed: jest.fn((names: any) => disk(() => rows.filter((r) => names.includes(r.hash)))),
   openOrder: jest.fn((hash: any) => disk(() => open().find((r) => r.hash === hash) ?? null)),
-  openOrdersOf: jest.fn((makers: any) => disk(() => open().filter((r) => makers.some((m: string) => m.toLowerCase() === r.maker.toLowerCase())))),
+  signedBy: jest.fn((makers: any) => disk(() => signed().filter((r) => makers.some((m: string) => m.toLowerCase() === r.maker.toLowerCase())))),
   countOpen: jest.fn((kind: any) => disk(() => world.count?.[kind] ?? open().filter((r) => r.kind === kind).length)),
   sales: jest.fn((most: any) => disk(() => rows.filter((r) => r.status === "sold").sort((a, b) => b.closedAt - a.closedAt).slice(0, most))),
   keep: jest.fn((orders: any) => disk(() => orders.filter((o: any) => !rows.some((r) => r.hash === o.hash)).forEach((o: any) => put(o)))),
-  close: jest.fn((names: any, status: any, closedAt = new Date()) => disk(() => open().filter((r) => names.includes(r.hash)).forEach((r) => Object.assign(r, { status, closedAt })))),
+  close: jest.fn((names: any, status: any, closedAt = new Date()) =>
+    disk(() => {
+      const hit = (status === "dropped" ? open() : signed()).filter((r) => names.includes(r.hash));
+      hit.forEach((r) => Object.assign(r, { status, closedAt }));
+      return { count: hit.length };
+    })),
+  drop: jest.fn((names: string[]) => disk(() => void rows.splice(0, rows.length, ...rows.filter((r) => !names.includes(r.hash))))),
+  sweep: jest.fn(() => disk(() => ({ count: 0 }))),
   sell: jest.fn((hash: any, { taker, id, tx, at }: any) => disk(() => rows.filter((r) => r.hash === hash).forEach((r) => Object.assign(r, { status: "sold", taker, txHash: tx, closedAt: at, tokenId: id ?? r.tokenId })))),
   clear: jest.fn(() => disk(() => undefined)),
 };
@@ -46,7 +55,7 @@ import * as shelfRoute from "@/app/api/market/route";
 import * as orderRoute from "@/app/api/market/orders/[hash]/route";
 import * as ordersRoute from "@/app/api/market/orders/route";
 import * as settledRoute from "@/app/api/market/settled/route";
-import { marketView, openOrder, ordersOf, settle, takeOrders } from "@/lib/market/market";
+import { asleepFor, marketView, openOrder, ordersOf, settle, takeOrders } from "@/lib/market/market";
 import { readOrder } from "@/lib/market/orders";
 import { SOLD_ON_SALVOR } from "@/lib/market/read";
 
@@ -261,12 +270,46 @@ describe("taking prices in", () => {
 
   it("stops when the shop is full, for offers and for prices apart", async () => {
     world.count = { offer: 1_000, listing: 2_999 };
-    expect(await refused(take(bid))).toBe("503 The shop is full right now. Try again later.");
+    expect(await refused(take(bid))).toBe("503 The shop is full of higher offers right now. Offer more, or try again later.");
     await take(sale);
     world.count = { offer: 0, listing: 3_000 };
     expect(await refused(take(cheap))).toBe("503 The shop is full right now. Try again later.");
     await take(sale);
     expect(rows).toHaveLength(1);
+  });
+
+  it("makes room on a full shelf: first what nobody can pay, then lower offers for a higher one", async () => {
+    const low = await offer(BO, 5, "0.2", { days: 30 });
+    put(read(anyBid));
+    put(read(low));
+    world.no[hashOf(anyBid)] = SLEEPS;
+    await marketView();
+    world.count = { offer: 1_000 };
+    await take(bid);
+    expect(rows.map((r) => r.status)).toEqual(["dropped", "open", "open"]);
+    // Nothing sleeps now. A higher offer takes the place of the lowest, and a lower one does not get in.
+    await later(2);
+    await take(await offer(CY, null, "0.3", { days: 30 }));
+    expect(rows.map((r) => r.status)).toEqual(["dropped", "dropped", "open", "open"]);
+    expect(await refused(take(await offer(CY, null, "0.25", { days: 30 })))).toBe("503 The shop is full of higher offers right now. Offer more, or try again later.");
+    // What left the shelf is not shown, and still counts as signed by its maker.
+    await later(2);
+    expect((await marketView()).offers.map((o) => o.price)).toEqual([read(bid).price, "300000000000000000"]);
+    expect(await ordersOf(BO)).toHaveLength(2);
+    expect((await asleepFor(BO))!.map((o) => o.hash)).toEqual([hashOf(low)]);
+  });
+
+  it("refuses what is nearly over, and takes back a batch that got past the count", async () => {
+    expect(await refused(take(await listing(ANN, 5, "1", { days: 0.4 })))).toBe("400 That ends too soon. Set it again.");
+    // Another batch landed between the count and the keeping.
+    const others = Array.from({ length: 50 }, (_, i) => read(again(anyBid, i)));
+    store.keep.mockImplementationOnce(async (orders: ReturnType<typeof read>[]) => [...others, ...orders].forEach((o) => put(o)));
+    expect(await refused(take(again(anyBid, 99)))).toBe("400 50 offers at a time is the most. Take some down first.");
+    expect(rows).toHaveLength(50);
+    expect(store.sweep).not.toHaveBeenCalled();
+    rows.length = 0;
+    await take(anyBid);
+    expect(store.sweep).toHaveBeenCalledTimes(1);
   });
 
   it("refuses a higher price while a lower one can still be paid", async () => {
@@ -291,11 +334,12 @@ describe("taking prices in", () => {
 });
 
 describe("handing an order out", () => {
-  it("gives it with its signature while it stands, also when trading is off", async () => {
+  it("gives it with its signature while it stands, and never while trading is off", async () => {
     put(read(sale));
-    settings.marketOpen = false;
     expect(await openOrder(hashOf(sale))).toEqual(sale);
     expect(await openOrder(hashOf(sale).toUpperCase().replace("0X", "0x"))).toEqual(sale);
+    settings.marketOpen = false;
+    expect(await refused(openOrder(hashOf(sale)))).toBe("403 Trading opens soon.");
   });
 
   it("does not give out what cannot be paid, is not there, or was changed", async () => {
@@ -326,6 +370,21 @@ describe("handing an order out", () => {
     expect(await ordersOf(ANN.toLowerCase())).toEqual([sale, cheap].map((o) => ({ parameters: o.parameters, signature: "0x" })));
     expect(await ordersOf(CY)).toEqual([]);
     for (const junk of [null, "", "0x12", "ann", { $ne: null } as any]) expect(await refused(ordersOf(junk))).toBe("400 That is not a wallet.");
+  });
+
+  it("tells a wallet what of its own sleeps, and closes what turns out to be over", async () => {
+    for (const o of [sale, cheap, bid]) put(read(o));
+    expect(await asleepFor(ANN)).toEqual([]);
+    world.no[hashOf(sale)] = SLEEPS;
+    world.no[hashOf(cheap)] = { why: "That has already been sold.", over: "sold" };
+    settings.marketOpen = false;
+    expect(await asleepFor(ANN.toLowerCase())).toEqual([expect.objectContaining({ hash: hashOf(sale), kind: "listing", id: 5 })]);
+    await later(1);
+    expect(rows.map((r) => r.status)).toEqual(["open", "sold", "open"]);
+    expect(await asleepFor(CY)).toEqual([]);
+    world.chain = "down";
+    expect(await asleepFor(ANN)).toBeNull();
+    expect(await refused(asleepFor("ann"))).toBe("400 That is not a wallet.");
   });
 });
 
@@ -393,6 +452,7 @@ describe("the routes", () => {
     expect(await answer(await shelfRoute.GET(ask("")))).toEqual([200, expect.objectContaining({ listings: [expect.objectContaining({ id: 5 })] })]);
     expect(await answer(await orderRoute.GET(ask(`/orders/${hashOf(sale)}`), { params: { hash: hashOf(sale) } }))).toEqual([200, { order: sale }]);
     expect(await answer(await ordersRoute.GET(ask(`/orders?of=${ANN}`)))).toEqual([200, { orders: [{ ...sale, signature: "0x" }] }]);
+    expect(await answer(await ordersRoute.GET(ask(`/orders?of=${ANN}&asleep`)))).toEqual([200, { asleep: [] }]);
     const tx = newTx();
     world.payments[tx] = { at: new Date(), sold: [], cancelled: [hashOf(sale)], cleared: [] };
     expect(await answer(await settledRoute.POST(ask("/settled", JSON.stringify({ tx }))))).toEqual([200, { ok: true }]);

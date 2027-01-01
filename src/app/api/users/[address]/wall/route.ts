@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { ringsOf } from "@/lib/forum/authors";
 import { WorldError } from "@/lib/world/errors";
 import { pace } from "@/lib/world/pace";
 import { getWorldSession, isWorldAdmin } from "@/lib/world/session";
@@ -23,7 +24,9 @@ export async function GET(
       take: 50,
     });
 
-    return NextResponse.json(messages, { status: 200 });
+    // Round each writer's picture, as beside a post.
+    const ring = await ringsOf(messages.map((m) => m.authorAddress));
+    return NextResponse.json(messages.map((m) => ({ ...m, ring: ring(m.authorAddress) })), { status: 200 });
   } catch (error) {
     console.error("Failed to fetch wall messages:", error);
     return NextResponse.json({ error: "Failed to fetch wall messages" }, { status: 500 });

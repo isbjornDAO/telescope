@@ -5,6 +5,7 @@ import { hmacHex } from "@/lib/world/crypto";
 import { WorldError } from "@/lib/world/errors";
 import { isPlatformAdmin } from "@/lib/world/session";
 import { authorsOf, type Author } from "./authors";
+import { ringOf, type Ring } from "@/lib/trophies";
 
 const SECOND = 1000;
 const HOUR = 3600 * SECOND;
@@ -28,6 +29,8 @@ export interface ChatLine {
   createdAt: string;
   seed: string;
   author: Pick<Author, "name" | "address" | "avatar" | "verified">;
+  /** Round the writer's picture, as beside a post. A nameless line has none. */
+  ring?: Ring;
 }
 
 interface Person { address: string; discordId?: string | null }
@@ -50,8 +53,8 @@ async function linesFrom(messages: ChatMessage[]): Promise<ChatLine[]> {
   const written = messages.map((m) => ({ walletAddress: m.address, anonymous: m.anonymous }));
   const authorOf = await authorsOf(written);
   return messages.map((m, i) => {
-    const { name, address, avatar, verified } = authorOf(written[i]);
-    return { id: m.id, text: m.text, createdAt: m.createdAt.toISOString(), seed: address ?? seedIn(m.room, m.address), author: { name, address, avatar, verified } };
+    const { name, address, avatar, verified, trophies } = authorOf(written[i]);
+    return { id: m.id, text: m.text, createdAt: m.createdAt.toISOString(), seed: address ?? seedIn(m.room, m.address), author: { name, address, avatar, verified }, ring: ringOf(verified, trophies?.medals) };
   });
 }
 

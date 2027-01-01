@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useAccount } from "wagmi";
 import { Aurora } from "@/components/aurora";
+import { FollowButton } from "@/components/community/follow-button";
 import { Stream } from "@/components/community/stream";
 import { ConnectDiscordButton } from "@/components/connect-discord-button";
 import { TeamMark } from "@/components/mark";
@@ -25,6 +26,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { ErrorBlock } from "@/components/world/primitives";
 import { usePublicTeams, useStream } from "@/hooks/use-forum";
 import { useWorldQuery, useWorldSession, WorldApiError } from "@/hooks/use-world";
+import { useFollowers } from "@/lib/follow";
 import type { Verified } from "@/lib/forum/authors";
 import type { Belongs } from "@/lib/forum/person";
 import type { EventView } from "@/lib/forum/types";
@@ -34,7 +36,7 @@ import { shortDate } from "@/lib/organisations";
 import type { Socials } from "@/lib/socials";
 import { findStory } from "@/lib/stories";
 import type { BoardProject } from "@/lib/world/builder-board";
-import type { Trophy } from "@/lib/trophies";
+import { ringOf, type Trophy } from "@/lib/trophies";
 import { nameInLink } from "./name";
 
 interface Person {
@@ -120,6 +122,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
   const said = { by: address, place: "people" } as const;
   const posts = useStream(said);
   const comments = useComments(address);
+  const followers = useFollowers(address);
   const team = findStory(verified?.team ?? "");
   const publicTeams = usePublicTeams();
   const opened = decodeURIComponent(String(useParams().address));
@@ -169,13 +172,14 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
     <Profile
       cover={team ? <StoryPhoto story={team} sizes="(min-width: 1296px) 1200px, 100vw" priority /> : <Aurora />}
       face={<RetroPixelAvatar face avatarUrl={person.avatar} seed={address} size={FACE} alt="" />}
+      ring={ringOf(verified, person.trophies.map((t) => t.medal)) ?? null}
       name={name}
       mark={verified && <Tick kind="person" size={20} />}
       line={verified ? <>{verified.role ? `${verified.role}, ` : "Works with "}<OrgLink id={verified.team}>{verified.name}</OrgLink></> : bio || since}
       more={verified && bio && <p>{bio}</p>}
       links={<><SocialLinks of={person.socials} name={name} />{own && <EditLinks socials={person.socials} onSaved={refetch} />}</>}
-      actions={mine && (own ? <EditProfile profile={person} onSaved={saved} /> : <SignInButton>Sign in to edit</SignInButton>)}
-      foot={<><Counts of={[[projects.length, "project", "projects"], [person.trophies.find((t) => t.id === "talk")?.count, "conversation", "conversations"], [person.trophies.filter((t) => t.medal).length, "trophy", "trophies"]]} />{team && <PhotoCredit story={team} />}</>}
+      actions={!mine ? <FollowButton id={address} name={name} /> : own ? <EditProfile profile={person} onSaved={saved} /> : <SignInButton>Sign in to edit</SignInButton>}
+      foot={<><Counts of={[[followers, "follower", "followers"], [projects.length, "project", "projects"], [person.trophies.find((t) => t.id === "talk")?.count, "conversation", "conversations"], [person.trophies.filter((t) => t.medal).length, "trophy", "trophies"]]} />{team && <PhotoCredit story={team} />}</>}
       tabs={posts.isLoading || comments.isLoading ? undefined : tabs}
       side={
         <>
@@ -202,7 +206,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
               </ul>
             </Panel>
           )}
-          {own && !person.discordId && <Panel title="Your picture"><ConnectDiscordButton /></Panel>}
+          {own && !person.discordId && <Panel title="Your picture"><ConnectDiscordButton onDone={refetch} /></Panel>}
           {admin && (
             <Panel title="For admins">
               <p className="profile-tools">
@@ -215,7 +219,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
             <summary>More about {name}</summary>
             <div>
               <p>
-                {since}, now at level {person.level}.
+                {since}.
                 {person.region && ` In ${person.region.name}.`}
                 {person.faction && ` Part of ${person.faction.name}.`}
               </p>

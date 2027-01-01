@@ -2,18 +2,21 @@ import { prisma } from "@/lib/prisma";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 import { isLiveSite } from "@/lib/live-site";
 import { OURS } from "@/lib/partners";
+import { medalsFrom, ringOf } from "@/lib/trophies";
 import { WorldError } from "@/lib/world/errors";
 import { subjectTime, teamUpdates, type Subject } from "./about";
 import type { Author } from "./authors";
 import type { Helper } from "./communities";
+import { shared } from "./example-people";
 import { updateView } from "./official";
 import type { Place } from "./stream";
 import type { Conversation, PostKind, PostView, StreamItem, StreamPage, ThreadView } from "./types";
 
 /**
- * Examples, so an empty preview shows what a busy Community looks like. The people are made up, plainly so.
- * The videos, the news and the organisations' own pages are real and only linked. Nothing here is ever saved,
- * searched or answered: the ids are not database ids, so every way of writing says "not here".
+ * Examples, so an empty preview shows what a busy Community looks like. The people who post are made up, plainly so.
+ * The videos, the news, the organisations' own pages and posts, and the pieces by real climate people
+ * (example-people.ts) are real and only linked. Nothing here is ever saved, searched or answered: the ids are not database ids, so every
+ * way of writing says "not here".
  *
  * They show only off the live site, and only when there is not one real post, or no database to ask.
  */
@@ -34,6 +37,21 @@ const PEOPLE = {
   bun: ["Crumb Compost", 60],
 } as const;
 type Who = keyof typeof PEOPLE;
+
+/**
+ * What each bear would have on the shelf, counted in the order of TROPHIES, so a preview shows every ring:
+ * two gold, two silver, two bronze, one newcomer with none, and the scientist whose ring is blue. Made up like the rest.
+ */
+const SHELVES: Record<Who, number[]> = {
+  pip: [0, 0, 0, 30, 0, 3],
+  fern: [0, 1, 1, 26, 1, 7],
+  kelp: [1, 3, 3, 110, 4, 12],
+  moss: [2, 1, 10, 41, 10, 6],
+  duck: [0, 0, 0, 2, 0, 1],
+  spanner: [1, 6, 3, 12, 0, 4],
+  byte: [0, 1, 0, 8, 0, 2],
+  bun: [0, 0, 0, 6, 1, 2],
+};
 
 interface Example {
   by: Who;
@@ -62,6 +80,53 @@ const EXAMPLES: Example[] = [
   { by: "kelp", board: "oceans", ago: 230, says: "A short one on how ships are tracked.\n\nGlobal Fishing Watch on Vessel Tracking\nhttps://www.youtube.com/watch?v=R8KyteEpbKs", about: "org:fishing", likes: [["🌊", 16]] },
 ];
 
+/**
+ * The bears pass on a piece by a real climate person. What a bear says is about the bear, never about what the piece
+ * says. The person is named only as its maker, never as somebody here. These come after the rest, so the ids above stay.
+ */
+const SHARES: Example[] = [
+  { by: "duck", board: "bridge", ago: 2, says: `A friend sent me this and said to start here.\n\n${shared("katharine-hayhoe")}`, likes: [["💚", 12]] },
+  { by: "pip", board: "gen", ago: 5, says: `Reading this with the class on Monday.\n\n${shared("joyce-kimutai")}`, likes: [["👍", 15], ["🌍", 6]], replies: [["bun", "Tell us what they ask."]] },
+  { by: "kelp", board: "wildlife", ago: 9, says: `Best title of any talk I have watched this year.\n\n${shared("alysa-mccall")}`, likes: [["💚", 27], ["👏", 9]], replies: [["duck", "Now I have to know what you do."], ["kelp", "Watch it. I am not telling."]] },
+  { by: "spanner", board: "gen", ago: 14, says: `It went out live. I am catching up on the recording tonight.\n\n${shared("daniel-swain")}`, likes: [["👍", 18]] },
+  { by: "byte", board: "gov", ago: 26, says: `Bring a notebook for this one.\n\n${shared("david-obura")}`, likes: [["🤔", 9], ["👍", 11]] },
+  { by: "fern", board: "forests", ago: 36, says: `Tea made, phone face down, watching this tonight.\n\n${shared("farwiza-farhan")}`, likes: [["💚", 21], ["👏", 7]] },
+  { by: "byte", board: "wildlife", ago: 50, says: `Saved for the next time somebody quotes that number at me.\n\n${shared("hannah-ritchie")}`, likes: [["👍", 16], ["🤔", 8]] },
+  { by: "kelp", board: "oceans", ago: 66, says: `The ocean is at my doorstep too, so this goes on tonight.\n\n${shared("roxy-mathew-koll")}`, likes: [["🌊", 14], ["💚", 5]] },
+  { by: "bun", board: "wildlife", ago: 90, says: `Putting this on at the repair cafe while we work.\n\n${shared("gladys-kalema-zikusoka")}`, likes: [["💚", 17]], replies: [["spanner", "Save me a seat and a soldering iron."]] },
+  { by: "pip", board: "tech", ago: 104, says: `Those stripes stop me every time.\n\n${shared("ed-hawkins")}`, likes: [["🔥", 9], ["👍", 12]] },
+  { by: "fern", board: "forests", ago: 136, says: `Slow reading for me, so I am doing a few pages a night.\n\n${shared("bernardo-flores")}`, likes: [["👍", 8], ["🤔", 6]] },
+  { by: "duck", board: "gen", ago: 150, says: `Sent this to my family group chat. No regrets so far.\n\n${shared("sarah-perkins-kirkpatrick")}`, likes: [["👍", 13]] },
+  { by: "bun", board: "gov", ago: 190, says: `An older talk, new to me. Glad it found me.\n\n${shared("hindou-oumarou-ibrahim")}`, likes: [["💚", 19], ["👏", 6]] },
+  { by: "spanner", board: "oceans", ago: 210, says: `Weekend homework. I had to look up half the words and I am fine with that.\n\n${shared("moleni-tuuholoaki")}`, likes: [["👍", 7]] },
+  { by: "duck", board: "wildlife", ago: 250, says: `I had never heard of this bird until last week. Now I have opinions.\n\n${shared("purnima-devi-barman")}`, likes: [["💚", 15], ["👏", 5]] },
+];
+
+/**
+ * Posts on X and LinkedIn that the bears pass on. Each is a real post on an organisation's own account, found by
+ * Research on 31 December 2026 as a search result: neither site lets a program open a post. So only the address is
+ * kept. No words of the post are, and what a bear says beside it is about the bear, never about what the post says.
+ */
+export const PASSED_ON = {
+  ships: "https://x.com/GlobalFishWatch/status/2132887501714940146",
+  ozone: "https://x.com/CopernicusECMWF/status/2130239512362066294",
+  solar: "https://x.com/ember_energy/status/2114265715846819983",
+  power: "https://www.linkedin.com/posts/ourworldindata_what-is-the-largest-source-of-electricity-activity-7468994078702202880-xcmT",
+  restor: "https://www.linkedin.com/posts/restor-eco_restor-global-hub-for-nature-restoration-activity-7132361699445084161-jV9w",
+} as const;
+
+/**
+ * These come last of all, so every id above stays. A press on the card opens the post in its own site's frame.
+ * The first from each site is lively enough to lead the timeline, so a preview shows both kinds at once.
+ */
+const PASSED: Example[] = [
+  { by: "kelp", board: "oceans", ago: 1, says: `Keeping this one for the next argument down at the harbour.\n${PASSED_ON.ships}`, about: "org:fishing", likes: [["🌊", 31], ["👍", 14]], replies: [["fern", "Save me a seat at that argument."], ["kelp", "Bring biscuits."]] },
+  { by: "pip", board: "air", ago: 11, says: `My class asked to see this three times. I said yes three times.\n${PASSED_ON.ozone}`, likes: [["🌍", 16], ["👏", 5]], replies: [["duck", "Make that four. I am watching it again."]] },
+  { by: "byte", board: "energy", ago: 16, says: `Sent this to my cousin, who puts panels on roofs for a living.\n${PASSED_ON.solar}`, about: "org:ember", likes: [["🔥", 11], ["👍", 9]] },
+  { by: "spanner", board: "energy", ago: 2, says: `The one I send when somebody asks where their electricity comes from.\n${PASSED_ON.power}`, likes: [["👍", 29], ["🌍", 15]], replies: [["pip", "Borrowing this for Monday's class."]] },
+  { by: "fern", board: "forests", ago: 40, says: `An old one, from 2023. It is still how I explain Restor to people.\n${PASSED_ON.restor}`, about: "org:restor", likes: [["💚", 12]] },
+];
+
 /** The one who shows what the blue tick looks like. The words beside it say it is an example. */
 const SCIENTIST: Who = "moss";
 const authorOf = (who: Who): Author => ({
@@ -71,6 +136,7 @@ const authorOf = (who: Who): Author => ({
   level: null,
   verified: who === SCIENTIST ? { team: OURS[0], name: "Isbjorn", role: "Example scientist" } : null,
   badges: [],
+  trophies: medalsFrom(SHELVES[who]),
 });
 
 function threadView(e: Example, i: number, today: number): { thread: ThreadView; posts: PostView[] } {
@@ -119,10 +185,10 @@ function threadView(e: Example, i: number, today: number): { thread: ThreadView;
 /** Who would help run the place, until somebody real does. */
 export const EXAMPLE_OPS: Helper[] = (
   [["moss", "Community manager", []], ["kelp", "Mod", ["oceans", "wildlife"]], ["fern", "Mod", ["forests"]]] as [Who, string, string[]][]
-).map(([who, role, boards]) => ({ name: PEOPLE[who][0], address: `example-${who}`, avatar: `/puppets/images/${PEOPLE[who][1]}.png`, role, boards }));
+).map(([who, role, boards]) => ({ name: PEOPLE[who][0], address: `example-${who}`, avatar: `/puppets/images/${PEOPLE[who][1]}.png`, role, boards, ring: ringOf(who === SCIENTIST, medalsFrom(SHELVES[who]).medals) }));
 
 const startOfToday = () => Math.floor(Date.now() / DAY) * DAY;
-const conversations = () => EXAMPLES.map((e, i) => threadView(e, i, startOfToday()));
+const conversations = () => [...EXAMPLES, ...SHARES, ...PASSED].map((e, i) => threadView(e, i, startOfToday()));
 
 export interface Ask { board?: string | null; teams?: string[] | null; boards?: string[]; place?: Place | null; kind?: PostKind | null; building?: boolean; before?: Date | null }
 

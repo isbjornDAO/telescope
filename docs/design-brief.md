@@ -32,6 +32,8 @@ sourced numbers. Drawn world outside, real world inside the lens.
 | "I really don't like this wide font" | Normal width only. |
 | "sub-communities ... and there's mods" | Each topic is a place you join, with its own mods, rules and pinned posts. |
 | "more of that golden hue on the other elements" | At dawn and dusk the light falls on panels and photos too, not only the sky. |
+| "posts with actual videos from LinkedIn and Twitter" | A post from X or LinkedIn opens under its small card, in that site's own frame, once somebody presses it. Nothing is asked of either site before that. The arrow goes to the post itself. |
+| "the profile icons need a border and bring stats like there is a rank system" | The ring round a person's picture is their best trophy, blue once they are verified, pale until then. A mouse over it opens their trophies and numbers. An anonymous post keeps the pale ring, whoever wrote it. |
 
 Swiped yes: satellite photos, maps, 3D land, people in the field, giving, events.
 Swiped no: colour effects, scroll tricks, decoration.

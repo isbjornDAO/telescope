@@ -137,6 +137,21 @@ describe("what a person posted", () => {
     for (const reader of [null, ANA]) expect(await all(ANA, reader)).toEqual({ posts: { items: [], next: null }, comments: { items: [], next: null }, communities: [], events: [] });
   });
 
+  it("asks the database nothing about `removed`, which MongoDB does not keep on a post nobody took back", async () => {
+    // There a question like "not removed" finds no post at all, and every profile came up empty. So it is dropped after reading.
+    thread(1, [signed(ANA, { removed: undefined }), signed(BEN)]);
+    thread(2, [signed(BEN), signed(ANA, { removed: undefined })]);
+    const spies = (["findMany", "findFirst", "count"] as const).map((ask) => jest.spyOn(db.post, ask));
+    const shown = await all(ANA);
+    const asked = spies.flatMap((spy) => spy.mock.calls.map(([query]) => query?.where));
+    spies.forEach((spy) => spy.mockRestore());
+    expect(shown.posts.items.map((t: { first: { comment: string } }) => t.first.comment)).toEqual(["said 1.0"]);
+    expect(shown.comments.items.map((c: { comment: string }) => c.comment)).toEqual(["said 2.1"]);
+    expect(shown.communities).toEqual([{ name: "energy", mod: false }]);
+    expect(asked.length).toBeGreaterThan(3);
+    expect(JSON.stringify(asked)).not.toContain("removed");
+  });
+
   it("does not mind the letter case of the address, in the link or in older posts", async () => {
     thread(1, [signed(ANA.toLowerCase())]);
     thread(2, [signed(ANA.toUpperCase().replace("0X", "0x"))]);

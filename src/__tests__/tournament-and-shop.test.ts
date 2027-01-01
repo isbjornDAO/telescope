@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { table } from "./fake-db";
 
 const db: any = {
-  user: table([]), reward: table([], undefined, { active: true, claimed: 0 }), claim: table([]),
+  user: table([]), reward: table([], (r, inc) => (inc.claims ? { ...r, claims: db.claim.rows.filter((c: { rewardId: string }) => c.rewardId === r.id) } : r), { active: true, claimed: 0 }), claim: table([]),
   builderProject: table([], (p) => ({ ...p, owner: db.user.rows.find((u: any) => u.id === p.ownerId) })),
   impactEntry: table([], undefined, { checkNote: null }), rankedBallot: table([]), badge: table([]), userBadge: table([]),
 };
@@ -34,9 +34,12 @@ import { setSession } from "@/lib/world/session";
 import { GET as list, POST as enter } from "@/app/api/impact/route";
 import { PATCH as change } from "@/app/api/impact/[id]/route";
 import { POST as vote } from "@/app/api/impact/vote/route";
+import { GET as goods } from "@/app/api/rewards/route";
 import { POST as claim } from "@/app/api/rewards/claim/route";
 
 const [ANA, BEN, ADMIN] = ["aa", "bb", "cc"].map((x) => `0x${x.padStart(40, "0")}`);
+/** Long enough that it cannot turn up in a ballot by chance. */
+const BEN_ID = "the-account-of-ben";
 const PROJECT = "a".repeat(24);
 
 function as(who: string | null, body?: object, method = "POST") {
@@ -54,7 +57,7 @@ const proven = (more: object = {}) => ({ projectId: PROJECT, impact: "energy", g
 beforeEach(() => {
   for (const t of Object.values(db) as any[]) if (t.rows) t.rows.length = 0;
   const person = { username: null, discordId: null, level: 1, xp: 0, coins: 10, crewMemberships: [] };
-  db.user.rows.push({ ...person, id: "u1", address: ANA, handle: "ana" }, { ...person, id: "u2", address: BEN, handle: "ben" }, { ...person, id: "u3", address: ADMIN, handle: "admin", coins: 0 });
+  db.user.rows.push({ ...person, id: "u1", address: ANA, handle: "ana" }, { ...person, id: BEN_ID, address: BEN, handle: "ben" }, { ...person, id: "u3", address: ADMIN, handle: "admin", coins: 0 });
   db.builderProject.rows.push({ id: PROJECT, ownerId: "u1", title: "Warm homes", summary: "", emoji: null, topic: null, kind: null, tags: [] });
 });
 
@@ -111,7 +114,7 @@ describe("the impact tournament", () => {
     const after = await (await vote(as(BEN, { entryId }))).json();
     expect(JSON.stringify(after)).toContain('"votes":1');
     expect(JSON.stringify(after)).toContain('"result":null');
-    expect(JSON.stringify(db.rankedBallot.rows)).not.toMatch(new RegExp(`${BEN}|u2|${entryId}`));
+    expect(JSON.stringify(db.rankedBallot.rows)).not.toMatch(new RegExp(`${BEN}|${BEN_ID}|${entryId}`));
   });
 });
 
@@ -136,6 +139,22 @@ describe("the shop", () => {
     expect((await buy(BEN, key.id)).status).toBe(400);
     expect(db.user.rows[1].coins).toBe(100);
     expect((await buy(BEN, "f".repeat(24))).status).toBe(404);
+  });
+});
+
+describe("what the shop says is yours", () => {
+  const [puppet] = GOODS;
+  const seenBy = async (address?: string) => {
+    const list: { name: string; hasClaimed: boolean; available: number }[] = await (await goods(new NextRequest(`http://localhost/api/rewards${address ? `?address=${address}` : ""}`))).json();
+    return Object.fromEntries(list.map((g) => [g.name, [g.hasClaimed, g.available]]));
+  };
+
+  it("is yours however the wallet spells its address, and nobody else's", async () => {
+    await claim(as(ANA, { rewardId: puppet.id }));
+    expect(await seenBy(ANA.replace("aa", "AA"))).toEqual({ Puppet: [true, 49], "Mysterious Key": [false, 1] });
+    expect(await seenBy(ANA)).toEqual(await seenBy(ANA.replace("aa", "AA")));
+    expect(await seenBy(BEN)).toEqual({ Puppet: [false, 49], "Mysterious Key": [false, 1] });
+    expect(await seenBy("not-an-address")).toEqual(await seenBy());
   });
 });
 
@@ -166,9 +185,51 @@ describe("links people paste", () => {
   });
 
   it("makes a card for a post on X or LinkedIn, and drops the link when it ends the words", () => {
-    expect(mediaIn("Look at this. https://x.com/ember_energy/status/123")).toEqual({ media: { url: "https://x.com/ember_energy/status/123", site: "x", who: "@ember_energy", what: "Post on X" }, text: "Look at this." });
+    expect(mediaIn("Look at this. https://x.com/ember_energy/status/123")).toEqual({ media: { url: "https://x.com/ember_energy/status/123", site: "x", who: "@ember_energy", what: "Post on X", opens: true }, text: "Look at this." });
     expect(mediaFrom("https://www.linkedin.com/company/watttime")).toMatchObject({ site: "linkedin", who: "watttime" });
     for (const bad of ["https://notx.com/a", "https://linkedin.com.evil.example/in/a", "https://notlinkedin.com/in/a", "http://x.com/a", "nothing"]) expect(mediaFrom(bad)).toBeNull();
+  });
+
+  it("opens a post from X or LinkedIn in that site's own frame, and nothing else from there", () => {
+    expect(streamFrom("https://x.com/ember_energy/status/123")).toEqual({ site: "X", url: "https://x.com/ember_energy/status/123", embed: "https://platform.twitter.com/embed/Tweet.html?id=123&dnt=true", post: true });
+    // LinkedIn: either address a post goes by, on any of its country sites, whatever was added to the link when it was shared.
+    const frame = (kind = "activity") => `https://www.linkedin.com/embed/feed/update/urn:li:${kind}:7158813794578624512`;
+    const owid = "https://www.linkedin.com/posts/ourworldindata_what-is-the-largest-source-of-electricity-activity-7468994078702202880-xcmT";
+    expect(streamFrom(owid)).toEqual({ site: "LinkedIn", url: owid, embed: "https://www.linkedin.com/embed/feed/update/urn:li:activity:7468994078702202880", post: true });
+    for (const [link, kind] of [
+      ["https://www.linkedin.com/posts/watttime_watttime-api-v3-use-examples-activity-7158813794578624512-z--D/?utm_source=share&utm_medium=member_desktop", "activity"],
+      ["https://uk.linkedin.com/posts/somebody_activity-7158813794578624512-abCD", "activity"],
+      ["https://www.linkedin.com/posts/activity-7158813794578624512-abCD", "activity"],
+      ["https://www.linkedin.com/posts/somebody_a-title-ugcPost-7158813794578624512-abCD", "ugcPost"],
+      ["https://www.linkedin.com/posts/somebody_a-title-share-7158813794578624512-abCD", "share"],
+      ["https://www.linkedin.com/feed/update/urn:li:activity:7158813794578624512/", "activity"],
+      ["https://www.linkedin.com/feed/update/urn%3Ali%3Ashare%3A7158813794578624512", "share"],
+      ["https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7158813794578624512", "ugcPost"],
+    ]) expect([link, streamFrom(link)?.embed]).toEqual([link, frame(kind)]);
+    // A profile, a company, an article, a kind LinkedIn does not have, something tacked on, or somebody else's site: no frame.
+    for (const none of [
+      "https://www.linkedin.com/company/restor-eco",
+      "https://www.linkedin.com/in/somebody",
+      "https://www.linkedin.com/pulse/a-title-somebody-abcd",
+      "https://www.linkedin.com/posts/somebody_no-number-here",
+      "https://www.linkedin.com/posts/somebody/more_activity-7158813794578624512-abCD",
+      "https://www.linkedin.com/feed/update/urn:li:evil:7158813794578624512",
+      "https://www.linkedin.com/feed/update/urn:li:activity:7158813794578624512%22%3E%3Cscript%3E",
+      "https://www.linkedin.com/feed/update/%E0%A4%A",
+      "https://linkedin.com.evil.example/posts/a_activity-7158813794578624512-abCD",
+      "http://www.linkedin.com/posts/a_activity-7158813794578624512-abCD",
+      "https://x.com/ember_energy",
+      "https://x.com/i/spaces/1abc",
+    ]) expect([none, streamFrom(none)?.embed ?? null]).toEqual([none, null]);
+    // The card knows which it is: a post opens here, a page only goes there.
+    expect(mediaFrom(owid)).toEqual({ url: owid, site: "linkedin", who: "ourworldindata", what: "Post on LinkedIn", opens: true });
+    expect(mediaFrom("https://www.linkedin.com/company/restor-eco")).toEqual({ url: "https://www.linkedin.com/company/restor-eco", site: "linkedin", who: "restor-eco", what: "On LinkedIn" });
+    expect(mediaFrom("https://x.com/ember_energy")).toEqual({ url: "https://x.com/ember_energy", site: "x", who: "@ember_energy", what: "On X" });
+    // A link that does not say whose post it is names nobody.
+    expect(mediaFrom("https://www.linkedin.com/feed/update/urn:li:activity:7158813794578624512")).toEqual({ url: "https://www.linkedin.com/feed/update/urn:li:activity:7158813794578624512", site: "linkedin", who: undefined, what: "Post on LinkedIn", opens: true });
+    expect(mediaFrom("https://www.linkedin.com/posts/activity-7158813794578624512-abCD")?.who).toBeUndefined();
+    // A film is not a post. It gets a play button and a place in the guide; a post gets neither.
+    expect(streamFrom("https://youtu.be/abc123")).toEqual({ site: "YouTube", url: "https://youtu.be/abc123", embed: "https://www.youtube-nocookie.com/embed/abc123" });
   });
 
   it("puts each world day on the calendar once, with a real date and its source", () => {

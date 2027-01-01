@@ -10,17 +10,24 @@ export function fail(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status });
 }
 
+/** What the page fills in by itself. Nobody can add or check these, so their names never reach a person. */
+const BY_THE_PAGE = /(Id|Ids|Slug|Slugs|Hash|Ref)$|^(kind|type|target|column|emoji|action|status|to|by|lat|lng|signature|replyTo|number)$/;
+
 /** "videoUrl" as people say it: "video link". */
 function fieldName(path: (string | number)[]) {
   const last = path.filter((p) => typeof p === "string").pop();
-  return typeof last === "string" ? last.replace(/([A-Z])/g, " $1").toLowerCase().replace(/\burl\b/, "link").trim() : "";
+  return typeof last === "string" ? last.replace(/sAt$/, "Time").replace(/([A-Z])/g, " $1").toLowerCase().replace(/\burl\b/, "link").trim() : "";
 }
+
+/** When nothing the person typed is at fault. */
+const AGAIN = "That did not work. Try again.";
 
 /** One sentence for one problem. A message we wrote ourselves is kept; Zod's own are for programmers. */
 export function inWords(issue: ZodIssue): string {
   const ours = issue.message !== "Required" && issue.message !== defaultErrorMap(issue, { data: undefined, defaultError: "" }).message;
   const name = fieldName(issue.path);
   if (ours) return /[.?!]$/.test(issue.message) ? issue.message : `${issue.message}.`;
+  if (issue.path.some((p) => typeof p === "string" && BY_THE_PAGE.test(p))) return AGAIN;
   if (!name) return "Something is missing. Check what you filled in.";
   if (issue.code === "too_small" && issue.type === "string" && Number(issue.minimum) > 1) return `The ${name} needs at least ${issue.minimum} characters.`;
   if (issue.code === "too_small" || issue.message === "Required") return `Add the ${name}.`;
@@ -41,7 +48,7 @@ export function handle<T extends unknown[]>(
         return fail(Array.from(new Set(err.issues.map(inWords))).join(" "), 422);
       }
       console.error("world api error", err);
-      return fail("That did not work. Try again.", 500);
+      return fail(AGAIN, 500);
     }
   };
 }
