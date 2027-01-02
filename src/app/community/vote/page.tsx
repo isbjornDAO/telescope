@@ -15,32 +15,34 @@ export default function VotePage() {
       <RankedVote />
       <section className="books">
         <h2>The treasury</h2>
-        <dl>
-          <div>
-            <dt>Came in</dt>
-            <dd>{usd(came)}</dd>
-          </div>
-          <div>
-            <dt>Went out</dt>
-            <dd>{usd(went)}</dd>
-          </div>
-          <div>
-            <dt>To decide on</dt>
-            <dd>{usd(left)}</dd>
-          </div>
-        </dl>
         {LEDGER.length ? (
-          <ul>
-            {LEDGER.map((l) => (
-              <li key={l.date + l.what}>
-                <a href={l.receipt} target="_blank" rel="noopener noreferrer">
-                  {l.what}
-                </a>
-                <span>{shortDate(l.date)}</span>
-                <b>{usd(l.usd)}</b>
-              </li>
-            ))}
-          </ul>
+          <>
+            <dl>
+              <div>
+                <dt>Came in</dt>
+                <dd>{usd(came)}</dd>
+              </div>
+              <div>
+                <dt>Went out</dt>
+                <dd>{usd(went)}</dd>
+              </div>
+              <div>
+                <dt>To decide on</dt>
+                <dd>{usd(left)}</dd>
+              </div>
+            </dl>
+            <ul>
+              {LEDGER.map((l) => (
+                <li key={l.date + l.what}>
+                  <a href={l.receipt} target="_blank" rel="noopener noreferrer">
+                    {l.what}
+                  </a>
+                  <span>{shortDate(l.date)}</span>
+                  <b>{usd(l.usd)}</b>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <p>Giving has not opened yet. When it does, every dollar in and out is listed here with its receipt, and you vote on where it goes.</p>
         )}
