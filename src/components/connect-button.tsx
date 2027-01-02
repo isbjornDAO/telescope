@@ -107,11 +107,17 @@ export const ConnectButton = () => {
   if (world.isLoading) return <ConnectButtonSkeleton isReconnecting />;
   if (signing) return <Button type="button" disabled>Signing in…</Button>;
 
-  // Their wallet is here, but they have not shown it is theirs: nothing can be posted or named yet.
-  const halfway = !!world.me && !world.isSignedIn;
+  // Their wallet is here, but the signature that proves it did not come. One tap asks again; a no lets go of the wallet.
+  if (!!world.me && !world.isSignedIn)
+    return (
+      <Button onClick={() => world.signIn.mutate(undefined, { onError: () => void leave().catch(() => undefined) })} type="button">
+        <LogIn className="w-4 h-4 shrink-0" />
+        <span>Sign in</span>
+      </Button>
+    );
   // The name they chose here comes first, then what they are called elsewhere.
   const chosen = world.me?.named === false ? null : world.me?.handle;
-  const name = typed || (halfway ? "Sign in" : chosen || userStats?.username || (unnamed ? "Pick a name" : label || `${address.slice(0, 6)}…${address.slice(-4)}`));
+  const name = typed || chosen || userStats?.username || (unnamed ? "Pick a name" : label || `${address.slice(0, 6)}…${address.slice(-4)}`);
 
   const closeCard = () => {
     if (unnamed) keep(LATER, unnamed);
@@ -150,7 +156,6 @@ export const ConnectButton = () => {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="account-menu" onCloseAutoFocus={(e) => asked && e.preventDefault()}>
-        {halfway && <DropdownMenuItem onClick={() => world.signIn.mutate()} className="gap-2"><LogIn aria-hidden="true" /> Finish signing in</DropdownMenuItem>}
         {/* Straight to the page itself. Going by way of /profile drew two pages, one after the other. */}
         <DropdownMenuItem asChild><Link href={`/profile/${address}`} className="gap-2"><User aria-hidden="true" /> Your profile</Link></DropdownMenuItem>
         {world.isSignedIn && (
