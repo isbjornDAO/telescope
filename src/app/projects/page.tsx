@@ -155,7 +155,7 @@ export default function ProjectsPage() {
             setQuery(e.target.value);
             go({ q: e.target.value || null }, "replaceState");
           }}
-          placeholder={`Search ${all.length} projects`}
+          placeholder={topic ? `Search ${TOPIC_LABELS[topic]}` : `Search ${all.length} projects`}
           aria-label="Search projects"
         />
       </label>
@@ -200,7 +200,8 @@ export default function ProjectsPage() {
         <div className="world-body">
           <WorldMap all={placed} shown={onMap} narrowed={narrowed} land={isCountry(country) ? COUNTRIES[country] : undefined} picked={one} lit={lit} onPick={pick} />
           <div className="world-side">
-            {finder}\n            <WorldSide
+            {finder}
+            <WorldSide
               title={topic ? `${TOPIC_LABELS[topic]}${country && ` in ${country}`}` : country || (query.trim() ? "Found" : `Impact ${YEAR}`)}
               all={all}
               shown={shown}

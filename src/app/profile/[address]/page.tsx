@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
@@ -27,7 +27,8 @@ import { Tick } from "@/components/tick";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ErrorBlock } from "@/components/world/primitives";
 import { usePublicTeams, useStream } from "@/hooks/use-forum";
-import { useWorldQuery, useWorldSession, WorldApiError } from "@/hooks/use-world";
+import { useWorldQuery, useWorldSession, WorldApiError, worldFetch } from "@/hooks/use-world";
+import { avalancheYear } from "@/lib/badge-claims";
 import { useFollowers } from "@/lib/follow";
 import type { Verified } from "@/lib/forum/authors";
 import type { Belongs } from "@/lib/forum/person";
@@ -159,7 +160,16 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
     qc.setQueryData<Person>(["world", "profile", handle, true], { ...person, handle, name: handle });
     router.replace(`/profile/${handle}`, { scroll: false });
   };
-  const since = `Here since ${shortDate(person.since.slice(0, 7))}`;
+  // The wallet's own first year on Avalanche, once it is known. Before that, when the account was made.
+  const walletYear = avalancheYear(person.badges.map((b) => b.title));
+  const since = `Here since ${walletYear ?? shortDate(person.since.slice(0, 7))}`;
+  // Nobody presses anything for it: on your own page it is asked once a visit.
+  useEffect(() => {
+    const key = `wallet-year:${address.toLowerCase()}`;
+    if (!own || walletYear || sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "asked");
+    worldFetch("/api/world/me/badges", { method: "POST", body: { claim: "avalanche" } }).then(() => refetch(), () => undefined);
+  }, [own, walletYear, address, refetch]);
 
   const tabs: ProfileTab[] = [
     (mine || posts.items.length > 0 || posts.isError) && {
@@ -221,6 +231,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
           )}
           <Trophies trophies={person.trophies} mine={own} />
           <Badges badges={person.badges} canClaim={own} onClaimed={refetch} />
+          {walletYear && <p className="fine">{walletYear} is this wallet&rsquo;s first year on Avalanche. <a href="https://routescan.io" target="_blank" rel="noopener noreferrer">Powered by Routescan.io APIs</a></p>}
           {communities.length > 0 && (
             <Panel title="Categories">
               <ul className="profile-list">

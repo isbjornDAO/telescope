@@ -64,7 +64,9 @@ Swiped no: colour effects, scroll tricks, decoration.
 - **Containers:** use space and alignment to group things. Draw a box only
   around something you can act on. Boxes inside boxes make a page look like a
   form.
-- **Motion:** it answers a tap, or it is the sky. Respect reduced motion.
+- **Motion:** it answers a tap, or it is the sky. The one exception is Bear's: the little worlds on Build move a
+  little by themselves, slowly ("I kind of missed their animations ... bring them back, but just in a more subtle
+  way"). Respect reduced motion.
 - **Words:** plain, short, sentence case. Buttons say what happens. Money shows
   as money, with no crypto wording. Write it, then cut half. No sentence that
   explains what the page already shows.

@@ -1,8 +1,8 @@
 import { IMPACTS, opensIn, dayOf, stageOf, TOURNAMENT, weekOf, type Stage, type Tournament } from "./impact";
 
 /**
- * Everything the Tournaments page can run, in one shape: lanes to compete in, stages to get through, and how it is
- * decided. The impact tournament is the first. A hackathon fits the same page.
+ * Everything the Tournaments page can run, in one shape: ways in (lanes), stages to get through (the camps of the
+ * climb), and how it is decided. The impact tournament is the first. A hackathon fits the same page.
  */
 export interface Lane {
   id: string;
@@ -23,7 +23,7 @@ export interface ClimateEvent {
   /** Only shows what one would look like. Nothing in it is real, and nobody can enter. */
   example?: boolean;
   when: string;
-  /** What stands along the top of the track, from the start to the finish. */
+  /** The camps of the climb, from the foot to the top. */
   stages: string[];
   lanes: Lane[];
   /** Who can come, what they hand in, who decides, and what happens to the winners. */
@@ -42,7 +42,7 @@ const number = new Intl.NumberFormat("en-GB");
 export const impactEvent = (t: Tournament = TOURNAMENT): ClimateEvent => ({
   id: "impact",
   name: "Impact race",
-  title: `${t.weeks} weeks to move one number`,
+  title: `${t.weeks} weeks to the top`,
   line: "Bring a result you can prove, then make it grow.",
   when: WHEN[stageOf(t)](t),
   stages: ["Proof", ...Array.from({ length: t.weeks }, (_, i) => `${i + 1}`)],

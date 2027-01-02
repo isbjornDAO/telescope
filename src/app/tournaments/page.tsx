@@ -7,7 +7,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { BuildPageShell } from "@/components/build/build-page-shell";
 import { EntryCard } from "@/components/tournament/entry-card";
 import { EnterWindow, HelpWindow, UpdateWindow } from "@/components/tournament/forms";
-import { EventFacts, Track, type Runner } from "@/components/tournament/track";
+import { Climb, type Climber } from "@/components/tournament/climb";
+import { EventFacts, Kinds } from "@/components/tournament/event";
 import { useEntries } from "@/hooks/use-entries";
 import { useActor } from "@/hooks/use-forum";
 import { toast } from "@/hooks/use-toast";
@@ -17,15 +18,18 @@ import { campsOf, stageOf, TOURNAMENT as T, weekOf, type EntryView, type Stage }
 import { isLiveSite } from "@/lib/live-site";
 import { HELP, TOURNAMENT_HELP, type Help } from "@/lib/tournament-signups";
 
-/** Where each project stands on the track. */
-const runnersOf = (entries: EntryView[], won: (id: string) => boolean): Runner[] =>
-  entries.filter((e) => e.check === "in").map((e) => ({ id: e.id, lane: e.impact, done: campsOf(e.updates, T.starts, T.weeks), title: e.project.title, topic: e.project.topic, emoji: e.project.emoji, won: won(e.id) }));
+/** Where each project stands on the climb. */
+const climbersOf = (entries: EntryView[], won: (id: string) => boolean): Climber[] =>
+  entries.filter((e) => e.check === "in").map((e) => ({ id: e.id, done: campsOf(e.updates, T.starts, T.weeks), title: e.project.title, topic: e.project.topic, emoji: e.project.emoji, won: won(e.id) }));
 
 /** Closed: nothing to enter and nobody to vote for yet, only what to get ready. */
 function Soon({ event }: { event: ClimateEvent }) {
+  const add = "/projects?add=1";
   return (
     <>
-      <Track event={event}><Link href="/projects?add=1" className={buttonVariants()}>Register your project</Link></Track>
+      <Climb event={event} you={<Link href={add} aria-label="You? Register your project" className={buttonVariants({ size: "sm" })}>You?</Link>}>
+        <Link href={add} className={buttonVariants()}>Register your project</Link>
+      </Climb>
       <EventFacts event={event} />
     </>
   );
@@ -60,9 +64,9 @@ function Live({ event, stage, wanted }: { event: ClimateEvent; stage: Exclude<St
 
   return (
     <>
-      <Track event={event} runners={runnersOf(entries, won)} now={stage === "running" ? weekOf(T) : undefined}>
+      <Climb event={event} climbers={climbersOf(entries, won)} now={stage === "running" ? weekOf(T) : undefined}>
         {enter && <Button type="button" onClick={enter}>Enter your project</Button>}
-      </Track>
+      </Climb>
 
       {isError && <p className="entries fine">The projects did not load. <Button type="button" variant="link" onClick={() => void refetch()}>Try again</Button></p>}
       {entries.length > 0 && (
@@ -133,7 +137,7 @@ function Events() {
       )}
       {event.example ? (
         <>
-          <Track key={event.id} event={event} />
+          <Climb key={event.id} event={event} />
           <EventFacts event={event} />
         </>
       ) : stage === "soon" ? (
@@ -141,6 +145,7 @@ function Events() {
       ) : (
         <Live event={event} stage={stage} wanted={params.get("enter")} />
       )}
+      <Kinds event={event} />
     </>
   );
 }

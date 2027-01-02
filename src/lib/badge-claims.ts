@@ -7,6 +7,8 @@ const AVALANCHE = "Avalanche since ";
 
 export const isHere = (name: string) => name.startsWith(HERE);
 export const isAvalanche = (name: string) => name.startsWith(AVALANCHE);
+/** The year a wallet first used Avalanche. A profile says "Here since" that year, so it is not shown again as a badge. */
+export const avalancheYear = (names: string[]) => names.find(isAvalanche)?.slice(AVALANCHE.length);
 
 const day = (at: Date, options: Intl.DateTimeFormatOptions) => at.toLocaleDateString("en-GB", { timeZone: "UTC", ...options });
 
