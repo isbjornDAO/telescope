@@ -1,7 +1,9 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "wagmi";
 import { Aurora } from "@/components/aurora";
 import { FollowButton } from "@/components/community/follow-button";
@@ -81,14 +83,34 @@ function SignInButton({ children }: { children: string }) {
 
 export default function ProfilePage() {
   const key = decodeURIComponent(String(useParams().address));
-  const { me, isSignedIn } = useWorldSession();
+  const { me, isSignedIn, isLoading: asking } = useWorldSession();
   const { address: account } = useAccount();
   const same = (a?: string | null) => !!a && a.toLowerCase() === key.toLowerCase();
-  const mine = (!!me?.signedIn && (same(me.address) || same(me.handle))) || same(account);
+  const byMe = !!me?.signedIn && (same(me.address) || same(me.handle));
+  // Change your name and the one in the address is no longer yours, for the moment before the address follows.
+  const owner = useRef<string>();
+  if (byMe) owner.current = me?.address;
+  const mine = byMe || (!!me?.signedIn && owner.current === me.address) || same(account);
   const own = mine && isSignedIn;
-  const { data: person, isLoading, error, refetch } = useWorldQuery<Person>(["profile", key, own], own ? "/api/world/me" : `/api/world/profiles/${encodeURIComponent(key)}`);
+  // Asked once we know whose page it is. Asking twice drew the page, took it away and drew it again.
+  const { data: person, isPending, error, refetch } = useWorldQuery<Person>(["profile", key, own], asking ? null : own ? "/api/world/me" : `/api/world/profiles/${encodeURIComponent(key)}`, { placeholderData: keepPreviousData });
 
-  if (isLoading) return <div className="profile" aria-busy="true"><i className="waiting" /><i className="waiting" /></div>;
+  // The same shape as the page that follows, so nothing moves when it comes.
+  if (isPending && !error)
+    return (
+      <div aria-busy="true">
+        <Profile
+          cover={<Aurora />}
+          face={<i className="waiting" />}
+          ring={null}
+          name={nameInLink(key)}
+          line={"\u00a0"}
+          links={mine && <Button type="button" variant="quiet" className="invisible" disabled>&nbsp;</Button>}
+          foot={<Counts hold of={[]} />}
+          side={<i className="waiting" />}
+        />
+      </div>
+    );
   const missing = error instanceof WorldApiError && error.status === 404;
   // Connected, but never signed: there is no account yet, so there is nothing to load. One tap makes it.
   if (missing && mine && !isSignedIn)
@@ -119,6 +141,7 @@ interface Props {
 function PersonPage({ person, mine, own, admin, refetch }: Props) {
   const { address, name, bio, verified, projects, shipped, communities, seasonHistory } = person;
   const router = useRouter();
+  const qc = useQueryClient();
   const said = { by: address, place: "people" } as const;
   const posts = useStream(said);
   const comments = useComments(address);
@@ -127,7 +150,15 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
   const publicTeams = usePublicTeams();
   const opened = decodeURIComponent(String(useParams().address));
   /** A page opened by name moves with the name. */
-  const saved = (handle: string) => (handle && !/^0x/i.test(opened) && handle !== opened.toLowerCase() ? router.replace(`/profile/${handle}`) : refetch());
+  const saved = (handle: string) => {
+    if (!handle || /^0x/i.test(opened) || handle === opened.toLowerCase()) {
+      refetch();
+      // The tab at the top of the browser carries the name too.
+      return router.refresh();
+    }
+    qc.setQueryData<Person>(["world", "profile", handle, true], { ...person, handle, name: handle });
+    router.replace(`/profile/${handle}`, { scroll: false });
+  };
   const since = `Here since ${shortDate(person.since.slice(0, 7))}`;
 
   const tabs: ProfileTab[] = [
@@ -179,7 +210,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
       more={verified && bio && <p>{bio}</p>}
       links={<><SocialLinks of={person.socials} name={name} />{own && <EditLinks socials={person.socials} onSaved={refetch} />}</>}
       actions={!mine ? <FollowButton id={address} name={name} /> : own ? <EditProfile profile={person} onSaved={saved} /> : <SignInButton>Sign in to edit</SignInButton>}
-      foot={<><Counts of={[[followers, "follower", "followers"], [projects.length, "project", "projects"], [person.trophies.find((t) => t.id === "talk")?.count, "conversation", "conversations"], [person.trophies.filter((t) => t.medal).length, "trophy", "trophies"]]} />{team && <PhotoCredit story={team} />}</>}
+      foot={<><Counts hold of={[[followers, "follower", "followers"], [projects.length, "project", "projects"], [person.trophies.find((t) => t.id === "talk")?.count, "conversation", "conversations"], [person.trophies.filter((t) => t.medal).length, "trophy", "trophies"]]} />{team && <PhotoCredit story={team} />}</>}
       tabs={posts.isLoading || comments.isLoading ? undefined : tabs}
       side={
         <>

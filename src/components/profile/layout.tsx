@@ -85,10 +85,10 @@ export const CommunityRow = ({ name, mod }: { name: string; mod?: boolean }) => 
   </Link>
 );
 
-/** Plain numbers under the name. Nothing to count, nothing shown. */
-export function Counts({ of: counts }: { of: [n: number | undefined, one: string, many?: string][] }) {
+/** Plain numbers under the name. Nothing to count, nothing shown. `hold` keeps the line free for numbers that come a moment later. */
+export function Counts({ of: counts, hold }: { of: [n: number | undefined, one: string, many?: string][]; hold?: boolean }) {
   const known = counts.filter(([n]) => n);
-  if (!known.length) return null;
+  if (!known.length) return hold ? <p className="profile-counts" aria-hidden="true"><b>&nbsp;</b></p> : null;
   return (
     <ul className="profile-counts">
       {known.map(([n, one, many = one]) => <li key={one}><b>{n!.toLocaleString("en-GB")}</b> {n === 1 ? one : many}</li>)}
