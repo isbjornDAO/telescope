@@ -32,7 +32,7 @@ export function CommunitySide({ board }: { board?: string }) {
       <nav aria-label="More">
         <Link href="/stories">Stories</Link>
         <Link href="/projects">Projects</Link>
-        <Link href="/calendar">Calendar</Link>
+        <Link href="/community?view=events">Events</Link>
         <Link href="/shop">Shop</Link>
         <Link href="/community/vote">Vote</Link>
       </nav>

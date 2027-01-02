@@ -47,7 +47,7 @@ export function Navbar() {
                   <Link href={href} onClick={() => setIsOpen(false)} aria-current={match(pathname) ? "page" : undefined}>
                     <Icon aria-hidden="true" />
                     {label}
-                    {href === "/calendar" && <OnAir />}
+                    {href === "/community" && <OnAir />}
                   </Link>
                 </div>
               ))}

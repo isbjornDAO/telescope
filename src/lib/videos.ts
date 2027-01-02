@@ -1,17 +1,16 @@
 import type { EventView } from "./forum/types";
-import { streamFrom } from "./live";
+import { hostsOf, streamFrom } from "./live";
 import { mediaIn } from "./post-media";
 import list from "./videos.json";
 
-/** The TV guide's channels, from the top. Each is a topic in Community, except the first: people's own films from up north. */
+/** What a shared video is about. Each is a topic in Community, except the first: people's own films from up north. */
 const CHANNELS: Record<string, string> = { arctic: "Arctic life", wildlife: "Wildlife", oceans: "Oceans", forests: "Forests", energy: "Energy", air: "Air" };
 const REST = "gen";
 export const channelTitle = (id: string) => CHANNELS[id] ?? "Community";
 /** Where a video shared on this board plays. */
 export const channelOf = (board: string) => (board in CHANNELS ? board : REST);
-export const channelOrder = (id: string) => [...Object.keys(CHANNELS), REST].indexOf(id);
 
-/** One thing to watch on the calendar: a video, or a live event. */
+/** One thing to watch on the Events page: a video, or a live event. */
 export interface Watch {
   /** The conversation's id for a shared video, "pick-" and the video's own id for one Telescope picked, or the event's id. */
   id: string;
@@ -27,6 +26,8 @@ export interface Watch {
   at: string | null;
   event?: EventView;
 }
+
+export const watchEvent = (e: EventView): Watch => ({ id: e.id, channel: "live", url: e.streamUrl, title: e.title, by: hostsOf(e), threadId: e.threadId, replies: 0, at: null, event: e });
 
 export const PICKS: Watch[] = list.picks.map(({ id, channel, title }) => ({ id: `pick-${id}`, channel, title, url: `https://www.youtube.com/watch?v=${id}`, by: null, threadId: null, replies: 0, at: null }));
 

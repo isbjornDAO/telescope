@@ -12,6 +12,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { SkyClock } from "@/components/sky-clock";
 import { OfflineReady } from "@/components/offline-ready";
 import { SiteFrame } from "@/components/site-frame";
+import { TvEverywhere } from "@/components/tv/tv-everywhere";
 import { ViewTransitions } from "next-view-transitions";
 import { Analytics } from "@vercel/analytics/react"
 
@@ -87,6 +88,7 @@ export default function RootLayout({
           <SkyClock />
           <Web3Provider>
             <SiteFrame>{children}</SiteFrame>
+            <TvEverywhere />
             <Toaster />
           </Web3Provider>
         </ThemeProvider>
