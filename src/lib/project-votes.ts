@@ -1,8 +1,8 @@
 import { LEDGER, type LedgerLine } from "@/lib/treasury";
 
-/** A vote for a project is the upvote a post gets, kept the same way: a count, and never who. */
+/** A vote for a project, or for a thing in the shop, is the upvote a post gets, kept the same way: a count, and never who. */
 export const VOTE = "👍";
-export const voteTarget = (id: string) => `project:${id}`;
+export const voteTarget = (id: string, on: "project" | "merch" = "project") => `${on}:${id}`;
 
 export interface Votes { count: number; mine: boolean }
 export type VotesById = Record<string, Votes>;
