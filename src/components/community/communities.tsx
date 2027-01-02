@@ -12,7 +12,7 @@ import type { CommunityView, Helper } from "@/lib/forum/communities";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
 
 const ICONS: Record<string, LucideIcon> = { gen: MessagesSquare, energy: Sun, oceans: Waves, forests: Trees, air: Wind, wildlife: Bird, tech: Cpu, gov: Landmark, avax_art: Palette, bridge: HandHelping, b: Coffee };
-/** Two related colours for each, so a community is known by its mark. */
+/** Two related colours for each, so a category is known by its mark. */
 const HUES: Record<string, [string, string]> = {
   gen: ["#6fb8ff", "#3a68dc"],
   energy: ["#ffb52e", "#ee5f2c"],
@@ -26,9 +26,9 @@ const HUES: Record<string, [string, string]> = {
   bridge: ["#6fd9b4", "#23938f"],
   b: ["#cfa57c", "#8a6040"],
 };
-/** Board names from the database that do not read well after "t/". */
-const SHORT: Record<string, string> = { gen: "general", gov: "policy", avax_art: "art", bridge: "newcomers", b: "random" };
-export const shortName = (board: string) => `t/${SHORT[board] ?? board}`;
+/** What a category is called in a list or beside a post. The names in the database stay as they were, so every old post keeps its place. */
+const SHORT: Record<string, string> = { gen: "General", gov: "Policy", avax_art: "Art", bridge: "New here", b: "Random" };
+export const shortName = (board: string) => SHORT[board] ?? board.charAt(0).toUpperCase() + board.slice(1);
 
 export function CommunityIcon({ name }: { name: string }) {
   const Icon = ICONS[name] ?? MessagesSquare;
@@ -43,14 +43,14 @@ function useAnswer() {
 }
 export const useCommunities = () => useAnswer()?.communities ?? [];
 
-/** Whether there is a community by this name: yes, no, or not known yet. */
+/** Whether there is a category by this name: yes, no, or not known yet. */
 export function useOffered(board?: string): boolean | undefined {
   const answer = useAnswer();
   if (!board || FORUM_BOARDS.some((b) => b.name === board)) return true;
   return answer && answer.communities.some((c) => c.name === board);
 }
 
-/** Everybody who helps run a community, once each. On an empty preview, made-up people in their place. */
+/** Everybody who looks after a category, once each. On an empty preview, made-up people in their place. */
 export function useOps(): { people: Helper[]; example: boolean } {
   const data = useAnswer();
   const people = new Map<string, Helper>();
@@ -78,7 +78,7 @@ function useAct() {
   return { act, busy };
 }
 
-/** The top of one community: what it is for, and Join. */
+/** The top of one category: what it is for, and Follow. What you follow fills your Following feed. */
 export function CommunityHead({ board }: { board: string }) {
   const about = FORUM_BOARDS.find((b) => b.name === board);
   const here = useCommunities().find((c) => c.name === board);
@@ -93,7 +93,7 @@ export function CommunityHead({ board }: { board: string }) {
         <p>{about.description}</p>
       </div>
       <Button type="button" variant={on ? "plain" : "sun"} disabled={busy} onClick={() => void act("POST", { board, on: !on })}>
-        {on ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />} {on ? "Joined" : "Join"}
+        {on ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />} {on ? "Following" : "Follow"}
       </Button>
     </header>
   );
@@ -101,39 +101,37 @@ export function CommunityHead({ board }: { board: string }) {
 
 const RULES = ["Be kind. Argue with the idea.", "Say where a number came from.", "No selling."];
 
-/** Beside one community: how many joined, who runs it, and its rules. A closed one has only its rules: nobody runs it or can ask to. */
-export function CommunityAbout({ board }: { board: string }) {
+/** The same three everywhere, said once. */
+export const HouseRules = () => (
+  <section className="about-community">
+    <h2>House rules</h2>
+    <ol>{RULES.map((r) => <li key={r}>{r}</li>)}</ol>
+  </section>
+);
+
+/** For admins only: who looks after a category, and who asked to. */
+export function WhoLooksAfter({ board }: { board: string }) {
   const here = useCommunities().find((c) => c.name === board);
   const { act, busy } = useAct();
+  if (!here?.asking) return null;
   return (
     <section className="about-community">
-      {!!here?.members && <p><b>{here.members.toLocaleString("en-GB")}</b> {here.members === 1 ? "member" : "members"}</p>}
-      {here && <h2>Mods</h2>}
-      {!here ? null : here.mods.length ? (
-        <ul>
-          {here.mods.map((m) => (
-            <li key={m.address}>
-              <ShieldCheck aria-hidden="true" /> <Link href={`/profile/${m.address}`}>{m.name}</Link>
-              {here.asking && <Button type="button" variant="link" disabled={busy} onClick={() => void act("PATCH", { board, address: m.address, mod: false })}>Remove</Button>}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="fine">No mods yet.</p>
-      )}
-      {here?.asking?.map((m) => (
+      <h2>Mods</h2>
+      {!here.mods.length && <p className="fine">No mods yet.</p>}
+      <ul>
+        {here.mods.map((m) => (
+          <li key={m.address}>
+            <ShieldCheck aria-hidden="true" /> <Link href={`/profile/${m.address}`}>{m.name}</Link>
+            <Button type="button" variant="link" disabled={busy} onClick={() => void act("PATCH", { board, address: m.address, mod: false })}>Remove</Button>
+          </li>
+        ))}
+      </ul>
+      {here.asking.map((m) => (
         <p key={m.address} className="asking">
           <Link href={`/profile/${m.address}`}>{m.name}</Link>
           <Button type="button" size="sm" disabled={busy} onClick={() => void act("PATCH", { board, address: m.address, mod: true })}>Make a mod</Button>
         </p>
       ))}
-      {here && !here.mod && (
-        <Button type="button" variant="plain" size="sm" disabled={busy || here.asked} onClick={() => void act("POST", { board, on: true, ask: true })}>
-          {here.asked ? "You asked to help" : "Help run it"}
-        </Button>
-      )}
-      <h2>Rules</h2>
-      <ol>{RULES.map((r) => <li key={r}>{r}</li>)}</ol>
     </section>
   );
 }

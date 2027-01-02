@@ -10,20 +10,20 @@ import { Button } from "@/components/ui/button";
 import { AudienceDropdown } from "@/components/forum/audience-picker";
 import { EmojiButton } from "@/components/community/emoji";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useActor, usePublicTeams } from "@/hooks/use-forum";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CommunityIcon, shortName } from "@/components/community/communities";
+import { useActor } from "@/hooks/use-forum";
 import { useAnonymous, useDraft } from "@/hooks/use-draft";
 import { toast } from "@/hooks/use-toast";
 import { worldFetch } from "@/hooks/use-world";
 import { findSubject } from "@/lib/forum/about";
 import type { PostKind } from "@/lib/forum/types";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
-import { STORIES } from "@/lib/stories";
 import { inspectMedia, MEDIA_ACCEPT } from "@/lib/storage/media";
 import { uploadMedia } from "@/lib/storage/upload-media";
 import { EVERYONE, serializeAudience, type Audience } from "@/lib/world/audience";
 
-/** Where the words go: into a conversation, onto something a team did, or somewhere the writer picks. */
+/** Where the words go: into a conversation, onto something a team did, or a category. An empty `pick` means the writer still has to choose one. */
 export type Place = { thread: string; /** The reply this one answers. */ replyTo?: string } | { about: string } | { pick: string };
 
 interface SayProps {
@@ -56,6 +56,8 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
   const [hidden, setAnonymous] = useAnonymous();
   const anonymous = hidden && !signed;
   const [spot, setSpot] = useState(picks ? place.pick : "");
+  /** The list of categories is open. Post opens it when none is chosen yet. */
+  const [choosing, setChoosing] = useState(false);
   const [audience, setAudience] = useState<Audience>(EVERYONE);
   const [file, setFile] = useState<{ file: File; url: string } | null>(null);
   const [sending, setSending] = useState(false);
@@ -84,6 +86,7 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
   async function send() {
     if (!text.trim() || sending) return;
     setError(null);
+    if (picks && !spot) return setChoosing(true);
     setSending(true);
     try {
       if (!(await ready())) return;
@@ -98,6 +101,7 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
       setFile(null);
       setAudience(EVERYONE);
       onKind?.(null);
+      if (picks) setSpot(place.pick);
       if (xpAwarded) toast({ title: "A coin for joining in today" });
       await Promise.all([qc.invalidateQueries({ queryKey: ["forum"] }), qc.invalidateQueries({ queryKey: ["userStats", address] })]);
       onSaid?.(threadId);
@@ -148,38 +152,38 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
           </p>
         )}
         <div className="say-tools">
-          <Button type="button" variant="quiet" aria-label="Add a picture or video" title="Add a picture or video" onClick={() => pickFile.current?.click()}>
-            <ImagePlus aria-hidden="true" />
-          </Button>
-          <input
-            ref={pickFile}
-            type="file"
-            hidden
-            accept={MEDIA_ACCEPT}
-            onChange={(e) => {
-              attach(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-          <EmojiButton label="Add an emoji" onPick={addEmoji} />
-          {onKind &&
-            KINDS.map(({ id, label, hint, Icon }) => (
-              <button key={id} type="button" className="say-pick say-kind" aria-pressed={kind === id} aria-label={label} title={hint} onClick={() => onKind(kind === id ? null : id)}>
-                <Icon aria-hidden="true" /> <span>{label}</span>
-              </button>
-            ))}
-          {picks && (
-            <>
-              <SpotPicker value={spot} onChange={setSpot} />
+          {picks && !place.pick.startsWith("org:") && <CategoryPicker value={spot} onChange={setSpot} open={choosing} onOpen={setChoosing} />}
+          <span className="say-add">
+            <Button type="button" variant="quiet" aria-label="Add a picture or video" title="Add a picture or video" onClick={() => pickFile.current?.click()}>
+              <ImagePlus aria-hidden="true" />
+            </Button>
+            <input
+              ref={pickFile}
+              type="file"
+              hidden
+              accept={MEDIA_ACCEPT}
+              onChange={(e) => {
+                attach(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <EmojiButton label="Add an emoji" onPick={addEmoji} />
+            {onKind &&
+              KINDS.map(({ id, label, hint, Icon }) => (
+                <Button key={id} type="button" variant="quiet" className="say-kind" aria-pressed={kind === id} aria-label={label} title={hint} onClick={() => onKind(kind === id ? null : id)}>
+                  <Icon aria-hidden="true" /> <span>{label}</span>
+                </Button>
+              ))}
+          </span>
+          <span className="say-end">
+            {picks && (
               <AudienceDropdown
                 value={audience}
                 onChange={setAudience}
                 options={{ factionSlug: me?.faction?.slug, factionName: me?.faction?.name, regionSlug: me?.region?.slug, regionName: me?.region?.name, elder: me?.nodeType === "ELDER" }}
                 className="say-pick say-who"
               />
-            </>
-          )}
-          <span className="say-end">
+            )}
             {isConnected && !signed && (
               <button type="button" className="say-pick" aria-pressed={!anonymous} onClick={() => setAnonymous(!anonymous)} title="Tap to change">
                 <span>{anonymous ? "As Anonymous" : `As ${name}`}</span>
@@ -213,31 +217,19 @@ function request(place: Place, spot: string, said: object): [string, { method: s
   return [`/api/forum/boards/${about?.board ?? spot}/threads`, { method: "POST", body: { ...said, about: about?.key } }];
 }
 
-/** A topic, or a team. One list, because it answers one question: what is this about? */
-function SpotPicker({ value, onChange }: { value: string; onChange: (spot: string) => void }) {
-  const publicTeams = usePublicTeams();
+/** Every post goes in one category. Until one is chosen the button asks for it. */
+function CategoryPicker({ value, onChange, open, onOpen }: { value: string; onChange: (spot: string) => void; open: boolean; onOpen: (open: boolean) => void }) {
   return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="say-pick" aria-label="What is it about?">
-        <SelectValue />
+    <Select value={value} onValueChange={onChange} open={open} onOpenChange={onOpen}>
+      <SelectTrigger className="say-pick say-category" aria-label="Category" data-empty={!value || undefined}>
+        <SelectValue placeholder="Pick a category" />
       </SelectTrigger>
       <SelectContent className="say-list">
-        <SelectGroup>
-          <SelectLabel>Topics</SelectLabel>
-          {FORUM_BOARDS.map((b) => (
-            <SelectItem key={b.name} value={b.name}>
-              {b.title}
-            </SelectItem>
-          ))}
-        </SelectGroup>
-        <SelectGroup>
-          <SelectLabel>Teams</SelectLabel>
-          {STORIES.filter((s) => publicTeams.includes(s.id)).map((s) => (
-            <SelectItem key={s.id} value={`org:${s.id}`}>
-              {s.by}
-            </SelectItem>
-          ))}
-        </SelectGroup>
+        {FORUM_BOARDS.map((b) => (
+          <SelectItem key={b.name} value={b.name}>
+            <span className="say-option"><CommunityIcon name={b.name} /> {shortName(b.name)}</span>
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   );

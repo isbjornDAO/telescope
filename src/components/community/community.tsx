@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, PenLine } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Events } from "@/components/community/events";
 import { CommunitySide } from "@/components/community/community-side";
 import { FollowButton } from "@/components/community/follow-button";
 import { Rail } from "@/components/community/rail";
@@ -13,7 +14,7 @@ import { Recommended } from "@/components/community/recommended";
 import { Say } from "@/components/community/say";
 import { Stream } from "@/components/community/stream";
 import { StreamItem } from "@/components/community/stream-item";
-import { CommunityAbout, CommunityHead, shortName, useCommunities, useOffered } from "@/components/community/communities";
+import { CommunityHead, shortName, useCommunities, useOffered } from "@/components/community/communities";
 import { useActivityTracker } from "@/hooks/use-activity-tracker";
 import { useAbout, useConversation, usePublicTeams } from "@/hooks/use-forum";
 import { useFollowing } from "@/lib/follow";
@@ -39,7 +40,8 @@ export function Community() {
   // A name nobody offers: an old blockchain board keeps its posts and takes no new ones, anything else is not here.
   const gone = useOffered(board) === false;
   if (about) return <Subject about={about} />;
-  if (gone && !RETIRED.has(board!)) return <Alone missing="This community is not here.">{null}</Alone>;
+  if (ask.get("view") === "events") return <Frame view="events"><Events /></Frame>;
+  if (gone && !RETIRED.has(board!)) return <Alone missing="This category is not here.">{null}</Alone>;
   if (team && !publicTeams.includes(team.id)) return <Alone missing board={storyBoard(team)}>{null}</Alone>;
   if (team)
     return (
@@ -49,38 +51,45 @@ export function Community() {
         <Stream team={team.id} />
       </Frame>
     );
-  if (!board && !view && !kind) return <Everything following={feed === "following"} />;
+  if (!board && !view && !kind) return <Everything feed={feed === "following" || feed === "new" ? feed : "top"} />;
   return (
     <Frame board={board} view={view}>
-      {board ? <CommunityTop board={board} /> : <h1 className="sr-only">{building ? "Building" : "Community"}</h1>}
-      {!gone && <Write pick={board ?? "gen"} placeholder={building ? "Show what you are building" : board && title !== "General" ? `Say something about ${title}` : "What are you working on?"} starts={building ? "build" : null} />}
+      {board ? <CommunityHead board={board} /> : <h1 className="sr-only">{building ? "Building" : "Community"}</h1>}
+      {!gone && <Write pick={board ?? ""} placeholder={building ? "Show what you are building" : board && title !== "General" ? `Say something about ${title}` : "What are you working on?"} starts={building ? "build" : null} />}
       <Recommended board={board} />
-      <Stream key={`${view}${board}`} board={board} view={view} kind={kind} empty={<p className="stream-note">{gone ? "This community is closed." : building ? "Nobody has shown a project yet. Yours can be the first." : "Quiet here. Be the first to post."}</p>} />
+      <Stream key={`${view}${board}`} board={board} view={view} kind={kind} empty={<p className="stream-note">{gone ? "This category is closed." : building ? "Nobody has shown a project yet. Yours can be the first." : "Quiet here. Be the first to post."}</p>} />
     </Frame>
   );
 }
 
-/** All posts in one timeline: the liveliest first, or only what you follow. */
-function Everything({ following }: { following: boolean }) {
+const FEEDS = [
+  ["top", "Top"],
+  ["new", "New"],
+  ["following", "Following"],
+] as const;
+
+/** All posts in one timeline: the liveliest first, the newest first, or only what you follow. */
+function Everything({ feed }: { feed: (typeof FEEDS)[number][0] }) {
   const { following: teams, people } = useFollowing();
   const boards = useCommunities().flatMap((c) => (c.joined ? c.name : []));
-  const here = (on: boolean) => (on ? "page" : undefined);
+  const nobody = feed === "following" && !teams.length && !people.length && !boards.length;
+  const quiet = <p className="stream-note">Quiet here. Be the first to post.</p>;
   return (
     <Frame>
       <h1 className="sr-only">Community</h1>
-      <div className="talk-top">
-        <nav className="page-tabs" aria-label="Posts">
-          <Link href="/community" scroll={false} aria-current={here(!following)}>Top</Link>
-          <Link href="/community?feed=following" scroll={false} aria-current={here(following)}>Following</Link>
-        </nav>
-        <Write pick="gen" placeholder="What are you working on?" />
-      </div>
+      <Write pick="" placeholder="What are you working on?" />
       <PulseFold />
-      <Recommended />
-      {following ? (
-        <Stream key="following" teams={teams} people={people} boards={boards} empty={<p className="stream-note">Follow somebody or join a community. What they post shows here.</p>} />
+      <nav className="page-tabs talk-tabs" aria-label="Posts">
+        {FEEDS.map(([id, label]) => (
+          <Link key={id} href={id === "top" ? "/community" : `/community?feed=${id}`} scroll={false} aria-current={feed === id ? "page" : undefined}>{label}</Link>
+        ))}
+      </nav>
+      {nobody && <p className="stream-note">You follow nobody yet, so here is everything. Tap Follow on a person, a team or a category.</p>}
+      {feed !== "new" && <Recommended />}
+      {feed === "following" && !nobody ? (
+        <Stream key="following" teams={teams} people={people} boards={boards} empty={<p className="stream-note">Nothing new from who you follow.</p>} />
       ) : (
-        <Stream key="top" top empty={<p className="stream-note">Quiet here. Be the first to post.</p>} />
+        <Stream key={feed === "new" ? "new" : "top"} top={feed !== "new"} empty={quiet} />
       )}
     </Frame>
   );
@@ -124,7 +133,7 @@ function Alone({ children, missing, board }: { children: ReactNode; /** True, or
 }
 
 /** Where to look on the left, the timeline, and what to know on the right. */
-export function Frame({ children, board, team, view }: { children: ReactNode; board?: string; team?: string; view?: "building" }) {
+export function Frame({ children, board, team, view }: { children: ReactNode; board?: string; team?: string; view?: "building" | "events" }) {
   useActivityTracker();
   return (
     <div className="community">
@@ -134,17 +143,6 @@ export function Frame({ children, board, team, view }: { children: ReactNode; bo
     </div>
   );
 }
-
-/** One community's name and Join. Its mods and rules are beside it, or folded away here on a smaller screen. */
-const CommunityTop = ({ board }: { board: string }) => (
-  <>
-    <CommunityHead board={board} />
-    <details className="about-fold">
-      <summary>Mods and rules</summary>
-      <CommunityAbout board={board} />
-    </details>
-  </>
-);
 
 function TeamHead({ team }: { team: Story }) {
   return (

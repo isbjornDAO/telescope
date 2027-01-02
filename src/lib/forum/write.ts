@@ -42,7 +42,7 @@ function attachmentOf(say: Say) {
 
 async function boardNamed(name: string) {
   // The old blockchain boards stay readable and take nothing new.
-  if (RETIRED.has(name)) throw new WorldError("That community is closed. Its old posts stay readable.", 403);
+  if (RETIRED.has(name)) throw new WorldError("That category is closed. Its old posts stay readable.", 403);
   const board = await prisma.board.findUnique({ where: { name } });
   if (board) return board;
   const offered = FORUM_BOARDS.find((b) => b.name === name);

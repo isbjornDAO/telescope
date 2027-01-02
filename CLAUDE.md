@@ -10,8 +10,9 @@ Community (`/community`) is one page and the heart of the site: people's posts a
 teams' news and trips share one stream, and everything opens, reacts and gets
 answered in place. `?board=`, `?team=` and `?about=` filter it. News never sends
 people away: it is talked about here, with the source as a small link. Each topic is a
-community you join, with mods, rules and pinned posts. Verified people look
+**category**: you pick one to post and tap one to filter. Verified people look
 clearly different from everyone else.
+`/community?view=events` is every event, trip and world day, by month.
 `/community/vote` holds the open question and the treasury’s books.
 
 Build and Calendar are the engine. Build’s submenu is Projects · Tournaments ·
@@ -22,7 +23,7 @@ an admin checks it, then people vote. No judges’ points.
 When asked to refine, fix and cut. Do not add.
 
 Home is one screen: the bear, the Earth and two buttons. Nothing goes below it. Community is where you land to talk — no
-onboarding, no preamble before posting. If a change adds a step before someone
+onboarding, no preamble before posting. Picking a category is the one step, and Bear asked for it. If a change adds a step before someone
 can post or enter, it is the wrong change.
 
 Read `docs/design-brief.md` before you change how anything looks or reads, and
@@ -47,7 +48,7 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/forum/official.ts` — what is official (organisations' news and trips, and what verified people sign) and who may reply to it: verified people, under their own name. Stories and live events stay open. An organisation gets its tick once somebody who works there is verified.
 - `src/lib/forum/examples.ts` — made-up posts that fill an empty preview. Never on the live site, never beside a real post, never saved.
 - `src/lib/forum/example-people.ts` — real climate people and one piece each published, which the made-up bears share by title and link. Nobody there was asked: no account, no tick, no words of theirs.
-- `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — joining, mods, pins. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
+- `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — the categories: following, mods, pins. The code still says board and community. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
 - `src/lib/impact.ts`, `src/lib/impact-entries.ts`, `src/app/api/impact/` — the impact tournament: dates, prizes, proof, one vote per account, totals hidden until the end.
 - `src/lib/live.ts` — live events that play on the calendar. Only known sites go in a frame (`streamFrom`): films from YouTube, Twitch and Vimeo, and one post from X or LinkedIn. `src/components/player.tsx` shows them, and nothing loads from the other site before a press. In Community a post opens under its card (`media.tsx`, `src/lib/post-media.ts`).
 - `src/lib/shop.ts` — what the shop always sells. `src/lib/socials.ts` — links on profiles.

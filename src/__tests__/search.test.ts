@@ -24,8 +24,8 @@ describe("search", () => {
 
   it("shows the group with the closest answer first, six to a group", () => {
     const many = Array.from({ length: 9 }, (_, i) => found(`Solar ${i}`));
-    const groups = grouped([...many, found("Solar", "", "Communities")], "solar");
-    expect(groups.map(([kind, list]) => [kind, list.length])).toEqual([["Communities", 1], ["Projects", 6]]);
+    const groups = grouped([...many, found("Solar", "", "Categories")], "solar");
+    expect(groups.map(([kind, list]) => [kind, list.length])).toEqual([["Categories", 1], ["Projects", 6]]);
   });
 
   it("knows the days the whole world marks, each once and never a past one", () => {

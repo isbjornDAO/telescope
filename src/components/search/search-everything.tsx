@@ -20,7 +20,7 @@ const ICONS: Record<Kind, LucideIcon> = {
   Trips: Compass,
   Projects: Hammer,
   Events: CalendarDays,
-  Communities: Hash,
+  Categories: Hash,
   Pages: FileText,
 };
 /** A page carries the icon it has in the bar. */

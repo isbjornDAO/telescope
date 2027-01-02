@@ -1,9 +1,9 @@
 {
-  "_": "Read on 2026-12-31. CO2: gml.noaa.gov, monthly means at Mauna Loa, 429.18 ppm in Nov 2026 and 426.46 in Nov 2025. Warming and sea ice: Copernicus Climate Change Service monthly bulletins, 2.05 C in Nov 2026 and 1.54 C in Nov 2025, sea ice 10.3% below the 1991-2020 average. Power: Ember, Global Electricity Review 2026, wind and solar 17.3% in 2025 and 4.5% in 2015.",
+  "_": "The last numbers read by hand, each from the page it links to. They stand in only when a live source does not answer, and keep their own date. Temperature: Copernicus Climate Pulse, read 2027-01-03. CO2: gml.noaa.gov, monthly means at Mauna Loa, 429.18 ppm in Nov 2026 and 426.46 in Nov 2025. Sea ice: Copernicus bulletin, Nov 2026. Power: Ember, Global Electricity Review 2026, wind and solar 17.3% in 2025 and 4.5% in 2015.",
   "list": [
-    { "name": "CO₂ in the air", "value": "429.2", "unit": "ppm", "change": "2.7 in a year", "up": true, "good": false, "by": "NOAA", "when": "Nov 2026", "url": "https://gml.noaa.gov/ccgg/trends/" },
-    { "name": "Warmer than 1850 to 1900", "value": "2.05", "unit": "°C", "change": "1.54 in Nov 2025", "up": true, "good": false, "by": "Copernicus", "when": "Nov 2026", "url": "https://climate.copernicus.eu/surface-air-temperature-november-2026" },
-    { "name": "Arctic sea ice", "value": "9.2", "unit": "M km²", "change": "10% below usual", "up": false, "good": false, "by": "Copernicus", "when": "Nov 2026", "url": "https://climate.copernicus.eu/sea-ice-cover-november-2026" },
-    { "name": "Wind and solar power", "value": "17.3", "unit": "%", "change": "from 4.5% in 2015", "up": true, "good": true, "by": "Ember", "when": "2025", "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/2025-in-review/" }
+    { "id": "heat", "name": "The whole Earth", "value": "13.6", "unit": "°C", "change": "1.1 °C above usual", "up": true, "good": false, "by": "Copernicus", "at": "2026-12-31", "url": "https://pulse.climate.copernicus.eu/" },
+    { "id": "ice", "name": "Arctic sea ice", "value": "9.2", "unit": "M km²", "change": "10% below usual", "up": false, "good": false, "by": "Copernicus", "at": "2026-11", "url": "https://climate.copernicus.eu/sea-ice-cover-november-2026" },
+    { "id": "co2", "name": "CO₂ in the air", "value": "429.2", "unit": "ppm", "change": "2.7 more than a year ago", "up": true, "good": false, "by": "NOAA", "at": "2026-11", "url": "https://gml.noaa.gov/ccgg/trends/" },
+    { "id": "power", "name": "Wind and sun, all power", "value": "17.3", "unit": "%", "change": "was 4.5% in 2015", "up": true, "good": true, "by": "Ember", "at": "2025", "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/2025-in-review/" }
   ]
 }
