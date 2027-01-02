@@ -1,7 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // So the browser knows whether this is the live site: see src/lib/live-site.ts.
-  env: { NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? "" },
+  // And whether pictures can be added (src/lib/storage/media.ts): only a yes or a no leaves here, never a key.
+  env: {
+    NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? "",
+    NEXT_PUBLIC_PICTURES: process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY ? "yes" : "no",
+  },
   webpack(config) {
     // Optional extras of the sign-in library that this site does not use.
     config.resolve.alias["@farcaster/mini-app-solana"] = false;
