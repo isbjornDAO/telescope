@@ -1,6 +1,9 @@
 import { env } from "@/env";
 import { SiteConfig } from "@/types";
 
+// The address people reach the live site at. Vercel names it, so a new domain is picked up without a change here.
+const home = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const siteConfig: SiteConfig = {
   name: "Telescope",
   author: "Isbjorn",
@@ -17,8 +20,8 @@ export const siteConfig: SiteConfig = {
     "telescope",
   ],
   url: {
-    base: env.NEXT_PUBLIC_APP_URL || "https://isbjorn.xyz",
-    author: "https://gabrielrusso.me",
+    base: env.NEXT_PUBLIC_APP_URL || (home ? `https://${home}` : "https://telescope-amber.vercel.app"),
+    author: "https://x.com/IsbjornDAO",
   },
   links: {
     twitter: "https://x.com/IsbjornDAO",

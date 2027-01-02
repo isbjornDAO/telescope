@@ -58,6 +58,9 @@ export async function GET() {
     // Get the current session (optional for this endpoint now)
     const session = await getServerSession(authOptions);
 
+    // No key, no question: asking Discord without one only fills the error log.
+    if (!env.DISCORD_BOT_TOKEN) return NextResponse.json({ events: [], guildsCount: 0 });
+
     // Fetch ALL guilds where the bot is present
     const botGuildsResponse = await fetch(`${DISCORD_API_URL}/users/@me/guilds`, {
       headers: {
