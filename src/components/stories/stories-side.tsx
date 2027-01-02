@@ -41,7 +41,9 @@ function FromSpace() {
   const id = WITH_SERIES[today() % WITH_SERIES.length];
   const frames = seriesOf(id);
   const last = frames.length - 1;
-  const [at, setAt] = useState(0);
+  // Opens halfway, where the change shows: the first day can be nothing but ice and the last nothing but sea.
+  const first = Math.floor(last / 2);
+  const [at, setAt] = useState(first);
   // The other days are only asked for once somebody reaches for the slider.
   const [all, setAll] = useState(false);
   const sighting = SIGHTINGS[id];
@@ -50,7 +52,7 @@ function FromSpace() {
     <section className="from-space">
       <h2>Seen from space</h2>
       <div className="from-space-photo">
-        {frames.map((f, i) => (all || i === 0) && <img key={f.date} src={f.url} alt="" draggable={false} data-on={i === at || undefined} />)}
+        {frames.map((f, i) => (all || i === first) && <img key={f.date} src={f.url} alt="" draggable={false} data-on={i === at || undefined} />)}
         <b>{date}</b>
       </div>
       <input
