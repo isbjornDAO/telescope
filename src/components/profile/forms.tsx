@@ -4,9 +4,10 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Pencil, Plus } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { useWorldMutation, useWorldQuery, worldFetch } from "@/hooks/use-world";
+import { useSaveMe, useWorldMutation, useWorldQuery, worldFetch } from "@/hooks/use-world";
 import type { Verified } from "@/lib/forum/authors";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
+import { cleanName } from "@/lib/names";
 import { PLACES, SOCIAL_PLACES, type Socials } from "@/lib/socials";
 import { STORIES } from "@/lib/stories";
 
@@ -66,22 +67,18 @@ export function EditLinks({ socials, onSaved }: { socials?: Socials; onSaved: ()
 const TOPICS = FORUM_BOARDS.filter((b) => !["gen", "b", "bridge"].includes(b.name)).map((b) => b.title);
 
 export function EditProfile({ profile, onSaved }: { profile: { handle: string | null; bio: string | null; tags?: string[]; socials?: Socials }; onSaved: (handle: string) => void }) {
+  const saveMe = useSaveMe();
   const mine = profile.tags ?? [];
   const topics = Array.from(new Set([...TOPICS, ...mine]));
   return (
     <FormWindow
       button="Edit profile"
       title="Your profile"
-      done={(form) => onSaved(text(form, "handle").toLowerCase())}
-      save={(form) =>
-        worldFetch("/api/world/me", {
-          method: "PATCH",
-          body: { handle: text(form, "handle").toLowerCase() || undefined, bio: text(form, "bio"), tags: form.getAll("tags").map(String).slice(0, 12), socials: linksIn(form) },
-        })
-      }
+      done={(form) => onSaved(text(form, "handle"))}
+      save={(form) => saveMe({ handle: text(form, "handle") || undefined, bio: text(form, "bio"), tags: form.getAll("tags").map(String).slice(0, 12), socials: linksIn(form) })}
       fields={
         <>
-          <label className="form-wide">Name<input name="handle" defaultValue={profile.handle ?? ""} required={!!profile.handle} maxLength={24} autoCapitalize="none" autoComplete="off" spellCheck={false} /></label>
+          <label className="form-wide">Name<input name="handle" defaultValue={profile.handle ?? ""} onChange={(e) => void (e.target.value = cleanName(e.target.value))} required={!!profile.handle} maxLength={24} autoCapitalize="none" autoComplete="off" spellCheck={false} /></label>
           <label className="form-wide">About you<textarea name="bio" defaultValue={profile.bio ?? ""} maxLength={280} rows={3} /></label>
           <LinkFields socials={profile.socials} />
           <fieldset className="form-wide choices">
