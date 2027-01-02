@@ -10,7 +10,7 @@ import { fromLive, phaseOf } from "@/lib/live";
 
 const EVENTS = ["events"];
 
-/** Telescope's own live events. Every page asks, for the dot on the Calendar tab, so the answer is kept a while. */
+/** Telescope's own live events. Every page asks, for the dot on the Community tab, so the answer is kept a while. */
 export function useLiveEvents() {
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({

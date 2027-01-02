@@ -1036,12 +1036,12 @@ span.puppet-picture img { object-fit: cover; }
 .choices :checked + span { background: var(--ink); color: var(--ice); }
 .choices :focus-visible + span { outline: 3px solid var(--sun); outline-offset: 2px; }
 
-/* Calendar: the month on the left; what is on now, the TV guide and then day by day beside it. */
+/* Events (/calendar): the month on the left; what is live, and then day by day beside it. */
 .calendar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .calendar h2 { font-size: var(--type-4); line-height: 1.1; }
 .calendar-today, .calendar-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-content: start; justify-items: start; min-width: 0; scroll-margin-top: 16px; }
 .calendar-today > *, .calendar-days > .agenda { width: 100%; }
-.calendar-today > h2 { margin-bottom: -16px; }
+.calendar-today:empty { display: none; }
 .calendar-side { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .calendar-today.home-waiting span:nth-child(2) { height: 420px; }
 .calendar-side.home-waiting span { height: 340px; }
@@ -1111,33 +1111,101 @@ span.puppet-picture img { object-fit: cover; }
 .room-words .said-event, .room-words > .said > .said-in > .player, .room-words .say > .said-face { display: none; }
 .room-quiet { padding: 12px 16px; color: var(--quiet); }
 @media (min-width: 900px) { .room { grid-template-columns: minmax(0, 1fr) 304px; } .room-talk { height: auto; contain: size; } }
-/* The TV guide: a row for each channel, half an hour for each picture, and a line where we are now. */
-.tv { --hour: 440px; --names: 124px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.tv header { display: flex; align-items: center; }
-.tv header h2 { flex: 1; }
-.tv > .button { justify-self: start; margin-top: 8px; }
-.tv-lane { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-.tv-all { position: relative; width: calc(var(--names) + var(--hours) * var(--hour)); }
-.tv-hours { position: relative; height: 26px; margin-left: var(--names); color: var(--quiet); font-size: var(--type-1); font-weight: 600; font-variant-numeric: tabular-nums; }
-.tv-hours span { position: absolute; left: calc(var(--at) * var(--hour)); }
-.tv-channel { display: grid; grid-template-columns: var(--names) minmax(0, 1fr); }
-.tv-channel > p { position: sticky; left: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding-right: 8px; background: var(--ice); font-size: var(--type-1); font-weight: 700; line-height: 1.2; }
-.tv-channel [data-channel="live"] { background: #c8262c; }
-.tv-channel [data-channel="arctic"] { background: linear-gradient(145deg, #7fd4f2, #2f6fb5); }
-.tv-channel ol { position: relative; height: 96px; }
-.tv-channel li { position: absolute; inset-block: 4px; left: calc(var(--at) * var(--hour)); width: calc(var(--for) * var(--hour) - 8px); }
-.tv-channel button { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: var(--round-m); background: #1a2d5e; color: #fff; text-align: left; scroll-margin-left: calc(var(--names) + 8px); }
-.tv-channel .still { position: absolute; inset: 0 auto 0 0; width: min(100%, var(--hour)); aspect-ratio: auto; border-radius: 0; }
-.tv-channel button b { position: absolute; inset: auto 0 0; padding: 26px 10px 8px; background: linear-gradient(transparent, rgb(8 18 50 / .85) 65%); font-size: var(--type-1); font-weight: 600; line-height: 1.25; }
-.tv-channel button b span { position: relative; z-index: 2; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.tv-channel button em { position: absolute; top: 8px; left: 8px; padding: 2px 9px; border-radius: var(--round-s); background: #c8262c; font-size: var(--type-1); font-style: normal; font-weight: 700; }
-.tv-channel [aria-current]::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--sun); border-radius: var(--round-m); }
-.tv-channel button:focus-visible { outline-offset: -3px; }
-/* Until a live event starts, its row says when. */
-.tv-channel [data-next] .still { width: 124px; }
-.tv-channel [data-next] b { inset: 0 0 0 124px; display: flex; align-items: center; padding: 0 14px; background: none; }
-.tv-now { position: absolute; z-index: 1; inset-block: 22px 0; left: calc(var(--names) + var(--at) * var(--hour)); width: 2px; background: #c8262c; pointer-events: none; }
-@media (max-width: 759px) { .tv { --hour: 380px; --names: 44px; } .tv-channel > p { padding: 0; font-size: 0; } } /* fits its box */
+/* ── TV: a television standing in the snow. The drawn world is round it, the real one is on it. ── */
+.tv-room { position: relative; height: 100vh; height: 100svh; min-height: 440px; overflow: hidden; background: var(--sky-top); }
+.telly { --frame: clamp(6px, .8vw, 12px); --ink: #13224a; --quiet: #4a6283; --sunk: #d3e3f2; --link: #17629b; color: var(--ink); }
+.telly[data-place="home"] {
+  --bar: 60px; position: absolute; z-index: 20; top: 84px; inset-inline: 0; width: min(100vw - 32px, (100svh - 84px - var(--bar) - 84px) * 16 / 9, 1500px); min-width: 280px; margin-inline: auto;
+  padding: var(--frame) var(--frame) 0; border-radius: var(--round-l); background: #e9f2fb; box-shadow: 0 0 0 4px #22305a;
+}
+/* Its feet. */
+.telly[data-place="home"]::before, .telly[data-place="home"]::after { content: ""; position: absolute; z-index: -1; top: 100%; left: 12%; width: 14px; height: 44px; border-radius: var(--round-s); background: #22305a; transform: rotate(14deg); }
+.telly[data-place="home"]::after { left: auto; right: 12%; transform: rotate(-14deg); }
+.telly-screen { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--round-s); background: #060c20; color: #fff; isolation: isolate; }
+.telly-screen > video, .telly-still, .telly-earth { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The film's own picture stands in until it moves. */
+.telly-screen > video { opacity: 0; transition: opacity .5s; }
+.telly-screen > video[data-shows] { opacity: 1; }
+.telly-earth { overflow: hidden; background: #000; opacity: 0; transition: opacity .8s; }
+.telly-earth[data-shows] { opacity: 1; }
+/* A hair taller than the screen, so NOAA's line of print stays under its edge. The credit is on the set. */
+.telly-earth img { position: absolute; top: 0; left: 50%; width: auto; max-width: none; height: 102%; transform: translateX(-50%); visibility: hidden; }
+.telly-earth img[data-now] { visibility: visible; }
+.telly-earth time { position: absolute; right: 16px; bottom: 14px; font-size: var(--type-3); font-weight: 700; font-variant-numeric: tabular-nums; }
+.telly-press { position: absolute; inset: 0; z-index: 2; width: 100%; cursor: pointer; }
+.telly-press:focus-visible { outline-offset: -6px; }
+/* Between two channels, for a blink. */
+.telly-snow { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .88 0 0 0 0 1 0 3 0 0 -1.1'/%3E%3C/filter%3E%3Crect width='180' height='180' fill='%23101c40'/%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); animation: telly-snow .42s steps(5); }
+@keyframes telly-snow { from { opacity: 1; background-position: 0 0; } 70% { opacity: .9; } to { opacity: 0; background-position: 130px 310px; } }
+.telly-number, .telly-away { position: absolute; z-index: 3; pointer-events: none; font-weight: 700; text-shadow: 0 1px 8px rgb(8 18 50 / .7); }
+.telly-number { top: clamp(10px, 2vw, 24px); left: clamp(12px, 2.2vw, 28px); font-size: var(--type-5); line-height: 1; letter-spacing: var(--tighter); animation: telly-number 4s both; }
+.telly-number b { margin-right: .25em; color: var(--sun); }
+@keyframes telly-number { 85% { opacity: 1; } to { opacity: 0; } }
+.telly-away { inset: auto 0 20px; text-align: center; font-size: var(--type-3); }
+.telly-wait { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; width: 100%; }
+.telly-wait svg { width: 64px; height: 64px; padding: 18px; border-radius: 50%; background: var(--sun); color: #13224a; fill: currentColor; }
+/* On the frame under the picture: what this is, and the buttons. */
+.telly-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: var(--bar); padding: 6px 4px 6px 8px; }
+.telly-bar p { min-width: 0; line-height: 1.3; }
+.telly-bar b { display: block; overflow: hidden; font-size: var(--type-2); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.telly-bar span { display: block; overflow: hidden; font-size: var(--type-1); color: var(--quiet); text-overflow: ellipsis; white-space: nowrap; }
+.telly-bar a:hover { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.telly-bar > div { display: flex; flex: none; }
+.telly-bar .tool { color: var(--ink); }
+.telly-bar .tool:disabled { opacity: .35; }
+.telly-bar .tool[aria-pressed="true"], .telly-bar .tool[aria-expanded="true"] { background: #22305a; color: #fff; }
+/* Filling the whole screen, the frame is gone. The buttons are at the foot, for whoever reaches for them. */
+.telly[data-full] { display: block; width: 100vw; max-width: none; height: 100vh; margin: 0; padding: 0; border-radius: 0; background: #060c20; box-shadow: none; }
+.telly[data-full]::before, .telly[data-full]::after { display: none; }
+.telly[data-full] .telly-screen { height: 100%; aspect-ratio: auto; border-radius: 0; }
+.telly[data-full] .telly-bar { position: absolute; z-index: 5; inset: auto 0 0; padding: 12px 20px; background: #e9f2fb; opacity: 0; transition: opacity .2s; }
+.telly[data-full] .telly-bar:hover, .telly[data-full] .telly-bar:focus-within { opacity: 1; }
+@media (hover: none) { .telly[data-full] .telly-bar { opacity: 1; } }
+/* Popped out: a small one in the corner of any other page. In a window of the browser's own, this one steps aside. */
+.telly[data-place="corner"] { position: fixed; z-index: 60; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); width: min(340px, 62vw); padding: 5px; border-radius: var(--round-m); background: #e9f2fb; box-shadow: var(--lift-2); animation: telly-corner .35s cubic-bezier(.2, .8, .2, 1); }
+.telly[data-place="corner"][data-floating] { opacity: 0; pointer-events: none; }
+@keyframes telly-corner { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+.telly-corner { position: absolute; inset: 0; z-index: 3; }
+.telly-corner a { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 7px; padding: 10px 12px; background: linear-gradient(transparent 55%, rgb(8 18 50 / .75)); font-size: var(--type-1); font-weight: 700; }
+.telly-corner svg { width: 18px; height: 18px; }
+.telly-corner button { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: var(--control-s); height: var(--control-s); border-radius: 50%; background: rgb(8 18 50 / .6); }
+.telly-corner button:hover { background: rgb(8 18 50 / .9); }
+/* The guide: a wall of windows, one onto each channel. */
+.guide-wall { --quiet: #b9cbe6; --ink: #fff; --sunk: rgb(255 255 255 / .14); position: absolute; inset: 0; z-index: 4; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: clamp(6px, .9vw, 14px); padding: clamp(8px, 1.4vw, 22px); background: rgb(8 16 44 / .9); animation: guide-in .3s both; }
+@keyframes guide-in { from { opacity: 0; } }
+.guide-clock { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 4px 4px 8px 6px; }
+.guide-clock h2 { font-size: var(--type-5); line-height: 1; }
+.guide-clock b { display: block; font-size: var(--type-5); line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sun); }
+.guide-clock span { font-size: var(--type-1); color: var(--quiet); }
+.guide-clock .tool { position: absolute; top: -6px; right: -4px; }
+.guide-wall > button { position: relative; overflow: hidden; min-width: 0; border-radius: var(--round-m); background: #1a2d5e; color: #fff; text-align: left; }
+.guide-wall > button > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.guide-wall > button:hover > img { transform: scale(1.06); }
+.guide-wall > button::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(8 18 50 / .5), transparent 34%, transparent 42%, rgb(8 18 50 / .88) 86%); }
+.guide-wall > button[aria-current]::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 3px solid var(--sun); border-radius: var(--round-m); }
+.guide-wall > button:focus-visible { outline-offset: -3px; }
+.guide-name { position: absolute; z-index: 2; top: 12px; left: 14px; right: 14px; font-size: var(--type-3); font-weight: 700; line-height: 1.15; }
+.guide-name i { margin-right: 3px; color: var(--sun); font-style: normal; }
+.guide-film { position: absolute; z-index: 2; inset: auto 14px 14px; display: grid; gap: 3px; line-height: 1.25; }
+.guide-film b { font-size: var(--type-2); font-weight: 600; }
+.guide-film small { overflow: hidden; font-size: var(--type-1); color: #cfdef2; text-overflow: ellipsis; white-space: nowrap; }
+.guide-film i { position: relative; overflow: hidden; height: 3px; margin-top: 6px; border-radius: var(--round-full); background: rgb(255 255 255 / .28); }
+.guide-film i::before { content: ""; position: absolute; inset: 0; background: var(--sun); transform-origin: left; transform: scaleX(var(--gone)); }
+/* On a phone the picture is taller, the words stand over the buttons, and the guide takes the whole phone. */
+@media (max-width: 767px) {
+  .telly[data-place="home"] { --bar: 104px; top: max(84px, 50svh - 62vw); width: min(100vw - 20px, (100svh - 84px - var(--bar) - 70px) * 4 / 3); }
+  .telly[data-place="home"]:not([data-full]) .telly-screen { aspect-ratio: 4 / 3; }
+  .telly-bar { flex-direction: column; align-items: stretch; justify-content: center; }
+  .telly-bar p { padding-inline: 4px; }
+  .telly-bar > div { justify-content: space-between; }
+  .telly:has(.guide-wall) { z-index: 50; }
+  .telly:has(.guide-wall) .telly-screen { overflow: visible; isolation: auto; }
+  .guide-wall { position: fixed; z-index: 60; grid-template: auto / repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(150px, 1fr); gap: 8px; overflow-y: auto; padding: max(16px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: #0b1634; }
+  .guide-name { top: 10px; left: 12px; }
+  .guide-film { inset: auto 12px 12px; }
+}
+@media (min-width: 768px) and (max-width: 1099px), (min-width: 768px) and (max-height: 700px) { .guide-name { font-size: var(--type-2); } .guide-film b { font-size: var(--type-1); } .guide-film { gap: 1px; } }
+@media (prefers-reduced-motion: reduce) { .telly-snow { display: none; } .guide-wall, .telly[data-place="corner"] { animation: none; } .guide-wall > button > img { transition: none; } }
 .on-air { display: inline-block; width: 9px; height: 9px; margin-left: 7px; border-radius: 50%; background: #ff5a5f; }
 /* ── Live chat: fills the height its parent gives it ───── */
 .chat { display: flex; flex-direction: column; height: 100%; min-width: 0; min-height: 0; border-radius: var(--round-l); background: var(--panel); color: var(--ink); overflow: hidden; }
