@@ -22,11 +22,11 @@ export function SiteFrame({ children }: { children: ReactNode }) {
   useCalmBack();
   if (pathname === "/")
     return (
-      <div className="flex min-h-screen flex-col">
+      <div className="home-screen">
         <Skip />
         <StraightToCommunity cameInAt={cameInAt} />
         <Navbar />
-        <main id="page" className="flex-1">{children}</main>
+        <main id="page">{children}</main>
         <Footer />
       </div>
     );
@@ -46,7 +46,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
     );
 
   // One story, team, person or collection opens with a picture. The bear sits on its edge.
-  const pictured = /^\/((stories|organisations|profile)\/.|shop\/(?!new$).)/.test(pathname);
+  const pictured = /^\/(profile$|(stories|organisations|profile)\/.|shop\/(?!new$).)/.test(pathname);
   return (
     <div className="flex min-h-screen flex-col">
       <Skip />

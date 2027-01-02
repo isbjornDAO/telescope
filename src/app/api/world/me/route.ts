@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { handle, ok, parseBody, noStore } from "@/lib/world/api";
 import { WorldError } from "@/lib/world/errors";
+import { isStartingName } from "@/lib/world/new-user";
 import { requireWorldUser } from "@/lib/world/session";
 import { Socials } from "@/lib/socials";
 import { HANDLE_RE, privateProfile, publicProfile } from "@/lib/world/queries";
@@ -16,7 +17,7 @@ export const GET = handle(async (req: NextRequest) => {
 });
 
 const patchSchema = z.object({
-  handle: z.string().regex(HANDLE_RE, "3–24 lowercase letters, digits or underscores").optional(),
+  handle: z.string().regex(HANDLE_RE, "A name has 3 to 24 letters, numbers or _.").optional(),
   bio: z.string().max(280).nullable().optional(),
   regionSlug: z.string().nullable().optional(),
   tags: z.array(z.string().trim().min(1).max(30)).max(15).optional(),
@@ -45,5 +46,5 @@ export const PATCH = handle(async (req: NextRequest) => {
     }
   }
   const updated = await prisma.user.update({ where: { id: user.id }, data });
-  return ok({ handle: updated.handle, bio: updated.bio, regionId: updated.regionId, tags: updated.tags });
+  return ok({ handle: updated.handle, named: !isStartingName(updated.handle), bio: updated.bio, regionId: updated.regionId, tags: updated.tags });
 });

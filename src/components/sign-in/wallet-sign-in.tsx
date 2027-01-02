@@ -1,7 +1,7 @@
 "use client";
 
 import "@rainbow-me/rainbowkit/styles.css";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { RainbowKitProvider, getDefaultConfig, lightTheme, useConnectModal, type Theme } from "@rainbow-me/rainbowkit";
 import {
   argentWallet,
@@ -13,12 +13,13 @@ import {
   trustWallet,
 } from "@rainbow-me/rainbowkit/wallets";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
-import { WagmiProvider, createConfig, useDisconnect, useSignMessage, type Config } from "wagmi";
+import { WagmiProvider, createConfig, useAccount, useDisconnect, useSignMessage, type Config } from "wagmi";
 
 import { env } from "@/env";
 import { siteConfig } from "@/lib/site";
 import { SignInContext, type SignIn } from "./context";
 import { chains, storage, transports } from "./chains";
+import { FinishSignIn } from "./finish";
 
 /** Wallets only. Used until the site has a Privy key. */
 function buildConfig(): Config {
@@ -76,13 +77,20 @@ export default function WalletSignIn({ client, children }: { client: QueryClient
 
 function Bridge({ children }: { children: ReactNode }) {
   const { openConnectModal } = useConnectModal();
+  const { isConnected } = useAccount();
+  // Picking a wallet and signing are one step to the person doing it. Never asked on a later visit.
+  const [asked, setAsked] = useState(false);
   const { disconnectAsync } = useDisconnect();
   const { signMessageAsync } = useSignMessage();
 
   const value = useMemo<SignIn>(
     () => ({
-      open: () => openConnectModal?.(),
+      open: () => {
+        setAsked(true);
+        openConnectModal?.();
+      },
       leave: async () => {
+        setAsked(false);
         await disconnectAsync();
       },
       signMessage: (message) => signMessageAsync({ message }),
@@ -92,5 +100,10 @@ function Bridge({ children }: { children: ReactNode }) {
     [openConnectModal, disconnectAsync, signMessageAsync]
   );
 
-  return <SignInContext.Provider value={value}>{children}</SignInContext.Provider>;
+  return (
+    <SignInContext.Provider value={value}>
+      {asked && isConnected && <FinishSignIn />}
+      {children}
+    </SignInContext.Provider>
+  );
 }

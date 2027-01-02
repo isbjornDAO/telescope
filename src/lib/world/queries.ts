@@ -13,7 +13,7 @@ import { displayName, publicEntry } from "@/lib/world/privacy";
 import { vouchBudget } from "@/lib/world/trust";
 import { spentVouchBudget } from "@/lib/world/trust-db";
 
-export const HANDLE_RE = /^[a-z0-9_]{3,24}$/;
+export { HANDLE_RE } from "@/lib/names";
 export const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 
 /** Find a node by chosen handle or wallet address. */

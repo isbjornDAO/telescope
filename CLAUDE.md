@@ -21,7 +21,7 @@ an admin checks it, then people vote. No judges’ points.
 
 When asked to refine, fix and cut. Do not add.
 
-Home is one screen: the bear, the Earth and two buttons. Nothing goes below it. Community is where you land to talk — no
+Home is one screen: the bear, the Earth, two buttons and the footer, with nothing to scroll to on a phone or a computer (`.home-screen` in `look.css` measures everything from the height). Nothing goes below it. Community is where you land to talk — no
 onboarding, no preamble before posting. If a change adds a step before someone
 can post or enter, it is the wrong change.
 
@@ -35,7 +35,7 @@ scoring or voting; you do not need it for anything else.
 
 - Next.js 14 app router, TypeScript, Tailwind, shadcn/ui (`src/components/ui`).
 - Prisma + MongoDB (`prisma/schema.prisma`). Schema changes: `npx prisma db push`, then `npx prisma generate`.
-- Sign-in is `src/components/sign-in/`: Privy (Google, email, wallet) when `NEXT_PUBLIC_PRIVY_APP_ID` is set, RainbowKit wallets when it is not. Use `useSignIn()`, never either library directly. next-auth for Discord.
+- Sign-in is `src/components/sign-in/`: Privy (Google, email, wallet) when `NEXT_PUBLIC_PRIVY_APP_ID` is set, RainbowKit wallets when it is not. Use `useSignIn()`, never either library directly. Picking a wallet and signing are one step (`finish.tsx`). New people get a small card under the top corner to pick a name (`name-card.tsx`); it never stands in front of a post. Change an account only through `useSaveMe()`, so a new name shows in the corner at once. next-auth for Discord.
 - Tests: Jest (`npm test`), files under `src/__tests__/*.test.ts`.
 
 ## Where things are
@@ -72,7 +72,7 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/badge-claims.ts`, `src/app/api/world/me/badges/` — badges people claim themselves: "Here in <month>" and "Avalanche since <year>" (first transaction, asked from Routescan in `src/lib/avalanche-age.ts`; its free API requires the credit under the badges).
 - `src/lib/trophies.ts` — the trophies on a profile and what bronze, silver and gold take. Counted from public or checked work as the page loads (`trophies-db.ts`), so nothing is stored. Only add one that real data can back.
 - `src/components/community/person-card.tsx`, `.ringed` in `look.css` — the ring round a person's picture beside a post and on their profile: their best trophy medal, blue once verified, pale until then (`ringOf` in `src/lib/trophies.ts`). A mouse over the picture or name opens their trophies and numbers. An anonymous post never carries medals, so its ring is always pale: `authorsOf` does not look them up.
-- `src/components/profile/`, `src/app/profile/[address]/` — a person. Notes on a profile are signed with the session's own name.
+- `src/components/profile/`, `src/app/profile/[address]/` — a person. It loads in the shape it will have and asks for itself once, so nothing jumps: keep it that way. Notes on a profile are signed with the session's own name.
 - `src/app/research/` — continuous research bounties, paper archive.
 - `src/app/projects/`, `src/components/projects/` — what is being built, on the Earth: pick a topic on the line and only its projects show, a bigger circle for a bigger number (`src/lib/project-map.ts`). Below it a little world for each topic, where every turbine or tree is a project (`topic-cards.tsx`, `scene-art.tsx`). The address holds what you look at (`?topic=`, `?country=`, `?q=`, `?project=`). Counting is in `src/lib/world/builder-board.ts`; the real projects and teams are in `src/lib/open-projects.json`, and the page behind each home and number in `docs/project-homes.md`. No source, no number. Not the shop/admin Project directory.
 - `src/lib/project-votes.ts`, `src/lib/project-votes-db.ts`, `src/hooks/use-project-votes.ts` — a vote for a project: the upvote a post gets, kept the same way (a `Reaction` on `project:<id>`), one from each account, none for your own. The most votes come first. Money shows on a project only when a line in `src/lib/treasury.json` names it with `project`. Under a finger the circles are too small to hit, so a tap on the Earth picks the nearest one (`world-map.tsx`).

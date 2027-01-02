@@ -149,13 +149,27 @@ html { scrollbar-gutter: auto; }
 .top-bar-tools > button, .top-bar-tools > .button { min-height: var(--control); padding: 0 16px; border: 0; border-radius: var(--round-full); background: rgb(255 255 255 / .18); color: #fff; font-size: var(--type-2); font-weight: 600; }
 .top-bar-tools > .top-bar-menu { display: grid; place-items: center; width: 44px; padding: 0; }
 @media (max-width: 1023px) { .top-nav { display: none; } .top-bar { justify-content: space-between; } .top-bar-menu { display: grid; } }
-@media (min-width: 1024px) and (max-width: 1199px) { .top-bar-tools .account-name { display: none; } }
+.account-name { max-width: 7rem; }
+@media (min-width: 1440px) { .account-name { max-width: 12rem; } }
+/* Short of room, the clock keeps its sun and the name stays. */
+@media (min-width: 1024px) and (max-width: 1199px) { .account-name { max-width: 5.6rem; } .top-bar-tools:has(.account-name) .top-clock { min-width: 0; font-size: 0; } } /* fits its box */
 @media (min-width: 1024px) and (max-width: 1439px) { .top-bar { gap: 10px; } .top-nav .retro-subnav-item { padding: 0 10px; } }
 @media (min-width: 1024px) { .top-bar-tools > .top-bar-menu { display: none; } }
 @media (min-width: 1024px) and (max-width: 1199px) { .top-nav .retro-subnav-item > svg:first-child, .top-nav .retro-subnav-item > span > svg:first-child { display: none; } }
 @media (max-width: 460px) { .wordmark img { width: 42px; height: 28px; object-fit: cover; object-position: left; } }
-@media (max-width: 540px) { .top-bar { gap: 8px; } .top-bar-tools { gap: 5px; } .top-bar-tools > .button { padding: 0 12px; font-size: var(--type-1); } .top-bar-tools > .button > svg { display: none; } }
+@media (max-width: 540px) { .top-bar { gap: 8px; } .top-bar-tools { gap: 5px; } .top-bar-tools > .button { padding: 0 12px; font-size: var(--type-1); } .top-bar-tools > .button > svg { display: none; } .account-name { max-width: 4.6rem; } }
 @media (max-width: 350px) { .top-bar, .top-bar-tools { gap: 4px; } .top-bar-tools > .button:has(> :nth-child(3)) > :nth-child(3) { display: none; } }
+
+/* The name card hangs from the corner where the name will stand. */
+.name-card { position: absolute; top: calc(100% - 4px); right: var(--gutter); z-index: 45; display: grid; gap: 10px; width: min(340px, 100vw - 32px); padding: 20px; border-radius: var(--round-l); background: var(--panel); color: var(--ink); box-shadow: var(--lift-2); animation: name-card .3s cubic-bezier(.2, .8, .2, 1); }
+.name-card[data-away] { position: fixed; top: 16px; }
+.name-card h2 { font-size: var(--type-4); line-height: 1.15; }
+.name-card input { width: 100%; height: var(--control-l); padding: 0 18px; font-size: var(--type-3); font-weight: 600; }
+.name-card input::placeholder { color: var(--quiet); font-weight: 500; opacity: .7; }
+.name-card p { font-size: var(--type-1); color: var(--quiet); }
+.name-card > div { display: flex; gap: 8px; margin-top: 4px; }
+@keyframes name-card { from { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .name-card { animation: none; } }
 
 .menu-sheet { background: var(--panel); border: 0; color: var(--ink); overflow-y: auto; }
 .menu-group { padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -228,29 +242,42 @@ html { scrollbar-gutter: auto; }
 .explore-all .explore-who:hover { background: var(--sunk); }
 @media (max-width: 767px) { .stories-panel { --tall: clamp(500px, calc(100svh - 330px), 680px); } }
 
-/* ── Homepage opening ──────────────────────────────────── */
-.home { overflow-x: clip; }
-.hero { position: relative; height: max(640px, 100svh); margin-top: -72px; background: var(--sky-top); color: #fff; overflow: hidden; }
+/* ── Homepage: exactly one screen, footer included. Everything in it is measured from the height. ── */
+.home-screen { display: flex; flex-direction: column; height: 100vh; height: 100svh; min-height: 340px; }
+.home-screen > main { flex: 1; min-height: 0; }
+.hero { --foot: 48px; position: relative; height: calc(100% + 72px); margin-top: -72px; background: var(--sky-top); color: #fff; overflow: hidden; }
 .parallax-land { height: 60%; }
 .hero .parallax-stars { height: 52%; }
 .hero-earth { position: absolute; width: min(56vw, 88svh, 850px); right: max(-1vw, calc(50vw - 780px)); top: 50%; transform: translateY(-52%); pointer-events: none; }
 .hero-words { position: absolute; z-index: 5; left: var(--gutter); top: clamp(92px, 13svh, 150px); width: min(44vw, 640px); }
-.hero-words h1 { font-size: clamp(2.6rem, min(5.3vw, 8.8svh), 5.9rem); line-height: .93; font-weight: 700; letter-spacing: var(--tighter); } /* fits its box */
+.hero-words h1 { font-size: clamp(2.2rem, min(5.3vw, 8.8svh), 5.9rem); line-height: .93; font-weight: 700; letter-spacing: var(--tighter); } /* fits its box */
 .hero-words > p { margin-top: 20px; max-width: 34ch; font-size: var(--type-2); line-height: 1.4; font-weight: 500; }
-.hero-bear { position: absolute; z-index: 4; left: calc(var(--gutter) - 6px); bottom: clamp(26px, 4vw, 54px); width: min(31vw, 45svh, 560px); height: auto; pointer-events: none; transition: left .7s cubic-bezier(.2, .7, .2, 1); }
+/* The third width is the room left under the words. */
+.hero-bear { position: absolute; z-index: 4; left: calc(var(--gutter) - 6px); bottom: clamp(26px, 4vw, 54px); width: min(31vw, 45svh, 78svh - 284px, 560px); height: auto; pointer-events: none; transition: left .7s cubic-bezier(.2, .7, .2, 1); }
 .hero[data-zoomed] .hero-bear { left: max(24vw, calc(50vw - 380px)); }
 .snow-edge { display: block; position: absolute; left: 0; bottom: -1px; z-index: 5; width: 100%; height: clamp(54px, 8vw, 110px); fill: var(--ice); pointer-events: none; transition: fill 1.2s; }
-@media (max-width: 859px) {
-  .hero { height: auto; min-height: 100svh; padding: 92px var(--gutter) 0; display: flex; flex-direction: column; }
-  .hero-words { position: relative; left: 0; top: 0; width: auto; }
-  .hero-words h1 { font-size: clamp(2.6rem, 12.4vw, 4.6rem); } /* fits its box */
+/* Tall and narrow: words, then the Earth in what is left, with the bear at its foot. The title is sized to stand on two lines. */
+@media (max-width: 859px) and (min-height: 521px) {
+  .hero { --big: clamp(1.9rem, min((100vw - 2 * var(--gutter)) / 7.9, 7.4svh), 4.6rem); --under: calc(216px + 1.86 * var(--big)); --globe: min(100vw, 620px, 100svh - var(--foot) - var(--under) - 24px); }
+  .hero-words { left: var(--gutter); right: var(--gutter); top: 88px; width: auto; }
+  .hero-words h1 { font-size: var(--big); } /* fits its box */
   .hero-words > p { margin-top: 12px; }
-  .hero .sighting-actions { margin: 18px 0 8px; }
-  .hero-earth { width: min(100vw, 620px); left: 50%; right: auto; top: auto; bottom: 150px; transform: translateX(-50%); }
-  .hero-words { padding-bottom: calc(min(100vw, 620px) + 126px); }
-  .parallax-land { height: 300px; }
-  .hero-bear { width: min(56vw, 340px); bottom: 20px; }
-  .sighting-number { font-size: clamp(3rem, 16vw, 4.6rem); } /* fits its box */
+  .hero .sighting-actions { gap: 8px; margin: 16px 0 8px; }
+  .hero-earth { width: var(--globe); right: max(0px, 50vw - 310px); top: var(--under); transform: none; }
+  .parallax-land { height: clamp(210px, 38svh, 320px); }
+  .hero-bear, .hero[data-zoomed] .hero-bear { left: calc(var(--gutter) - 6px); bottom: 20px; width: min(46vw, 27svh, 300px); }
+  .hero[data-zoomed] .hero-bear { width: min(30vw, 18svh); }
+  .hero .sighting h2 { margin-top: 12px; }
+  .hero .sighting .button { min-height: var(--control-s); padding: 0 13px; font-size: var(--type-1); }
+}
+/* A phone on its side: the bear stands beside the words. */
+@media (max-height: 520px) {
+  .hero-words { top: 76px; }
+  .hero-words > p { margin-top: 10px; }
+  .hero .sighting-actions { margin: 14px 0 8px; }
+  .hero .sighting h2 { margin-top: 10px; }
+  .hero-bear, .hero[data-zoomed] .hero-bear { left: 46vw; bottom: 22px; width: min(20vw, 40svh); }
+  .snow-edge { height: 40px; }
 }
 
 /* ── Photos and numbers from the stories ───────────────── */
@@ -2163,6 +2190,7 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .profile-face { grid-area: face; position: relative; width: 84px; height: 84px; margin-top: -32px; border: 4px solid var(--panel); border-radius: 50%; background: var(--panel); }
 /* A person's ring, the same as beside their posts. The border above is the gap. */
 .profile-face.ringed { --rk-w: 3px; --rk-gap: 4px; }
+.profile-face > .waiting { min-height: 0; }
 .profile-face > * { width: 100% !important; height: 100% !important; border: 0; border-radius: inherit; overflow: hidden; }
 .profile-face:has(.mark-face) { border-radius: var(--round-mark); }
 .profile-face .mark-face { aspect-ratio: 1; }
