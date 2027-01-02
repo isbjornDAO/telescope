@@ -13,7 +13,8 @@ export interface Vital {
   value: string;
   unit: string;
   change: string;
-  up: boolean;
+  /** Which way it is going. Null where the words say something else, like what gas gives. */
+  up: boolean | null;
   good: boolean;
   by: string;
   at: string;
@@ -127,7 +128,7 @@ export function powerFrom({ data }: Mix): Vital {
     value: of("wind", "solar").toFixed(0),
     unit: "%",
     change: `gas is ${of("gas").toFixed(0)}%`,
-    up: true,
+    up: null,
     good: true,
     by: "NESO",
     at: new Date(data.to).toISOString(),

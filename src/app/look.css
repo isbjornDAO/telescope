@@ -1563,7 +1563,7 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .event-facts li { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: start; gap: 8px; }
 .event-facts svg { width: 16px; height: 16px; margin-top: 1px; }
 .event-facts b { font-weight: 600; color: var(--ink); }
-.event-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.event-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; margin-top: 4px; }
 .event-acts .tool { min-height: var(--control-s); }
 .event-acts svg { width: 16px; height: 16px; }
 .event-picture { min-width: 0; }
@@ -1575,7 +1575,7 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .event-picture a:hover { color: var(--link); }
 .event > .event-picture { grid-column: 1 / -1; order: -1; }
 @media (min-width: 640px) {
-  .event { grid-template-columns: 48px minmax(0, 1fr) 220px; }
+  .event { grid-template-columns: 48px minmax(0, 1fr) 200px; }
   .event > .event-picture { grid-column: 3; order: 0; }
   .event > .event-picture > span { aspect-ratio: 4 / 3; }
 }
@@ -2115,6 +2115,7 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .said-by b { font-size: var(--type-2); font-weight: 700; color: var(--ink); }
 .said-by time::before { content: " · "; }
 
+@media (max-width: 640px) { .timeline > .talk-here .say-tools, .timeline > .say .say-tools { margin-left: calc(-1 * (var(--face) + var(--gap))); } }
 @media (max-width: 480px) {
   .said-in > h2 { font-size: var(--type-2); }
   .said-actions { column-gap: 2px; }

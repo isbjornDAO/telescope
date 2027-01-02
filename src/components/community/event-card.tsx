@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Bell, CalendarDays, MapPin, MessageCircle, Play, Ticket, UsersRound, Video } from "lucide-react";
+import { ArrowUpRight, CalendarDays, MapPin, MessageCircle, Play, Ticket, UsersRound, Video } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { clockTime, when, type Happening } from "@/lib/happenings";
 import { saveToCalendar } from "@/lib/ics";
@@ -74,7 +74,7 @@ export function EventCard({ h, picked }: { h: Happening; picked?: boolean }) {
           ) : (
             h.join && <a href={h.join} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "plain", size: "sm" })}>{h.kind === "trip" ? "Book with them" : "Their page"} <ArrowUpRight aria-hidden="true" /></a>
           )}
-          <Button type="button" variant="plain" size="sm" title="Puts it in your own calendar" onClick={() => saveToCalendar({ id: h.id, name: h.title, starts: h.starts, ends: h.ends, text: h.text, place: h.place })}><Bell aria-hidden="true" /> Remind me</Button>
+          <Button type="button" variant="plain" size="sm" title="Puts it in your own calendar" onClick={() => saveToCalendar({ id: h.id, name: h.title, starts: h.starts, ends: h.ends, text: h.text, place: h.place })}>Remind me</Button>
           {h.talk && !h.room && <Link href={h.talk} className={buttonVariants({ variant: "quiet" })}><MessageCircle aria-hidden="true" /> Talk</Link>}
         </div>
       </div>

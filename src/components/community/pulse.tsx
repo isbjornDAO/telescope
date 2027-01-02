@@ -89,7 +89,7 @@ function Vitals() {
     <ul className="vitals">
       {year && <li className="vitals-year">{year}</li>}
       {list.map(({ id, name, value, unit, change, up, good, by, at, url }) => {
-        const Way = up ? ArrowUp : ArrowDown;
+        const Way = up === null ? null : up ? ArrowUp : ArrowDown;
         const when = measured(at);
         return (
           <li key={id}>
@@ -97,7 +97,7 @@ function Vitals() {
               <b>{name}</b>
               <strong>{value} <span>{unit}</span></strong>
               <small>{when === "Now" && <i aria-hidden="true" />}{when}, {by}</small>
-              <small data-good={good}><Way aria-hidden="true" /> {change}</small>
+              <small data-good={up === null ? undefined : good}>{Way && <Way aria-hidden="true" />} {change}</small>
             </a>
           </li>
         );
