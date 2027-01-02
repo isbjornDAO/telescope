@@ -36,7 +36,7 @@ describe("search", () => {
 
   it("finds every page by its name, and only offers the open ones before you type", () => {
     const entries = siteEntries("2026-12-31", EVERY_TEAM);
-    for (const page of ["Stories", "Community", "Official", "Projects", "Tournaments", "Calendar", "Shop", "Research", "Vote", "Treasury"]) {
+    for (const page of ["Stories", "Community", "Official", "Projects", "Tournaments", "TV", "Events", "Shop", "Research", "Vote", "Treasury"]) {
       expect(searchEntries(entries, page).some((e) => e.kind === "Pages" && e.title === page)).toBe(true);
     }
     expect(titles(GO_TO)).not.toEqual(expect.arrayContaining(["Research"]));

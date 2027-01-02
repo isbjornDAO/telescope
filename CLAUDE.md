@@ -4,7 +4,7 @@ One product, called Telescope: climate solutions to read about, talk about and
 build. The site in this folder now carries the magazine's stories. `engine/` is
 the original standalone magazine (Rust), kept as the source of its map and art.
 
-Tabs: **Stories**, **Community**, **Build**, **Calendar**, **Shop**. The logo goes to Home. Signed-in people skip Home and land in Community.
+Tabs: **Stories**, **Community**, **Build**, **TV**, **Shop**. The logo goes to Home. Signed-in people skip Home and land in Community.
 
 Community (`/community`) is one page and the heart of the site: people's posts and
 teams' news and trips share one stream, and everything opens, reacts and gets
@@ -14,7 +14,7 @@ community you join, with mods, rules and pinned posts. Verified people look
 clearly different from everyone else.
 `/community/vote` holds the open question and the treasury’s books.
 
-Build and Calendar are the engine. Build’s submenu is Projects · Tournaments ·
+Build is the engine. Build’s submenu is Projects · Tournaments ·
 Research (locked, not a link) (routes stay `/research`, `/projects`, `/tournaments`). A
 project enters a tournament only with a recent result and a link that proves it;
 an admin checks it, then people vote. No judges’ points.
@@ -49,7 +49,8 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/forum/example-people.ts` — real climate people and one piece each published, which the made-up bears share by title and link. Nobody there was asked: no account, no tick, no words of theirs.
 - `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — joining, mods, pins. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
 - `src/lib/impact.ts`, `src/lib/impact-entries.ts`, `src/app/api/impact/` — the impact tournament: dates, prizes, proof, one vote per account, totals hidden until the end.
-- `src/lib/live.ts` — live events that play on the calendar. Only known sites go in a frame (`streamFrom`): films from YouTube, Twitch and Vimeo, and one post from X or LinkedIn. `src/components/player.tsx` shows them, and nothing loads from the other site before a press. In Community a post opens under its card (`media.tsx`, `src/lib/post-media.ts`).
+- `src/app/tv/`, `src/components/tv/`, `src/lib/tv.{ts,json}` — TV: one television, and nothing else on the page. Press the picture and the guide opens on it. Every film is footage Telescope may show, played in our own player from the archive that holds it: no YouTube, no frames, no film in this repo. `docs/tv.md` has each source and its licence; add a line there before you add a film. What is on comes from the clock alone (`onAir`), so everybody sees the same. The player lives in the root layout (`tv-everywhere.tsx`), so a picture that is popped out stays on across pages.
+- `src/lib/live.ts` — live events that play on the Events page. Only known sites go in a frame (`streamFrom`): films from YouTube, Twitch and Vimeo, and one post from X or LinkedIn. `src/components/player.tsx` shows them, and nothing loads from the other site before a press. In Community a post opens under its card (`media.tsx`, `src/lib/post-media.ts`).
 - `src/lib/shop.ts` — what the shop always sells. `src/lib/socials.ts` — links on profiles.
 - `src/components/search/`, `src/lib/search.ts`, `src/app/api/search/` — one search for everything. It never names a closed conversation.
 - `src/lib/stories.json` — the stories. Every number needs a source. `src/app/stories/` shows them.
@@ -76,8 +77,7 @@ scoring or voting; you do not need it for anything else.
 - `src/app/projects/`, `src/components/projects/` — what is being built, on the Earth: pick a topic on the line and only its projects show, a bigger circle for a bigger number (`src/lib/project-map.ts`). Below it a little world for each topic, where every turbine or tree is a project (`topic-cards.tsx`, `scene-art.tsx`). The address holds what you look at (`?topic=`, `?country=`, `?q=`, `?project=`). Counting is in `src/lib/world/builder-board.ts`; the real projects and teams are in `src/lib/open-projects.json`, and the page behind each home and number in `docs/project-homes.md`. No source, no number. Not the shop/admin Project directory.
 - `src/lib/project-votes.ts`, `src/lib/project-votes-db.ts`, `src/hooks/use-project-votes.ts` — a vote for a project: the upvote a post gets, kept the same way (a `Reaction` on `project:<id>`), one from each account, none for your own. The most votes come first. Money shows on a project only when a line in `src/lib/treasury.json` names it with `project`. Under a finger the circles are too small to hit, so a tap on the Earth picks the nearest one (`world-map.tsx`).
 - `src/app/tournaments/`, `src/components/tournament/` — the impact tournament as a climb: one camp up for each week a project brings proof. Closed until `opens` is set in `src/lib/impact.ts`. `/tournaments/[number]` are the older seasons with brackets, still reached from their entries and rounds.
-- `src/app/calendar/`, `src/components/calendar/` — day by day, with the month on the left. Today opens with the screen (`live-room.tsx`: what is on now, live chat beside it) and the TV guide (`guide.tsx`), then each day (`days.tsx`). What plays sits in the address: `?event=`, `?video=`.
-- `src/lib/guide.ts` — the TV guide, worked out from the clock alone, so everybody sees the same thing at the same time. Telescope's own picks are in `src/lib/videos.json`. A video somebody shares is an ordinary Community post (`src/lib/forum/videos.ts`). A visitor's browser asks YouTube for nothing until they press play: still pictures come through `/api/videos/picture`.
+- `src/app/calendar/`, `src/components/calendar/` — Events, day by day, with the month on the left. Not a tab: Community leads here. A live event opens on top with live chat beside it. Old links still open: `?event=`, and `?video=` for a video somebody shared, which is an ordinary Community post (`src/lib/forum/videos.ts`). YouTube's still pictures come through `/api/videos/picture`.
 - `src/lib/forum/chat.ts` — the live chat. The same answer for everyone, kept for a week; an anonymous line never carries its writer's address.
 - `src/lib/happenings.ts`, `src/lib/climate-days.json`, `src/lib/ics.ts` — live events, trips, world days and Discord events as one list. It still works when Discord does not answer.
 - `src/app/shop/`, `src/components/shop/`, `src/lib/collections/` — the shop: the Puppets, two things for coins earned in Community, and collections that projects make themselves (`/shop/new`). An admin says yes on the collection's own page before others see it. Made-up examples fill a preview only.

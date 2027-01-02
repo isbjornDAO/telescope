@@ -31,6 +31,20 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       </div>
     );
 
+  // The television stands in the same snow, one screen high. It is drawn by TvEverywhere, over this.
+  if (pathname === "/tv")
+    return (
+      <div className="tv-room">
+        <Skip />
+        <ParallaxBanner lowLand />
+        <Navbar />
+        <main id="page">{children}</main>
+        <svg className="snow-edge" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 58C150 20 330 22 520 52s330 44 520 18 300-34 400-14v64H0Z" />
+        </svg>
+      </div>
+    );
+
   // One story, team, person or collection opens with a picture. The bear sits on its edge.
   const pictured = /^\/((stories|organisations|profile)\/.|shop\/(?!new$).)/.test(pathname);
   return (

@@ -7,11 +7,11 @@ import {
   Users,
   Layers,
   Boxes,
-  Calendar,
   FlaskConical,
   ShieldCheck,
   ShoppingBag,
   Trophy,
+  Tv,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -41,7 +41,7 @@ export interface TabItem {
 }
 
 /**
- * Tabs: Stories, Community, Build (Projects · Tournaments · Research), Calendar, Shop.
+ * Tabs: Stories, Community, Build (Projects · Tournaments · Research), TV, Shop.
  * There is no Home tab: the logo goes home.
  * The bar and the phone menu show these tabs only: each page carries its own. `submenu` is the tabs on the Build pages.
  */
@@ -60,7 +60,7 @@ export const TABS: TabItem[] = [
     icon: Users,
     badgeColor: "bg-[#40586F]",
     textColor: "text-[#40586F] dark:text-[#8cb7df]",
-    match: (p: string) => p.startsWith("/community") || p.startsWith("/forum") || p.startsWith("/organisations"),
+    match: (p: string) => p.startsWith("/community") || p.startsWith("/forum") || p.startsWith("/organisations") || p.startsWith("/calendar"),
   },
   {
     href: "/projects",
@@ -81,12 +81,12 @@ export const TABS: TabItem[] = [
     ],
   },
   {
-    href: "/calendar",
-    label: "Calendar",
-    icon: Calendar,
+    href: "/tv",
+    label: "TV",
+    icon: Tv,
     badgeColor: "bg-[#833F96]",
     textColor: "text-[#833F96] dark:text-[#ce85e4]",
-    match: (p: string) => p.startsWith("/calendar"),
+    match: (p: string) => p.startsWith("/tv"),
   },
   {
     href: "/shop",
@@ -112,7 +112,7 @@ export const BUILD_TABS = TABS.find((t) => t.label === "Build")!.submenu!;
 /** The tabs this person sees. */
 export const tabsFor = (isAdmin?: boolean) => [...TABS, ...(isAdmin ? [ADMIN_TAB] : [])];
 
-/** Shows on the Calendar tab while something is live. */
+/** Shows on the Community tab while a live event is on. */
 export function OnAir() {
   return useOnAir() ? <i className="on-air"><span className="sr-only">Live now</span></i> : null;
 }
@@ -145,7 +145,7 @@ export function PageNavigation() {
               >
                 <Icon className="tab-icon" aria-hidden="true" />
                 <span>{label}</span>
-                {href === "/calendar" && <OnAir />}
+                {href === "/community" && <OnAir />}
               </Link>
             </li>
           );
