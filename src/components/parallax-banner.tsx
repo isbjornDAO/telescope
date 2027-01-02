@@ -26,6 +26,9 @@ const STAR_PATHS = [
   "M1935.8 419.3C1937 419.6 1939.3 420.6 1939.6 421.7C1942.6 434.8 1940.8 441 1948.8 452.3C1953.9 453.7 1959.8 454.3 1963.5 457.4L1963.6 459.4C1960.1 462.6 1953.7 463.5 1948.8 464.7C1941.2 475.9 1941.4 483.6 1939.7 496.8C1938 496.5 1937.2 496.2 1935.7 495.6C1931.6 489.2 1935.7 475.6 1928.4 468.1C1923.8 463.5 1912.5 460.8 1911.1 457.5C1914.2 454.1 1921.2 453.1 1926 452.1C1936.7 437 1931.2 428 1935.8 419.3Z",
 ];
 
+/** How slowly the whole background drifts. 1 is the old speed, a higher number is slower. */
+const PACE = 3.5;
+
 const LAYERS: ParallaxLayerConfig[] = [
   {
     name: "sky",
@@ -143,8 +146,8 @@ function SingleMoon() {
       key={moon.key}
       className="parallax-moon-layer absolute inset-y-0 left-0 pointer-events-none will-change-transform animate-moon-traverse"
       style={{
-        animationDuration: `${moon.duration}s`,
-        animationDelay: `${moon.initialDelay}s`,
+        animationDuration: `${moon.duration * PACE}s`,
+        animationDelay: `${moon.initialDelay * PACE}s`,
         top: `${moon.topOffset}px`,
       }}
       onAnimationEnd={handleAnimationEnd}
@@ -352,7 +355,7 @@ export function ParallaxBanner({ mountainVariant = "seamless", children, lowLand
       <div
         className="parallax-track flex h-full w-max will-change-transform animate-parallax-scroll-left"
         style={{
-          animationDuration: `${layer.duration}s`,
+          animationDuration: `${layer.duration * PACE}s`,
           opacity: layer.opacity ?? 1,
         }}
         onAnimationIteration={

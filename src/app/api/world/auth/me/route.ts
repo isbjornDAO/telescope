@@ -3,6 +3,7 @@ import { handle, ok, noStore } from "@/lib/world/api";
 import { getWorldSession, isWorldAdmin, findOrCreateByAddress } from "@/lib/world/session";
 import { budgetFor } from "@/lib/world/scout";
 import { currentSeasonNumber } from "@/lib/world/queries";
+import { isStartingName } from "@/lib/world/new-user";
 import { displayName } from "@/lib/world/privacy";
 import { prisma } from "@/lib/prisma";
 import { ringsOf } from "@/lib/forum/authors";
@@ -35,6 +36,7 @@ export const GET = handle(async (req: NextRequest) => {
       address: user.address,
       handle: user.handle,
       name: displayName(user),
+      named: !isStartingName(user.handle),
       nodeType: user.nodeType,
       trustScore: user.trustScore,
       standing: user.standing,

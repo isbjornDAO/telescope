@@ -9,7 +9,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDown, Gift, LogIn, LogOut, User } from "lucide-react";
+import { ChevronDown, Gift, LogIn, LogOut, Pencil, User } from "lucide-react";
+import { useIsMutating } from "@tanstack/react-query";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { useAccount } from "wagmi";
 import { useUserStats } from "@/hooks/use-user-stats";
@@ -17,7 +18,8 @@ import Link from "next/link";
 import { Address } from "viem";
 import { clearWalletAddressCookie, setWalletAddressCookie } from "@/lib/cookies";
 import { useSignIn } from "@/components/sign-in/context";
-import { useWorldSession } from "@/hooks/use-world";
+import { NameCard } from "@/components/sign-in/name-card";
+import { SIGNING_IN, useWorldSession } from "@/hooks/use-world";
 
 /**
  * Loading skeleton matching the exact footprint of the retro connection button.
@@ -47,11 +49,18 @@ function ConnectButtonSkeleton({ isReconnecting = false }: { isReconnecting?: bo
   );
 }
 
+/** Whoever said "Not now" to picking a name, on this device. The menu still has it. */
+const LATER = "telescope-name-later";
+
 export const ConnectButton = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
   const { open, leave, pending, label } = useSignIn();
   const world = useWorldSession();
+  const signing = useIsMutating({ mutationKey: SIGNING_IN }) > 0;
+  /** Null while the name card is closed, else what is in its box. */
+  const [typed, setTyped] = useState<string | null>(null);
+  const [asked, setAsked] = useState(false);
   const { address, isConnected, status } = useAccount();
   const { data: userStats } = useUserStats(
     address as Address,
@@ -68,6 +77,13 @@ export const ConnectButton = () => {
       setWalletAddressCookie(address);
     }
   }, [address, isConnected]);
+
+  // New here: the card comes by itself, once.
+  const unnamed = world.isSignedIn && world.me?.named === false ? world.me.address : undefined;
+  useEffect(() => {
+    if (unnamed && recall(LATER) !== unnamed) setTyped("");
+    if (!unnamed) setTyped(null);
+  }, [unnamed]);
 
   // Initial SSR or pre-hydration render: display static button skeleton immediately
   if (!hasMounted) {
@@ -88,8 +104,20 @@ export const ConnectButton = () => {
     );
   }
 
+  if (world.isLoading) return <ConnectButtonSkeleton isReconnecting />;
+  if (signing) return <Button type="button" disabled>Signing in…</Button>;
+
+  // Their wallet is here, but they have not shown it is theirs: nothing can be posted or named yet.
+  const halfway = !!world.me && !world.isSignedIn;
   // The name they chose here comes first, then what they are called elsewhere.
-  const name = world.me?.handle || userStats?.username || label || `${address.slice(0, 6)}…${address.slice(-4)}`;
+  const chosen = world.me?.named === false ? null : world.me?.handle;
+  const name = typed || (halfway ? "Sign in" : chosen || userStats?.username || (unnamed ? "Pick a name" : label || `${address.slice(0, 6)}…${address.slice(-4)}`));
+
+  const closeCard = () => {
+    if (unnamed) keep(LATER, unnamed);
+    setTyped(null);
+    setAsked(false);
+  };
 
   async function signOut() {
     await world.signOut.mutateAsync().catch(() => undefined);
@@ -98,6 +126,7 @@ export const ConnectButton = () => {
   }
 
   return (
+    <>
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
         <Button
@@ -109,10 +138,8 @@ export const ConnectButton = () => {
           <span className="ringed" data-ring={world.me?.ring}>
             <RetroPixelAvatar face avatarUrl={userStats?.avatar ?? undefined} seed={world.me?.address || address} size={20} alt="" />
           </span>
-          {/* The name is the first thing to go when the header
-              runs out of room on a phone; the face still says who
-              this is. */}
-          <span className="account-name hidden sm:inline max-w-[6rem] truncate">
+          {/* The name stays at every width, a phone too. It is how they know it worked. */}
+          <span className="account-name truncate">
             {name}
           </span>
           <ChevronDown
@@ -122,8 +149,21 @@ export const ConnectButton = () => {
           />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="account-menu">
-        <DropdownMenuItem asChild><Link href="/profile" className="gap-2"><User aria-hidden="true" /> Your profile</Link></DropdownMenuItem>
+      <DropdownMenuContent align="end" className="account-menu" onCloseAutoFocus={(e) => asked && e.preventDefault()}>
+        {halfway && <DropdownMenuItem onClick={() => world.signIn.mutate()} className="gap-2"><LogIn aria-hidden="true" /> Finish signing in</DropdownMenuItem>}
+        {/* Straight to the page itself. Going by way of /profile drew two pages, one after the other. */}
+        <DropdownMenuItem asChild><Link href={`/profile/${address}`} className="gap-2"><User aria-hidden="true" /> Your profile</Link></DropdownMenuItem>
+        {world.isSignedIn && (
+          <DropdownMenuItem
+            onClick={() => {
+              setAsked(true);
+              setTyped(chosen ?? "");
+            }}
+            className="gap-2"
+          >
+            <Pencil aria-hidden="true" /> {chosen ? "Change your name" : "Pick a name"}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem asChild><Link href="/shop" className="gap-2"><Gift aria-hidden="true" /> Spend your coins</Link></DropdownMenuItem>
 
         <DropdownMenuSeparator />
@@ -135,5 +175,23 @@ export const ConnectButton = () => {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    {typed !== null && world.isSignedIn && <NameCard name={typed} onType={setTyped} onClose={closeCard} asked={asked} />}
+    </>
   );
 };
+
+function recall(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function keep(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Private windows may refuse. The card then comes back next time.
+  }
+}
