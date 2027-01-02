@@ -1,5 +1,6 @@
 import data from "./climate-days.json";
-import { upcomingVisits } from "./organisations";
+import photos from "./event-photos.json";
+import { upcomingVisits, type VisitWithTeam } from "./organisations";
 import { STORIES, storyBoard } from "./stories";
 
 /** A live event, a trip or a day the whole world marks: everything the calendar and "Coming up" show. */
@@ -10,9 +11,16 @@ export interface Happening {
   /** An exact time for an event, a day (2027-01-31) for the rest. */
   starts: string;
   ends: string | null;
+  /** Who runs it. */
   by: string;
   text?: string;
   place?: string;
+  /** It can be joined from anywhere. */
+  online?: boolean;
+  /** The hours as its own page gives them, for a day that has them. */
+  hours?: string;
+  /** What it costs, in the words of its own page. Left out when that page does not say. */
+  cost?: string;
   going?: number;
   /** Where people talk about it here. */
   talk?: string;
@@ -24,9 +32,15 @@ export interface Happening {
   stream?: string | null;
   /** The satellite photo beside it, by its name in public/sat. */
   photo?: string;
+  /** A photo of the place or the people, with its credit. It stands before the satellite photo. */
+  picture?: EventPhoto;
   onNow?: boolean;
   over?: boolean;
 }
+
+/** A photo under a free licence. Its credit is always shown beside it. `face` keeps the top of it in view. */
+export interface EventPhoto { src: string; what: string; taken: string; by: string; licence: string; page: string; face?: boolean }
+const pictureOf = (name?: string): EventPhoto | undefined => (name ? (photos as unknown as Record<string, EventPhoto>)[name] : undefined);
 
 export interface DiscordEvent {
   id: string;
@@ -76,20 +90,25 @@ export function fromDiscord(e: DiscordEvent, now = Date.now()): Happening {
 }
 
 /** Only the trips of these organisations, by their story's id. */
-export const trips = (teams: string[]): Happening[] =>
-  upcomingVisits("").filter((v) => teams.includes(v.story.id)).map((v) => ({
-    id: `trip-${v.story.id}-${v.from}`,
-    kind: "trip",
-    title: v.title,
-    starts: v.from,
-    ends: v.to,
-    by: v.host ?? v.story.by,
-    text: v.what,
-    talk: `/community?about=${encodeURIComponent(`trip:${v.story.id}:${v.from}`)}`,
-    photo: v.photo ?? v.story.id,
-  }));
+export const trips = (teams: string[]): Happening[] => upcomingVisits("").filter((v) => teams.includes(v.story.id)).map(tripOf);
 
-interface Day { title: string; by: string; text: string; url: string; board: string; starts: string; ends: string; photo?: string }
+export const tripOf = (v: VisitWithTeam): Happening => ({
+  id: `trip-${v.story.id}-${v.from}`,
+  kind: "trip",
+  title: v.title,
+  starts: v.from,
+  ends: v.to,
+  by: v.host ?? v.story.by,
+  text: v.what,
+  place: v.place,
+  cost: v.price,
+  talk: `/community?about=${encodeURIComponent(`trip:${v.story.id}:${v.from}`)}`,
+  join: v.url,
+  photo: v.photo ?? v.story.id,
+  picture: pictureOf(v.picture),
+});
+
+interface Day { title: string; by: string; text: string; url: string; board: string; starts: string; ends: string; photo?: string; picture?: string; place?: string; online?: boolean; hours?: string; cost?: string }
 /** From above: places the same topic is about, one after the other. A day on no topic takes one of these, each with its place and date on record. */
 const ANYWHERE = ["map", "moana", "restor", "reefseed"];
 const photosOf = (board: string) => STORIES.filter((s) => storyBoard(s) === board).map((s) => s.id);
@@ -98,11 +117,11 @@ const photosOf = (board: string) => STORIES.filter((s) => storyBoard(s) === boar
 export function worldDays(year = new Date().getFullYear()): Happening[] {
   const all: Day[] = [...[year, year + 1].flatMap((y) => data.everyYear.map((d) => ({ ...d, starts: `${y}-${d.on}`, ends: `${y}-${d.on}` }))), ...data.once];
   const shown: Record<string, number> = {};
-  return all.map(({ title, by, text, url, board, starts, ends, photo }) => {
-    const photos = photosOf(board).length ? photosOf(board) : ANYWHERE;
+  return all.map(({ title, by, text, url, board, starts, ends, photo, picture, place, online, hours, cost }) => {
+    const seen = photosOf(board).length ? photosOf(board) : ANYWHERE;
     const next = photo ? 0 : (shown[board] = (shown[board] ?? -1) + 1);
     // Two can start on the same day.
-    return { id: `day-${starts}-${title}`, kind: "day", title, by, text, starts, ends, join: url, talk: `/community?board=${board}`, photo: photo ?? photos[next % photos.length] };
+    return { id: `day-${starts}-${title}`, kind: "day", title, by, text, starts, ends, place, online, hours, cost, join: url, talk: `/community?board=${board}`, photo: photo ?? seen[next % seen.length], picture: pictureOf(picture) };
   });
 }
 
@@ -125,6 +144,18 @@ export function dayByDay(all: Happening[], from: string, now = Date.now()): { da
     days.set(day, [...(days.get(day) ?? []), h]);
   }
   return Array.from(days, ([day, list]) => ({ day, list }));
+}
+
+/** What is coming up, month by month, soonest first. What already runs stands in the month it is now. */
+export function byMonth(all: Happening[], now = Date.now()): { month: string; list: Happening[] }[] {
+  const months = new Map<string, Happening[]>();
+  const today = new Date(now);
+  for (const h of comingUp(all, now)) {
+    const starts = when(h.starts);
+    const month = dayKey(starts < today ? today : starts).slice(0, 7);
+    months.set(month, [...(months.get(month) ?? []), h]);
+  }
+  return Array.from(months, ([month, list]) => ({ month, list }));
 }
 
 /** What is on during one day. A trip covers every day it runs. */

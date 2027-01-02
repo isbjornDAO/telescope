@@ -24,7 +24,7 @@ export interface Person { name: string; address: string; avatar: string | null; 
 export interface Helper extends Person { boards: string[]; role?: string }
 
 const offered = (name: string) => {
-  if (!FORUM_BOARDS.some((b) => b.name === name)) throw new WorldError("That community is not here.", 404);
+  if (!FORUM_BOARDS.some((b) => b.name === name)) throw new WorldError("That category is not here.", 404);
   return name;
 };
 const low = (a: string) => a.toLowerCase();
@@ -79,5 +79,5 @@ export async function looksAfter(user: User): Promise<string[] | null> {
 }
 
 export function assertLooksAfter(boards: string[] | null, board: string) {
-  if (boards && !boards.includes(board)) throw new WorldError("You are not a mod of this community.", 403);
+  if (boards && !boards.includes(board)) throw new WorldError("You don’t look after this category.", 403);
 }

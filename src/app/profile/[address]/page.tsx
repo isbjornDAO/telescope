@@ -222,7 +222,7 @@ function PersonPage({ person, mine, own, admin, refetch }: Props) {
           <Trophies trophies={person.trophies} mine={own} />
           <Badges badges={person.badges} canClaim={own} onClaimed={refetch} />
           {communities.length > 0 && (
-            <Panel title="Communities">
+            <Panel title="Categories">
               <ul className="profile-list">
                 {communities.slice(0, SHOWN).map((c) => <li key={c.name}><CommunityRow {...c} /></li>)}
               </ul>

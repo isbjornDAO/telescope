@@ -11,7 +11,8 @@ import { GET as read, POST as give } from "@/app/api/pulse/route";
 import { givePulse } from "@/lib/forum/pulse";
 import { heat, topFirst } from "@/lib/forum/top";
 import type { StreamItem } from "@/lib/forum/types";
-import { FEELS, VITALS, feelOf, pulseDay, scoreOf, withMine } from "@/lib/pulse";
+import { FEELS, feelOf, pulseDay, scoreOf, withMine } from "@/lib/pulse";
+import { LAST_KNOWN, co2From, heatFrom, iceFrom, measured, powerFrom } from "@/lib/vitals";
 import { setSession } from "@/lib/world/session";
 
 const ANA = "0x00000000000000000000000000000000000000aa";
@@ -75,7 +76,40 @@ describe("the climate pulse", () => {
   });
 
   it("names who measured each number, when, and where to read it", () => {
-    for (const v of VITALS) expect([v.by, v.when, new URL(v.url).protocol]).toEqual([expect.stringMatching(/\w/), expect.stringMatching(/20\d\d$/), "https:"]);
+    expect(LAST_KNOWN).toHaveLength(4);
+    for (const v of LAST_KNOWN) expect([v.by, Number.isNaN(Date.parse(v.at)), new URL(v.url).protocol]).toEqual([expect.stringMatching(/\w/), false, "https:"]);
+  });
+});
+
+describe("the numbers under the pulse", () => {
+  it("reads the whole Earth from Copernicus: the last day, and the year so far", () => {
+    const csv = "# notes\ndate,2t,clim,ano,status\n2025-12-31,13.1,12.5,0.60,FINAL\n2026-01-01,13.2,12.5,0.70,FINAL\n2026-01-02,13.4,12.5,0.90,PRELIMINARY\n";
+    expect(heatFrom(csv)).toMatchObject({ value: "13.4", change: "0.9 °C above usual", at: "2026-01-02", good: false, year: "2026 so far: 0.8 °C hotter than usual" });
+  });
+
+  it("sets the ice beside the same day from 1991 to 2020, and skips days without a reading", () => {
+    const csv = "Year, Month, Day, Extent, Missing, Source\nYYYY, MM, DD, 10^6 sq km\n1985,01,02,20.0,0,x\n1991,01,02,14.0,0,x\n2020,01,02,12.0,0,x\n2026,01,02,11.7,0,x\n2026,01,03,-9999,0,x\n";
+    expect(iceFrom(csv)).toMatchObject({ value: "11.7", change: "10% below usual", at: "2026-01-02", up: false, good: false });
+  });
+
+  it("takes a week of carbon dioxide, beside the same week a year before", () => {
+    const line = (day: string, ppm: number) => `${day.split("-").join(",")},0,${ppm}`;
+    expect(co2From(["# notes", line("2025-12-30", 426), line("2025-12-31", 428), line("2026-12-30", 429), line("2026-12-31", 431)].join("\n"))).toMatchObject({ value: "430.0", change: "3.0 more than a year ago", at: "2026-12-31" });
+  });
+
+  it("adds wind and sun for the half hour now", () => {
+    const mix = [{ fuel: "wind", perc: 40.2 }, { fuel: "solar", perc: 1.1 }, { fuel: "gas", perc: 20 }];
+    expect(powerFrom({ data: { from: "2026-12-31T10:00Z", to: "2026-12-31T10:30Z", generationmix: mix } })).toMatchObject({ value: "41", change: "gas is 20%" });
+  });
+
+  it("makes up nothing from a file it cannot read", () => {
+    for (const read of [heatFrom, iceFrom, co2From]) expect(() => read("<html>Sorry</html>")).toThrow();
+    expect(() => powerFrom({ data: { from: "", to: "", generationmix: [] } })).toThrow();
+  });
+
+  it("says when, as exactly as the number is", () => {
+    const now = Date.parse("2026-12-31T11:00Z");
+    expect(["2026-12-31T10:30:00.000Z", "2026-12-30", "2026-11", "2025"].map((at) => measured(at, now))).toEqual(["Now", "30 Dec", "Nov 2026", "2025"]);
   });
 });
 
