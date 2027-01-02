@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import { PrivyProvider, useLogin, usePrivy, useSignMessage as usePrivySignMessage, useWallets } from "@privy-io/react-auth";
 import { WagmiProvider, createConfig } from "@privy-io/wagmi";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
@@ -67,8 +67,8 @@ function Bridge({ children }: { children: ReactNode }) {
   const { signMessageAsync } = useSignMessage();
   const { signMessage: signQuietly } = usePrivySignMessage();
 
-  // Somebody with their own wallet is asked to sign only right after they pressed Sign in, never on a later visit.
-  const [asked, setAsked] = useState(false);
+  // Somebody with their own wallet signs once, by itself. A no lets go of the wallet, so nobody is left half signed in.
+  const letGo = useCallback(() => void disconnectAsync().catch(() => undefined).then(() => logout()), [disconnectAsync, logout]);
 
   const silent = wallets.some(
     (w) => w.walletClientType === "privy" && w.address.toLowerCase() === address?.toLowerCase()
@@ -79,12 +79,10 @@ function Bridge({ children }: { children: ReactNode }) {
     () => ({
       open: async () => {
         // Signed in to Privy but the wallet behind it is gone: start again.
-        setAsked(true);
         if (authenticated) await logout();
         login();
       },
       leave: async () => {
-        setAsked(false);
         await disconnectAsync().catch(() => undefined);
         await logout();
       },
@@ -101,7 +99,7 @@ function Bridge({ children }: { children: ReactNode }) {
 
   return (
     <SignInContext.Provider value={value}>
-      {(silent || asked) && isConnected && <FinishSignIn />}
+      {isConnected && <FinishSignIn onNo={silent ? undefined : letGo} />}
       {children}
     </SignInContext.Provider>
   );

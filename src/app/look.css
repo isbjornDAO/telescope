@@ -2342,6 +2342,11 @@ button.player:hover > svg { transform: scale(1.06); }
   .say-add > [aria-label="Add an emoji"], .say-who span, .say-who svg:last-child { display: none; }
   .say-tools .say-pick { gap: 4px; max-width: 150px; padding: 0 9px; }
   .say-tools [type="submit"] { padding: 0 16px; }
+}
+/* On a phone the picture sits beside the name only: words, pictures, tools and replies start at the card's left edge. */
+@media (max-width: 600px) {
+  .said-head { margin-bottom: 8px; }
+  .said-in { margin-left: 0; }
   .answers-under { margin-left: 0; padding-left: 12px; }
 }
 

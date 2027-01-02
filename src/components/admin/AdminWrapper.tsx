@@ -11,7 +11,7 @@ import { useAdminStatus } from "@/hooks/use-admin-status";
 /** Says why, when the page behind it is not for this account. The server never sends the data either way. */
 export function AdminWrapper({ children }: { children: ReactNode }) {
   return (
-    <WorldGate message="Connect with an admin account.">
+    <WorldGate message="Sign in with an admin account.">
       <AdminsOnly>{children}</AdminsOnly>
     </WorldGate>
   );

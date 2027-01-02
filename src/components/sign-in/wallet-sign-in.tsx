@@ -1,7 +1,7 @@
 "use client";
 
 import "@rainbow-me/rainbowkit/styles.css";
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import { RainbowKitProvider, getDefaultConfig, lightTheme, useConnectModal, type Theme } from "@rainbow-me/rainbowkit";
 import {
   argentWallet,
@@ -78,19 +78,15 @@ export default function WalletSignIn({ client, children }: { client: QueryClient
 function Bridge({ children }: { children: ReactNode }) {
   const { openConnectModal } = useConnectModal();
   const { isConnected } = useAccount();
-  // Picking a wallet and signing are one step to the person doing it. Never asked on a later visit.
-  const [asked, setAsked] = useState(false);
   const { disconnectAsync } = useDisconnect();
   const { signMessageAsync } = useSignMessage();
+  // A wallet that is here but not signed in is one state too many: a no to the signature lets go of the wallet.
+  const letGo = useCallback(() => void disconnectAsync().catch(() => undefined), [disconnectAsync]);
 
   const value = useMemo<SignIn>(
     () => ({
-      open: () => {
-        setAsked(true);
-        openConnectModal?.();
-      },
+      open: () => openConnectModal?.(),
       leave: async () => {
-        setAsked(false);
         await disconnectAsync();
       },
       signMessage: (message) => signMessageAsync({ message }),
@@ -102,7 +98,8 @@ function Bridge({ children }: { children: ReactNode }) {
 
   return (
     <SignInContext.Provider value={value}>
-      {asked && isConnected && <FinishSignIn />}
+      {/* Picking a wallet and signing are one step to the person doing it. */}
+      {isConnected && <FinishSignIn onNo={letGo} />}
       {children}
     </SignInContext.Provider>
   );

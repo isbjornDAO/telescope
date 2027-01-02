@@ -6,6 +6,12 @@ export const VIDEO_MAX_BYTES = 100 * 1024 * 1024;
 export const MEDIA_ACCEPT =
   "image/jpeg,image/png,image/gif,image/webp,image/avif,video/mp4,video/webm,video/quicktime";
 
+/**
+ * Whether to offer adding a picture. Works in the browser: next.config.mjs bakes in a yes or a no, from whether the
+ * storage keys were set when the site was built. The server still has the last word (`serverFeatures().mediaStorage`).
+ */
+export const picturesOn = (): boolean => process.env.NEXT_PUBLIC_PICTURES === "yes";
+
 const MEDIA_TYPES: Record<string, { ext: string; kind: "image" | "video" }> = {
   "image/jpeg": { ext: "jpg", kind: "image" },
   "image/png": { ext: "png", kind: "image" },

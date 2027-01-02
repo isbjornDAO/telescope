@@ -4,6 +4,7 @@ import {
   acceptedAttachment,
   inspectMedia,
   isVideoUrl,
+  picturesOn,
   resolveAttachment,
 } from "@/lib/storage/media"
 import { presignMediaUpload } from "@/lib/storage/r2"
@@ -66,6 +67,20 @@ describe("isVideoUrl", () => {
     expect(isVideoUrl("https://media.example/media/2026/09/a.mp4")).toBe(true)
     expect(isVideoUrl("https://media.example/a.webm?x=1")).toBe(true)
     expect(isVideoUrl("https://media.example/a.jpg")).toBe(false)
+  })
+})
+
+describe("picturesOn", () => {
+  afterEach(() => {
+    delete process.env.NEXT_PUBLIC_PICTURES
+  })
+
+  it("offers a picture only when the build said yes", () => {
+    expect(picturesOn()).toBe(false)
+    process.env.NEXT_PUBLIC_PICTURES = "no"
+    expect(picturesOn()).toBe(false)
+    process.env.NEXT_PUBLIC_PICTURES = "yes"
+    expect(picturesOn()).toBe(true)
   })
 })
 

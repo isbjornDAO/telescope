@@ -19,7 +19,7 @@ import { worldFetch } from "@/hooks/use-world";
 import { findSubject } from "@/lib/forum/about";
 import type { PostKind } from "@/lib/forum/types";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
-import { inspectMedia, MEDIA_ACCEPT } from "@/lib/storage/media";
+import { inspectMedia, MEDIA_ACCEPT, picturesOn } from "@/lib/storage/media";
 import { uploadMedia } from "@/lib/storage/upload-media";
 import { EVERYONE, serializeAudience, type Audience } from "@/lib/world/audience";
 
@@ -71,7 +71,7 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
   useEffect(() => () => void (file && URL.revokeObjectURL(file.url)), [file]);
 
   const attach = (chosen: File | null | undefined) => {
-    if (!chosen) return;
+    if (!chosen || !picturesOn()) return;
     const checked = inspectMedia(chosen.type, chosen.size);
     setError(checked.ok ? null : checked.error);
     if (checked.ok) setFile({ file: chosen, url: URL.createObjectURL(chosen) });
@@ -154,19 +154,23 @@ export const Say = forwardRef<HTMLTextAreaElement, SayProps>(function Say({ plac
         <div className="say-tools">
           {picks && !place.pick.startsWith("org:") && <CategoryPicker value={spot} onChange={setSpot} open={choosing} onOpen={setChoosing} />}
           <span className="say-add">
-            <Button type="button" variant="quiet" aria-label="Add a picture or video" title="Add a picture or video" onClick={() => pickFile.current?.click()}>
-              <ImagePlus aria-hidden="true" />
-            </Button>
-            <input
-              ref={pickFile}
-              type="file"
-              hidden
-              accept={MEDIA_ACCEPT}
-              onChange={(e) => {
-                attach(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
+            {picturesOn() && (
+              <>
+                <Button type="button" variant="quiet" aria-label="Add a picture or video" title="Add a picture or video" onClick={() => pickFile.current?.click()}>
+                  <ImagePlus aria-hidden="true" />
+                </Button>
+                <input
+                  ref={pickFile}
+                  type="file"
+                  hidden
+                  accept={MEDIA_ACCEPT}
+                  onChange={(e) => {
+                    attach(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+              </>
+            )}
             <EmojiButton label="Add an emoji" onPick={addEmoji} />
             {onKind &&
               KINDS.map(({ id, label, hint, Icon }) => (
