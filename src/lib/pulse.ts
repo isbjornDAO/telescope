@@ -1,5 +1,3 @@
-import vitals from "./vitals.json";
-
 /** How people say they feel about the climate today, from worst to best. The number stored is the place in this list. */
 export const FEELS = [
   { word: "Deep worry", colour: "#e5484d" },
@@ -41,7 +39,3 @@ export const feelOf = (score: number) => FEELS[Math.min(FEELS.length - 1, Math.f
 
 /** A day everywhere starts at the same moment, so nobody gets two. */
 export const pulseDay = (at = new Date()) => at.toISOString().slice(0, 10);
-
-/** A number about the planet, who measured it and when. `good` says whether the way it is going is good news. */
-export interface Vital { name: string; value: string; unit: string; change: string; up: boolean; good: boolean; by: string; when: string; url: string }
-export const VITALS: Vital[] = vitals.list;

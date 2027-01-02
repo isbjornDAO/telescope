@@ -14,11 +14,25 @@ const teamIsHere = async (id: string) => (await publicTeams()).includes(id.slice
 
 const votesOn = (target: string | { startsWith: string }) => prisma.reaction.findMany({ where: { target, emoji: VOTE }, select: { target: true, emoji: true, who: true } });
 
-/** Every project's votes, and which are the reader's own. Never who. */
+/** The votes on everything whose name starts the same, and which are the reader's own. Never who. */
+export async function votesUnder(prefix: string, address?: string | null): Promise<VotesById> {
+  const rows = await votesOn({ startsWith: prefix });
+  return Object.fromEntries(Array.from(tally(rows, address), ([target, [up]]) => [target.slice(prefix.length), { count: up.count, mine: up.mine }]));
+}
+
+/** One vote for each account on each thing, and back again. */
+export async function castVote(target: string, address: string, on: boolean): Promise<Votes> {
+  const key = { target, emoji: VOTE, who: reactorKey(target, address) };
+  if (on) await prisma.reaction.upsert({ where: { target_emoji_who: key }, create: key, update: {} });
+  else await prisma.reaction.deleteMany({ where: key });
+  const [up] = tally(await votesOn(target), address).get(target) ?? [];
+  return { count: up?.count ?? 0, mine: up?.mine ?? false };
+}
+
+/** Every project's votes. */
 export async function projectVotes(address?: string | null): Promise<VotesById> {
-  const [rows, teams] = await Promise.all([votesOn({ startsWith: PREFIX }), publicTeams()]);
-  const counted = Array.from(tally(rows, address), ([target, [up]]) => [target.slice(PREFIX.length), { count: up.count, mine: up.mine }] as const);
-  return Object.fromEntries(counted.filter(([id]) => !id.startsWith(TEAM) || teams.includes(id.slice(TEAM.length))));
+  const [votes, teams] = await Promise.all([votesUnder(PREFIX, address), publicTeams()]);
+  return Object.fromEntries(Object.entries(votes).filter(([id]) => !id.startsWith(TEAM) || teams.includes(id.slice(TEAM.length))));
 }
 
 /** One vote for each project from each account, and none for your own. */
@@ -28,12 +42,7 @@ export async function voteForProject(user: { id: string; address: string }, id: 
     if (!ours) throw new WorldError("No such project.", 404);
     if (ours.ownerId === user.id) throw new WorldError("You cannot vote for your own project.", 403);
   }
-  const target = voteTarget(id);
-  const key = { target, emoji: VOTE, who: reactorKey(target, user.address) };
-  if (on) await prisma.reaction.upsert({ where: { target_emoji_who: key }, create: key, update: {} });
-  else await prisma.reaction.deleteMany({ where: key });
-  const [up] = tally(await votesOn(target), user.address).get(target) ?? [];
-  return { count: up?.count ?? 0, mine: up?.mine ?? false };
+  return castVote(voteTarget(id), user.address, on);
 }
 
 /** A project that goes takes its votes with it. */

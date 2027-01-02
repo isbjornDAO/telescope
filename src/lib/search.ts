@@ -6,7 +6,7 @@ import { OPEN_PROJECTS } from "@/lib/open-projects";
 import { shortDate } from "@/lib/organisations";
 import { STORIES } from "@/lib/stories";
 
-export type Kind = "Posts" | "People" | "Organisations" | "Stories" | "Trips" | "News" | "Projects" | "Events" | "Communities" | "Pages";
+export type Kind = "Posts" | "People" | "Organisations" | "Stories" | "Trips" | "News" | "Projects" | "Events" | "Categories" | "Pages";
 export interface Found {
   kind: Kind;
   title: string;
@@ -22,7 +22,7 @@ const PAGES: [title: string, note: string, href: string][] = [
   ["Projects", "What people are building", "/projects"],
   ["Tournaments", "Compete with a project", "/tournaments"],
   ["Calendar", "What is on, and when", "/calendar"],
-  ["Shop", "Spend your coins", "/shop"],
+  ["Shop", "Iggy merch and collectables", "/shop"],
   ["Research", "Not open yet", "/research"],
   ["Vote", "Choose what Telescope does next", "/community/vote"],
   ["Treasury", "Money in and money out", "/community/vote"],
@@ -47,7 +47,7 @@ export function siteEntries(today: string, publicTeams: string[]): Found[] {
       .filter((d) => d.starts >= today)
       .filter((d, i, coming) => coming.findIndex((other) => other.title === d.title) === i)
       .map((d): Found => ({ kind: "Events", title: d.title, note: shortDate(d.starts), href: "/calendar" })),
-    ...FORUM_BOARDS.map((b): Found => ({ kind: "Communities", title: b.title, note: b.description, href: `/community?board=${b.name}` })),
+    ...FORUM_BOARDS.map((b): Found => ({ kind: "Categories", title: b.title, note: b.description, href: `/community?board=${b.name}` })),
     ...PAGES.map(([title, note, href]): Found => ({ kind: "Pages", title, note, href })),
   ];
 }

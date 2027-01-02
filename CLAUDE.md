@@ -10,8 +10,9 @@ Community (`/community`) is one page and the heart of the site: people's posts a
 teams' news and trips share one stream, and everything opens, reacts and gets
 answered in place. `?board=`, `?team=` and `?about=` filter it. News never sends
 people away: it is talked about here, with the source as a small link. Each topic is a
-community you join, with mods, rules and pinned posts. Verified people look
+**category**: you pick one to post and tap one to filter. Verified people look
 clearly different from everyone else.
+`/community?view=events` is every event, trip and world day, by month.
 `/community/vote` holds the open question and the treasury’s books.
 
 Build and Calendar are the engine. Build’s submenu is Projects · Tournaments ·
@@ -21,8 +22,8 @@ an admin checks it, then people vote. No judges’ points.
 
 When asked to refine, fix and cut. Do not add.
 
-Home is one screen: the bear, the Earth and two buttons. Nothing goes below it. Community is where you land to talk — no
-onboarding, no preamble before posting. If a change adds a step before someone
+Home is one screen: the bear, the Earth, two buttons and the footer, with nothing to scroll to on a phone or a computer (`.home-screen` in `look.css` measures everything from the height). Nothing goes below it. Community is where you land to talk — no
+onboarding, no preamble before posting. Picking a category is the one step, and Bear asked for it. If a change adds a step before someone
 can post or enter, it is the wrong change.
 
 Read `docs/design-brief.md` before you change how anything looks or reads, and
@@ -35,7 +36,7 @@ scoring or voting; you do not need it for anything else.
 
 - Next.js 14 app router, TypeScript, Tailwind, shadcn/ui (`src/components/ui`).
 - Prisma + MongoDB (`prisma/schema.prisma`). Schema changes: `npx prisma db push`, then `npx prisma generate`.
-- Sign-in is `src/components/sign-in/`: Privy (Google, email, wallet) when `NEXT_PUBLIC_PRIVY_APP_ID` is set, RainbowKit wallets when it is not. Use `useSignIn()`, never either library directly. next-auth for Discord.
+- Sign-in is `src/components/sign-in/`: Privy (Google, email, wallet) when `NEXT_PUBLIC_PRIVY_APP_ID` is set, RainbowKit wallets when it is not. Use `useSignIn()`, never either library directly. Picking a wallet and signing are one step (`finish.tsx`). New people get a small card under the top corner to pick a name (`name-card.tsx`); it never stands in front of a post. Change an account only through `useSaveMe()`, so a new name shows in the corner at once. next-auth for Discord.
 - Tests: Jest (`npm test`), files under `src/__tests__/*.test.ts`.
 
 ## Where things are
@@ -47,10 +48,10 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/forum/official.ts` — what is official (organisations' news and trips, and what verified people sign) and who may reply to it: verified people, under their own name. Stories and live events stay open. An organisation gets its tick once somebody who works there is verified.
 - `src/lib/forum/examples.ts` — made-up posts that fill an empty preview. Never on the live site, never beside a real post, never saved.
 - `src/lib/forum/example-people.ts` — real climate people and one piece each published, which the made-up bears share by title and link. Nobody there was asked: no account, no tick, no words of theirs.
-- `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — joining, mods, pins. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
+- `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — the categories: following, mods, pins. The code still says board and community. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
 - `src/lib/impact.ts`, `src/lib/impact-entries.ts`, `src/app/api/impact/` — the impact tournament: dates, prizes, proof, one vote per account, totals hidden until the end.
 - `src/lib/live.ts` — live events that play on the calendar. Only known sites go in a frame (`streamFrom`): films from YouTube, Twitch and Vimeo, and one post from X or LinkedIn. `src/components/player.tsx` shows them, and nothing loads from the other site before a press. In Community a post opens under its card (`media.tsx`, `src/lib/post-media.ts`).
-- `src/lib/shop.ts` — what the shop always sells. `src/lib/socials.ts` — links on profiles.
+- `src/lib/shop.ts` — what coins buy today. `src/lib/socials.ts` — links on profiles.
 - `src/components/search/`, `src/lib/search.ts`, `src/app/api/search/` — one search for everything. It never names a closed conversation.
 - `src/lib/stories.json` — the stories. Every number needs a source. `src/app/stories/` shows them.
 - `src/components/explore/`, `src/lib/explore/` — other ways to see the stories (web, timeline, magazine), stickers and faces. The Earth with everyone on it is in `src/app/projects/`. Each library loads only when its view opens.
@@ -71,7 +72,7 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/badge-claims.ts`, `src/app/api/world/me/badges/` — badges people claim themselves: "Here in <month>" and "Avalanche since <year>" (first transaction, asked from Routescan in `src/lib/avalanche-age.ts`; its free API requires the credit under the badges).
 - `src/lib/trophies.ts` — the trophies on a profile and what bronze, silver and gold take. Counted from public or checked work as the page loads (`trophies-db.ts`), so nothing is stored. Only add one that real data can back.
 - `src/components/community/person-card.tsx`, `.ringed` in `look.css` — the ring round a person's picture beside a post and on their profile: their best trophy medal, blue once verified, pale until then (`ringOf` in `src/lib/trophies.ts`). A mouse over the picture or name opens their trophies and numbers. An anonymous post never carries medals, so its ring is always pale: `authorsOf` does not look them up.
-- `src/components/profile/`, `src/app/profile/[address]/` — a person. Notes on a profile are signed with the session's own name.
+- `src/components/profile/`, `src/app/profile/[address]/` — a person. It loads in the shape it will have and asks for itself once, so nothing jumps: keep it that way. Notes on a profile are signed with the session's own name.
 - `src/app/research/` — continuous research bounties, paper archive.
 - `src/app/projects/`, `src/components/projects/` — what is being built, on the Earth: pick a topic on the line and only its projects show, a bigger circle for a higher impact score (`src/lib/project-map.ts`). The list beside it is this year's impact board: `src/lib/impact-score.ts` holds each number against a goal of its own kind, and only a dated number from this year or last counts. A new number needs `of`, what it counts. Below it a little world for each topic, where every turbine or tree is a project (`topic-cards.tsx`, `scene-art.tsx`). The address holds what you look at (`?topic=`, `?country=`, `?q=`, `?project=`). Counting is in `src/lib/world/builder-board.ts`; the real projects and teams are in `src/lib/open-projects.json`, and the page behind each home and number in `docs/project-homes.md`. No source, no number. Not the shop/admin Project directory.
 - `src/lib/project-votes.ts`, `src/lib/project-votes-db.ts`, `src/hooks/use-project-votes.ts` — a vote for a project: the upvote a post gets, kept the same way (a `Reaction` on `project:<id>`), one from each account, none for your own. The most votes come first. Money shows on a project only when a line in `src/lib/treasury.json` names it with `project`. Under a finger the circles are too small to hit, so a tap on the Earth picks the nearest one (`world-map.tsx`).
@@ -80,7 +81,9 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/guide.ts` — the TV guide, worked out from the clock alone, so everybody sees the same thing at the same time. Telescope's own picks are in `src/lib/videos.json`. A video somebody shares is an ordinary Community post (`src/lib/forum/videos.ts`). A visitor's browser asks YouTube for nothing until they press play: still pictures come through `/api/videos/picture`.
 - `src/lib/forum/chat.ts` — the live chat. The same answer for everyone, kept for a week; an anonymous line never carries its writer's address.
 - `src/lib/happenings.ts`, `src/lib/climate-days.json`, `src/lib/ics.ts` — live events, trips, world days and Discord events as one list. It still works when Discord does not answer.
-- `src/app/shop/`, `src/components/shop/`, `src/lib/collections/` — the shop: the Puppets, two things for coins earned in Community, and collections that projects make themselves (`/shop/new`). An admin says yes on the collection's own page before others see it. Made-up examples fill a preview only.
+- `src/app/shop/`, `src/components/shop/`, `src/lib/collections/` — the shop: merch first (below), then to collect: the Puppets, two things for coins earned in Community, and collections that projects make themselves (`/shop/new`). An admin says yes on the collection's own page before others see it. Made-up examples fill a preview only.
+- `src/lib/merch.ts`, `src/components/shop/merch.tsx`, `merch-coins.tsx` — Iggy merch. Designs only: nothing is made, sold or redeemed until Bear says so. “I want one” is a vote on `merch:<id>` (`/api/shop/wants`), kept like a vote for a project. Coins are earned here, never bought, sold or cashed out.
+- `src/lib/conservationists.ts`, `src/components/shop/their-shops.tsx` — people we admire and their own official shops. Nobody there was asked: no photo, logo, quote or hint that they back Telescope. Open each shop again before you change `SHOPS_CHECKED`.
 - `src/lib/market/`, `src/app/api/market/` — the Puppets' real past sales, and trading them for AVAX between people's own wallets (Seaport). Trading is off unless `MARKET_OPEN` is exactly `true`: only Bear says when.
 - `src/lib/world/config.ts` — every tunable number for tournaments. Change numbers here only.
 - `src/lib/world/{trust,voting,retention,scout,research}.ts` — scoring / succession engines, pure functions with tests.

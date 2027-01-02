@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { PrivyProvider, useLogin, usePrivy, useSignMessage as usePrivySignMessage, useWallets } from "@privy-io/react-auth";
 import { WagmiProvider, createConfig } from "@privy-io/wagmi";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
@@ -8,9 +8,9 @@ import { useTheme } from "next-themes";
 import { useAccount, useDisconnect, useSignMessage } from "wagmi";
 import { avalanche } from "wagmi/chains";
 
-import { useWorldSession } from "@/hooks/use-world";
 import { SignInContext, type SignIn } from "./context";
 import { chains, storage, transports } from "./chains";
+import { FinishSignIn } from "./finish";
 
 const config = createConfig({ chains, transports, storage, ssr: true });
 
@@ -67,6 +67,9 @@ function Bridge({ children }: { children: ReactNode }) {
   const { signMessageAsync } = useSignMessage();
   const { signMessage: signQuietly } = usePrivySignMessage();
 
+  // Somebody with their own wallet is asked to sign only right after they pressed Sign in, never on a later visit.
+  const [asked, setAsked] = useState(false);
+
   const silent = wallets.some(
     (w) => w.walletClientType === "privy" && w.address.toLowerCase() === address?.toLowerCase()
   );
@@ -76,10 +79,12 @@ function Bridge({ children }: { children: ReactNode }) {
     () => ({
       open: async () => {
         // Signed in to Privy but the wallet behind it is gone: start again.
+        setAsked(true);
         if (authenticated) await logout();
         login();
       },
       leave: async () => {
+        setAsked(false);
         await disconnectAsync().catch(() => undefined);
         await logout();
       },
@@ -96,22 +101,8 @@ function Bridge({ children }: { children: ReactNode }) {
 
   return (
     <SignInContext.Provider value={value}>
-      {silent && isConnected && <QuietSession />}
+      {(silent || asked) && isConnected && <FinishSignIn />}
       {children}
     </SignInContext.Provider>
   );
-}
-
-/** Google and email accounts have nothing to approve, so finish signing in for them. */
-function QuietSession() {
-  const { address, isLoading, isSignedIn, signIn } = useWorldSession();
-  const tried = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!address || isLoading || isSignedIn || tried.current === address) return;
-    tried.current = address;
-    signIn.mutate();
-  }, [address, isLoading, isSignedIn, signIn]);
-
-  return null;
 }

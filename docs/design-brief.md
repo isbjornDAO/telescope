@@ -21,6 +21,10 @@ sourced numbers. Drawn world outside, real world inside the lens.
 | Bear's words | So |
 |---|---|
 | "really do like this landing page" | It is the reference for every page. Home stays one screen. |
+| "the home page you shouldn't scroll" | Title, Earth, bear and footer fit any screen, also a phone on its side. |
+| "when you give yourself a name, it needs to reflect on the top corner" | The corner shows the name while it is typed, at every width. |
+| "I don't like when it jumps" | A page loads in the shape it will have. |
+| "make the background move slower" | One number sets the drift: `PACE` in `parallax-banner.tsx`. |
 | "it should be all about interaction" | Reply, react and vote where you are reading, without opening another page. |
 | "you don't have to do too much clicking" | The next useful thing is already on screen. |
 | "taking me away from the website. I don't want to do that" | News opens as a conversation here. The source is a small link inside it. |
@@ -30,7 +34,7 @@ sourced numbers. Drawn world outside, real world inside the lens.
 | "it's inconsistent and it's unorderly ... refine" | Fix what is there before adding. One size, one edge, one kind of button. |
 | "do we need to have this much text?" | One line where there were three. |
 | "I really don't like this wide font" | Normal width only. |
-| "sub-communities ... and there's mods" | Each topic is a place you join, with its own mods, rules and pinned posts. |
+| "sub-communities ... and there's mods" | Newer (Jan 2027): "you can just have it as categories, and then when you post you have to define a category". Each topic is a category. You pick one to post, tap one to see only that, and may follow it. Mods and pins stay, run by admins. |
 | "more of that golden hue on the other elements" | At dawn and dusk the light falls on panels and photos too, not only the sky. |
 | "posts with actual videos from LinkedIn and Twitter" | A post from X or LinkedIn opens under its small card, in that site's own frame, once somebody presses it. Nothing is asked of either site before that. The arrow goes to the post itself. |
 | "the profile icons need a border and bring stats like there is a rank system" | The ring round a person's picture is their best trophy, blue once they are verified, pale until then. A mouse over it opens their trophies and numbers. An anonymous post keeps the pale ring, whoever wrote it. |

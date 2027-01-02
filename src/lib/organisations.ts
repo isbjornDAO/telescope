@@ -7,7 +7,7 @@ import { STORIES, type Story } from "./stories";
  * where it came from. Nobody here is a partner or verified until they say so.
  */
 export interface TeamNews { date: string; title: string; url: string }
-export interface Visit { title: string; host?: string; from: string; to: string; what: string; price: string; url: string; /** public/sat photo of the place, when it is not the story's own. */ photo?: string }
+export interface Visit { title: string; place?: string; /** A photo in event-photos.json. */ picture?: string; host?: string; from: string; to: string; what: string; price: string; url: string; /** public/sat photo of the place, when it is not the story's own. */ photo?: string }
 export interface Team {
   /** What they work on, in a few words. */
   does?: string;
