@@ -9,7 +9,7 @@ const { Client, GatewayIntentBits, Events, EmbedBuilder } = require('discord.js'
 const DISCORD_BOT_TOKEN = process.env.DISCORD_BOT_TOKEN;
 const DISCORD_GENERAL_CHANNEL_ID = process.env.DISCORD_GENERAL_CHANNEL_ID;
 const BOT_PORT = process.env.BOT_PORT || 3001;
-const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || 'change-me';
+const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET;
 
 if (!DISCORD_BOT_TOKEN || !DISCORD_GENERAL_CHANNEL_ID) {
   console.error('Missing required environment variables: DISCORD_BOT_TOKEN or DISCORD_GENERAL_CHANNEL_ID');
@@ -38,7 +38,7 @@ app.get('/health', (req, res) => {
 app.post('/webhook/forum-activity', async (req, res) => {
   try {
     const secret = req.headers['x-webhook-secret'] || req.headers['x-webhook-secret'.toLowerCase()];
-    if (!secret || secret !== WEBHOOK_SECRET) {
+    if (!WEBHOOK_SECRET || !secret || secret !== WEBHOOK_SECRET) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 

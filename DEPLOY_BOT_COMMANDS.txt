@@ -12,13 +12,17 @@ railway up
 
 📍 STEP 2: Set Bot Service Environment Variables
 ───────────────────────────────────────────────────────────────
-Make sure "bot" is still selected, then run:
+Generate a webhook secret and keep it in your password manager, never in this repo:
+
+openssl rand -hex 32
+
+Make sure "bot" is still selected, then run (same secret in both services):
 
 railway variables set DISCORD_BOT_TOKEN="YOUR_DISCORD_BOT_TOKEN_HERE"
 
 railway variables set DISCORD_GENERAL_CHANNEL_ID="881074608537763904"
 
-railway variables set WEBHOOK_SECRET="e64b619ba92a7ab15081ec4a0f63c23c0bc39c7d187262b12858581afe7723a8"
+railway variables set WEBHOOK_SECRET="<YOUR-WEBHOOK-SECRET>"
 
 railway variables set BOT_PORT="3001"
 
@@ -42,7 +46,7 @@ Then set these variables (REPLACE <YOUR-BOT-URL> with the URL from Step 3):
 
 railway variables set BOT_WEBHOOK_URL="<YOUR-BOT-URL>"
 
-railway variables set WEBHOOK_SECRET="e64b619ba92a7ab15081ec4a0f63c23c0bc39c7d187262b12858581afe7723a8"
+railway variables set WEBHOOK_SECRET="<YOUR-WEBHOOK-SECRET>"
 
 
 📍 STEP 5: Redeploy Your Next.js App (if needed)
@@ -90,7 +94,7 @@ railway up
 ═══════════════════════════════════════════════════════════════
 
 Discord Channel ID: 881074608537763904
-Webhook Secret: e64b619ba92a7ab15081ec4a0f63c23c0bc39c7d187262b12858581afe7723a8
+Webhook Secret: [Generate your own: openssl rand -hex 32]
 Bot Port: 3001
 
 Your Discord Bot Token:
