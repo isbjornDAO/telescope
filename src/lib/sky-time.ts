@@ -15,15 +15,20 @@ interface Moment {
 const NIGHT = { sky: ["#0e1a3f", "#1b3263", "#2f5682"] as Moment["sky"], stars: 1, light: 0.5, colour: 1.7, warm: 0 };
 const DAY = { sky: ["#24609f", "#3178b0", "#3f88b5"] as Moment["sky"], stars: 0, light: 1.06, colour: 1.05, warm: 0 };
 
+// Sunrise and sunset each pass through rose on the way, so the sky never turns grey between blue and orange.
 const MOMENTS: Moment[] = [
   { hour: 0, ...NIGHT },
   { hour: 5, ...NIGHT },
-  { hour: 6.25, sky: ["#2c3a72", "#75507d", "#b4583f"], stars: 0.3, light: 0.84, colour: 1.4, warm: 0.85 },
-  { hour: 7.25, sky: ["#34508a", "#87617d", "#ab6530"], stars: 0, light: 1, colour: 1.25, warm: 1 },
+  { hour: 5.75, sky: ["#182152", "#43306e", "#7a3d78"], stars: 0.7, light: 0.6, colour: 1.5, warm: 0.4 },
+  { hour: 6.25, sky: ["#25306f", "#80407e", "#c24c52"], stars: 0.3, light: 0.84, colour: 1.4, warm: 0.9 },
+  { hour: 7.25, sky: ["#2c4488", "#9a507a", "#c9522a"], stars: 0, light: 1, colour: 1.25, warm: 1 },
+  { hour: 8, sky: ["#29599c", "#5f69ab", "#a9709f"], stars: 0, light: 1.05, colour: 1.1, warm: 0.45 },
   { hour: 8.5, ...DAY },
-  { hour: 16.5, ...DAY },
-  { hour: 17.5, sky: ["#34508a", "#8a5f74", "#ae6229"], stars: 0, light: 1, colour: 1.25, warm: 1 },
-  { hour: 18.75, sky: ["#2b3673", "#7d4a72", "#b8532f"], stars: 0.25, light: 0.82, colour: 1.4, warm: 0.9 },
+  { hour: 16.25, ...DAY },
+  { hour: 17, sky: ["#2a4f96", "#6a62a8", "#b5648f"], stars: 0, light: 1.04, colour: 1.15, warm: 0.7 },
+  { hour: 17.5, sky: ["#2c3f86", "#9a4a7a", "#c9522a"], stars: 0, light: 1, colour: 1.25, warm: 1 },
+  { hour: 18.5, sky: ["#283072", "#8b3f7c", "#c44a3a"], stars: 0.2, light: 0.86, colour: 1.35, warm: 0.95 },
+  { hour: 19.5, sky: ["#1a2254", "#4a2f6e", "#7d3b76"], stars: 0.7, light: 0.62, colour: 1.5, warm: 0.45 },
   { hour: 20.5, ...NIGHT },
   { hour: 24, ...NIGHT },
 ];

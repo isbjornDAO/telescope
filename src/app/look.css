@@ -593,7 +593,7 @@ html { scrollbar-gutter: auto; }
  * SkyClock sets these from src/lib/sky-time.ts. Below is the look before it runs. */
 :root { --sky-top: #365488; --sky-middle: #4d82a9; --sky-low: #5ca0be; --sky-stars: .6; --sky-light: .9; --sky-colour: 1; --sky-warm: 0; }
 [data-time="day"] { --sky-top: #24609f; --sky-middle: #3178b0; --sky-low: #3f88b5; --sky-stars: 0; --sky-light: 1.06; }
-[data-time="dawn"], [data-time="dusk"] { --sky-top: #30457f; --sky-middle: #855c76; --sky-low: #ae5f2e; --sky-stars: .1; --sky-light: 1; --sky-colour: 1.25; --sky-warm: 1; }
+[data-time="dawn"], [data-time="dusk"] { --sky-top: #2c3f86; --sky-middle: #9a4a7a; --sky-low: #c9522a; --sky-stars: .1; --sky-light: 1; --sky-colour: 1.25; --sky-warm: 1; }
 [data-time="night"] { --sky-top: #0e1a3f; --sky-middle: #1b3263; --sky-low: #2f5682; --sky-stars: 1; --sky-light: .5; --sky-colour: 1.7; }
 .sky-base { background: var(--sky-top); }
 .sky-tile path { transition: fill 1.2s; }
@@ -601,10 +601,13 @@ html { scrollbar-gutter: auto; }
 .sky-tile .sky-middle { fill: var(--sky-middle); }
 .sky-tile .sky-low { fill: var(--sky-low); }
 .parallax-stars { opacity: var(--sky-stars); transition: opacity 1.2s; }
-.parallax-mountains_back, .parallax-trees_back, .parallax-mountains_front, .parallax-floor, .parallax-lake, .parallax-snow_bear, .parallax-trees, .parallax-clouds { filter: brightness(calc(var(--sky-light) + var(--sky-warm) * .14)) saturate(var(--sky-colour)) hue-rotate(calc(var(--sky-warm) * 42deg)); }
-/* A low sun: a glow behind the hills, then gold over the land, the bear and the Earth. */
-.sky-sun { background: radial-gradient(75% 85% at 74% 92%, rgb(255 206 108 / .95), rgb(255 158 72 / .55) 38%, transparent 72%); opacity: var(--sky-warm); }
-.sky-warm { height: 80%; background: linear-gradient(#fff, #ffdca6 45%, #ffc98a); mix-blend-mode: multiply; opacity: var(--sky-warm); }
+/* A low sun turns the snow warm and the hills violet. The far hills and the ice take the rose of the sky instead. */
+.parallax-trees_back, .parallax-mountains_front, .parallax-floor, .parallax-snow_bear, .parallax-trees { filter: brightness(calc(var(--sky-light) + var(--sky-warm) * .05)) hue-rotate(calc(var(--sky-warm) * 36deg)) sepia(calc(var(--sky-warm) * .5)) saturate(calc(var(--sky-colour) * (1 + var(--sky-warm) * 1.2))); }
+.parallax-mountains_back, .parallax-lake { filter: brightness(calc(var(--sky-light) + var(--sky-warm) * .05)) hue-rotate(calc(var(--sky-warm) * 60deg)) sepia(calc(var(--sky-warm) * .3)) saturate(calc(var(--sky-colour) * (1 + var(--sky-warm) * .6))); }
+/* The clouds go dark violet, so the white words of the top bar stay readable over them. */
+.parallax-clouds { filter: brightness(calc(var(--sky-light) - var(--sky-warm) * .3)) hue-rotate(calc(var(--sky-warm) * 56deg)) saturate(calc(var(--sky-colour) * (1 + var(--sky-warm) * .12))); }
+/* Its gold lies along the horizon, behind the hills, and it falls on the bear and the Earth too. */
+.sky-sun { background: linear-gradient(to top, rgb(255 204 96 / .98), rgb(255 160 72 / .7) 20%, rgb(255 120 80 / 0) 48%), radial-gradient(60% 70% at 74% 96%, rgb(255 224 140 / .9), rgb(255 170 80 / .4) 40%, transparent 70%); opacity: var(--sky-warm); }
 .hero-bear, .sky-strip-bear img { filter: sepia(calc(var(--sky-warm) * .5)) saturate(calc(1 + var(--sky-warm) * .7)) hue-rotate(calc(var(--sky-warm) * -16deg)); }
 .earth:not(.earth-near) :is(.earth-canvas, .earth-soft, .earth-flat) { filter: sepia(calc(var(--sky-warm) * .3)) brightness(calc(1 + var(--sky-warm) * .18)) saturate(calc(1 + var(--sky-warm) * .4)); }
 
@@ -1528,8 +1531,8 @@ span.partner-answer { display: flex; align-items: center; padding: 0; color: var
 
 /* ── The page follows the clock. Night is .dark; these are its warm edges. ── */
 .top-clock { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: var(--control); min-width: 84px; padding: 0 4px; font-weight: 700; font-size: var(--type-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-[data-time="dawn"]:not(.dark) { --ice: #fce4c6; --snow: #fff7ea; --panel: #fffcf5; --sunk: #fdeed8; --line: #efd2a6; --background: 33 88% 88%; --border: 36 68% 79%; --muted: 35 85% 92%; --accent: 35 85% 88%; --secondary: 35 85% 88%; --quiet: #5d5164; --golden: #ffefcf; }
-[data-time="dusk"]:not(.dark) { --ice: #fad6a9; --snow: #fff2dd; --panel: #fffaf0; --sunk: #fce6c6; --line: #ebc48c; --background: 33 88% 82%; --border: 35 70% 74%; --muted: 35 85% 90%; --accent: 35 85% 85%; --secondary: 35 85% 85%; --quiet: #5c4c5c; --golden: #ffe6b8; }
+[data-time="dawn"]:not(.dark) { --ice: #fdecd0; --snow: #fff8ec; --panel: #fffdf7; --sunk: #fef2dd; --line: #f1d9ad; --background: 37 92% 90%; --border: 39 72% 81%; --muted: 39 88% 93%; --accent: 39 88% 90%; --secondary: 39 88% 90%; --quiet: #5d5164; --golden: #fff0d2; }
+[data-time="dusk"]:not(.dark) { --ice: #fce3b6; --snow: #fff4df; --panel: #fffbf1; --sunk: #fdeccd; --line: #eecf98; --background: 39 92% 85%; --border: 39 72% 76%; --muted: 39 88% 91%; --accent: 39 88% 87%; --secondary: 39 88% 87%; --quiet: #5c4c5c; --golden: #ffe9bd; }
 [data-time="dawn"] .top-nav .retro-subnav-item.active, [data-time="dusk"] .top-nav .retro-subnav-item.active { background: var(--golden); }
 body, .retro-box { transition: background-color 1.2s; }
 @media (max-width: 540px) { .top-clock { min-width: 0; font-size: var(--type-1); } .top-clock svg { display: none; } }
