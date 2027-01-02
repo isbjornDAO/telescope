@@ -3,7 +3,7 @@
   "channels": [
     { "id": "bears", "title": "Polar bears", "films": [
       {"title": "Two bears on the sea ice", "place": "Beaufort Sea, Alaska", "when": "April 2016", "by": "USGS", "page": "https://www.usgs.gov/media/videos/polar-bear-collar-cam-b-roll-2014-2015-2016", "src": "https://usgs-ocapsv2-public-output-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/polar-bear-allclips/MP4/polar-bear-allclips.mp4", "from": 2690, "to": 3080, "lasts": 390, "still": "polar-bear"},
-      {"title": "Summer, from a bear's collar", "place": "Hudson Bay, Canada", "when": "2019 to 2022", "by": "USGS", "page": "https://www.usgs.gov/media/videos/pov-polar-bear-collar-cam-b-roll-2019-2021-and-2022", "src": "https://usgs-ocapsv2-public-output-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/PolarBearCollarCamera/MP4/PolarBearCollarCamera.mp4", "from": 46, "to": 328, "lasts": 282, "still": "bears-swim"},
+      {"title": "Summer, from a bear's collar", "place": "Hudson Bay, Canada", "when": "2019 to 2022", "by": "USGS", "page": "https://www.usgs.gov/media/videos/pov-polar-bear-collar-cam-b-roll-2019-2021-and-2022", "src": "https://usgs-ocapsv2-public-output-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/PolarBearCollarCamera/MP4/PolarBearCollarCamera.mp4", "from": 46, "to": 328, "lasts": 282, "still": "bears-swim", "look": "88%"},
       {"title": "Through the pressure ridges", "place": "Beaufort Sea, Alaska", "when": "April 2015", "by": "USGS", "page": "https://www.usgs.gov/media/videos/polar-bear-collar-cam-b-roll-2014-2015-2016", "src": "https://usgs-ocapsv2-public-output-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/polar-bear-allclips/MP4/polar-bear-allclips.mp4", "from": 1795, "to": 1985, "lasts": 190, "still": "polar-bear-2"}
     ] },
     { "id": "ice", "title": "Ice", "films": [
@@ -37,7 +37,7 @@
       {"title": "The wolves move on", "place": "Soda Butte Creek, Yellowstone", "when": "Winter", "by": "US National Park Service", "page": "https://www.nps.gov/yell/learn/photosmultimedia/vl_wolfpack.htm", "src": "https://www.nps.gov/nps-audiovideo/legacy/yell/02A168C8-155D-451F-675BECFF98CACBAE/yell-AA144901MXF_1280x720.mp4", "lasts": 22, "still": "wolves"}
     ] },
     { "id": "earth", "title": "Earth today", "films": [
-      {"title": "The Pacific, the last twelve hours", "place": "GOES-18 satellite", "when": "Today", "by": "NOAA", "page": "https://www.star.nesdis.noaa.gov/goes/fulldisk.php?sat=G18", "src": "", "lasts": 86400, "still": "earth"}
+      {"title": "The Pacific, the last twelve hours", "place": "GOES-18 satellite", "when": "today", "by": "NOAA", "page": "https://www.star.nesdis.noaa.gov/goes/fulldisk.php?sat=G18", "src": "", "lasts": 86400, "still": "earth"}
     ] }
   ]
 }

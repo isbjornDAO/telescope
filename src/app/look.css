@@ -1218,7 +1218,7 @@ span.puppet-picture img { object-fit: cover; }
 .telly-number { top: clamp(10px, 2vw, 24px); left: clamp(12px, 2.2vw, 28px); font-size: var(--type-5); line-height: 1; letter-spacing: var(--tighter); animation: telly-number 4s both; }
 .telly-number b { margin-right: .25em; color: var(--sun); }
 @keyframes telly-number { 85% { opacity: 1; } to { opacity: 0; } }
-.telly-away { inset: auto 0 20px; text-align: center; font-size: var(--type-3); }
+.telly-away { inset: auto 0 20px; max-width: none; text-align: center; font-size: var(--type-3); }
 .telly-wait { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; width: 100%; }
 .telly-wait svg { width: 64px; height: 64px; padding: 18px; border-radius: 50%; background: var(--sun); color: #13224a; fill: currentColor; }
 /* On the frame under the picture: what this is, and the buttons. */
@@ -1242,6 +1242,7 @@ span.puppet-picture img { object-fit: cover; }
 .telly[data-place="corner"] { position: fixed; z-index: 60; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); width: min(340px, 62vw); padding: 5px; border-radius: var(--round-m); background: #e9f2fb; box-shadow: var(--lift-2); animation: telly-corner .35s cubic-bezier(.2, .8, .2, 1); }
 .telly[data-place="corner"][data-floating] { opacity: 0; pointer-events: none; }
 @keyframes telly-corner { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+.telly[data-place="corner"] time { display: none; }
 .telly-corner { position: absolute; inset: 0; z-index: 3; }
 .telly-corner a { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 7px; padding: 10px 12px; background: linear-gradient(transparent 55%, rgb(8 18 50 / .75)); font-size: var(--type-1); font-weight: 700; }
 .telly-corner svg { width: 18px; height: 18px; }
@@ -1270,14 +1271,14 @@ span.puppet-picture img { object-fit: cover; }
 .guide-film i::before { content: ""; position: absolute; inset: 0; background: var(--sun); transform-origin: left; transform: scaleX(var(--gone)); }
 /* On a phone the picture is taller, the words stand over the buttons, and the guide takes the whole phone. */
 @media (max-width: 767px) {
-  .telly[data-place="home"] { --bar: 104px; top: max(84px, 50svh - 62vw); width: min(100vw - 20px, (100svh - 84px - var(--bar) - 70px) * 4 / 3); }
+  .telly[data-place="home"] { --bar: 104px; top: auto; bottom: 74px; width: min(100vw - 20px, (100svh - 84px - var(--bar) - 70px) * 4 / 3); }
   .telly[data-place="home"]:not([data-full]) .telly-screen { aspect-ratio: 4 / 3; }
   .telly-bar { flex-direction: column; align-items: stretch; justify-content: center; }
   .telly-bar p { padding-inline: 4px; }
   .telly-bar > div { justify-content: space-between; }
   .telly:has(.guide-wall) { z-index: 50; }
   .telly:has(.guide-wall) .telly-screen { overflow: visible; isolation: auto; }
-  .guide-wall { position: fixed; z-index: 60; grid-template: auto / repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(150px, 1fr); gap: 8px; overflow-y: auto; padding: max(16px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: #0b1634; }
+  .guide-wall { position: fixed; z-index: 60; grid-template: none / repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(150px, 1fr); gap: 8px; overflow-y: auto; padding: max(16px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: #0b1634; }
   .guide-name { top: 10px; left: 12px; }
   .guide-film { inset: auto 12px 12px; }
 }
@@ -1621,6 +1622,7 @@ button.player:hover > svg { transform: scale(1.06); }
 @media (max-width: 759px) {
   .race { --name: 0px; --end: 22px; }
   .race-marks li:first-child { left: 10px; transform: none; }
+  .race-marks li:nth-child(2):has(.sr-only) { opacity: 0; } /* The first word needs its room */
   .race-lanes li { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .race-brief { grid-template-columns: minmax(0, 1fr); margin: 0 calc(var(--end) + 6px) 10px 10px; }
   .race-bear { margin-right: -6px; }
@@ -2075,7 +2077,7 @@ button.player:hover > svg { transform: scale(1.06); }
 .scene h2 a:after { content: ""; position: absolute; inset: 0; }
 .scene h2 svg { width: 30px; height: 30px; padding: 6px; border-radius: var(--round-mark); background: var(--tone); color: #13224a; }
 .scene > small { font-size: var(--type-3); font-weight: 600; font-variant-numeric: tabular-nums; }
-.scene > p { z-index: 2; grid-column: 1 / -1; margin: 0 -16px; overflow: hidden; padding: 8px 16px 10px; background: var(--tone); color: #13224a; font-size: var(--type-1); line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+.scene > p { z-index: 2; grid-column: 1 / -1; max-width: none; margin: 0 -16px; overflow: hidden; padding: 8px 16px 10px; background: var(--tone); color: #13224a; font-size: var(--type-1); line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .scene > p b { display: block; font-weight: 700; }
 .things { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 72px)); grid-column: 1 / -1; justify-content: center; align-items: end; height: 150px; margin: 0 -6px; clip-path: inset(-70px -16px 0); }
 .thing { --tall: calc(var(--h) * 1px + 14px); position: relative; z-index: 1; display: grid; justify-items: center; min-width: 0; margin-bottom: -14px; transform-origin: bottom; } /* 14px deep in the ground, so a bounce never lifts it off */
