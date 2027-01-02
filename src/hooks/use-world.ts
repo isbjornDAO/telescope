@@ -83,7 +83,7 @@ export function useWorldSession() {
 
   const signIn = useMutation({
     mutationFn: async () => {
-      if (!address) throw new WorldApiError("Connect first.", 400);
+      if (!address) throw new WorldApiError("Sign in first.", 400);
       const { message } = await worldFetch<{ message: string }>(`/api/world/auth/nonce?address=${address}`);
       const signature = await signMessage(message);
       await worldFetch("/api/world/auth/verify", { method: "POST", body: { address, message, signature } });
