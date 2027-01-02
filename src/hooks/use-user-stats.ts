@@ -7,7 +7,7 @@ interface UserStats {
   coins: number;
   level: number;
   xpForNextLevel: number;
-  discordId: string | null;
+  avatar: string | null;
   username: string | null;
   progress: { currentProgress: number; totalNeeded: number };
 }
@@ -23,14 +23,14 @@ export function useUserStats(address: Address, isConnected: boolean) {
         throw new Error("Failed to fetch user stats");
       }
 
-      const { xp, coins, discordId, username } = await response.json();
+      const { xp, coins, avatar, username } = await response.json();
       return {
         xp,
         coins,
         level: calculateLevel(xp),
         xpForNextLevel: getXpForNextLevel(xp),
         progress: getXpProgress(xp),
-        discordId,
+        avatar,
         username,
       };
     },

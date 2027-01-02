@@ -1,7 +1,7 @@
 import type { User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { FORUM_BOARDS } from "@/lib/forum-boards";
-import { discordAvatar, ringsOf } from "@/lib/forum/authors";
+import { pictureOf, ringsOf } from "@/lib/forum/authors";
 import type { Ring } from "@/lib/trophies";
 import { WorldError } from "@/lib/world/errors";
 import { isPlatformAdmin } from "@/lib/world/session";
@@ -37,11 +37,10 @@ export async function communities(user: User | null): Promise<CommunityView[]> {
     prisma.boardMember.findMany({ where: admin ? { OR: [{ mod: true }, { asked: true }] } : { mod: true }, orderBy: { createdAt: "asc" } }),
   ]);
   const people = await prisma.user.findMany({ where: { address: { in: public_.map((m) => m.address), mode: "insensitive" } }, select: { address: true, handle: true, username: true, discordId: true } });
-  const faces = new Map(await Promise.all(people.map(async (u) => [low(u.address), u.discordId ? await discordAvatar(u.discordId) : null] as const)));
   const ring = await ringsOf(people.map((u) => u.address));
   const person = (address: string): Person => {
     const p = people.find((u) => low(u.address) === address);
-    return { address, name: p?.handle || p?.username || `${address.slice(0, 6)}...${address.slice(-4)}`, avatar: faces.get(address) ?? null, ring: ring(address) };
+    return { address, name: p?.handle || p?.username || `${address.slice(0, 6)}...${address.slice(-4)}`, avatar: p ? pictureOf(p) : null, ring: ring(address) };
   };
   return FORUM_BOARDS.map(({ name }) => {
     const me = mine.find((m) => m.board === name);
