@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { awardCollectableByAddress, hasCollectable } from "@/lib/collectables";
 import { WorldError } from "@/lib/world/errors";
 import { requireWorldUser } from "@/lib/world/session";
@@ -7,7 +7,6 @@ import { requireWorldUser } from "@/lib/world/session";
 // Never executed at build time: this route touches the database.
 export const dynamic = "force-dynamic";
 
-const prisma = new PrismaClient();
 
 export async function POST(request: NextRequest) {
   try {
