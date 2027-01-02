@@ -5,7 +5,10 @@ import {
   wordCount,
 } from "@/lib/world/research";
 import { KNOWN_PROJECTS } from "@/components/projects/tile";
+import { COUNTRIES } from "@/lib/countries";
 import { project, RAD } from "@/lib/earth";
+import { degreesOf, isTile, patchFor, sheetOf, tilesOf } from "@/lib/earth-tiles";
+import { GOALS, isFresh, KINDS, rankOf, scoreOf, strengthOf } from "@/lib/impact-score";
 import { OPEN_PROJECTS, TEAM_PROJECTS } from "@/lib/open-projects";
 import { BALL, CLOSE, frame, spread, widthOf, type Point } from "@/lib/project-map";
 import { STORIES } from "@/lib/stories";
@@ -185,15 +188,32 @@ describe("finding a project", () => {
 });
 
 describe("the map of projects", () => {
-  const placed = KNOWN_PROJECTS.flatMap((p) => (p.home ? [{ at: p.home.at, width: widthOf(p.fact?.n, true) }] : []));
+  const placed = KNOWN_PROJECTS.flatMap((p) => (p.home ? [{ at: p.home.at, width: widthOf(strengthOf(p.fact), KNOWN_PROJECTS.length) }] : []));
   const apart = (a: Point, b: Point) => Math.acos(Math.min(1, project(a, b).z)) / RAD;
 
-  it("makes a bigger number a wider circle, and no number a dot", () => {
-    const widths = [undefined, 20, 600, 14_000, 7_000_000, 12_200_000_000];
-    for (const many of [true, false]) {
-      const drawn = widths.map((n) => widthOf(n, many));
+  it("makes a higher score a wider circle, and no number the smallest", () => {
+    for (const howMany of [100, 30, 3]) {
+      const drawn = [undefined, 10, 40, 70, 100].map((score) => widthOf(score, howMany));
       expect(drawn).toEqual(Array.from(new Set(drawn)).sort((a, b) => a - b));
     }
+  });
+
+  it("shows every project of every country at once, each big enough for its face", () => {
+    for (const country of Array.from(new Set(KNOWN_PROJECTS.flatMap((p) => (p.home ? [p.home.country] : []))))) {
+      const there = KNOWN_PROJECTS.filter((p) => p.home?.country === country);
+      const spots = there.map((p) => ({ at: p.home!.at, width: widthOf(strengthOf(p.fact), there.length) }));
+      const { at, zoom } = frame(spots, COUNTRIES[country]);
+      for (const place of spread(spots, zoom)) {
+        const seen = project(place, at);
+        // Inside the lens, whose edge is at 1.
+        expect([country, seen.z > 0 && Math.hypot(seen.x, seen.y) * zoom < 0.93]).toEqual([country, true]);
+      }
+      if (there.length <= 12) for (const s of spots) expect(s.width).toBeGreaterThanOrEqual(34);
+    }
+  });
+
+  it("goes to a country with nothing in it", () => {
+    expect(frame([], COUNTRIES.Kenya)).toEqual({ at: COUNTRIES.Kenya, zoom: CLOSE });
   });
 
   it("never covers one circle with another, and keeps each near its own town", () => {
@@ -218,5 +238,63 @@ describe("the map of projects", () => {
     expect(apart(uk.at, [52.3, -2])).toBeLessThan(3);
     expect(frame(placed).zoom).toBe(1);
     expect(frame([]).zoom).toBe(1);
+  });
+});
+
+describe("sharp pictures of one country", () => {
+  it("covers what the lens shows with a few tiles that exist", () => {
+    for (const [name, at] of Object.entries(COUNTRIES)) {
+      const patch = patchFor(at, 3.2, 520);
+      if (!patch) {
+        // Only where every direction meets, close to a pole.
+        expect([name, Math.abs(at[0]) > 65]).toEqual([name, true]);
+        continue;
+      }
+      const tiles = tilesOf(patch);
+      expect(tiles.length).toBeLessThanOrEqual(20);
+      for (const { src } of tiles) expect([src, isTile(...(src.split("/").slice(3).map(Number) as [number, number, number]))]).toEqual([src, true]);
+      const [left, top, width, height] = sheetOf(patch);
+      const [x, y] = [(at[1] + 180) / 360, (90 - at[0]) / 180];
+      expect((((x - left) % 1) + 1) % 1).toBeLessThan(width);
+      expect(y > top && y < top + height).toBe(true);
+    }
+  });
+
+  it("asks for nothing while the whole Earth is in sight, and for fewer on a phone", () => {
+    expect(patchFor([50, 10], 1, 520)).toBeNull();
+    const phone = patchFor([50, 10], 3.2, 290, 12)!;
+    expect(phone.cols * phone.rows).toBeLessThanOrEqual(12);
+    expect(degreesOf(5)).toBe(9);
+    expect([isTile(5, 19, 39), isTile(5, 20, 0), isTile(5, 0, 40), isTile(6, 0, 0), isTile(4, -1, 0), isTile(4, 1.5, 0)]).toEqual([true, false, false, false, false, false]);
+  });
+});
+
+describe("this year's impact", () => {
+  const fact = (n: number, of: keyof typeof GOALS, year?: number) => ({ num: `${n}`, n, of, unit: "", year, src: "https://example.org" });
+
+  it("gives full points at the goal, and ten fewer for every ten times less", () => {
+    for (const [of, { kind, goal }] of Object.entries(GOALS) as [keyof typeof GOALS, (typeof GOALS)[keyof typeof GOALS]][]) {
+      const top = KINDS[kind].top;
+      expect([goal * 50, goal, goal / 10, goal / 100, goal / 1e30].map((n) => strengthOf(fact(n, of)))).toEqual([top, top, top - 10, top - 20, 1]);
+    }
+    expect(strengthOf(undefined)).toBeUndefined();
+  });
+
+  it("counts only a dated number from this year or last", () => {
+    expect([2027, 2026, 2025, 2028, undefined].map((year) => isFresh(fact(5, "people", year), 2027))).toEqual([true, true, false, false, false]);
+    expect(scoreOf(fact(5, "people", 2025), 2027)).toBeUndefined();
+    const ranked = rankOf(KNOWN_PROJECTS, 2027);
+    expect(ranked.length).toBeGreaterThan(20);
+    for (const { project: p } of ranked) expect(p.fact!.year).toBeGreaterThanOrEqual(2026);
+    expect(ranked.map((r) => r.score)).toEqual(ranked.map((r) => r.score).sort((a, b) => b - a));
+  });
+
+  it("gives equal scores the same place", () => {
+    const places = rankOf([["a", 1e8], ["b", 1e8], ["c", 1e7]].map(([title, n]) => ({ title: title as string, fact: fact(n as number, "people", 2027) })), 2027);
+    expect(places.map((r) => r.place)).toEqual([1, 1, 3]);
+  });
+
+  it("knows what every number counts", () => {
+    for (const p of KNOWN_PROJECTS) if (p.fact) expect(Object.keys(GOALS)).toContain(p.fact.of);
   });
 });

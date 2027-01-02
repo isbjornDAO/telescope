@@ -6,7 +6,7 @@ import { ArrowUpRight, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Mark } from "@/components/mark";
 import { lookOf } from "@/components/projects/topics";
-import { Result } from "@/components/tournament/impact-guide";
+import { Result } from "@/components/tournament/result";
 import { amount, dayOf, findImpact, moved, nowAt, type EntryView } from "@/lib/impact";
 
 interface Props {

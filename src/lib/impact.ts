@@ -104,7 +104,7 @@ export interface VoteView { votes: number; mine: string | null; result: { id: st
 export const nowAt = (e: Pick<EntryView, "start" | "updates">) => e.updates[e.updates.length - 1]?.value ?? e.start;
 export const moved = (e: Pick<EntryView, "start" | "updates">) => nowAt(e) - e.start;
 
-/** Every week with proof is one camp higher on the climb. Which week counts, not how many posts were made in it. */
+/** Every week with proof is one mark further along the track. Which week counts, not how many posts were made in it. */
 export function campsOf(updates: Pick<ImpactUpdate, "at">[], starts: string | null, weeks: number): number {
   if (!starts) return 0;
   const from = Date.parse(starts);

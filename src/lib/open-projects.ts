@@ -1,11 +1,12 @@
 import data from "./open-projects.json";
+import type { Measure } from "./impact-score";
 import type { BuilderKind, BuilderTopic } from "./world/builder-board";
 
 /** The town the team works from, or the one place it is about. Pages behind each are in docs/project-homes.md. */
 export interface Home { town?: string; country: string; at: [lat: number, lon: number] }
 
-/** One number it has reached, with the page that says so. `n` is the plain number behind `num`; weights are in kilograms. */
-export interface Fact { num: string; n: number; unit: string; year?: number; src: string }
+/** One number it has reached, with the page that says so. `n` is the plain number behind `num`; weights are in kilograms and areas in square metres. `of` is what it counts, for its score. */
+export interface Fact { num: string; n: number; of: Measure; unit: string; year?: number; src: string }
 
 interface Listed {
   topic: BuilderTopic;
@@ -41,6 +42,6 @@ export interface TeamProject extends Listed {
   logo?: string;
 }
 
-export const OPEN_PROJECTS = data.projects as OpenProject[];
-export const TEAM_PROJECTS = data.teams as TeamProject[];
+export const OPEN_PROJECTS = data.projects as unknown as OpenProject[];
+export const TEAM_PROJECTS = data.teams as unknown as TeamProject[];
 export const OPEN_CHECKED = data.checked;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { EmojiButton } from "@/components/community/emoji";
 import { useWorldMutation, worldFetch } from "@/hooks/use-world";
@@ -9,20 +9,22 @@ import { BUILDER_COLUMNS, BUILDER_KINDS, BUILDER_TOPICS, COLUMN_LABELS, KIND_LAB
 
 export const PROJECTS_URL = "/api/world/builder-projects";
 const FIELDS = ["title", "summary", "kind", "topic", "country", "column", "liveUrl", "repoUrl", "videoUrl", "emoji"] as const;
-type Draft = Partial<Record<(typeof FIELDS)[number], string>>;
+export type Draft = Partial<Record<(typeof FIELDS)[number], string>>;
 
 /** "example.com" is a web address too. */
 const withHttps = (said: string) => (said && !/^[a-z][a-z\d+.-]*:/i.test(said) ? `https://${said}` : said);
 
 interface Props {
   project?: BoardProject;
-  /** What they already called it. */
-  name?: string;
+  /** The country they were looking at. */
+  country?: string;
+  /** Hears what is in the form so far. */
+  onDraft?: (draft: Draft) => void;
   onDone: (saved: BoardProject) => void | Promise<void>;
 }
 
 /** List a project, or change one of yours. What you typed stays until it is saved, so a stray tap outside costs nothing. */
-export function ProjectForm({ project, name, onDone }: Props) {
+export function ProjectForm({ project, country, onDraft, onDone }: Props) {
   const key = `telescope-draft-project-${project?.id ?? "new"}`;
   const [was] = useState((): Draft => {
     try {
@@ -37,7 +39,13 @@ export function ProjectForm({ project, name, onDone }: Props) {
     const data = new FormData(from);
     return Object.fromEntries(FIELDS.map((field) => [field, String(data.get(field) ?? "").trim()]));
   };
+  useEffect(() => {
+    if (form.current) onDraft?.(read(form.current));
+    // Only what it opens with. After that every change says so itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const keep = (draft: Draft | null) => {
+    if (draft) onDraft?.(draft);
     try {
       if (draft) sessionStorage.setItem(key, JSON.stringify(draft));
       else sessionStorage.removeItem(key);
@@ -71,7 +79,7 @@ export function ProjectForm({ project, name, onDone }: Props) {
             }}
           />
         </span>
-        <label>Name<input name="title" required minLength={2} maxLength={120} defaultValue={name || (was.title ?? project?.title)} /></label>
+        <label>Name<input name="title" required minLength={2} maxLength={120} defaultValue={was.title ?? project?.title} /></label>
       </div>
       <label className="form-wide">What does it do for the climate?<textarea name="summary" required minLength={10} maxLength={800} rows={3} defaultValue={was.summary ?? project?.summary} /></label>
       <fieldset className="form-wide choices">
@@ -83,7 +91,7 @@ export function ProjectForm({ project, name, onDone }: Props) {
       <label>Category<select name="topic" defaultValue={was.topic ?? project?.topic ?? "energy"}>{BUILDER_TOPICS.map((t) => <option key={t} value={t}>{TOPIC_LABELS[t]}</option>)}</select></label>
       <label>
         Country
-        <select name="country" defaultValue={was.country ?? project?.country ?? ""}>
+        <select name="country" defaultValue={was.country ?? project?.country ?? country ?? ""}>
           <option value="">No single country</option>
           {Object.keys(COUNTRIES).map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
@@ -94,7 +102,7 @@ export function ProjectForm({ project, name, onDone }: Props) {
       <label>Code or designs<input name="repoUrl" inputMode="url" placeholder="github.com" defaultValue={was.repoUrl ?? project?.repoUrl ?? ""} /></label>
       {!project && <label className="form-wide form-check"><input type="checkbox" name="tell" defaultChecked /> Also post it in Community under my name</label>}
       {save.isError && <p role="alert" className="said-error form-wide">{(save.error as Error).message || "That did not save. Try again."}</p>}
-      <Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving…" : project ? "Save" : "List it"}</Button>
+      <Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving…" : project ? "Save" : "Register"}</Button>
     </form>
   );
 }

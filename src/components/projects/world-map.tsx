@@ -5,6 +5,7 @@ import { useEarth, type Aim } from "@/components/earth/use-earth";
 import { ProjectMark, type AnyProject } from "@/components/projects/tile";
 import { lookOf } from "@/components/projects/topics";
 import { project, turn } from "@/lib/earth";
+import { strengthOf } from "@/lib/impact-score";
 import { BALL, CLOSE, frame, spread, widthOf, type Point } from "@/lib/project-map";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,8 @@ interface Props {
   shown: Placed[];
   /** Something is searched or picked, so turn to where that is. Without it the Earth drifts. */
   narrowed: boolean;
+  /** The middle of the country that was picked. The Earth goes there, with or without projects. */
+  land?: Point;
   picked: AnyProject | null;
   /** What somebody points at in the list or on the line. The rest steps back. */
   lit: AnyProject | string | null;
@@ -32,8 +35,13 @@ const REACH = 28;
 /** Where a circle is, how big it has grown, and how fast it still grows. */
 interface Now { at: Point; size: number; speed: number }
 
-/** Every project as a circle on the real Earth, near the town it comes from. The bigger its number, the wider it is. */
-export function WorldMap({ all, shown, narrowed, picked, lit, onPick }: Props) {
+/** This many or fewer: all stay in sight when one is picked. */
+const FEW = 12;
+/** And this few have room for their names. */
+const NAMED = 5;
+
+/** Every project as a circle on the real Earth, near the town it comes from. The higher its score, the wider it is. */
+export function WorldMap({ all, shown, narrowed, land, picked, lit, onPick }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const circles = useRef(new Map<string, HTMLButtonElement>());
   const now = useRef(new Map<string, Now>());
@@ -44,10 +52,11 @@ export function WorldMap({ all, shown, narrowed, picked, lit, onPick }: Props) {
     setAwake(true);
   }, []);
 
-  const many = shown.length > 40;
-  const spots = useMemo(() => shown.map((p) => ({ at: p.home.at, width: widthOf(p.fact?.n, many) })), [shown, many]);
-  const best = useMemo(() => (narrowed ? frame(spots) : null), [narrowed, spots]);
-  const zoom = picked ? CLOSE : best?.zoom ?? 1;
+  const spots = useMemo(() => shown.map((p) => ({ at: p.home.at, width: widthOf(strengthOf(p.fact), shown.length) })), [shown]);
+  const best = useMemo(() => (narrowed ? frame(spots, land) : null), [narrowed, spots, land]);
+  // A handful already stands close together, so picking one of them leaves the others in sight.
+  const near = Boolean(land && spots.length <= FEW);
+  const zoom = picked && !near ? CLOSE : best?.zoom ?? 1;
   const places = useMemo(() => {
     // The picked one shows its face, even when it is only a dot.
     const sized = spots.map((s, i) => (shown[i].id === picked?.id ? { ...s, width: Math.max(FACE, s.width), held: true } : s));
@@ -58,8 +67,8 @@ export function WorldMap({ all, shown, narrowed, picked, lit, onPick }: Props) {
   const aim = useMemo<Aim | null>(() => {
     const one = pointed ?? picked;
     const at = one && places.get(one.id)?.at;
-    return at ? { at, zoom } : best;
-  }, [pointed, picked, places, best, zoom]);
+    return at && !near ? { at, zoom } : best;
+  }, [pointed, picked, places, best, zoom, near]);
 
   const { canvas, failed, redraw, hold } = useEarth(aim, ({ centre, zoom, middle, ball }) => {
     root.current?.style.setProperty("--k", String((ball * 2) / BALL));
@@ -100,7 +109,7 @@ export function WorldMap({ all, shown, narrowed, picked, lit, onPick }: Props) {
       circle.style.visibility = size > 0.05 ? "visible" : "hidden";
     }
     return moving;
-  }, 0.62);
+  }, 0.62, true);
   useEffect(redraw, [places, awake, redraw]);
 
   /** Where a finger went down, to tell a tap from a turn of the Earth. A mouse is exact and hits the circle itself. */
@@ -128,6 +137,7 @@ export function WorldMap({ all, shown, narrowed, picked, lit, onPick }: Props) {
     <div
       ref={root}
       className={cn("earth world-ball", zoom > 1.02 && "earth-near")}
+      data-named={(narrowed && shown.length <= NAMED) || undefined}
       onPointerMove={() => hold()}
       onPointerDown={(e) => (pressed.current = e.pointerType === "mouse" ? null : [e.clientX, e.clientY])}
       onClick={pickNearest}
@@ -135,6 +145,7 @@ export function WorldMap({ all, shown, narrowed, picked, lit, onPick }: Props) {
       <canvas ref={canvas} className="earth-canvas" aria-hidden="true" />
       {failed && <div className="earth-flat" aria-hidden="true" />}
       <div className="earth-lens" aria-hidden="true" />
+      <a className="earth-credit" href="https://science.nasa.gov/earth/earth-observatory/collections/blue-marble/" target="_blank" rel="noreferrer">NASA Blue Marble</a>
       {/* The list beside it says the same to people who use the keyboard or a screen reader. */}
       {awake && !failed && (
         <div className="spots" aria-hidden="true">
