@@ -1,4 +1,4 @@
-import { discordAvatar, verifiedAs } from "@/lib/forum/authors";
+import { pictureOf, verifiedAs } from "@/lib/forum/authors";
 import { trophiesFor } from "@/lib/trophies-db";
 import { communitiesOf, eventsBy } from "@/lib/forum/person";
 import { impactEntriesOf } from "@/lib/impact-entries";
@@ -82,7 +82,7 @@ export async function alliedFactionIds(factionId: string | null, seasonNumber: n
 
 /** The three-layer public profile. Aggregates and proofs, never names unless chosen. */
 export async function publicProfile(user: User, opts: { owner?: boolean } = {}) {
-  const [aggregates, proofs, crews, faction, region, intents, entries, standingEvents, projects, impact, userBadges, communities, events, avatar, trophies] = await Promise.all([
+  const [aggregates, proofs, crews, faction, region, intents, entries, standingEvents, projects, impact, userBadges, communities, events, trophies] = await Promise.all([
     loadTrustAggregates(user.id, user.trustScore),
     prisma.proof.findMany({
       where: { userId: user.id },
@@ -114,7 +114,6 @@ export async function publicProfile(user: User, opts: { owner?: boolean } = {}) 
     }),
     communitiesOf(user.address),
     eventsBy(user.address),
-    user.discordId ? discordAvatar(user.discordId) : null,
     trophiesFor(user),
   ]);
 
@@ -122,7 +121,7 @@ export async function publicProfile(user: User, opts: { owner?: boolean } = {}) 
     handle: user.handle,
     // The name their posts carry.
     name: user.handle || user.username || displayName(user),
-    avatar,
+    avatar: pictureOf(user),
     bio: user.bio,
     nodeType: user.nodeType,
     band: aggregates.band,

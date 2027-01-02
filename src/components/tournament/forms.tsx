@@ -36,7 +36,7 @@ const day = (from: number) => new Date(Date.now() + from * 86_400_000).toISOStri
 export function EnterWindow({ projectId, entered, onClose, onDone }: { projectId: string | null; entered: string[]; onClose: () => void; onDone: () => void }) {
   return (
     <Window title="Enter the tournament" note="For projects with a result to show. It can be small, if anyone can check it." onClose={onClose}>
-      <WorldGate message="Connect to enter with your project.">
+      <WorldGate message="Sign in to enter with your project.">
         <Enter projectId={projectId} entered={entered} onDone={onDone} />
       </WorldGate>
     </Window>

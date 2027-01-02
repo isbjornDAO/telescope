@@ -13,7 +13,6 @@ import { ChevronDown, Gift, LogIn, LogOut, User } from "lucide-react";
 import { RetroPixelAvatar } from "@/components/retro-pixel-avatar";
 import { useAccount } from "wagmi";
 import { useUserStats } from "@/hooks/use-user-stats";
-import { useUserDiscord } from "@/hooks/use-user-discord";
 import Link from "next/link";
 import { Address } from "viem";
 import { clearWalletAddressCookie, setWalletAddressCookie } from "@/lib/cookies";
@@ -43,7 +42,7 @@ function ConnectButtonSkeleton({ isReconnecting = false }: { isReconnecting?: bo
       aria-hidden="true"
     >
       <LogIn className="w-4 h-4 shrink-0 opacity-80" />
-      <span className="opacity-90">Connect</span>
+      <span className="opacity-90">Sign in</span>
     </div>
   );
 }
@@ -58,7 +57,6 @@ export const ConnectButton = () => {
     address as Address,
     isConnected
   );
-  const { data: discordUser } = useUserDiscord(userStats?.discordId || "");
 
   useEffect(() => {
     setHasMounted(true);
@@ -85,13 +83,13 @@ export const ConnectButton = () => {
     return (
       <Button onClick={open} type="button">
         <LogIn className="w-4 h-4 shrink-0" />
-        <span>Connect</span>
+        <span>Sign in</span>
       </Button>
     );
   }
 
   // The name they chose here comes first, then what they are called elsewhere.
-  const name = world.me?.handle || discordUser?.username || userStats?.username || label || `${address.slice(0, 6)}…${address.slice(-4)}`;
+  const name = world.me?.handle || userStats?.username || label || `${address.slice(0, 6)}…${address.slice(-4)}`;
 
   async function signOut() {
     await world.signOut.mutateAsync().catch(() => undefined);
@@ -109,7 +107,7 @@ export const ConnectButton = () => {
           {/* The face rides on the button itself: the same face and ring as beside their posts.
               No level here. Trophies are the one rank; the points behind the old level are still kept. */}
           <span className="ringed" data-ring={world.me?.ring}>
-            <RetroPixelAvatar face avatarUrl={discordUser?.avatar_url} seed={world.me?.address || address} size={20} alt="" />
+            <RetroPixelAvatar face avatarUrl={userStats?.avatar ?? undefined} seed={world.me?.address || address} size={20} alt="" />
           </span>
           {/* The name is the first thing to go when the header
               runs out of room on a phone; the face still says who

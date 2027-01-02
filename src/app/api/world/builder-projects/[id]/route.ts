@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { forgetVotes } from "@/lib/project-votes-db";
 import { handle, ok, parseBody } from "@/lib/world/api";
 import { WorldError } from "@/lib/world/errors";
 import { requireWorldUser } from "@/lib/world/session";
@@ -65,6 +66,7 @@ export const DELETE = handle(async (req: NextRequest, ctx: Ctx) => {
   if (!existing) throw new WorldError("No such project.", 404);
   if (existing.ownerId !== user.id) throw new WorldError("Only the owner can remove this card.", 403);
   await prisma.impactEntry.deleteMany({ where: { projectId: existing.id } });
+  await forgetVotes(existing.id);
   await prisma.builderProject.delete({ where: { id: existing.id } });
   return ok({ deleted: true });
 });

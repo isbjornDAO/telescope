@@ -29,7 +29,14 @@ const BADGES = 3;
 const KEEP = 15 * 60_000;
 const avatars = new Map<string, { url: string | null; until: number }>();
 
-/** The picture somebody has on Discord, or Discord's own default for them. */
+/**
+ * Where a browser gets somebody's picture. Discord's own link has their Discord id in it, which would tie a wallet
+ * to an account, so the picture comes through us and only the address is in the link.
+ */
+export const pictureOf = (user: { address: string; discordId?: string | null }) =>
+  user.discordId ? `/api/users/${user.address.toLowerCase()}/picture` : null;
+
+/** The picture somebody has on Discord, or Discord's own default for them. Server only: the link names their account. */
 export async function discordAvatar(id: string): Promise<string | null> {
   const kept = avatars.get(id);
   if (kept && kept.until > Date.now()) return kept.url;
@@ -96,20 +103,18 @@ export async function authorsOf(posts: Written[]): Promise<(post: Written) => Au
     shelvesOf(addresses),
   ]);
   const known = new Map(
-    await Promise.all(
-      users.map(async (u): Promise<[string, Author]> => [
-        u.address.toLowerCase(),
-        {
-          name: u.handle || u.username || short(u.address),
-          address: u.address,
-          avatar: u.discordId ? await discordAvatar(u.discordId) : null,
-          level: u.level,
-          verified: verifiedAs(u),
-          badges: u.badges?.map((b) => b.badge) ?? [],
-          trophies: shelf(u.address),
-        },
-      ])
-    )
+    users.map((u): [string, Author] => [
+      u.address.toLowerCase(),
+      {
+        name: u.handle || u.username || short(u.address),
+        address: u.address,
+        avatar: pictureOf(u),
+        level: u.level,
+        verified: verifiedAs(u),
+        badges: u.badges?.map((b) => b.badge) ?? [],
+        trophies: shelf(u.address),
+      },
+    ])
   );
   return (post) => {
     if (!named(post)) return NOBODY;

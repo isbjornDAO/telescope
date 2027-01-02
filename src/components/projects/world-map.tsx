@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { useEarth, type Aim } from "@/components/earth/use-earth";
 import { ProjectMark, type AnyProject } from "@/components/projects/tile";
 import { lookOf } from "@/components/projects/topics";
@@ -26,6 +26,8 @@ interface Props {
 
 /** Wide enough to see a logo in. */
 const FACE = 40;
+/** How far from a circle's edge a finger may land and still mean that circle. */
+const REACH = 28;
 
 /** Where a circle is, how big it has grown, and how fast it still grows. */
 interface Now { at: Point; size: number; speed: number }
@@ -101,10 +103,35 @@ export function WorldMap({ all, shown, narrowed, picked, lit, onPick }: Props) {
   }, 0.62);
   useEffect(redraw, [places, awake, redraw]);
 
+  /** Where a finger went down, to tell a tap from a turn of the Earth. A mouse is exact and hits the circle itself. */
+  const pressed = useRef<[x: number, y: number] | null>(null);
+  /** Under a finger the circles are too small to hit, so a tap on the Earth picks the nearest one. */
+  const pickNearest = (e: MouseEvent) => {
+    const from = pressed.current;
+    pressed.current = null;
+    if (!from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 8 || (e.target as Element).closest(".spot")) return;
+    let nearest: AnyProject | null = null;
+    let least = REACH;
+    for (const p of shown) {
+      const circle = circles.current.get(p.id);
+      if (!circle || circle.style.visibility === "hidden") continue;
+      const box = circle.getBoundingClientRect();
+      const away = Math.hypot(e.clientX - box.x - box.width / 2, e.clientY - box.y - box.height / 2) - box.width / 2;
+      if (away < least) [nearest, least] = [p, away];
+    }
+    if (nearest) onPick(nearest);
+  };
+
   const on = pointed ?? picked;
   const isLit = (p: AnyProject) => (typeof lit === "string" ? p.topic === lit : !on || p.id === on.id);
   return (
-    <div ref={root} className={cn("earth world-ball", zoom > 1.02 && "earth-near")} onPointerMove={() => hold()}>
+    <div
+      ref={root}
+      className={cn("earth world-ball", zoom > 1.02 && "earth-near")}
+      onPointerMove={() => hold()}
+      onPointerDown={(e) => (pressed.current = e.pointerType === "mouse" ? null : [e.clientX, e.clientY])}
+      onClick={pickNearest}
+    >
       <canvas ref={canvas} className="earth-canvas" aria-hidden="true" />
       {failed && <div className="earth-flat" aria-hidden="true" />}
       <div className="earth-lens" aria-hidden="true" />

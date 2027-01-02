@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { pictureOf } from "@/lib/forum/authors";
 
 export async function GET(
   req: NextRequest,
@@ -10,11 +11,11 @@ export async function GET(
     const user =
       (await prisma.user.findUnique({
         where: { address: addr },
-        select: { xp: true, coins: true, level: true, discordId: true, username: true },
+        select: { address: true, xp: true, coins: true, level: true, discordId: true, username: true },
       })) ??
       (await prisma.user.findFirst({
         where: { address: { equals: addr, mode: "insensitive" } },
-        select: { xp: true, coins: true, level: true, discordId: true, username: true },
+        select: { address: true, xp: true, coins: true, level: true, discordId: true, username: true },
       }));
 
     if (!user) {
@@ -22,7 +23,7 @@ export async function GET(
     }
 
     return NextResponse.json(
-      { xp: user.xp, coins: user.coins, level: user.level ?? 1, discordId: user.discordId, username: user.username },
+      { xp: user.xp, coins: user.coins, level: user.level ?? 1, avatar: pictureOf(user), username: user.username },
       { status: 200 }
     );
   } catch (error) {
