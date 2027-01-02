@@ -11,13 +11,16 @@ import { ProjectWindow } from "@/components/projects/project-window";
 import { fromOurs, KNOWN_PROJECTS, ProjectTile, type AnyProject } from "@/components/projects/tile";
 import { TopicCards } from "@/components/projects/topic-cards";
 import { TopicLine } from "@/components/projects/topic-line";
+import { VoteButton } from "@/components/projects/vote-button";
 import { isPlaced, WorldMap } from "@/components/projects/world-map";
 import { WorldSide } from "@/components/projects/world-side";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { WorldGate } from "@/components/world/world-gate";
 import { useEntries } from "@/hooks/use-entries";
+import { useProjectVotes } from "@/hooks/use-project-votes";
 import { usePublicTeams } from "@/hooks/use-forum";
 import { useWorldQuery } from "@/hooks/use-world";
+import { byBacking } from "@/lib/project-votes";
 import { isBuilderKind, isBuilderTopic, matchesProject, namedFirst, shelvesOf, TOPIC_LABELS, topicTiles, type BoardProject, type BuilderTopic } from "@/lib/world/builder-board";
 
 const KINDS = [
@@ -63,6 +66,7 @@ export default function ProjectsPage() {
 
   const { data, isError, refetch } = useWorldQuery<{ projects: BoardProject[] }>(["builder-projects"], PROJECTS_URL);
   const { entries } = useEntries();
+  const { votes, vote, error: voteError } = useProjectVotes();
   // An organisation leads to its page here, so it waits until that page is public.
   const publicTeams = usePublicTeams();
   // People's own projects come first in every topic.
@@ -80,8 +84,9 @@ export default function ProjectsPage() {
     return Array.from(count).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [placed]);
   const found = useMemo(
-    () => namedFirst(all.filter((p) => (!kind || p.kind === kind) && (!country || p.home?.country === country) && matchesProject(p, query)), query),
-    [all, kind, country, query],
+    // The most votes first. A name you typed still comes before that.
+    () => namedFirst(byBacking(all.filter((p) => (!kind || p.kind === kind) && (!country || p.home?.country === country) && matchesProject(p, query)), votes), query),
+    [all, kind, country, query, votes],
   );
   const shown = useMemo(() => found.filter((p) => !topic || p.topic === topic), [found, topic]);
   const onMap = useMemo(() => shown.filter(isPlaced), [shown]);
@@ -121,6 +126,8 @@ export default function ProjectsPage() {
     go({ add: null, q: null, kind: null, country: null, topic: saved.topic, project: saved.country ? null : saved.id }, "replaceState");
     world.current?.scrollIntoView({ block: "start" });
   };
+  const isMine = (p: AnyProject) => Boolean(address && p.ours?.owner.address.toLowerCase() === address.toLowerCase());
+  const voteFor = (p: AnyProject, word?: boolean) => <VoteButton title={p.title} votes={votes[p.id]} own={isMine(p)} word={word} onVote={() => void vote(p.id)} />;
   const noteOf = (id: string) => (entries.some((e) => e.project.id === id) ? "In the tournament" : undefined);
 
   return (
@@ -160,10 +167,11 @@ export default function ProjectsPage() {
                 {KINDS.map(({ id, label }) => <button key={label} type="button" aria-pressed={kind === id} onClick={() => go({ kind: id }, "replaceState")}>{label}</button>)}
               </div>
             </div>
-            <WorldSide title={topic ? TOPIC_LABELS[topic] : country || (query.trim() ? "Found" : "All projects")} shown={shown} mixed={!topic} picked={one} onPick={pick} onLit={setLit} onOpen={openIt} />
+            <WorldSide title={topic ? TOPIC_LABELS[topic] : country || (query.trim() ? "Found" : "All projects")} shown={shown} mixed={!topic} picked={one} onPick={pick} onLit={setLit} onOpen={openIt} votes={votes} vote={voteFor} />
           </div>
         </div>
       </section>
+      {voteError && <p role="alert" className="said-error">{voteError}</p>}
       {isError && <p className="fine">Projects from people here did not load. <Button type="button" variant="link" onClick={() => void refetch()}>Try again</Button></p>}
 
       {narrowed ? (
@@ -173,7 +181,7 @@ export default function ProjectsPage() {
             <section key={sub} className="topic-shelf">
               {sub && <h3>{sub} <small>{cards.length}</small></h3>}
               <div className="tiles">
-                {cards.map((p) => <ProjectTile key={p.id} project={p} onOpen={() => openIt(p)} note={noteOf(p.id)} />)}
+                {cards.map((p) => <ProjectTile key={p.id} project={p} onOpen={() => openIt(p)} note={noteOf(p.id)} vote={voteFor(p)} />)}
               </div>
             </section>
           ))}
@@ -187,17 +195,18 @@ export default function ProjectsPage() {
         <ProjectWindow
           key={open.id}
           project={open}
-          mine={Boolean(address && open.ours?.owner.address.toLowerCase() === address.toLowerCase())}
+          mine={isMine(open)}
           competing={entries.some((e) => e.project.id === open.id)}
           onClose={close}
           onChanged={() => void refetch()}
+          vote={voteFor(open, true)}
         />
       )}
       <Dialog open={adding !== null} onOpenChange={(on) => !on && close()}>
         <DialogContent className="happening project-window">
           <DialogTitle>Add a project</DialogTitle>
           <DialogDescription className="happening-text">It shows here and on your profile.</DialogDescription>
-          <WorldGate message="Connect to add your project.">
+          <WorldGate message="Sign in to add your project.">
             <ProjectForm name={adding === "1" ? "" : adding ?? ""} onDone={listed} />
           </WorldGate>
         </DialogContent>

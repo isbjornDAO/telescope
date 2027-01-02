@@ -15,7 +15,7 @@ import { webAddress } from "@/lib/world/web-address";
 export const dynamic = "force-dynamic";
 
 /** Public kanban of what people are building. */
-export const GET = handle(async (_req: NextRequest) => {
+export const GET = handle(async () => {
   const projects = await prisma.builderProject.findMany({
     orderBy: { updatedAt: "desc" },
     include: {

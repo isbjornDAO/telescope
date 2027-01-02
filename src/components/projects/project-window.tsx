@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Player } from "@/components/player";
@@ -11,6 +11,7 @@ import { lookOf } from "@/components/projects/topics";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useWorldMutation, worldFetch } from "@/hooks/use-world";
 import { stageOf, TOURNAMENT } from "@/lib/impact";
+import { dollars, PAID } from "@/lib/project-votes";
 import { COLUMN_LABELS, KIND_LABELS, TOPIC_LABELS } from "@/lib/world/builder-board";
 
 interface Props {
@@ -20,10 +21,12 @@ interface Props {
   competing: boolean;
   onClose: () => void;
   onChanged: () => void;
+  /** Its vote button. */
+  vote: ReactNode;
 }
 
 /** Everything about one project, over the board. */
-export function ProjectWindow({ project: p, mine, competing, onClose, onChanged }: Props) {
+export function ProjectWindow({ project: p, mine, competing, onClose, onChanged, vote }: Props) {
   const [editing, setEditing] = useState(false);
   const [sure, setSure] = useState(false);
   const remove = useWorldMutation(async () => {
@@ -60,9 +63,15 @@ export function ProjectWindow({ project: p, mine, competing, onClose, onChanged 
                 <b>{p.fact.num}</b> {p.fact.unit} <a href={p.fact.src} target="_blank" rel="noreferrer">{p.fact.year ? `Source, ${p.fact.year}` : "Source"}</a>
               </p>
             )}
+            {PAID[p.id] > 0 && (
+              <p className="window-number">
+                <b>{dollars(PAID[p.id])}</b> through Telescope <Link href="/community/vote">Receipts</Link>
+              </p>
+            )}
             {film && <Player url={film} title={`${p.title}, video`} />}
             {open && <p className="fine">It runs outside Telescope. Is it yours? List it, and it becomes your page.</p>}
             <div className="story-actions">
+              {vote}
               {ours && canEnter && <Link href={`/tournaments?enter=${ours.id}`} className={buttonVariants()}>Enter the tournament</Link>}
               {ours?.threadId && <Link href={`/forum/thread/${ours.threadId}`} className={buttonVariants({ variant: canEnter ? "plain" : "sun" })}>Talk about it</Link>}
               {(open?.url || ours?.liveUrl) && <a href={open?.url ?? ours!.liveUrl!} target="_blank" rel="noreferrer" className={buttonVariants({ variant: open ? "sun" : "plain" })}>Website</a>}

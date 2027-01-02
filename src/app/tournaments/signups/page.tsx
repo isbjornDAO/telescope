@@ -41,7 +41,7 @@ export default function SignupsPage() {
   return (
     <>
       <h1 className="sr-only">Sign-ups</h1>
-      <WorldGate message="Connect with an admin account."><List /></WorldGate>
+      <WorldGate message="Sign in with an admin account."><List /></WorldGate>
     </>
   );
 }
