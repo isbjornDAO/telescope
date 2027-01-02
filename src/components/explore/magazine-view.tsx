@@ -7,8 +7,8 @@ import { PageFlip } from "page-flip";
 import "./explore.css";
 import { TeamMark } from "@/components/mark";
 import { OrgLink } from "@/components/organisation/org-link";
+import { StoryPhoto } from "@/components/stories/story-photo";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { TOPIC_COLOR } from "@/lib/topic-color";
 import type { Story } from "@/lib/stories";
 
 type Book = PageFlip & { flip(page: number): void; getRender(): { render(): void } };
@@ -85,7 +85,10 @@ export default function MagazineView({ stories }: { stories: Story[] }) {
           story ? (
             <article className="explore-story">
               <OrgLink id={story.id} className="explore-who"><TeamMark team={story} /> <b>{story.by}</b></OrgLink>
-              <p className="explore-number" style={{ "--tone": TOPIC_COLOR[story.cat] } as CSSProperties}><b>{story.num}</b> {story.unit}</p>
+              <p className="explore-number">
+                <StoryPhoto story={story} sizes="(min-width: 768px) 560px, 100vw" />
+                <span><b>{story.num}</b> {story.unit}</span>
+              </p>
               <h3>{story.head}</h3>
               <p>{story.dek}</p>
               <Link href={`/stories/${story.id}`} className={buttonVariants({ variant: "link" })}>Read the story</Link>

@@ -44,7 +44,7 @@ export const SIGHTINGS: Record<string, Sighting> = {
 
 /** 1600 x 1000. */
 export const satUrl = (id: string) => `/sat/${id}.webp`;
-/** 480 x 300, for small pictures drawn by scripts. */
+/** 480 x 300, for a small picture: a row, a list, a still. */
 export const satThumb = (id: string) => `/sat/small/${id}.webp`;
 
 export function sightingDate(sighting: Sighting): string {

@@ -20,8 +20,6 @@ import { STORY_TOPICS, findStory, newestFirst, storyBoard, type Story } from "@/
 import { trendingStories, type Trending } from "@/lib/trending";
 
 const FEEDS = ["latest", "trending", "following"] as const;
-/** On a phone the news comes after this many. */
-const FIRST = 3;
 
 /** Wide enough for a project to open beside the list. Below that it slides up over it. */
 const WIDE = "(min-width: 1080px)";
@@ -31,7 +29,7 @@ const onWide = (tell: () => void) => {
   return () => query.removeEventListener("change", tell);
 };
 
-/** Everything the projects have done, all of it checked: stories on the left, their own news beside them. What you look at is in the address, so Back and a shared link both work. */
+/** Everything the projects have done, all of it checked: stories on the left, the newest with its photo first, their own news beside them. What you look at is in the address, so Back and a shared link both work. */
 export function StoriesBrowser() {
   const params = useSearchParams();
   const query = (params.get("q") ?? "").trim();
@@ -83,7 +81,6 @@ export function StoriesBrowser() {
   }, [stories, talk, feed, following, publicTeams]);
   /** The views draw again when this changes, so it only does when it must. */
   const inView = useMemo(() => shown.map((s) => s.story), [shown]);
-  const row = (s: (typeof shown)[number]) => <StoryRow key={s.story.id} {...s} open={who?.id === s.story.id} onOpen={openProject} />;
 
   const place = [query && `“${query}”`, topic !== "All" && topic].filter(Boolean).join(" in ");
   const note = !shown.length
@@ -141,7 +138,11 @@ export function StoriesBrowser() {
         ) : (
           shown.length > 0 && (
             <div className="stories-both">
-              <div className="stories-list">{shown.slice(0, FIRST).map(row)}</div>
+              <div className="stories-list">
+                {shown.map((s, i) => (
+                  <StoryRow key={s.story.id} {...s} lead={i === 0} open={who?.id === s.story.id} onOpen={openProject} />
+                ))}
+              </div>
               <aside>
                 {who && wide ? (
                   <ProjectCard ref={card} story={who} onClose={close} />
@@ -154,11 +155,11 @@ export function StoriesBrowser() {
                   />
                 )}
               </aside>
-              {shown.length > FIRST && <div className="stories-list">{shown.slice(FIRST).map(row)}</div>}
             </div>
           )
         )}
         {feed === "following" && shown.length > 0 && view === "list" && <PickProjects />}
+        {shown.length > 0 && (view === "list" || view === "magazine") && <p className="photo-credit">Satellite photos contain modified Copernicus Sentinel data.</p>}
       </div>
       <ProjectSheet story={wide ? undefined : who} onClose={close} />
     </div>

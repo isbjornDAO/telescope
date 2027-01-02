@@ -1,7 +1,7 @@
 import { existsSync } from "fs";
 import { join } from "path";
 import { project, sunPoint, turn } from "@/lib/earth";
-import { SIGHTINGS, satUrl } from "@/lib/sightings";
+import { SIGHTINGS, satThumb, satUrl } from "@/lib/sightings";
 import { STORIES } from "@/lib/stories";
 
 describe("the Earth", () => {
@@ -31,6 +31,7 @@ describe("the Earth", () => {
     for (const { id } of STORIES) {
       expect(SIGHTINGS[id]?.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(existsSync(join(process.cwd(), "public", satUrl(id)))).toBe(true);
+      expect(existsSync(join(process.cwd(), "public", satThumb(id)))).toBe(true); // the small copy, for its row in Stories
     }
   });
 });

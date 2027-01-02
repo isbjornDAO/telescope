@@ -34,7 +34,7 @@ export function ByProject({ story, big, note, onOpen }: Props) {
       <TeamMark team={story} />
       <span>
         <b>{story.by}</b>
-        {shown && <OrgTick id={story.id} />}
+        {shown && <OrgTick id={story.id} />}{" "}
         {note && <small>{note}</small>}
       </span>
     </>
@@ -49,11 +49,11 @@ export function ByProject({ story, big, note, onOpen }: Props) {
 
 export const Face = ({ name }: { name: string }) => <i className="face" aria-hidden="true">{faceOf(name)}</i>;
 
-/** Who is on it, and where else to follow them. What the story says while they are not public here. */
+/** Who is on it, and where else to follow them. Nothing while they are not public here. */
 export function ByTeam({ story, onOpen }: Pick<Props, "story" | "onOpen">) {
   const { people = [], ledBy } = peopleOf(story.id);
   const lead = people[0]?.name ?? ledBy?.name;
-  if (!usePublicTeams().includes(story.id)) return <p>{story.dek}</p>;
+  if (!usePublicTeams().includes(story.id)) return null;
   return (
     <div className="by-team">
       {lead && (
