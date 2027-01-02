@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Mark } from "@/components/mark";
 import { ProjectForm, type Draft } from "@/components/projects/project-form";
@@ -42,7 +42,6 @@ interface Props {
 export function RegisterWindow({ country, onDone, onClose }: Props) {
   const [draft, setDraft] = useState<Draft>({});
   const [stamped, setStamped] = useState(false);
-  const closing = useRef(false);
   const topic = isBuilderTopic(draft.topic) ? draft.topic : "energy";
   const title = draft.title || "Your project";
   const tone = lookOf(topic).tone;
@@ -50,17 +49,10 @@ export function RegisterWindow({ country, onDone, onClose }: Props) {
     setStamped(true);
     const wait = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : STAMP_MS;
     await new Promise((go) => setTimeout(go, wait));
-    if (!closing.current) await onDone(saved);
+    await onDone(saved);
   };
   return (
-    <Dialog
-      open
-      onOpenChange={(on) => {
-        if (on) return;
-        closing.current = true;
-        onClose();
-      }}
-    >
+    <Dialog open onOpenChange={(on) => !on && onClose()}>
       <DialogContent className="happening project-window">
         <DialogTitle>Register a project</DialogTitle>
         <DialogDescription className="sr-only">It shows on the map and on your profile.</DialogDescription>

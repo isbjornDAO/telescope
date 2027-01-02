@@ -1692,6 +1692,12 @@ button.player:hover > svg { transform: scale(1.06); }
 .world-kinds [aria-pressed="true"] { background: #fff; color: #13224a; }
 .find-none { padding: 24px 0; color: var(--quiet); }
 
+/* What the numbers on the line count. It steps aside when the blocks stand up. */
+.world-sum { color: #c3d3ee; font-size: var(--type-1); transition: opacity .2s; }
+.world-sum b { color: #fff; }
+@media (min-width: 960px) { .world-sum { position: absolute; } .world-sum:has(+ .topic-line:hover) { opacity: 0; } }
+@media (max-width: 959px) { .world-sum { margin-bottom: 20px; } }
+
 /* One line of topics, each as long as it has projects. The bar stands up when you point at it, and its blocks land one by one. */
 .topic-line { position: relative; z-index: 3; display: flex; gap: 3px; margin-top: -12px; }
 .topic-line a { display: grid; flex: var(--share) 0 auto; grid-template-rows: 46px auto; align-items: end; gap: 7px; transition: flex-grow .35s cubic-bezier(.2, .8, .2, 1), opacity .2s; }

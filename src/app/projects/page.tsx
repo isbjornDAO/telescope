@@ -153,6 +153,7 @@ export default function ProjectsPage() {
     >
       {opened && !open && (data || isError) && <p className="find-none" role="status">That project is not here any more.</p>}
       <section ref={world} className="world" aria-label="Map of projects">
+        <p className="world-sum" aria-hidden="true"><b>{found.length}</b> {found.length === 1 ? "project" : "projects"}{country ? ` in ${country}` : ""}, by topic</p>
         <TopicLine tiles={tiles} topic={topic} onPick={pickTopic} onLit={setLit} />
         <div className="world-body">
           <WorldMap all={placed} shown={onMap} narrowed={narrowed} land={isCountry(country) ? COUNTRIES[country] : undefined} picked={one} lit={lit} onPick={pick} />
@@ -233,7 +234,7 @@ export default function ProjectsPage() {
         />
       )}
       {adding && <RegisterWindow country={isCountry(country) ? country : undefined} onDone={listed} onClose={close} />}
-      {board && <BoardWindow projects={all} year={YEAR} onOpen={(p) => { close(); openIt(p); }} onClose={close} />}
+      {board && <BoardWindow projects={all} year={YEAR} onOpen={(p) => (p.href ? router.push(p.href) : go({ board: null, project: p.id }, "replaceState"))} onClose={close} />}
     </BuildPageShell>
   );
 }
