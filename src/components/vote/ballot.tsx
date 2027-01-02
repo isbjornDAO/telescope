@@ -61,7 +61,7 @@ export function RankedVote() {
       </ul>
       {!shut && (
         <Button type="button"  disabled={!ranked.length || send.isPending || isLoading} onClick={() => (isConnected ? send.mutate() : connect())}>
-          {send.isPending ? "Saving" : isConnected ? "Cast my vote" : "Connect to vote"}
+          {send.isPending ? "Saving" : isConnected ? "Cast my vote" : "Sign in to vote"}
         </Button>
       )}
       <p role="status" className="ballot-said">
