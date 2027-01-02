@@ -21,6 +21,10 @@ sourced numbers. Drawn world outside, real world inside the lens.
 | Bear's words | So |
 |---|---|
 | "really do like this landing page" | It is the reference for every page. Home stays one screen. |
+| "the home page you shouldn't scroll" | Title, Earth, bear and footer fit any screen, also a phone on its side. |
+| "when you give yourself a name, it needs to reflect on the top corner" | The corner shows the name while it is typed, at every width. |
+| "I don't like when it jumps" | A page loads in the shape it will have. |
+| "make the background move slower" | One number sets the drift: `PACE` in `parallax-banner.tsx`. |
 | "it should be all about interaction" | Reply, react and vote where you are reading, without opening another page. |
 | "you don't have to do too much clicking" | The next useful thing is already on screen. |
 | "taking me away from the website. I don't want to do that" | News opens as a conversation here. The source is a small link inside it. |
