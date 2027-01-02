@@ -49,6 +49,8 @@ export interface WorldMe {
   address?: string;
   handle?: string | null;
   name?: string;
+  /** False until they have picked a name of their own. */
+  named?: boolean;
   nodeType?: "NODE" | "ANCHOR" | "ELDER";
   trustScore?: number;
   standing?: number;
@@ -66,6 +68,8 @@ export interface WorldMe {
   seasonNumber?: number | null;
 }
 
+export const SIGNING_IN = ["sign-in"];
+
 /** One signature proves the wallet and nothing else. Session lives in an httpOnly cookie. */
 export function useWorldSession() {
   const { address, isConnected } = useAccount();
@@ -82,6 +86,7 @@ export function useWorldSession() {
   const mismatch = !!signedInAs && !!address && signedInAs.toLowerCase() !== address.toLowerCase();
 
   const signIn = useMutation({
+    mutationKey: SIGNING_IN,
     mutationFn: async () => {
       if (!address) throw new WorldApiError("Sign in first.", 400);
       const { message } = await worldFetch<{ message: string }>(`/api/world/auth/nonce?address=${address}`);
@@ -119,4 +124,18 @@ export function useWorldMutation<TIn, TOut = unknown>(fn: (input: TIn) => Promis
       for (const key of invalidate) await qc.invalidateQueries({ queryKey: key });
     },
   });
+}
+
+/** Changes your own account. A new name shows everywhere at once: the top corner first, then every post. */
+export function useSaveMe() {
+  const qc = useQueryClient();
+  return async (body: Record<string, unknown>) => {
+    const saved = await worldFetch<{ handle: string | null; named: boolean }>("/api/world/me", { method: "PATCH", body });
+    // An answer still on its way would bring the old name back.
+    await qc.cancelQueries({ queryKey: ["world", "me"] });
+    qc.setQueryData<WorldMe>(["world", "me"], (me) => me && { ...me, handle: saved.handle, name: saved.handle ?? me.name, named: saved.named });
+    void qc.invalidateQueries({ queryKey: ["world"] });
+    void qc.invalidateQueries({ queryKey: ["forum"] });
+    return saved;
+  };
 }
