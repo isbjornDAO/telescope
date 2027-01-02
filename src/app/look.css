@@ -2115,7 +2115,7 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .said-by b { font-size: var(--type-2); font-weight: 700; color: var(--ink); }
 .said-by time::before { content: " · "; }
 
-@media (max-width: 640px) { .timeline > .talk-here .say-tools, .timeline > .say .say-tools { margin-left: calc(-1 * (var(--face) + var(--gap))); } }
+@media (max-width: 640px) { .talk-write .say-tools { margin-left: calc(-1 * (var(--face) + var(--gap))); } }
 @media (max-width: 480px) {
   .said-in > h2 { font-size: var(--type-2); }
   .said-actions { column-gap: 2px; }
