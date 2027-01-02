@@ -22,7 +22,7 @@ const PAGES: [title: string, note: string, href: string][] = [
   ["Projects", "What people are building", "/projects"],
   ["Tournaments", "Compete with a project", "/tournaments"],
   ["Calendar", "What is on, and when", "/calendar"],
-  ["Shop", "Spend your coins", "/shop"],
+  ["Shop", "Iggy merch and collectables", "/shop"],
   ["Research", "Not open yet", "/research"],
   ["Vote", "Choose what Telescope does next", "/community/vote"],
   ["Treasury", "Money in and money out", "/community/vote"],

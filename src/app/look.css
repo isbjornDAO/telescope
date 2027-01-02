@@ -667,6 +667,55 @@ html { scrollbar-gutter: auto; }
 :where(.shop, .shop-over, .trade-window, .create) small { font-size: var(--type-1); font-weight: 400; color: var(--quiet); }
 :where(.shop, .shop-over, .trade-window) b + small { margin-left: 7px; }
 
+/* Merch: Iggy across the top, then one picture for each design. The pictures stay pale at night, so the words on them stay dark. */
+.merch-top { overflow: hidden; border-radius: var(--round-l); background: var(--panel); }
+.merch-top > span { position: relative; display: block; aspect-ratio: 4 / 3; }
+.merch-top img { object-fit: cover; object-position: 100% 50%; }
+.merch-top > div { display: grid; justify-items: start; gap: 8px; padding: 16px; }
+.merch-top h1 { font-size: var(--type-5); line-height: 1.15; font-weight: 700; letter-spacing: var(--tighter); }
+.merch-top .want { margin-top: 6px; }
+.want b { font-variant-numeric: tabular-nums; }
+.merch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.merch li { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--round-l); background: var(--panel); }
+.merch li > button:first-child { display: flex; flex: 1; flex-direction: column; text-align: left; }
+.merch img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 10px; }
+.merch li :is(b, small) { display: block; }
+.merch li > button:first-child :is(b, small) { margin: 0; padding: 0 12px; }
+.merch li > button:first-child b { font-weight: 600; line-height: 1.3; }
+.merch .want { margin: 10px 12px 12px; padding: 0 8px; }
+.happening.merch-window { max-width: 480px; }
+.merch-window img { width: 100%; height: auto; border-radius: var(--round-m); }
+.merch-window .want { justify-self: start; }
+
+/* What coins will get you. */
+.merch-coins { display: grid; gap: 14px; padding: 16px; border-radius: var(--round-l); background: var(--panel); }
+.merch-coins header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.merch-coins p { color: var(--quiet); }
+.merch-coins p b { color: var(--ink); }
+.merch-coins p a { font-weight: 500; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.merch-coins ul { display: grid; gap: 12px; }
+.merch-coins li { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 6px 12px; }
+.merch-coins img { grid-row: 1 / span 2; width: 64px; height: 64px; object-fit: cover; border-radius: var(--round-m); }
+.merch-coins img:has(+ span:last-child) { grid-row: 1; }
+.merch-coins li :is(b, small) { display: block; margin: 0; }
+.merch-coins li b { font-weight: 600; }
+.merch-coins li > i { height: 6px; border-radius: var(--round-full); background: var(--sunk); overflow: hidden; }
+.merch-coins li > i > i { display: block; height: 100%; border-radius: var(--round-full); background: var(--link); }
+
+/* Other people's own shops. */
+.their-shops-top { margin-bottom: 14px; }
+.their-shops-top p { color: var(--quiet); }
+.their-shops { display: grid; gap: 12px; }
+.their-shops a { display: grid; grid-template-columns: 48px minmax(0, 1fr) 18px; align-items: start; gap: 12px; height: 100%; padding: 14px; border-radius: var(--round-l); background: var(--panel); line-height: 1.35; transition: background-color .15s; }
+.their-shops a:hover { background: var(--sunk); }
+.their-shops .mark-face { width: 48px; aspect-ratio: 1; border-radius: var(--round-mark); }
+.their-shops .mark-face i[data-emoji] { font-size: var(--type-4); }
+.their-shops :is(b, small) { display: block; margin: 0; }
+.their-shops b { font-weight: 600; }
+.their-shops small { margin-top: 4px; }
+.their-shops svg { width: 18px; height: 18px; color: var(--quiet); }
+#collect { margin-bottom: 14px; }
+
 /* The numbers of a collection. */
 .shop-facts { display: flex; flex-wrap: wrap; gap: 10px 32px; }
 .shop-facts dt { font-size: var(--type-1); color: var(--quiet); }
@@ -839,6 +888,12 @@ span.puppet-picture img { object-fit: cover; }
 @media (min-width: 900px) { .puppets { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .puppets { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (min-width: 768px) {
+  .merch-top { position: relative; display: grid; align-items: center; aspect-ratio: 50 / 21; }
+  .merch-top > span { position: absolute; inset: 0; aspect-ratio: auto; }
+  .merch-top > div { position: relative; width: 46%; padding: 0 0 0 clamp(24px, 4vw, 48px); color: #13224a; }
+  .merch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .merch-coins ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .their-shops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shop-front { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shop-feature { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: end; min-height: 380px; padding: 20px; }
   .create { grid-template-columns: minmax(0, 1fr) minmax(0, 392px); }
