@@ -3,9 +3,9 @@ import type { BuilderTopic } from "@/lib/world/builder-board";
 
 const around = (n: number) => Array.from({ length: n }, (_, i) => (i * 360) / n);
 
-/** What a project's face sits in, for each topic: a turbine's blades, a flower, a balloon. What it stands on is drawn in look.css. */
+/** What a project's face sits in, for each topic: a solar panel, a flower, a balloon. What it stands on is drawn in look.css. */
 export const SCENE_ART: Partial<Record<BuilderTopic, ReactNode>> = {
-  energy: <svg viewBox="-50 -50 100 100">{around(3).map((turn) => <path key={turn} d="M-4-10C-12-24-6-40 0-49 4-36 5-22 4-10Z" transform={`rotate(${turn})`} />)}</svg>,
+  energy: <svg viewBox="0 0 64 44"><path d="M12 2h40l10 40H2z" /><path d="M22 2l-5 40M32 2v40M42 2l5 40M9 14h46M6 27h52" /></svg>,
   oceans: <svg viewBox="0 0 40 70"><circle cx="9" cy="58" r="4" /><circle cx="31" cy="44" r="3" /><circle cx="14" cy="26" r="2.5" /></svg>,
   air: (
     <svg viewBox="0 0 48 66">

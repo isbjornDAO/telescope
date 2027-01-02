@@ -1948,10 +1948,13 @@ button.player:hover > svg { transform: scale(1.06); }
 .art-dark { fill: #13224a; stroke: #13224a; }
 .art-beak { fill: var(--sun); }
 
-.scene-energy .thing-top { width: 27px; height: 27px; }
-.scene-energy .thing-top > svg { width: 80px; height: 80px; fill: #fff; rotate: calc(var(--i) * 25deg); filter: drop-shadow(0 1px 1px rgb(19 34 74 / .16)); }
-.scene-energy .mark-face { box-shadow: 0 0 0 2px #fff; }
-.scene-energy .thing > i { width: 11px; height: calc(var(--tall) + 14px); margin-top: -14px; background: #fff; clip-path: polygon(36% 0, 64% 0, 90% 100%, 10% 100%); }
+.scene-energy, .dark .scene-energy { background: linear-gradient(#bfe4fb, #fff3cf 72%); color: #13224a; }
+.scene-energy .things { position: relative; background: linear-gradient(transparent 74%, #c9dd86 74%); }
+.scene-energy .things:before { content: ""; position: absolute; right: 24px; bottom: 62px; width: 74px; aspect-ratio: 1; border-radius: 50%; outline: 10px solid rgb(255 211 107 / .35); background: var(--sun); transition: outline-width .5s, translate .5s; }
+.scene-energy .thing-top { width: 64px; height: 44px; rotate: -7deg; transition: rotate .5s cubic-bezier(.3, 1.2, .5, 1); }
+.scene-energy .thing-top > svg { width: 64px; fill: #234a8c; stroke: #8fc1ee; stroke-width: 1.4; }
+.scene-energy .mark-face { width: 25px; box-shadow: 0 0 0 2.5px #fff; }
+.scene-energy .thing > i { width: 5px; height: calc(var(--tall) * .78); background: #5f7396; }
 
 .scene-oceans .thing > i { width: 34px; margin-top: -5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 0q4 8 0 17t0 17' fill='none' stroke='%231c7d7a' stroke-width='3'/%3E%3Cpath d='M18 30C25 27 31 19 32 8 23 11 18 19 18 30ZM16 13C9 10 3 2 2-9 11-6 16 2 16 13ZM16 47C9 44 3 36 2 25 11 28 16 36 16 47Z' fill='%2327a08f'/%3E%3C/svg%3E") bottom / 34px 34px repeat-y; }
 .scene-oceans .mark-face { box-shadow: 0 0 0 3px rgb(255 255 255 / .85); }
@@ -1997,14 +2000,14 @@ button.player:hover > svg { transform: scale(1.06); }
 
 /* Point at a world and it moves the way it would outside. Nothing jumps up or grows. */
 @media (hover: hover) {
-  .scene-energy:hover .thing-top > svg { animation: blades-turn 2.6s linear infinite; }
+  .scene-energy:hover .thing-top { rotate: 9deg; }
+  .scene-energy:hover .things:before { outline-width: 18px; translate: 0 -10px; }
   .scene-oceans:hover .thing { animation: kelp-sways 1.8s calc(var(--i) * -.4s) ease-in-out infinite alternate; }
   .scene-oceans:hover .thing-top > svg { animation: bubbles-rise 1.8s calc(var(--i) * .22s) ease-out infinite; }
   .scene-air:hover .thing-top { animation: balloon-lifts 1.6s calc(var(--i) * -.35s) ease-in-out infinite alternate; }
   .scene-tech:hover .thing-top:before, .scene-tech:hover .thing-top:after { animation: signal-goes 1.3s calc(var(--i) * .12s) ease-out infinite; }
   .scene-other:hover .mark-face { animation: flag-waves .7s calc(var(--i) * -.3s) ease-in-out infinite alternate; }
 }
-@keyframes blades-turn { to { rotate: calc(var(--i) * 25deg + 360deg); } }
 @keyframes kelp-sways { from { rotate: -3deg; } to { rotate: 3deg; } }
 @keyframes bubbles-rise { from { opacity: 0; translate: 0 12px; } 30% { opacity: .9; } to { opacity: 0; translate: 0 -34px; } }
 @keyframes balloon-lifts { from { translate: 0 0; } to { translate: 0 -6px; } }
