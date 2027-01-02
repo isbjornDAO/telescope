@@ -145,7 +145,7 @@ export function Create() {
         <DialogContent className="happening project-window">
           <DialogTitle>Your project</DialogTitle>
           <DialogDescription className="happening-text">A collection belongs to a project. It also shows in Build.</DialogDescription>
-          <WorldGate message="Connect to add your project.">
+          <WorldGate message="Sign in to add your project.">
             <ProjectForm onDone={(saved) => { setPicked(saved.id); setAdding(false); void refetch(); }} />
           </WorldGate>
         </DialogContent>

@@ -28,7 +28,7 @@ export function buyState(good: { xpRequired: number; available: number | null; h
   if (good.hasClaimed) return { label: "Yours", can: false };
   if (good.available !== null && good.available < 1) return { label: "Sold out", can: false };
   if (good.available === null) return { label: WAIT, can: false };
-  if (!signedIn) return { label: "Connect to buy", can: true };
+  if (!signedIn) return { label: "Sign in to buy", can: true };
   if (coins === null) return { label: WAIT, can: false };
   const short = good.xpRequired - coins;
   return short > 0 ? { label: `${short.toLocaleString("en-GB")} more to go`, can: false } : { label: "Buy", can: true };

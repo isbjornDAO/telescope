@@ -8,8 +8,8 @@ import { closeOver, openOver, useAddress } from "@/components/shop/use-address";
 import { useMarket } from "@/components/shop/use-market";
 import { useStepAside } from "@/components/shop/use-step-aside";
 
-/** The front of the shop: the puppets in the big window, what coins buy and what was sold beside it, and every collection under it. */
-export function Shop() {
+/** The front of the shop: the puppets in the big window, one shelf of what was last sold and what coins buy, and every collection under it. `canCreate` is whether a project can send one in. */
+export function Shop({ canCreate }: { canCreate: boolean }) {
   const { view, me } = useMarket();
   const address = useAddress();
   const { aside, comeBack, signIn } = useStepAside(me);
@@ -17,16 +17,16 @@ export function Shop() {
     <SignInContext.Provider value={signIn}>
       <div className="shop">
         <h1 className="sr-only">Shop</h1>
-        <div className="shop-front">
-          <Feature view={view} />
+        <Feature view={view} />
+        <div className="shop-shelves">
+          <LastSold view={view} />
           <WithCoins
             asked={aside ? null : address.get("thing")}
             onOpen={(slug) => { comeBack(); openOver({ thing: slug }); }}
             onClose={() => closeOver({ thing: null })}
           />
-          <LastSold view={view} />
         </div>
-        <Collections />
+        <Collections canCreate={canCreate} />
       </div>
     </SignInContext.Provider>
   );

@@ -34,22 +34,25 @@ export function CardFace({ card: c }: { card: CollectionCard }) {
   );
 }
 
-/** Every collection, and the way in for the next one. */
-export function Collections() {
+/** Every collection, and the way in for the next one. Without `canCreate` there is no way in: pictures cannot be stored yet, and nobody is sent into a form they cannot finish. */
+export function Collections({ canCreate }: { canCreate: boolean }) {
   const { data, isError, refetch } = useWorldQuery<{ collections: CollectionCard[] }>(["collections"], "/api/shop/collections", { staleTime: 60_000 });
   const cards = data?.collections;
+  const create = canCreate && <Link href="/shop/new" className={buttonVariants({ variant: "plain" })}><Plus aria-hidden="true" /> Create a collection</Link>;
+  // Nothing while the answer is on its way: most days there is no collection yet, and empty cards would promise some.
+  if (!cards && !isError) return null;
+  // Before the first one there is nothing to head: one row says what could be here.
+  if (cards && !cards.length) return canCreate ? <section className="shop-invite" aria-labelledby="collections"><h2 id="collections">Your project can have a collection here</h2>{create}</section> : null;
   return (
     <section className="shop-collections" aria-labelledby="collections">
       <header>
-        <h2 id="collections">{cards && !cards.length ? "Your project can have a collection here" : "Collections"}</h2>
-        <Link href="/shop/new" className={buttonVariants()}><Plus aria-hidden="true" /> Create a collection</Link>
+        <h2 id="collections">Collections</h2>
+        {create}
       </header>
-      {isError ? (
+      {isError || !cards ? (
         <p>Collections did not load. <Button type="button" variant="link" onClick={() => void refetch()}>Try again</Button></p>
-      ) : !cards ? (
-        <ul className="cards" aria-busy="true">{[1, 2, 3].map((i) => <li key={i}><i className="waiting" /></li>)}</ul>
       ) : (
-        cards.length > 0 && <ul className="cards">{cards.map((c) => <li key={c.slug}><Link href={`/shop/${c.slug}`} className="card"><CardFace card={c} /></Link></li>)}</ul>
+        <ul className="cards">{cards.map((c) => <li key={c.slug}><Link href={`/shop/${c.slug}`} className="card"><CardFace card={c} /></Link></li>)}</ul>
       )}
     </section>
   );

@@ -672,32 +672,41 @@ html { scrollbar-gutter: auto; }
 .shop-facts dt { font-size: var(--type-1); color: var(--quiet); }
 .shop-facts dd { white-space: nowrap; }
 
-/* The front: the puppets in the big window, coins and last sales beside it, all in the same three columns as the cards. */
-.shop-front { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.shop-feature { position: relative; isolation: isolate; display: grid; align-content: end; gap: 12px; min-height: 360px; padding: 16px; border-radius: var(--round-l); overflow: hidden; color: #fff; }
+/* The front: the puppets in the big window, then one shelf of things the same size: what was last sold, and what coins buy. */
+.shop-feature { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-content: flex-end; align-items: flex-end; gap: 12px; min-height: 320px; padding: 16px; border-radius: var(--round-l); overflow: hidden; color: #fff; }
 .shop-feature img { z-index: -2; object-fit: cover; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
 .shop-feature:hover img { transform: scale(1.03); }
-.shop-feature::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 36%, rgb(10 22 60 / .82)); }
+.shop-feature::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 30%, rgb(10 22 60 / .86)); }
+.feature-name { flex: 1 1 auto; }
 .feature-name b { display: flex; align-items: center; gap: 8px; font-size: var(--type-5); line-height: 1.15; font-weight: 700; letter-spacing: var(--tighter); }
-.shop-feature .shop-facts { flex-wrap: nowrap; gap: 0; padding: 10px 0; border-radius: var(--round-m); background: rgb(10 22 60 / .5); backdrop-filter: blur(12px); }
-.shop-feature .shop-facts > div { flex: 1 1 auto; padding: 0 16px; }
+.shop-feature .button { flex: none; }
+.shop-feature .shop-facts { order: 1; flex: 1 1 100%; flex-wrap: nowrap; gap: 0; padding: 10px 0; border-radius: var(--round-m); background: rgb(10 22 60 / .5); backdrop-filter: blur(12px); }
+.shop-feature .shop-facts > div { flex: 1 1 auto; padding: 0 12px; }
+/* On the narrowest phone the dollars go under the price, and nothing is cut off. */
+.shop-feature .shop-facts dd { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 7px; }
+.shop-feature .shop-facts dd small { margin: 0; white-space: nowrap; }
 .shop-feature .shop-facts > div + div { border-left: 1px solid rgb(255 255 255 / .22); }
 .shop-feature :is(dt, small) { color: rgb(255 255 255 / .82); }
-.shop-side { padding: 14px 16px 10px; border-radius: var(--round-l); background: var(--panel); }
-.shop-side header { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 24px; margin-bottom: 6px; }
-.shop-side h2 { font-size: var(--type-3); }
-.shop-side header :is(p, a, button) { min-height: 0; font-size: var(--type-1); }
-.side-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: calc(100% + 16px); margin: 0 -8px; padding: 6px 8px; border-radius: var(--round-m); text-align: left; transition: background-color .15s; }
-.side-row:hover { background: var(--sunk); }
-.side-row img { width: 48px; height: 48px; object-fit: cover; border-radius: var(--round-s); image-rendering: pixelated; }
-.side-row b { font-weight: 600; }
-.side-row span :is(b, small) { display: block; margin: 0; }
-.side-price { text-align: right; }
+.shop-shelves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px 12px; }
+.shop-shelf { min-width: 0; }
+.shop-shelf header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: var(--control-s); margin-bottom: 12px; }
+.shop-shelf header p { font-size: var(--type-1); color: var(--quiet); }
+.shop-shelf header p b { color: var(--ink); }
+/* A link inside a line keeps its look and gets a finger's height. */
+.shop-shelf header p a { display: inline-block; margin: -9px 0; padding: 9px 0; }
+.shop-goods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+.shop-goods .puppet-picture { object-fit: cover; image-rendering: pixelated; }
+/* What was sold: swiped sideways on a phone, to the edge of the screen and a little past it, so the next one shows. */
+.shop-rail { display: grid; grid-auto-flow: column; grid-auto-columns: 42%; gap: 12px; margin: -4px calc(-1 * var(--gutter)); padding: 4px var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 var(--gutter); scrollbar-width: none; }
+.shop-rail::-webkit-scrollbar { display: none; }
+.shop-rail li { min-width: 0; scroll-snap-align: start; }
+.puppet > small { display: block; }
 
 /* Every collection: its cover, a few of its pictures, and whose it is. */
 .shop-collections header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.shop-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 16px; border-radius: var(--round-l); background: var(--panel); }
+.shop-invite h2 { font-size: var(--type-3); }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.cards .waiting { min-height: 0; aspect-ratio: 4 / 3; border-radius: var(--round-l); }
 .card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; height: 100%; padding-bottom: 12px; border-radius: var(--round-l); overflow: hidden; background: var(--panel); transition: transform .2s, box-shadow .2s; }
 a.card:hover { transform: translateY(-3px); box-shadow: var(--lift-2); }
 .card-cover { position: relative; aspect-ratio: 3 / 2; margin-bottom: 10px; overflow: hidden; background: linear-gradient(120deg, #bfe3ff, #8fc3f5); }
@@ -718,7 +727,7 @@ a.card:hover .card-cover > img { transform: scale(1.05); }
 .puppet > b { margin-top: 8px; font-weight: 500; }
 .puppet > span b { font-weight: 700; }
 
-:where(.shop-side, .shop-over, .shelf-sold) :is(p, li) a:not(.side-row) { font-weight: 500; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+:where(.shop-shelf, .shop-over, .shelf-sold) :is(p, li) a:not(.puppet) { font-weight: 500; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 
 /* All of them. */
 .shelf-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 8px; margin-bottom: 16px; }
@@ -839,8 +848,12 @@ span.puppet-picture img { object-fit: cover; }
 @media (min-width: 900px) { .puppets { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .puppets { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (min-width: 768px) {
-  .shop-front { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .shop-feature { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: end; min-height: 380px; padding: 20px; }
+  .shop-feature { flex-wrap: nowrap; gap: 16px; min-height: 360px; padding: 20px; }
+  .shop-feature .shop-facts { order: 0; flex: none; }
+  .shop-feature .shop-facts > div { padding: 0 16px; }
+  /* Things for coins are the size of the puppets sold above them. */
+  .shop-rail { grid-auto-columns: 22%; }
+  .shop-goods { grid-template-columns: repeat(auto-fill, 22%); }
   .create { grid-template-columns: minmax(0, 1fr) minmax(0, 392px); }
   .create aside { position: sticky; top: 16px; }
   .create-pictures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -864,7 +877,6 @@ span.puppet-picture img { object-fit: cover; }
 @media (min-width: 1024px) { .puppet-window > .puppet-picture { image-rendering: pixelated; } }
 @media (min-width: 900px) {
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .cards .waiting { aspect-ratio: 3 / 2; }
   .card { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding-bottom: 14px; }
   .card-cover { grid-column: 1 / -1; aspect-ratio: 2 / 1; margin-bottom: 14px; }
   .card > .mark-face { display: grid; width: 44px; margin-left: 16px; aspect-ratio: 1; border-radius: var(--round-mark); }
@@ -881,8 +893,14 @@ span.puppet-picture img { object-fit: cover; }
   a.card:hover .card-few > span:nth-child(3) { transition-delay: .1s; }
 }
 @media (min-width: 1024px) {
-  .shop-front { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
-  .shop-feature { grid-column: span 2; grid-row: span 2; }
+  /* One shelf, six the same size: the four newest sales, a wider gap, then the two things for coins. */
+  .shop-shelves { grid-template-columns: repeat(4, minmax(0, 1fr)) 12px repeat(2, minmax(0, 1fr)); }
+  .shop-shelves > :first-child { grid-column: 1 / span 4; }
+  .shop-shelves > :last-child { grid-column: 6 / span 2; }
+  .shop-shelves > :only-child { grid-column: 1 / -1; }
+  .shop-goods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop-rail { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; overflow: visible; }
+  .shop-rail li:nth-child(n + 5) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .puppet .puppet-picture, .shop-feature img, .card, .card * { transition: none !important; } .puppet:hover .puppet-picture, .shop-feature:hover img, a.card:hover, a.card:hover * { transform: none !important; } }
 

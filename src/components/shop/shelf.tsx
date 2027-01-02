@@ -49,7 +49,7 @@ export function Shelf({ shelf, view, me, prices, last, onOpen }: Props) {
   const clear = useCallback(() => ask(Object.fromEntries(TRAITS.map((t) => [askFor(t), null]))), []);
 
   return (
-    <section className="shop-shelf" aria-labelledby="all-puppets">
+    <section aria-labelledby="all-puppets">
       <h2 id="all-puppets" className="sr-only" tabIndex={-1}>All puppets</h2>
       <div className="shelf-tools">
         <div className="page-tabs" role="group" aria-label="Which puppets">

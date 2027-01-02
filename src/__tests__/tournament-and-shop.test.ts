@@ -161,7 +161,7 @@ describe("what the shop says is yours", () => {
 describe("the buy button", () => {
   const good = { xpRequired: 10, available: 1, hasClaimed: false };
   it("says what stands between you and the thing", () => {
-    expect(buyState(good, false, null)).toEqual({ label: "Connect to buy", can: true });
+    expect(buyState(good, false, null)).toEqual({ label: "Sign in to buy", can: true });
     expect(buyState(good, true, null).can).toBe(false);
     expect(buyState(good, true, 4)).toEqual({ label: "6 more to go", can: false });
     expect(buyState(good, true, 10)).toEqual({ label: "Buy", can: true });

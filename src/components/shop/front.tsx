@@ -5,8 +5,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { OrgTick } from "@/components/organisation/confirmed";
 import { Money, Picture } from "@/components/shop/puppet";
+import { buttonVariants } from "@/components/ui/button";
 import { SUPPLY } from "@/lib/market/config";
-import { nameOf } from "@/lib/market/puppets";
 import { numbersOf } from "@/lib/market/read";
 import type { MarketView } from "@/lib/market/types";
 import { dayOf } from "@/lib/shelf";
@@ -21,40 +21,45 @@ export const Facts = ({ of }: { of: [label: string, value: ReactNode][] }) => (
   </dl>
 );
 
-/** The big window: the puppets, and what they go for. */
+/** The big window: the puppets, what they go for, and the way to all of them. */
 export function Feature({ view }: { view: MarketView }) {
   const { from, lastSale, owners } = numbersOf(view);
   const price = from ?? lastSale;
+  const facts: [string, ReactNode][] = [
+    [from ? "From" : "Last sale", price && <Money wei={price.price} usd={view.usd} />],
+    ["Items", <b key="items">{SUPPLY.toLocaleString("en-GB")}</b>],
+    ["Owners", owners && <b>{owners}</b>],
+  ];
   return (
     <Link href="/shop/puppets" className="shop-feature">
-      <Image src="/shop/puppets.webp" alt="" fill priority sizes="(min-width: 1024px) 800px, 100vw" />
+      <Image src="/shop/puppets.webp" alt="" fill priority sizes="(min-width: 1296px) 1200px, 100vw" />
       <span className="feature-name"><b>Puppets <OrgTick id={ISBJORN_ORG} size={20} /></b>By Isbjorn</span>
-      <Facts
-        of={[
-          [from ? "From" : "Last sale", price && <Money wei={price.price} usd={view.usd} />],
-          ["Items", <b key="items">{SUPPLY.toLocaleString("en-GB")}</b>],
-          ["Owners", owners && <b>{owners}</b>],
-        ]}
-      />
+      {/* Over the picture a number nobody knows yet is left out: a dash there reads as broken. */}
+      <Facts of={facts.filter(([, value]) => value)} />
+      <span className={buttonVariants()}>See all {SUPPLY.toLocaleString("en-GB")}</span>
     </Link>
   );
 }
 
-/** What puppets really went for, newest first. */
+/** How many of the last sales stand on the front. A phone swipes through all of them, a computer shows the first row. */
+const ON_FRONT = 12;
+
+/** What puppets really went for, newest first: a shelf to swipe along. */
 export function LastSold({ view }: { view: MarketView }) {
   return (
-    <section className="shop-side" aria-labelledby="last-sold">
+    <section className="shop-shelf" aria-labelledby="last-sold">
       <header>
         <h2 id="last-sold">Last sold</h2>
-        <Link href="/shop/puppets?show=sold" className="more-link">See all {view.sales.length}</Link>
+        <Link href="/shop/puppets?show=sold" className={buttonVariants({ variant: "plain", size: "sm" })}>See all {view.sales.length}</Link>
       </header>
-      <ul>
-        {view.sales.slice(0, 3).map((s) => (
+      <ul className="shop-rail">
+        {view.sales.slice(0, ON_FRONT).map((s) => (
           <li key={`${s.id} ${s.at}`}>
-            <Link href={`/shop/puppets?puppet=${s.id}`} className="side-row">
+            <Link href={`/shop/puppets?puppet=${s.id}`} className="puppet">
               <Picture id={s.id} />
-              <span><b>{nameOf(s.id)}</b><small>{dayOf(s.at)}</small></span>
-              <span className="side-price"><Money wei={s.price} usd={view.usd} /></span>
+              <b>#{s.id}</b>
+              <span><Money wei={s.price} usd={view.usd} /></span>
+              <small>{dayOf(s.at)}</small>
             </Link>
           </li>
         ))}
