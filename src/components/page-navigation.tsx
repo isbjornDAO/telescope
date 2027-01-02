@@ -43,7 +43,7 @@ export interface TabItem {
 /**
  * Tabs: Stories, Community, Build (Projects · Tournaments · Research), Calendar, Shop.
  * There is no Home tab: the logo goes home.
- * The bar has no drop-downs: each page carries its own tabs. `submenu` fills the phone menu, and the tabs on the Build pages.
+ * The bar and the phone menu show these tabs only: each page carries its own. `submenu` is the tabs on the Build pages.
  */
 export const TABS: TabItem[] = [
   {
@@ -61,12 +61,6 @@ export const TABS: TabItem[] = [
     badgeColor: "bg-[#40586F]",
     textColor: "text-[#40586F] dark:text-[#8cb7df]",
     match: (p: string) => p.startsWith("/community") || p.startsWith("/forum") || p.startsWith("/organisations"),
-    submenu: [
-      { href: "/community", label: "All posts" },
-      { href: "/community/organisations", label: "Official" },
-      { href: "/community?view=building", label: "Building" },
-      { href: "/community#competing", label: "Competing", locked: true },
-    ],
   },
   {
     href: "/projects",
@@ -111,12 +105,6 @@ export const ADMIN_TAB: TabItem = {
   badgeColor: "bg-[#D9383A]",
   textColor: "text-[#D9383A] dark:text-[#ff6b6d]",
   match: (p: string) => p.startsWith("/admin"),
-  submenu: [
-    { href: "/admin", label: "Dashboard" },
-    { href: "/admin/projects", label: "Projects" },
-    { href: "/admin/claims", label: "Claims" },
-    { href: "/admin/flags", label: "Flagged posts" },
-  ],
 };
 
 export const BUILD_TABS = TABS.find((t) => t.label === "Build")!.submenu!;

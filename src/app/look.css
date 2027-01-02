@@ -162,8 +162,6 @@ html { scrollbar-gutter: auto; }
 .menu-group > a { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: var(--type-4); font-weight: 700; letter-spacing: var(--tight); }
 .menu-group > a svg { width: 24px; height: 24px; flex: none; }
 .menu-group > a[aria-current] { color: var(--link); }
-.menu-group ul { display: flex; flex-wrap: wrap; column-gap: 20px; padding-left: 36px; }
-.menu-group li a { display: block; padding: 8px 0; color: var(--quiet); font-weight: 600; }
 
 /* ── Sky above inner pages ─────────────────────────────── */
 /* Tiles overlap by a pixel, or the sky behind them shows through as a thin upright line. */
@@ -468,13 +466,12 @@ html { scrollbar-gutter: auto; }
 }
 
 /* ── Footer ────────────────────────────────────────────── */
-.site-footer { background: #0d1838; color: #dcebfb; }
-.site-footer > div { padding: 38px var(--gutter); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; }
-.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 24px; }
-.site-footer a { display: inline-block; padding: 8px 0; font-weight: 600; }
+.site-footer { background: #0d1838; color: #dcebfb; font-size: var(--type-1); }
+.site-footer > div { padding: 2px var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.site-footer nav { display: flex; gap: 24px; }
 .site-footer a:hover { color: var(--sun); }
-.made-by { display: flex; align-items: center; gap: 12px; }
-.made-by img { width: 44px; height: 44px; }
+.made-by { display: flex; align-items: center; gap: 8px; }
+.made-by img { width: 24px; height: 24px; }
 
 @media (prefers-reduced-motion: reduce) {
   .earth-photo, .sighting { animation: none; }
@@ -1491,7 +1488,7 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .page-bar .coins { padding: 6px 16px; border-radius: var(--round-full); background: var(--panel); }
 .page-bar p a { font-weight: 600; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 .site-footer nav a { display: grid; place-items: center; width: 44px; height: 44px; margin-inline: -12px; }
-.site-footer nav svg { width: 20px; height: 20px; }
+.site-footer nav svg { width: 18px; height: 18px; }
 
 .fine details { margin-top: 6px; }
 .fine summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -1698,8 +1695,6 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .page-tabs > [data-locked] small { font-size: var(--type-1); font-weight: 500; }
 .page-tabs > [data-locked] svg:last-of-type { width: 14px; height: 14px; }
 .feed-tabs button[aria-pressed="true"], .page-tabs a[aria-current], .page-tabs button[data-state="active"] { background: var(--ink); color: var(--ice); }
-.menu-group li .menu-locked { display: inline-flex; align-items: center; gap: 6px; padding: 8px 0; color: var(--quiet); font-weight: 600; opacity: .75; }
-.menu-group li .menu-locked svg { width: 14px; height: 14px; }
 
 .mark-face svg { width: 100%; height: 100%; }
 .mark-face text { font-size: 17px; font-weight: 700; letter-spacing: var(--tight); fill: #13224a; } /* fits its box */

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Lock, Menu, User } from "lucide-react";
+import { Menu, User } from "lucide-react";
 import { useAccount } from "wagmi";
 import type { Address } from "viem";
 
@@ -42,28 +42,13 @@ export function Navbar() {
           <SheetContent side="right" className="menu-sheet">
             <SheetTitle className="sr-only">Menu</SheetTitle>
             <nav>
-              {tabs.map(({ href, label, icon: Icon, match, submenu }) => (
+              {tabs.map(({ href, label, icon: Icon, match }) => (
                 <div key={href} className="menu-group">
                   <Link href={href} onClick={() => setIsOpen(false)} aria-current={match(pathname) ? "page" : undefined}>
                     <Icon aria-hidden="true" />
                     {label}
                     {href === "/calendar" && <OnAir />}
                   </Link>
-                  {submenu && (
-                    <ul>
-                      {submenu.slice(label === "Build" ? 0 : 1).map((item) => (
-                        <li key={item.href}>
-                          {item.locked ? (
-                            <span className="menu-locked"><Lock aria-hidden="true" /> {item.label}<span className="sr-only">, not open yet</span></span>
-                          ) : (
-                            <Link href={item.href} onClick={() => setIsOpen(false)}>
-                              {item.label}
-                            </Link>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
                 </div>
               ))}
               {isConnected && (
