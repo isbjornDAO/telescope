@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Command } from "cmdk";
@@ -104,6 +104,12 @@ export function SearchEverything() {
     router.push(href);
   };
 
+  // The list keeps its place when the results under it change, which hid the best matches above it on a phone.
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    list.current?.scrollTo({ top: 0 });
+  }, [q]);
+
   return (
     <>
       <button type="button" className="search-open" onClick={() => setOpen(true)} aria-label="Search everything" title="Search">
@@ -117,7 +123,7 @@ export function SearchEverything() {
               <Search aria-hidden="true" />
               <Command.Input value={q} onValueChange={setQ} placeholder="Posts, people, stories, projects" />
             </label>
-            <Command.List>
+            <Command.List ref={list}>
               {(wanted ? grouped(found, wanted) : [["Pages", found] as [Kind, Found[]]]).map(([kind, some]) => (
                 <Command.Group key={kind} heading={wanted ? kind : "Go to"}>
                   {some.map((f) => (
