@@ -1,3 +1,4 @@
+import type { Cam } from "./cams";
 import type { EventView } from "./forum/types";
 import { streamFrom } from "./live";
 import { mediaIn } from "./post-media";
@@ -11,9 +12,9 @@ export const channelTitle = (id: string) => CHANNELS[id] ?? "Community";
 export const channelOf = (board: string) => (board in CHANNELS ? board : REST);
 export const channelOrder = (id: string) => [...Object.keys(CHANNELS), REST].indexOf(id);
 
-/** One thing to watch on the calendar: a video, or a live event. */
+/** One thing to watch on the calendar: a video, a live event, or a live channel. */
 export interface Watch {
-  /** The conversation's id for a shared video, "pick-" and the video's own id for one Telescope picked, or the event's id. */
+  /** The conversation's id for a shared video, "pick-" and the video's own id for one Telescope picked, or the event's or the channel's id. */
   id: string;
   channel: string;
   url: string | null;
@@ -26,6 +27,7 @@ export interface Watch {
   /** When somebody shared it. */
   at: string | null;
   event?: EventView;
+  cam?: Cam;
 }
 
 export const PICKS: Watch[] = list.picks.map(({ id, channel, title }) => ({ id: `pick-${id}`, channel, title, url: `https://www.youtube.com/watch?v=${id}`, by: null, threadId: null, replies: 0, at: null }));

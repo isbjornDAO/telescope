@@ -957,20 +957,27 @@ span.puppet-picture img { object-fit: cover; }
 .choices :checked + span { background: var(--ink); color: var(--ice); }
 .choices :focus-visible + span { outline: 3px solid var(--sun); outline-offset: 2px; }
 
-/* Calendar: the month on the left; what is on now, the TV guide and then day by day beside it. */
+/* Calendar: the month on the left; the screen, the live channels and then day by day beside it. */
 .calendar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .calendar h2 { font-size: var(--type-4); line-height: 1.1; }
+.calendar .agenda h2 { font-size: var(--type-3); line-height: 1.25; }
 .calendar-today, .calendar-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-content: start; justify-items: start; min-width: 0; scroll-margin-top: 16px; }
 .calendar-today > *, .calendar-days > .agenda { width: 100%; }
 .calendar-today > h2 { margin-bottom: -16px; }
 .calendar-side { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .calendar-today.home-waiting span:nth-child(2) { height: 420px; }
 .calendar-side.home-waiting span { height: 340px; }
-@media (min-width: 760px) { .calendar { grid-template-columns: 264px minmax(0, 1fr); } .calendar-today { grid-column: 1 / -1; } }
-@media (min-width: 1240px) {
-  .calendar { grid-template-rows: auto 1fr; }
-  .calendar-today, .calendar-days { grid-column: 2; }
-  .calendar-side { position: sticky; top: 16px; grid-area: 1 / 1 / span 2; align-self: start; }
+@media (min-width: 760px) {
+  .calendar { grid-template-columns: 264px minmax(0, 1fr); }
+  .calendar-today { grid-column: 1 / -1; }
+  .calendar-side { position: sticky; top: 16px; align-self: start; }
+}
+/* On a computer the channels stand beside the screen, like the list beside a television. */
+@media (min-width: 1000px) {
+  .calendar-today { grid-template-columns: 264px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 32px; }
+  .calendar-today > * { grid-column: 2; }
+  .calendar-today > .tv { grid-area: 1 / 1 / span 3; }
+  .calendar-today.home-waiting > span:first-child { grid-area: 1 / 1 / span 3; height: auto; }
 }
 /* A video's own picture, or a place from above. */
 .still { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--round-m); background: linear-gradient(140deg, #1a2d5e, #1d6ea8) center / cover; }
@@ -978,15 +985,18 @@ span.puppet-picture img { object-fit: cover; }
 /* YouTube's smaller stills have black above and below. These keep it out of sight in every shape. */
 .still img[src*="/youtube/"] { top: -18%; height: 136%; }
 .player img[src*="hqdefault"] { scale: 1.02; }
-.still svg { position: absolute; inset: 0; width: 34px; height: 34px; margin: auto; padding: 10px; border-radius: 50%; background: var(--sun); color: #13224a; fill: currentColor; }
+.still svg { position: absolute; inset: 0; width: 34px; height: 34px; margin: auto; padding: 10px; border-radius: 50%; background: rgb(8 18 50 / .72); color: #fff; fill: currentColor; }
 .agenda { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .agenda ul { display: grid; gap: 10px; }
 .agenda li { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) 96px; align-items: center; gap: 12px; padding: 10px; border-radius: var(--round-l); background: var(--panel); }
-.agenda i { display: grid; place-content: center; justify-items: center; height: 56px; border-radius: var(--round-m); background: #1a2d5e; color: #fff; font-size: var(--type-1); font-style: normal; font-weight: 600; line-height: 1.2; }
-.agenda [data-kind="trip"] i { background: var(--sun); color: #13224a; }
-.agenda [data-kind="day"] i { background: #6fd68a; color: #13224a; }
+.agenda i { display: grid; place-content: center; justify-items: center; height: 56px; border-radius: var(--round-m); background: var(--sunk); color: var(--quiet); font-size: var(--type-1); font-style: normal; font-weight: 600; line-height: 1.2; }
+.agenda i::after { content: ""; width: 16px; height: 4px; margin-top: 5px; border-radius: var(--round-full); background: var(--lagoon); }
+.agenda [data-kind="trip"] i::after { background: #e5a100; }
+.agenda [data-kind="day"] i::after { background: #35a457; }
 .agenda [data-live] i { background: #c8262c; color: #fff; }
-.agenda i b { font-size: var(--type-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+.agenda [data-live] i::after { display: none; }
+.agenda i b { color: var(--ink); font-size: var(--type-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+.agenda [data-live] i b { color: inherit; }
 .agenda p button { display: block; width: 100%; font-weight: 700; line-height: 1.3; text-align: left; }
 /* The whole row opens it. */
 .agenda p button::after { content: ""; position: absolute; inset: 0; border-radius: var(--round-l); }
@@ -1002,6 +1012,15 @@ span.puppet-picture img { object-fit: cover; }
 .room { --panel: #1a2d5e; --sunk: #263d77; --ink: #fff; --ice: #13224a; --quiet: #b9cbe6; --line: #38528c; --link: #9bd8ff; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: var(--round-l); background: #122148; color: #fff; }
 .room-screen { min-width: 0; }
 .room .player { margin: 0; border-radius: 0; }
+.room .player > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* A picture of the whole Earth, on the black of space. */
+.room-picture { position: relative; overflow: hidden; background: #000; }
+.room .room-picture > img { object-fit: contain; }
+/* The camera owner's own frame: the picture, and their name under it on their own white. */
+.room-frame { position: relative; max-width: 800px; margin: 0 auto; padding-top: calc(min(56.25%, 450px) + 125px); background: #fff; color-scheme: light; }
+.room-frame > .player { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; background: none; }
+.room-who a { color: var(--link); }
+.room-who a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .room-wait { position: relative; display: grid; place-content: center; justify-items: center; gap: 8px; aspect-ratio: 16 / 9; padding: 24px; background: linear-gradient(140deg, #1a2d5e, #1d6ea8); text-align: center; }
 .room-wait img { object-fit: cover; opacity: .45; }
 .room-wait p { position: relative; }
@@ -1017,10 +1036,10 @@ span.puppet-picture img { object-fit: cover; }
 .room-who .mark-face i { font-size: var(--type-1); }
 .room-who .mark-face img { width: 78%; box-shadow: none; }
 .room .story-actions { margin-top: 10px; }
-.room-talk { display: flex; flex-direction: column; min-width: 0; height: 340px; background: #0e1a3a; }
+.room-talk { display: flex; flex-direction: column; min-width: 0; max-height: 340px; background: #0e1a3a; }
+.room[data-phase] .room-talk { height: 340px; }
 .dark .room-talk { background: #182a58; }
 .room-talk .kinds { margin: 0; padding: 10px 12px; }
-.room-talk h4 { padding: 14px 16px 6px; font-size: var(--type-2); font-weight: 700; }
 .room-talk .chat, .room-words { flex: 1; min-height: 0; height: auto; border-radius: 0; background: none; }
 .room-words { overflow-y: auto; padding: 0 4px 12px; }
 .room-words:focus-visible { outline-offset: -3px; }
@@ -1031,34 +1050,39 @@ span.puppet-picture img { object-fit: cover; }
 .room[data-phase] .room-words > .said > .said-head, .room[data-phase] .room-words > .said > .said-in > :is(h2, .words) { display: none; }
 .room-words .said-event, .room-words > .said > .said-in > .player, .room-words .say > .said-face { display: none; }
 .room-quiet { padding: 12px 16px; color: var(--quiet); }
-@media (min-width: 900px) { .room { grid-template-columns: minmax(0, 1fr) 304px; } .room-talk { height: auto; contain: size; } }
-/* The TV guide: a row for each channel, half an hour for each picture, and a line where we are now. */
-.tv { --hour: 440px; --names: 124px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.tv header { display: flex; align-items: center; }
-.tv header h2 { flex: 1; }
-.tv > .button { justify-self: start; margin-top: 8px; }
-.tv-lane { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-.tv-all { position: relative; width: calc(var(--names) + var(--hours) * var(--hour)); }
-.tv-hours { position: relative; height: 26px; margin-left: var(--names); color: var(--quiet); font-size: var(--type-1); font-weight: 600; font-variant-numeric: tabular-nums; }
-.tv-hours span { position: absolute; left: calc(var(--at) * var(--hour)); }
-.tv-channel { display: grid; grid-template-columns: var(--names) minmax(0, 1fr); }
-.tv-channel > p { position: sticky; left: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding-right: 8px; background: var(--ice); font-size: var(--type-1); font-weight: 700; line-height: 1.2; }
-.tv-channel [data-channel="live"] { background: #c8262c; }
-.tv-channel [data-channel="arctic"] { background: linear-gradient(145deg, #7fd4f2, #2f6fb5); }
-.tv-channel ol { position: relative; height: 96px; }
-.tv-channel li { position: absolute; inset-block: 4px; left: calc(var(--at) * var(--hour)); width: calc(var(--for) * var(--hour) - 8px); }
-.tv-channel button { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: var(--round-m); background: #1a2d5e; color: #fff; text-align: left; scroll-margin-left: calc(var(--names) + 8px); }
-.tv-channel .still { position: absolute; inset: 0 auto 0 0; width: min(100%, var(--hour)); aspect-ratio: auto; border-radius: 0; }
-.tv-channel button b { position: absolute; inset: auto 0 0; padding: 26px 10px 8px; background: linear-gradient(transparent, rgb(8 18 50 / .85) 65%); font-size: var(--type-1); font-weight: 600; line-height: 1.25; }
-.tv-channel button b span { position: relative; z-index: 2; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.tv-channel button em { position: absolute; top: 8px; left: 8px; padding: 2px 9px; border-radius: var(--round-s); background: #c8262c; font-size: var(--type-1); font-style: normal; font-weight: 700; }
-.tv-channel [aria-current]::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--sun); border-radius: var(--round-m); }
-.tv-channel button:focus-visible { outline-offset: -3px; }
-/* Until a live event starts, its row says when. */
-.tv-channel [data-next] .still { width: 124px; }
-.tv-channel [data-next] b { inset: 0 0 0 124px; display: flex; align-items: center; padding: 0 14px; background: none; }
-.tv-now { position: absolute; z-index: 1; inset-block: 22px 0; left: calc(var(--names) + var(--at) * var(--hour)); width: 2px; background: #c8262c; pointer-events: none; }
-@media (max-width: 759px) { .tv { --hour: 380px; --names: 44px; } .tv-channel > p { padding: 0; font-size: 0; } } /* fits its box */
+@media (min-width: 900px) { .room[data-phase] { grid-template-columns: minmax(0, 1fr) 304px; } .room[data-phase] .room-talk { height: auto; max-height: none; contain: size; } }
+/* The TV guide: a line for each live channel, and the sky over it for the next 24 hours. */
+.tv { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+.tv-hours { position: relative; height: 18px; margin: 6px 8px 0; color: var(--quiet); font-size: var(--type-1); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 18px; }
+.tv-hours span { position: absolute; transform: translateX(-50%); }
+.tv-hours span:first-child { transform: none; color: var(--ink); }
+.tv ul { display: grid; gap: 2px; }
+.tv li button { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; width: 100%; padding: 8px; border-radius: var(--round-l); text-align: left; }
+.tv li button:hover, .tv li [aria-current] { background: var(--panel); }
+.tv .still { grid-row: 1 / span 2; border-radius: var(--round-s); }
+.tv .still[data-cam] { background: #000 !important; }
+.tv .still[data-cam] img { object-fit: contain; }
+.tv li b { align-self: end; overflow: hidden; font-size: var(--type-2); font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.tv li time { align-self: end; color: var(--quiet); font-size: var(--type-1); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.tv li span:not(.still) { grid-area: 2 / 2 / auto / span 2; align-self: start; overflow: hidden; color: var(--quiet); font-size: var(--type-1); text-overflow: ellipsis; white-space: nowrap; }
+/* The sky is a thin line, and stands tall for the hours the channel is at its best. */
+.tv-sky { position: relative; grid-column: 1 / -1; height: 14px; margin-top: 8px; background-repeat: no-repeat; background-size: 0 0; }
+.tv-sky::before { content: ""; position: absolute; inset: 5px 0; border-radius: var(--round-full); background-image: inherit; opacity: .8; }
+.tv-sky i { position: absolute; inset-block: 0; border-radius: var(--round-s); background-repeat: no-repeat; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .5); }
+/* Films: a row to swipe on a phone, four across on a computer. */
+.films { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; }
+.films header { display: flex; align-items: center; gap: 12px; }
+.films header h2 { flex: 1; }
+.films ul { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+.films li { flex: 0 0 min(62%, 240px); scroll-snap-align: start; }
+.films li button { display: grid; gap: 4px; width: 100%; text-align: left; }
+.films .still { margin-bottom: 4px; }
+.films li b { display: -webkit-box; overflow: hidden; font-size: var(--type-2); font-weight: 600; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.films li span:not(.still) { overflow: hidden; color: var(--quiet); font-size: var(--type-1); text-overflow: ellipsis; white-space: nowrap; }
+.films li button:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.films [aria-current] .still { outline: 3px solid var(--ink); outline-offset: -3px; }
+.films > .button { justify-self: start; }
+@media (min-width: 760px) { .films ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 16px; overflow: visible; } }
 .on-air { display: inline-block; width: 9px; height: 9px; margin-left: 7px; border-radius: 50%; background: #ff5a5f; }
 /* ── Live chat: fills the height its parent gives it ───── */
 .chat { display: flex; flex-direction: column; height: 100%; min-width: 0; min-height: 0; border-radius: var(--round-l); background: var(--panel); color: var(--ink); overflow: hidden; }
@@ -1067,10 +1091,16 @@ span.puppet-picture img { object-fit: cover; }
 .chat-scroll:focus-visible { outline-offset: -3px; }
 /* A few lines sit at the bottom, next to the box you type in. */
 .chat-scroll > ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: auto; }
-.chat-empty { display: grid; justify-items: center; gap: 8px; margin: auto; color: var(--quiet); text-align: center; text-wrap: balance; }
-.chat-empty div { display: flex; gap: 6px; }
-.chat-empty button { width: var(--control-l); height: var(--control-l); border-radius: 50%; background: var(--sunk); font-size: var(--type-4); line-height: 1; }
-.chat-empty button:hover { transform: scale(1.1); }
+.chat > header { display: flex; align-items: center; gap: 8px; min-height: var(--control-l); padding: 8px 14px 0 16px; }
+.chat > header h4 { flex: 1; font-size: var(--type-2); font-weight: 700; }
+.chat-hello { display: flex; gap: 6px; margin-left: auto; }
+.chat-hello button { width: var(--control); height: var(--control); border-radius: 50%; background: var(--sunk); font-size: var(--type-3); line-height: 1; }
+.chat-hello button:hover { transform: scale(1.1); }
+.chat-empty { margin: auto; color: var(--quiet); text-align: center; text-wrap: balance; }
+/* Nothing said yet: no empty list, only the hellos and the box to type in. Beside a live event the column keeps its height. */
+.chat[data-quiet] .chat-body { display: none; }
+.chat[data-quiet] .chat-write { border-top: 0; padding-top: 8px; }
+.room[data-phase] .chat[data-quiet] .chat-body { display: flex; }
 .chat-line { --face: 24px; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 9px; align-items: start; }
 .chat-line[data-sending] { opacity: .6; }
 .chat-line .ringed { --rk-w: 1.5px; --rk-gap: 1.5px; }
@@ -1110,10 +1140,10 @@ span.puppet-picture img { object-fit: cover; }
 /* One short line under a day, and one unbroken line under a trip. */
 .month-days i { position: absolute; bottom: 0; left: calc(50% - 8px); width: 16px; border-radius: var(--round-full); }
 .month-days i[data-long] { left: 0; width: 100%; border-radius: 0; }
-.month-kinds { display: grid; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
-.month-kinds button { display: flex; align-items: center; gap: 10px; min-height: var(--control-s); padding: 0 8px; border-radius: var(--round-s); font-size: var(--type-1); font-weight: 600; text-align: left; }
+.month-kinds { display: flex; flex-wrap: wrap; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.month-kinds button { display: flex; align-items: center; gap: 6px; min-height: var(--control-s); padding: 0 7px; border-radius: var(--round-s); font-size: var(--type-1); font-weight: 600; text-align: left; white-space: nowrap; }
 .month-kinds button:hover { background: var(--sunk); }
-.month-kinds i { width: 16px; border-radius: var(--round-full); }
+.month-kinds i { width: 12px; border-radius: var(--round-full); }
 .month-kinds [aria-pressed="false"] { color: var(--quiet); text-decoration: line-through; }
 .month-kinds [aria-pressed="false"] i { background: var(--line); }
 .happening { display: grid; gap: 12px; max-width: 520px; padding: 26px; border: 0; border-radius: var(--round-l)!important; background: var(--panel); color: var(--ink); }

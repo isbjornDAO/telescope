@@ -11,14 +11,16 @@ import { EventWindow } from "@/components/calendar/event-form";
 import { Guide } from "@/components/calendar/guide";
 import { Room, useNow } from "@/components/calendar/live-room";
 import { Month } from "@/components/calendar/month";
-import { ShareVideo, Still } from "@/components/calendar/videos";
+import { Films, ShareVideo, Still } from "@/components/calendar/videos";
 import { PhotoCredit } from "@/components/stories/story-photo";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useCams } from "@/hooks/use-cams";
 import { useConversation } from "@/hooks/use-forum";
 import { useHappenings, useLiveEvents } from "@/hooks/use-happenings";
 import { useVideos } from "@/hooks/use-videos";
 import { useWorldSession } from "@/hooks/use-world";
-import { guide, onNow, spanOf, watchEvent } from "@/lib/guide";
+import { camNow, watchCam } from "@/lib/cams";
+import { eventNow, films, watchEvent } from "@/lib/guide";
 import { clockTime, dayByDay, dayKey, type Happening } from "@/lib/happenings";
 import { shortDate } from "@/lib/organisations";
 import { SIGHTINGS } from "@/lib/sightings";
@@ -29,7 +31,7 @@ const NONE: never[] = [];
 /** Days under the guide before "Show more". */
 const FEW = 5;
 
-/** Day by day. Today opens with what is on now, everyone talking beside it, and the TV guide. The month stays on the left. */
+/** Day by day. Today opens with the screen, a live channel playing on it, and the TV guide of every channel. The month stays on the left. */
 export default function CalendarPage() {
   return (
     <>
@@ -63,16 +65,19 @@ function Calendar() {
   const { all, discordOn } = useHappenings();
   const { data: events = NONE, isLoading: asking, change } = useLiveEvents();
   const { videos, isLoading, add } = useVideos();
+  const cams = useCams();
   const { me } = useWorldSession();
   const now = useNow();
   const today = dayKey(new Date(now));
   const askedVideo = useAsked(videos, isLoading);
-  const askedEvent = useSearchParams().get("event");
+  const address = useSearchParams();
+  const askedEvent = address.get("event");
+  const askedCam = cams.find((c) => c.id === address.get("channel"));
   const top = useRef<HTMLDivElement>(null);
   const days = useRef<HTMLDivElement>(null);
   /** The last one somebody pressed play on, so it plays at once. */
   const [started, setStarted] = useState<string>();
-  /** They pressed play on what was on, so it stays when its half hour is over. */
+  /** They pressed play on what was on, so it stays when the screen would have moved on. */
   const [kept, setKept] = useState<Watch>();
   const [day, setDay] = useState<string>();
   const [off, setOff] = useState<Happening["kind"][]>([]);
@@ -82,14 +87,15 @@ function Calendar() {
 
   if (asking || isLoading) return <Waiting />;
 
-  const span = spanOf(events, now);
-  const channels = guide(videos, events, span);
   const event = events.find((e) => e.id === askedEvent);
-  const asked = event ? watchEvent(event) : askedVideo;
-  const watch = asked ?? kept ?? onNow(channels, now);
+  const asked = event ? watchEvent(event) : askedVideo ?? (askedCam && watchCam(askedCam));
+  // Nobody picked: a live event has the screen from half an hour before it starts, and a live channel the rest of the time.
+  const onAir = eventNow(events, now);
+  const channel = camNow(cams, now);
+  const watch = asked ?? kept ?? (onAir ? watchEvent(onAir) : channel && watchCam(channel));
 
   const play = (w: Watch) => {
-    window.history.pushState(null, "", `/calendar?${w.event ? "event" : "video"}=${w.id}`);
+    window.history.pushState(null, "", `/calendar?${w.event ? "event" : w.cam ? "channel" : "video"}=${w.id}`);
     setStarted(w.id);
     top.current?.scrollIntoView({ behavior: glide(), block: "start" });
   };
@@ -114,19 +120,19 @@ function Calendar() {
       <div className="calendar-today" ref={top}>
         <h2>Today, {longDay(today, today)}</h2>
         {watch && <Room watch={watch} now={now} start={started === watch.id} onPlay={() => { setStarted(watch.id); if (!asked) setKept(watch); }} onChange={change} />}
-        <Guide channels={channels} {...span} now={now} playing={watch?.id} onPick={play} />
+        <Guide cams={cams} now={now} playing={watch?.cam?.id} onPick={(cam) => play(watchCam(cam))} />
         {todays && <Day id="also" title="Also today" list={todays.list} onOpen={show} />}
       </div>
 
       <aside className="calendar-side">
         <Month all={shown} day={day ?? today} today={today} onDay={go} off={off} onOff={(kind) => setOff(off.includes(kind) ? off.filter((k) => k !== kind) : [...off, kind])} />
-        <Button type="button" onClick={() => setAdding("video")}><Plus aria-hidden="true" /> Share a video</Button>
         {(me?.isAdmin || me?.verifiedTeam) && <Button type="button" variant="plain" onClick={() => setAdding("event")}><Plus aria-hidden="true" /> Add a live event</Button>}
       </aside>
 
       <div className="calendar-days" ref={days}>
         {(more ? rest : rest.slice(0, FEW)).map((d) => <Day key={d.day} id={`day-${d.day}`} title={longDay(d.day, today)} list={d.list} onOpen={show} />)}
         {!more && rest.length > FEW && <Button type="button" variant="plain" onClick={() => setMore(true)}>Show more days</Button>}
+        <Films list={films(videos, now)} playing={watch?.id} onPick={play} onShare={() => setAdding("video")} />
         {again.length > 0 && <Day id="again" title="Watch again" list={again} onOpen={show} />}
         {discordOn && <Button type="button" variant="link" onClick={() => setAdding("discord")}>Show your Discord events here</Button>}
         <p className="photo-credit">Satellite photos contain modified Copernicus Sentinel data.</p>

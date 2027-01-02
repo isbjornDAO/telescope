@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Play } from "lucide-react";
+import { Play, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAnonymous } from "@/hooks/use-draft";
@@ -19,6 +19,34 @@ export function Still({ url, photo, play, large }: { url?: string | null; photo?
   const [failed, setFailed] = useState(false);
   const picture = (!failed && pictureOf(url)) || (photo && (large ? satUrl : satThumb)(photo));
   return <span className="still" style={large && photo ? { backgroundImage: `url(${satThumb(photo)})` } : undefined}>{picture && <img src={picture} alt="" loading="lazy" onError={() => setFailed(true)} />}{play && <Play aria-hidden="true" />}</span>;
+}
+
+/** Films in the row before "Show all films". */
+const FEW = 8;
+
+/** Films to watch when you like: what people shared, then Telescope's own picks. One press plays it on the screen. */
+export function Films({ list, playing, onPick, onShare }: { list: Watch[]; playing?: string; onPick: (video: Watch) => void; onShare: () => void }) {
+  const [all, setAll] = useState(false);
+  return (
+    <section className="films" aria-labelledby="films">
+      <header>
+        <h2 id="films">Films</h2>
+        <Button type="button" variant="plain" size="sm" onClick={onShare}><Plus aria-hidden="true" /> Share a video</Button>
+      </header>
+      <ul>
+        {(all ? list : list.slice(0, FEW)).map((video) => (
+          <li key={video.id}>
+            <button type="button" aria-current={playing === video.id || undefined} onClick={() => onPick(video)}>
+              <Still url={video.url} play />
+              <b>{video.title}</b>
+              {video.by && <span>{video.by}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {!all && list.length > FEW && <Button type="button" variant="plain" size="sm" onClick={() => setAll(true)}>Show all {list.length} films</Button>}
+    </section>
+  );
 }
 
 /** Shares a video the way any post is made, so replies, reactions and moderation all work on it. */
@@ -52,7 +80,7 @@ export function ShareVideo({ onClose, onShared }: { onClose: () => void; onShare
     <Dialog open onOpenChange={(on) => !on && onClose()}>
       <DialogContent className="happening project-window">
         <DialogTitle>Share a video</DialogTitle>
-        <DialogDescription className="happening-text">Yours, or one worth watching. It goes on the TV guide right away.</DialogDescription>
+        <DialogDescription className="happening-text">Yours, or one worth watching. It plays here right away.</DialogDescription>
         <form
           className="form form-bare"
           onSubmit={(e) => {

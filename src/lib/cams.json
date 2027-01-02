@@ -1,0 +1,89 @@
+[
+  {
+    "id": "lava",
+    "name": "Lava",
+    "place": "Kīlauea, Hawaiʻi",
+    "by": "USGS",
+    "source": "https://www.usgs.gov/volcanoes/kilauea/webcams",
+    "lat": 19.41,
+    "lon": -155.28,
+    "zone": "Pacific/Honolulu",
+    "best": "dark",
+    "youtube": "HggWKlZv9yk"
+  },
+  {
+    "id": "badgers",
+    "name": "Badgers",
+    "place": "Peak District, England",
+    "by": "Barn Owl Live",
+    "source": "https://barnowl.live",
+    "lat": 53.35,
+    "lon": -1.83,
+    "zone": "Europe/London",
+    "best": "dark",
+    "frame": "https://peaky-weather.web.app/BadgerWood_Live_Widget.html",
+    "poster": "Y_Mkegk-K4E"
+  },
+  {
+    "id": "owl",
+    "name": "Barn owl",
+    "place": "Peak District, England",
+    "by": "Barn Owl Live",
+    "source": "https://barnowl.live",
+    "lat": 53.35,
+    "lon": -1.83,
+    "zone": "Europe/London",
+    "best": "light",
+    "frame": "https://peaky-weather.web.app/Barn_Owl_Live_Widget02.html",
+    "poster": "AorGWrn-vx8"
+  },
+  {
+    "id": "nest",
+    "name": "Nest box",
+    "place": "Peak District, England",
+    "by": "Barn Owl Live",
+    "source": "https://barnowl.live",
+    "lat": 53.35,
+    "lon": -1.83,
+    "zone": "Europe/London",
+    "best": "light",
+    "frame": "https://peaky-weather.web.app/MeadowView_Live_Widget.html",
+    "poster": "64CTnlr9Smo"
+  },
+  {
+    "id": "ice",
+    "name": "Icebergs",
+    "place": "Ilulissat, Greenland",
+    "by": "afarTV",
+    "source": "https://www.youtube.com/@afartv",
+    "lat": 69.22,
+    "lon": -51.1,
+    "zone": "America/Godthab",
+    "best": "light",
+    "youtube": "VVa_nZtUofE"
+  },
+  {
+    "id": "aurora",
+    "name": "Northern lights",
+    "place": "Utsjoki, Finland",
+    "by": "Aurora Holidays",
+    "source": "https://www.youtube.com/@AuroraHolidays",
+    "lat": 69.91,
+    "lon": 27.03,
+    "zone": "Europe/Helsinki",
+    "best": "dark",
+    "channel": "UC7sG1cQ5TFIJarNQa2SSfGw",
+    "poster": "EGN2eYQPS1o"
+  },
+  {
+    "id": "earth",
+    "name": "Earth",
+    "place": "From 35,800 km up",
+    "by": "NOAA",
+    "source": "https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G18",
+    "lat": 0,
+    "lon": -137.2,
+    "best": "sunlit",
+    "picture": "https://cdn.star.nesdis.noaa.gov/GOES18/ABI/FD/GEOCOLOR/"
+  }
+]

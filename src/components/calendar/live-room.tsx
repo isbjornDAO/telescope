@@ -1,8 +1,9 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Bell, Radio } from "lucide-react";
+import { Bell, Play, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StreamItem } from "@/components/community/stream-item";
 import { CancelEvent, EventWindow } from "@/components/calendar/event-form";
@@ -10,8 +11,10 @@ import { LiveChat } from "@/components/calendar/live-chat";
 import { TeamMark } from "@/components/mark";
 import { OrgLink } from "@/components/organisation/org-link";
 import { Player } from "@/components/player";
+import { SocialIcon } from "@/components/social-links";
 import { useConversation } from "@/hooks/use-forum";
 import { useWorldSession } from "@/hooks/use-world";
+import { clockThere, frameOf, pictureOf, skyWords, type Cam } from "@/lib/cams";
 import type { EventView } from "@/lib/forum/types";
 import { clockTime } from "@/lib/happenings";
 import { saveToCalendar } from "@/lib/ics";
@@ -39,20 +42,31 @@ interface Props {
   onChange: (id: string, event?: EventView) => void;
 }
 
-/** The screen: what is on now, or what somebody picked, with everyone talking beside it. */
+/** The screen: a live channel, a live event or a film, with everyone talking under it. At a live event they talk beside it. */
 export function Room({ watch, now, start, onPlay, onChange }: Props) {
-  const { event } = watch;
+  const { event, cam } = watch;
   const phase = event && phaseOf(event, now);
   return (
     <section className="room" data-phase={phase} aria-labelledby="room">
       <div className="room-screen">
         {event && (phase === "soon" || !event.streamUrl) ? (
           <Wait event={event} phase={phase!} now={now} />
+        ) : cam ? (
+          <div onClickCapture={onPlay}><CamScreen key={`${cam.id} ${start}`} cam={cam} start={start} now={now} /></div>
         ) : (
           <div onClickCapture={onPlay}><Player key={`${watch.id} ${start}`} url={watch.url!} title={watch.title} start={start} /></div>
         )}
         {event ? (
           <AboutEvent event={event} phase={phase!} onChange={onChange} />
+        ) : cam ? (
+          <div className="room-about">
+            <h3 id="room">{cam.name}</h3>
+            <p className="room-who">
+              <span>{cam.place}</span>
+              <span>{[clockThere(cam, now), skyWords(cam, now).toLowerCase()].filter(Boolean).join(", ")}</span>
+              <a href={cam.source} target="_blank" rel="noopener noreferrer">{cam.by}</a>
+            </p>
+          </div>
         ) : (
           <div className="room-about">
             <h3 id="room">{watch.title}</h3>
@@ -63,6 +77,41 @@ export function Room({ watch, now, start, onPlay, onChange }: Props) {
       <Talk watch={watch} live={phase === "live"} />
     </section>
   );
+}
+
+/**
+ * A live channel on the screen. Its picture comes through Telescope, and the camera's own site is asked for nothing
+ * until somebody presses play, here or on its line in the guide. The frame follows the same rules as the one in
+ * `player.tsx`: the other site runs in it and can touch nothing on this page.
+ */
+function CamScreen({ cam, start, now }: { cam: Cam; start: boolean; now: number }) {
+  const [on, setOn] = useState(start);
+  const [failed, setFailed] = useState(false);
+  const frame = frameOf(cam);
+  const title = `${cam.name}, live from ${cam.by}`;
+  // A picture that is made again every ten minutes is Telescope's own to show, so it needs no press.
+  if (!frame) return <div className="player room-picture">{!failed && <img src={pictureOf(cam, true, now)} alt={`${cam.name}, as it looks now`} onError={() => setFailed(true)} />}</div>;
+  if (!on)
+    return (
+      <button type="button" className="player" data-film="" aria-label={`Play ${title}`} onClick={() => setOn(true)}>
+        {!failed && <img src={pictureOf(cam, true)} alt="" onError={() => setFailed(true)} />}
+        <Play aria-hidden="true" />
+        {!cam.frame && <span><SocialIcon place="youtube" /> YouTube</span>}
+      </button>
+    );
+  const inside = (
+    <iframe
+      className="player"
+      src={frame}
+      title={title}
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
+      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
+    />
+  );
+  // The owner's own frame carries their name under the picture, which is what they ask for in return.
+  return cam.frame ? <div className="room-frame">{inside}</div> : inside;
 }
 
 /** Before a live event starts, and for one that happens in writing. */
@@ -108,23 +157,22 @@ function AboutEvent({ event, phase, onChange }: { event: EventView; phase: Phase
 type Side = "chat" | "talk";
 
 /**
- * Everyone watching in one live chat. An event also has its questions, and a video somebody shared has its replies:
- * those are ordinary Community conversations, so they stay. Before an event starts the questions come first.
+ * Everyone watching in one live chat, the same one for every live channel. An event also has its questions, and a
+ * video somebody shared has its replies: those are ordinary Community conversations, so they stay. Before an event
+ * starts the questions come first.
  */
 function Talk({ watch: { id, event, threadId, replies }, live }: { watch: Watch; live: boolean }) {
   const [picked, setPicked] = useState<{ id: string; side: Side }>();
   const side = !threadId ? "chat" : picked?.id === id ? picked.side : event && !(live && event.streamUrl) ? "talk" : "chat";
   return (
     <div className="room-talk">
-      {threadId ? (
-        <div className="kinds" role="group" aria-label="Beside the video">
+      {threadId && (
+        <div className="kinds" role="group" aria-label="With the video">
           <button type="button" aria-pressed={side === "chat"} onClick={() => setPicked({ id, side: "chat" })}>Live chat</button>
           <button type="button" aria-pressed={side === "talk"} onClick={() => setPicked({ id, side: "talk" })}>{event ? "Questions" : "Replies"} {replies > 0 && <span>{replies}</span>}</button>
         </div>
-      ) : (
-        <h4>Live chat</h4>
       )}
-      {side === "chat" ? <LiveChat room={event ? `event:${event.id}` : "guide"} /> : <Conversation key={threadId} id={threadId!} />}
+      {side === "chat" ? <LiveChat room={event ? `event:${event.id}` : "guide"} title={!threadId} /> : <Conversation key={threadId} id={threadId!} />}
     </div>
   );
 }

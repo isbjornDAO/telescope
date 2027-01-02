@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { env } from "@/env";
+import { env, serverFeatures } from "@/env";
 
 // Never executed at build time: this route touches the database.
 export const dynamic = "force-dynamic";
@@ -48,6 +48,8 @@ interface DiscordScheduledEvent {
 }
 
 export async function GET() {
+  // No bot key: Discord is switched off, and the calendar shows everything else.
+  if (!serverFeatures().discordBot) return NextResponse.json({ events: [], guildsCount: 0 });
 
   try {
     // Check cache first
@@ -206,9 +208,7 @@ export async function GET() {
       timestamp: new Date().toISOString(),
     });
 
-    return NextResponse.json(
-      { error: "Internal Server Error" },
-      { status: 500 }
-    );
+    // Discord not answering is not a broken calendar. The log above says why.
+    return NextResponse.json({ events: [], guildsCount: 0 });
   }
 }

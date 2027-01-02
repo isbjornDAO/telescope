@@ -17,10 +17,10 @@ const HELLOS = ["👋", "🐻‍❄️", "❄️", "🌍"];
 /** This close to the newest line still counts as reading along. */
 const NEAR = 40;
 
-/** Everyone watching, in one conversation. It fills whatever height it is given. */
-export const LiveChat = ({ room }: { room: string }) => <Room key={room} room={room} />;
+/** Everyone watching, in one conversation. Nothing said yet takes one line, and it grows into whatever height it is given. */
+export const LiveChat = ({ room, title = true }: { room: string; /** Off where something above it already says "Live chat". */ title?: boolean }) => <Room key={room} room={room} title={title} />;
 
-function Room({ room }: { room: string }) {
+function Room({ room, title }: { room: string; title: boolean }) {
   const { lines, mine, isLoading, isError, say, remove } = useChat(room);
   const { isConnected, me, address, name, ready } = useActor();
   const { data: admin } = useAdminStatus(address, isConnected);
@@ -32,6 +32,8 @@ function Room({ room }: { room: string }) {
   typed.current = text;
   const { list, waiting, heard, toEnd, onScroll } = useReading(isLoading ? null : lines, mine);
   const runs = Boolean(me?.isAdmin || admin?.isAdmin);
+  /** Nobody has said anything yet: one tap says hello, and the list takes no room. */
+  const hello = !lines.length && !isLoading && !isError;
 
   async function send(hello?: string) {
     if (!(hello ?? text).trim() || sending) return;
@@ -69,9 +71,15 @@ function Room({ room }: { room: string }) {
   }
 
   return (
-    <section className="chat" aria-label="Live chat">
+    <section className="chat" aria-label="Live chat" data-quiet={hello ? "" : undefined}>
+      {(title || hello) && (
+        <header>
+          {title && <h4>Live chat</h4>}
+          {hello && <div className="chat-hello">{HELLOS.map((h) => <button key={h} type="button" aria-label={`Send ${h}`} disabled={sending} onClick={() => void send(h)}>{h}</button>)}</div>}
+        </header>
+      )}
       <div className="chat-body">
-        <div className="chat-scroll" ref={list} onScroll={onScroll} tabIndex={0} role="group" aria-label="Messages">
+        <div className="chat-scroll" ref={list} onScroll={onScroll} tabIndex={hello ? -1 : 0} role="group" aria-label="Messages">
           {lines.length > 0 ? (
             <ol>
               {lines.map((line) => (
@@ -79,10 +87,7 @@ function Room({ room }: { room: string }) {
               ))}
             </ol>
           ) : (
-            <div className="chat-empty">
-              <p>{isLoading ? "Loading the chat" : isError ? "The chat did not load. Try again in a moment." : "Say hello"}</p>
-              {!isLoading && !isError && <div>{HELLOS.map((h) => <button key={h} type="button" aria-label={`Send ${h}`} disabled={sending} onClick={() => void send(h)}>{h}</button>)}</div>}
-            </div>
+            !hello && <p className="chat-empty">{isLoading ? "Loading the chat" : "The chat did not load. Try again in a moment."}</p>
           )}
         </div>
         {waiting && (
@@ -101,7 +106,7 @@ function Room({ room }: { room: string }) {
       >
         <div>
           <input className="field" value={text} maxLength={LONGEST} placeholder="Say something" aria-label="Say something in the chat" autoComplete="off" enterKeyHint="send" onChange={(e) => setText(e.target.value)} />
-          <Button type="submit" size="icon" aria-label="Send" title="Send" disabled={!text.trim() || sending}>
+          <Button type="submit" variant="plain" size="icon" aria-label="Send" title="Send" disabled={!text.trim() || sending}>
             <SendHorizontal aria-hidden="true" />
           </Button>
         </div>
