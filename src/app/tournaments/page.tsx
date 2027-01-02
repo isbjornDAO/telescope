@@ -8,7 +8,7 @@ import { BuildPageShell } from "@/components/build/build-page-shell";
 import { EntryCard } from "@/components/tournament/entry-card";
 import { EnterWindow, HelpWindow, UpdateWindow } from "@/components/tournament/forms";
 import { Climb, type Climber } from "@/components/tournament/climb";
-import { EventFacts, Kinds } from "@/components/tournament/event";
+import { EventFacts, Ways } from "@/components/tournament/event";
 import { useEntries } from "@/hooks/use-entries";
 import { useActor } from "@/hooks/use-forum";
 import { toast } from "@/hooks/use-toast";
@@ -145,7 +145,7 @@ function Events() {
       ) : (
         <Live event={event} stage={stage} wanted={params.get("enter")} />
       )}
-      <Kinds event={event} />
+      <Ways event={event} />
     </>
   );
 }

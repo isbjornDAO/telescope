@@ -26,11 +26,11 @@ export function EventFacts({ event }: { event: ClimateEvent }) {
 }
 
 /** Every way in, as one list to read down: what it asks, what you hand in, and the size of a good answer. */
-export function Kinds({ event }: { event: ClimateEvent }) {
+export function Ways({ event }: { event: ClimateEvent }) {
   const heads = event.example ? ["The brief", "You hand in", "You could build"] : ["What counts", "Your proof", "Made-up example"];
   return (
-    <section className="kinds" aria-labelledby="kinds">
-      <h2 id="kinds">{event.example ? "Pick a brief" : "Eight ways to count"}</h2>
+    <section className="ways" aria-labelledby="ways">
+      <h2 id="ways">{event.example ? "Pick a brief" : "Eight ways to count"}</h2>
       <table>
         <thead>
           <tr><th scope="col"><span className="sr-only">Kind</span></th>{heads.map((h) => <th key={h} scope="col">{h}</th>)}</tr>

@@ -593,7 +593,7 @@ html { scrollbar-gutter: auto; }
  * SkyClock sets these from src/lib/sky-time.ts. Below is the look before it runs. */
 :root { --sky-top: #365488; --sky-middle: #4d82a9; --sky-low: #5ca0be; --sky-stars: .6; --sky-light: .9; --sky-colour: 1; --sky-warm: 0; }
 [data-time="day"] { --sky-top: #24609f; --sky-middle: #3178b0; --sky-low: #3f88b5; --sky-stars: 0; --sky-light: 1.06; }
-[data-time="dawn"], [data-time="dusk"] { --sky-top: #2c3f86; --sky-middle: #9a4a7a; --sky-low: #c9522a; --sky-stars: .1; --sky-light: 1; --sky-colour: 1.25; --sky-warm: 1; }
+[data-time="dawn"], [data-time="dusk"] { --sky-top: #363c8c; --sky-middle: #8c4a98; --sky-low: #c44d85; --sky-stars: .1; --sky-light: 1; --sky-colour: 1.25; --sky-warm: 1; }
 [data-time="night"] { --sky-top: #0e1a3f; --sky-middle: #1b3263; --sky-low: #2f5682; --sky-stars: 1; --sky-light: .5; --sky-colour: 1.7; }
 .sky-base { background: var(--sky-top); }
 .sky-tile path { transition: fill 1.2s; }
@@ -601,13 +601,13 @@ html { scrollbar-gutter: auto; }
 .sky-tile .sky-middle { fill: var(--sky-middle); }
 .sky-tile .sky-low { fill: var(--sky-low); }
 .parallax-stars { opacity: var(--sky-stars); transition: opacity 1.2s; }
-/* A low sun turns the snow warm and the hills violet. The far hills and the ice take the rose of the sky instead. */
+/* A low sun turns the snow peach and the hills purple. The far hills and the ice take the pink of the sky instead. */
 .parallax-trees_back, .parallax-mountains_front, .parallax-floor, .parallax-snow_bear, .parallax-trees { filter: brightness(calc(var(--sky-light) + var(--sky-warm) * .05)) hue-rotate(calc(var(--sky-warm) * 36deg)) sepia(calc(var(--sky-warm) * .5)) saturate(calc(var(--sky-colour) * (1 + var(--sky-warm) * 1.2))); }
 .parallax-mountains_back, .parallax-lake { filter: brightness(calc(var(--sky-light) + var(--sky-warm) * .05)) hue-rotate(calc(var(--sky-warm) * 60deg)) sepia(calc(var(--sky-warm) * .3)) saturate(calc(var(--sky-colour) * (1 + var(--sky-warm) * .6))); }
 /* The clouds go dark violet, so the white words of the top bar stay readable over them. */
 .parallax-clouds { filter: brightness(calc(var(--sky-light) - var(--sky-warm) * .3)) hue-rotate(calc(var(--sky-warm) * 56deg)) saturate(calc(var(--sky-colour) * (1 + var(--sky-warm) * .12))); }
-/* Its gold lies along the horizon, behind the hills, and it falls on the bear and the Earth too. */
-.sky-sun { background: linear-gradient(to top, rgb(255 204 96 / .98), rgb(255 160 72 / .7) 20%, rgb(255 120 80 / 0) 48%), radial-gradient(60% 70% at 74% 96%, rgb(255 224 140 / .9), rgb(255 170 80 / .4) 40%, transparent 70%); opacity: var(--sky-warm); }
+/* Its peach lies along the horizon, behind the hills, under the pink. No orange and no gold: Bear asked. */
+.sky-sun { background: linear-gradient(to top, rgb(255 208 180 / .98), rgb(255 156 172 / .7) 22%, rgb(240 120 176 / 0) 50%), radial-gradient(60% 70% at 74% 96%, rgb(255 228 206 / .9), rgb(255 164 176 / .4) 40%, transparent 70%); opacity: var(--sky-warm); }
 .hero-bear, .sky-strip-bear img { filter: sepia(calc(var(--sky-warm) * .5)) saturate(calc(1 + var(--sky-warm) * .7)) hue-rotate(calc(var(--sky-warm) * -16deg)); }
 .earth:not(.earth-near) :is(.earth-canvas, .earth-soft, .earth-flat) { filter: sepia(calc(var(--sky-warm) * .3)) brightness(calc(1 + var(--sky-warm) * .18)) saturate(calc(1 + var(--sky-warm) * .4)); }
 
@@ -1531,8 +1531,8 @@ span.partner-answer { display: flex; align-items: center; padding: 0; color: var
 
 /* ── The page follows the clock. Night is .dark; these are its warm edges. ── */
 .top-clock { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: var(--control); min-width: 84px; padding: 0 4px; font-weight: 700; font-size: var(--type-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-[data-time="dawn"]:not(.dark) { --ice: #fdecd0; --snow: #fff8ec; --panel: #fffdf7; --sunk: #fef2dd; --line: #f1d9ad; --background: 37 92% 90%; --border: 39 72% 81%; --muted: 39 88% 93%; --accent: 39 88% 90%; --secondary: 39 88% 90%; --quiet: #5d5164; --golden: #fff0d2; }
-[data-time="dusk"]:not(.dark) { --ice: #fce3b6; --snow: #fff4df; --panel: #fffbf1; --sunk: #fdeccd; --line: #eecf98; --background: 39 92% 85%; --border: 39 72% 76%; --muted: 39 88% 91%; --accent: 39 88% 87%; --secondary: 39 88% 87%; --quiet: #5c4c5c; --golden: #ffe9bd; }
+[data-time="dawn"]:not(.dark) { --ice: #fde6da; --snow: #fff6f0; --panel: #fffcf9; --sunk: #fdeee6; --line: #f2d3c5; --background: 21 90% 92%; --border: 19 63% 86%; --muted: 21 88% 95%; --accent: 21 88% 92%; --secondary: 21 88% 92%; --quiet: #5d5164; --golden: #ffeadf; }
+[data-time="dusk"]:not(.dark) { --ice: #fcdccd; --snow: #fff2ea; --panel: #fffaf6; --sunk: #fde8dd; --line: #f0c9b9; --background: 19 89% 90%; --border: 18 60% 83%; --muted: 19 86% 94%; --accent: 19 86% 91%; --secondary: 19 86% 91%; --quiet: #5c4c5c; --golden: #ffe3d6; }
 [data-time="dawn"] .top-nav .retro-subnav-item.active, [data-time="dusk"] .top-nav .retro-subnav-item.active { background: var(--golden); }
 body, .retro-box { transition: background-color 1.2s; }
 @media (max-width: 540px) { .top-clock { min-width: 0; font-size: var(--type-1); } .top-clock svg { display: none; } }
@@ -1603,10 +1603,10 @@ button.player:hover > svg { transform: scale(1.06); }
 .climb-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .climb-bear { position: absolute; height: auto; transform: scaleX(-1); filter: sepia(calc(var(--sky-warm) * .5)) saturate(calc(1 + var(--sky-warm) * .7)) hue-rotate(calc(var(--sky-warm) * -16deg)); }
 .climb-stars { fill: #fff; opacity: var(--sky-stars); }
-.climb-sun { fill: #ffe9b0; opacity: var(--sky-warm); }
-.climb [id$="-glow"] stop { stop-color: rgb(255 214 130 / .95); }
-.climb [id$="-glow"] stop:nth-child(2) { stop-color: rgb(255 170 90 / .5); }
-.climb [id$="-glow"] stop:nth-child(3) { stop-color: rgb(255 158 72 / 0); }
+.climb-sun { fill: #ffe8d6; opacity: var(--sky-warm); }
+.climb [id$="-glow"] stop { stop-color: rgb(255 222 196 / .95); }
+.climb [id$="-glow"] stop:nth-child(2) { stop-color: rgb(255 166 176 / .5); }
+.climb [id$="-glow"] stop:nth-child(3) { stop-color: rgb(245 140 178 / 0); }
 .climb [id$="-mist"] stop { stop-color: var(--ice); }
 .climb-far-1 { fill: var(--far); }
 .climb-far-1 path { fill: var(--far-shade); }
@@ -1668,23 +1668,23 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
   .climbers .mark-face, .climbers small { width: 36px; min-width: 36px; height: 36px; }
 }
 /* Every kind on one line each, to read down. On a phone a kind is a short block. */
-.kinds { margin-top: clamp(40px, 5vw, 64px); }
-.kinds h2 { font-size: var(--type-4); line-height: 1.1; }
-.kinds table { width: 100%; margin-top: 14px; border-collapse: collapse; text-align: left; }
-.kinds thead th { padding: 0 16px 8px 0; font-size: var(--type-1); font-weight: 600; color: var(--quiet); }
-.kinds tbody tr { border-top: 1px solid var(--line); }
-.kinds tbody th, .kinds td { padding: 12px 16px 12px 0; vertical-align: middle; }
-.kinds tbody th { display: flex; align-items: center; gap: 10px; font-weight: 600; white-space: nowrap; }
-.kinds tbody th svg { flex: none; width: 32px; height: 32px; padding: 7px; border-radius: var(--round-mark); background: var(--tone); color: #13224a; }
-.kinds td { color: var(--quiet); }
-.kinds td:first-of-type { color: inherit; }
+.ways { margin-top: clamp(40px, 5vw, 64px); }
+.ways h2 { font-size: var(--type-4); line-height: 1.1; }
+.ways table { width: 100%; margin-top: 14px; border-collapse: collapse; text-align: left; }
+.ways thead th { padding: 0 16px 8px 0; font-size: var(--type-1); font-weight: 600; color: var(--quiet); }
+.ways tbody tr { border-top: 1px solid var(--line); }
+.ways tbody th, .ways td { padding: 12px 16px 12px 0; vertical-align: middle; }
+.ways tbody th { display: flex; align-items: center; gap: 10px; font-weight: 600; white-space: nowrap; }
+.ways tbody th svg { flex: none; width: 32px; height: 32px; padding: 7px; border-radius: var(--round-mark); background: var(--tone); color: #13224a; }
+.ways td { color: var(--quiet); }
+.ways td:first-of-type { color: inherit; }
 @media (max-width: 759px) {
-  .kinds thead { display: none; }
-  .kinds tbody tr { display: grid; gap: 2px; padding: 12px 0; }
-  .kinds tbody th, .kinds td { padding: 0; }
-  .kinds tbody th { margin-bottom: 6px; }
-  .kinds td[data-head] { font-size: var(--type-1); }
-  .kinds td[data-head]:before { content: attr(data-head) ": "; font-weight: 600; }
+  .ways thead { display: none; }
+  .ways tbody tr { display: grid; gap: 2px; padding: 12px 0; }
+  .ways tbody th, .ways td { padding: 0; }
+  .ways tbody th { margin-bottom: 6px; }
+  .ways td[data-head] { font-size: var(--type-1); }
+  .ways td[data-head]:before { content: attr(data-head) ": "; font-weight: 600; }
 }
 
 .entries, .help-out { margin-top: clamp(40px, 5vw, 64px); }
