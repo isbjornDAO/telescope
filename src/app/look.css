@@ -1362,11 +1362,11 @@ button.player:hover > svg { transform: scale(1.06); }
 .race-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 18px; }
 .race-go span { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
 .race-go span svg { width: 18px; height: 18px; }
-.race-bear { flex: none; width: clamp(120px, 17vw, 196px); height: auto; margin: 0 26px -35px 0; transform: scaleX(-1); }
-/* Names along the top, each over its line on the lanes. */
-.race-marks { position: relative; height: 26px; margin: 0 var(--end) 0 var(--name); font-size: var(--type-1); font-weight: 600; color: #c3d3ee; }
-.race-marks li { position: absolute; left: calc(var(--at) * 100%); transform: translateX(-50%); white-space: nowrap; }
-.race-marks [aria-current] { color: var(--sun); }
+.race-bear { flex: none; width: clamp(120px, 17vw, 196px); height: auto; margin: 0 20px -9px 0; transform: scaleX(-1); }
+/* The snow along the top, which the bear stands on. Each name is over its line on the lanes. */
+.race-marks { position: relative; height: 52px; margin-bottom: -20px; padding-top: 6px; border-radius: var(--round-m); background: #eaf3fb; color: #13224a; font-size: var(--type-1); font-weight: 600; }
+.race-marks li { position: absolute; left: calc(var(--name) + var(--at) * (100% - var(--name) - var(--end))); transform: translateX(-50%); white-space: nowrap; }
+.race-marks [aria-current] { padding: 0 8px; border-radius: var(--round-full); background: #13224a; color: #fff; }
 .race-lanes { position: relative; z-index: 1; display: grid; gap: 3px; overflow: hidden; border-radius: var(--round-m); }
 .race-lanes li { position: relative; display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; min-height: 44px; background: var(--tone); color: #13224a; transition: min-height .3s cubic-bezier(.2, 1.1, .4, 1); }
 .race-lanes li[data-open] { min-height: 92px; }
@@ -1394,11 +1394,10 @@ button.player:hover > svg { transform: scale(1.06); }
 @media (min-width: 900px) { .race-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 759px) {
   .race { --name: 0px; --end: 22px; }
-  .race-marks { margin-left: 8px; }
-  .race-marks li:first-child { transform: none; }
+  .race-marks li:first-child { left: 10px; transform: none; }
   .race-lanes li { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .race-brief { grid-template-columns: minmax(0, 1fr); margin: 0 calc(var(--end) + 6px) 10px 10px; }
-  .race-bear { margin-right: 0; margin-bottom: -31px; }
+  .race-bear { margin-right: -6px; }
   .racer { top: 22px; }
 }
 
@@ -1876,6 +1875,10 @@ button.player:hover > svg { transform: scale(1.06); }
 .scene-other .mark-face { height: 100%; border-radius: var(--round-s); aspect-ratio: auto; }
 .scene-other .mark-face img { width: 62%; }
 .scene-other .thing > i { width: 4px; height: calc(var(--tall) + 44px); margin-top: -34px; }
+
+/* The last one fills its row. */
+@media (min-width: 640px) and (max-width: 959px) { .scene:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 960px) { .scene:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } }
 
 /* Point at a world and it moves the way it would outside. Nothing jumps up or grows. */
 @media (hover: hover) {

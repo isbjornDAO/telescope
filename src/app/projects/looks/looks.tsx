@@ -28,8 +28,8 @@ const Cables = ({ heights }: { heights: number[] }) => {
 };
 
 const DRAWINGS: { label: string; drawing?: Drawing }[] = [
-  { label: "A. Night grid", drawing: { name: "energy-grid", behind: (heights) => <Cables heights={heights} /> } },
-  { label: "B. Solar farm", drawing: { name: "energy-solar", art: <svg viewBox="0 0 64 44"><path d="M12 2h40l10 40H2z" /><path d="M22 2l-5 40M32 2v40M42 2l5 40M9 14h46M6 27h52" /></svg>, behind: () => <i className="big-sun" /> } },
+  { label: "A. Solar farm", drawing: { name: "energy-solar", art: <svg viewBox="0 0 64 44"><path d="M12 2h40l10 40H2z" /><path d="M22 2l-5 40M32 2v40M42 2l5 40M9 14h46M6 27h52" /></svg>, behind: () => <i className="big-sun" /> } },
+  { label: "B. Night grid", drawing: { name: "energy-grid", behind: (heights) => <Cables heights={heights} /> } },
   { label: "C. Batteries", drawing: { name: "energy-battery" } },
   { label: "D. Town after dark", drawing: { name: "energy-town", behind: () => <i className="big-moon" /> } },
   { label: "E. Turbines, as now" },
@@ -39,7 +39,7 @@ const names = (n: number) => (n === 1 ? "1 project" : `${n} projects`);
 
 /** Every project is a bar, as tall as its score. Point at a topic and its bars show their faces. */
 const Skyline = () => (
-  <div className="sky-strip">
+  <div className="skyline">
     {TILES.map(({ topic, count, cards }) => {
       const { Icon, tone } = TOPIC_LOOK[topic];
       return (
@@ -105,7 +105,7 @@ const Lens = () => (
   <section className="look-lens">
     <Words title="8 weeks to move one number" />
     <div className="lens-ring">
-      <Image src="/sat/svalbard.webp" alt="" width={800} height={500} />
+      <Image src="/sat/svalbard.webp" alt="" width={800} height={500} priority />
       {IMPACTS.map(({ id, name, tone }, i) => {
         const Icon = IMPACT_ICONS[id];
         return <span key={id} style={{ "--i": i, "--tone": tone } as CSSProperties}><em><Icon aria-hidden="true" /><b>{name}</b></em></span>;
@@ -121,8 +121,7 @@ const Podium = () => (
     <div className="podium">
       {[2, 1, 3].map((place) => (
         <div key={place} data-place={place}>
-          {place === 1 && <Image src="/logo.png" alt="" width={384} height={346} />}
-          <span>?</span>
+          {place === 1 ? <Image src="/logo.png" alt="" width={384} height={346} /> : <span>?</span>}
           <b>{place}</b>
         </div>
       ))}

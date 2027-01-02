@@ -89,7 +89,7 @@ export function WorldSide({ title, all, shown, year, narrowed, picked, onPick, o
               <span className="place">{place ?? "–"}</span>
               <ProjectMark project={p} />
               <b>{p.title}</b>
-              <span className="row-fact">{p.fact ? `${p.fact.num} ${p.fact.unit}` : "No number yet"}</span>
+              <span className="row-fact">{p.fact ? `${p.fact.num} ${p.fact.unit}${score ? "" : p.fact.year ? `, from ${p.fact.year}` : ", no date"}` : "No number yet"}</span>
               <strong aria-label={score ? `Score ${score}` : "No score"}>{score ?? ""}</strong>
             </button>
             {vote(p)}
