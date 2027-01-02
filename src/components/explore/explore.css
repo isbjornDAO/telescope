@@ -1,8 +1,8 @@
 /* What the three libraries draw, dressed in the site's own colours, sizes and corners. */
-.explore-web .float-tooltip-kap, .explore-timeline .vis-tooltip { z-index: 5; width: max-content; max-width: 240px; padding: 8px 12px; border: 0; border-radius: var(--round-s); background: var(--sunk); color: var(--ink); font-family: inherit; font-size: var(--type-1); font-weight: 500; line-height: 1.35; white-space: normal; box-shadow: var(--lift-2); }
-@media (hover: none) { .explore-web .float-tooltip-kap, .explore-timeline .vis-tooltip { display: none !important; } }
+.explore-web .float-tooltip-kap { z-index: 5; width: max-content; max-width: 240px; padding: 8px 12px; border: 0; border-radius: var(--round-s); background: var(--sunk); color: var(--ink); font-family: inherit; font-size: var(--type-1); font-weight: 500; line-height: 1.35; white-space: normal; box-shadow: var(--lift-2); }
+@media (hover: none) { .explore-web .float-tooltip-kap { display: none !important; } }
 /* A line fades where it passes behind a name. */
-.explore-web b, .explore-timeline b { text-shadow: 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 3px var(--panel); }
+.explore-web b { text-shadow: 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 3px var(--panel); }
 
 /* The web: a picture of lines, with the real list laid over it. */
 .explore-web { position: relative; }
@@ -28,40 +28,69 @@
 .explore-few .explore-topic:not(.explore-hub) { width: 84px; height: 84px; font-size: var(--type-2); }
 @media (max-width: 767px) {
   .explore-few .explore-node { max-width: 104px; }
-  /* On a phone the dates stand close together, so the names stack. Smaller, the stack fits. */
-  .explore-timeline.explore-few .explore-node { max-width: 84px; font-size: var(--type-1); }
-  .explore-timeline.explore-few .explore-node .mark-face { width: 44px; }
 }
 
-/* The timeline. Long selectors, because the library's own styles may load later. */
-.explore-timeline { min-height: 0; margin: 0 calc(var(--edge) * -1); }
-@media (min-width: 768px) { .explore-timeline { margin-bottom: max(0px, calc((var(--tall) - 460px) / 2)); } } /* three rows do not need a tall panel */
-.explore-timeline .vis-timeline, .explore-timeline .vis-timeline .vis-panel { border: 0; }
-/* It goes on to both sides and, where many stack, upwards: what is half in view fades out instead of being cut. */
-.explore-timeline { --fade: 28px; }
-@media (max-width: 767px) { .explore-timeline { --fade: 8px; } } /* after the line above, or it loses to it */
-.explore-timeline .vis-timeline .vis-panel.vis-center, .explore-timeline .vis-timeline .vis-panel.vis-vertical { mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(transparent, #000 24px); mask-composite: intersect; } /* the stories and the year lines fade, the months and the year written under them do not */
-.explore-timeline[data-opening] .vis-item.earlier { visibility: hidden; } /* where the screen is too narrow to keep the older ones out, they wait for the first move */
-.explore-timeline .vis-timeline .vis-panel.vis-center { border-bottom: 1px solid #ffffff80; }
-.explore-timeline .vis-timeline .vis-item { border: 0; background: none; color: inherit; }
-.explore-timeline .vis-timeline .vis-item-content { padding: 0; white-space: normal; }
-.explore-timeline .vis-timeline .vis-line { border-left: 1px solid #ffffff4d; }
-.explore-timeline .vis-timeline .vis-dot { border: 4px solid #fff; }
-.explore-timeline .vis-timeline .vis-box { cursor: pointer; }
-.explore-timeline .vis-box:hover .explore-node b, .explore-month [data-over] b { text-decoration: underline; text-underline-offset: 3px; }
-.explore-timeline :is(.explore-node, .explore-who) { pointer-events: none; }
-/* Several in one month: a short list, so they never pile out of the panel. */
-.explore-month { display: grid; gap: 6px; width: max-content; max-width: 200px; }
-.explore-month .explore-who { font-size: var(--type-1); }
-.explore-month .explore-who .mark-face { width: 28px; }
+/* The timeline: photos along one line, above and below it in turn. */
+.stories-panel[data-view="timeline"] { height: auto; }
+.photo-line { --card: 272px; --half: 250px; position: relative; display: flex; height: calc(2 * var(--half) + 40px); margin: 0 calc(var(--edge) * -1); padding: 0 calc(var(--edge) + 64px) 0 var(--edge); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; user-select: none; }
+.photo-line:active { cursor: grabbing; }
+.photo-line::-webkit-scrollbar { display: none; }
+.photo-line li { position: relative; flex: none; width: 148px; }
+.photo-line li:last-child { width: var(--card); }
+.photo-line li::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--half) + 19px); height: 2px; background: #ffffff59; }
+.photo-line li > a { position: absolute; left: 0; bottom: calc(50% + 24px); display: block; width: var(--card); height: calc(var(--half) - 12px); overflow: hidden; border-radius: var(--round-m); background: #263d77; color: #fff; }
+.photo-line li:nth-child(even) > a { bottom: auto; top: calc(50% + 24px); }
+.photo-line .story-photo { position: absolute; inset: 0; }
+.photo-line .story-photo img { transition: transform .5s; }
+.photo-line a:hover .story-photo img { transform: scale(1.04); }
+.photo-line a > span:last-child { position: absolute; inset: auto 0 0; padding: 56px 14px 12px; background: linear-gradient(transparent, rgb(8 18 50 / .7) 45%, rgb(8 18 50 / .92)); }
+.photo-line b { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--type-2); font-weight: 700; line-height: 1.25; }
+.photo-line small { display: block; margin-top: 4px; overflow: hidden; font-size: var(--type-1); text-overflow: ellipsis; white-space: nowrap; color: #dbe7f7; }
+.photo-line small strong { margin-right: 4px; color: var(--sun); }
+.photo-line li > i { position: absolute; left: 18px; top: calc(50% - 6px); width: 12px; height: 12px; border: 3px solid #1a2d5e; border-radius: 50%; background: #b9cbe6; font-style: normal; }
+.photo-line li > i::before { content: ""; position: absolute; left: 2px; bottom: 9px; width: 2px; height: 18px; background: #ffffff59; }
+.photo-line li:nth-child(even) > i::before { bottom: auto; top: 9px; }
+.photo-line li > i[data-first] { width: 18px; height: 18px; left: 15px; top: calc(50% - 9px); background: var(--sun); }
+.photo-line time { position: absolute; z-index: 1; left: 20px; top: 50%; translate: 0 -50%; padding: 2px 8px; border-radius: var(--round-full); background: #1a2d5e; color: #fff; font-size: var(--type-1); font-weight: 600; white-space: nowrap; }
+.photo-line-tools > span { display: flex; gap: 8px; }
+.photo-line-tools .button:disabled { opacity: .35; }
+.years { display: flex; flex-wrap: wrap; gap: 4px; }
+.years button { min-height: var(--control-s); padding: 0 12px; border-radius: var(--round-full); color: #dcebfb; font-size: var(--type-1); font-weight: 600; }
+.years button:hover { background: #263d77; }
+.years button[aria-pressed="true"] { background: #fff; color: #13224a; }
 @media (max-width: 767px) {
-  .explore-month { max-width: 132px; }
-  .explore-month .explore-who { gap: 6px; }
-  .explore-month .explore-who .mark-face { width: 24px; }
+  .photo-line { --card: 232px; --half: 236px; height: calc(var(--half) + 40px); scroll-snap-type: x proximity; padding-right: var(--edge); }
+  .photo-line li, .photo-line li:last-child { width: 244px; }
+  .photo-line li { scroll-snap-align: center; }
+  .photo-line li::before { top: 15px; }
+  .photo-line li > a, .photo-line li:nth-child(even) > a { top: 40px; bottom: auto; }
+  .photo-line li > i { top: 10px; }
+  .photo-line li > i[data-first] { top: 7px; }
+  .photo-line li > i::before, .photo-line li:nth-child(even) > i::before { top: 9px; bottom: auto; }
 }
-.explore-timeline .vis-time-axis .vis-text { padding: 6px 8px; color: var(--quiet); font-size: var(--type-1); }
-.explore-timeline .vis-time-axis .vis-grid.vis-minor { border-color: transparent; }
-.explore-timeline .vis-time-axis .vis-grid.vis-major { border-color: var(--line); }
+
+/* The other look: one big photo over every year at once. */
+.stage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.stage-photo { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--round-m); }
+.stage-photo > .story-photo { position: absolute; inset: 0; }
+.stage-words { display: grid; gap: 12px; justify-items: start; }
+.stage-words time { padding: 2px 10px; border-radius: var(--round-full); background: #263d77; font-size: var(--type-1); font-weight: 600; }
+.stage-words h2 { font-size: var(--type-4); font-weight: 700; line-height: 1.2; letter-spacing: var(--tight); text-wrap: balance; }
+.stage-words .story-number, .stage-words .story-number span { color: #fff; }
+.stage-words .story-number b { color: var(--sun); font-size: var(--type-5); }
+.stage-words > p { color: #dcebfb; font-size: var(--type-1); }
+.stage-line { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; min-height: 250px; margin: 0 calc(var(--edge) * -1); padding: 12px var(--edge) 30px; overflow-x: auto; scrollbar-width: none; }
+.stage-line li { position: relative; display: grid; gap: 5px; justify-items: center; flex: none; }
+.stage-line li::before { content: ""; position: absolute; left: -4px; right: -4px; bottom: 22px; height: 2px; background: #ffffff59; }
+.stage-line button { position: relative; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; }
+.stage-line button .story-photo { position: absolute; inset: 0; }
+.stage-line button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--sun); }
+.stage-line time { margin-top: 10px; font-size: var(--type-1); line-height: 18px; color: #dcebfb; }
+.stage-line li[data-year]::after { content: attr(data-year); position: absolute; bottom: -20px; left: 50%; translate: -50%; font-size: var(--type-1); font-weight: 700; }
+@media (max-width: 767px) {
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .stage-words { min-height: 236px; align-content: start; }
+}
 
 /* The magazine. Its pages are paper, so they follow the clock like every other panel. */
 .explore-book { position: relative; min-height: 0; touch-action: pan-y pinch-zoom; }

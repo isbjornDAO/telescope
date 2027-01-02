@@ -5,12 +5,11 @@ import { Link } from "next-view-transitions";
 import { FollowButton } from "@/components/community/follow-button";
 import { TeamMark } from "@/components/mark";
 import { OrgTick } from "@/components/organisation/confirmed";
-import { SocialLinks } from "@/components/social-links";
 import { usePublicTeams } from "@/hooks/use-forum";
 import { useFollowing } from "@/lib/follow";
 import { teamOf } from "@/lib/organisations";
 import { STORIES, type Story } from "@/lib/stories";
-import { faceOf, peopleOf } from "@/lib/team-people";
+import { faceOf } from "@/lib/team-people";
 
 /** Shows a project beside the list. Without it, a project's name leads to its page. */
 export type OpenProject = (id: string) => void;
@@ -49,25 +48,6 @@ export function ByProject({ story, big, note, onOpen }: Props) {
 
 export const Face = ({ name }: { name: string }) => <i className="face" aria-hidden="true">{faceOf(name)}</i>;
 
-/** Who is on it, and where else to follow them. What the story says while they are not public here. */
-export function ByTeam({ story, onOpen }: Pick<Props, "story" | "onOpen">) {
-  const { people = [], ledBy } = peopleOf(story.id);
-  const lead = people[0]?.name ?? ledBy?.name;
-  if (!usePublicTeams().includes(story.id)) return <p>{story.dek}</p>;
-  return (
-    <div className="by-team">
-      {lead && (
-        <Link href={`/organisations/${story.id}`} onClick={here(story.id, onOpen)} aria-label={`The team at ${story.by}`}>
-          {people.length > 0 && <span>{people.slice(0, 3).map(({ name }) => <Face key={name} name={name} />)}</span>}
-          <b>{lead}</b>
-          {people.length > 1 && ` + ${people.length - 1}`}
-        </Link>
-      )}
-      <SocialLinks of={teamOf(story.id).socials} name={story.by} />
-    </div>
-  );
-}
-
 /** Every project you do not follow yet. */
 export function PickProjects({ onOpen }: { onOpen?: OpenProject }) {
   const { following } = useFollowing();
@@ -76,7 +56,7 @@ export function PickProjects({ onOpen }: { onOpen?: OpenProject }) {
   if (!rest.length) return null;
   return (
     <section className="pick-projects">
-      <h2>{following.length ? "More projects to follow" : "Follow a project and its stories and news land here"}</h2>
+      <h2>Projects to follow</h2>
       <ul>
         {rest.map((s) => (
           <li key={s.id}>

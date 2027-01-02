@@ -1,23 +1,30 @@
 import type { TeamTalk } from "@/lib/forum/busy";
-import { shortDate, teamOf } from "@/lib/organisations";
-import type { Story } from "@/lib/stories";
+import { ARTICLES, riseOf, type Reads } from "@/lib/reads";
+import { newestFirst, type Story } from "@/lib/stories";
 
-const DAY = 86_400_000;
-const count = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+const count = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${n === 1 ? one : `${one}s`}`;
 
-export interface Trending { story: Story; why: string }
+/** Why a story stands where it stands: people talk about it here, or more people read up on it elsewhere. */
+export interface Why { kind: "talk" | "reads"; says: string }
+export interface Trending { story: Story; why?: Why }
 
-/** What people talk about comes first, then whoever has the freshest news. Each one says why it is here. News waits until its team is public here. */
-export function trendingStories(stories: Story[], talk: Record<string, TeamTalk> = {}, publicTeams: string[] = [], now = Date.now()): Trending[] {
-  return stories
-    .flatMap((story) => {
-      const { said = 0, reacted = 0 } = talk[story.id] ?? {};
-      const [news] = (publicTeams.includes(story.id) && teamOf(story.id).news) || [];
-      const days = news ? Math.max(0, now - Date.parse(news.date.length === 7 ? `${news.date}-01` : news.date)) / DAY : Infinity;
-      const score = said * 2 + reacted + 1 / (1 + days / 7);
-      const why = said ? `${count(said, "comment")} lately` : reacted ? `${count(reacted, "reaction")} lately` : news && `News on ${shortDate(news.date)}`;
-      return why ? [{ story, why, score }] : [];
-    })
-    .sort((a, b) => b.score - a.score)
-    .map(({ story, why }) => ({ story, why }));
+/**
+ * Every story, the liveliest first. What people said here in the last two weeks leads. After that, what the world is
+ * reading about: how much the Wikipedia article on a story's subject rose this week. The rest follows, newest first.
+ * Each line says which it is, and nothing is counted that did not happen.
+ */
+export function trendingStories(stories: Story[], talk: Record<string, TeamTalk> = {}, reads: Record<string, Reads> = {}): Trending[] {
+  const heat = (id: string) => (talk[id]?.said ?? 0) * 2 + (talk[id]?.reacted ?? 0);
+  const rise = (id: string) => (reads[id] ? riseOf(reads[id]) : -Infinity);
+  return [...stories]
+    .sort((a, b) => heat(b.id) - heat(a.id) || (rise(a.id) === rise(b.id) ? 0 : rise(b.id) - rise(a.id)) || newestFirst(a, b))
+    .map((story) => ({ story, why: whyOf(story.id, talk[story.id], reads[story.id]) }));
+}
+
+function whyOf(id: string, talk?: TeamTalk, reads?: Reads): Why | undefined {
+  if (talk?.said) return { kind: "talk", says: `${count(talk.said, "comment")} lately` };
+  if (talk?.reacted) return { kind: "talk", says: `${count(talk.reacted, "reaction")} lately` };
+  if (!reads) return undefined;
+  const percent = Math.round((reads.week / reads.before - 1) * 100);
+  return { kind: "reads", says: percent > 0 ? `“${ARTICLES[id]}” up ${percent}% on Wikipedia` : `${count(reads.week, "read")} of “${ARTICLES[id]}” this week` };
 }

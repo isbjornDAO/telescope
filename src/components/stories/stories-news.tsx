@@ -10,7 +10,7 @@ import { subjectOfItem, teamUpdates, type Subject } from "@/lib/forum/about";
 import { shortDate, teamOf } from "@/lib/organisations";
 
 /** How many show before "Show more". */
-const FEW = 7;
+const FEW = 4;
 
 interface Line { subject: Subject; /** How much was said about it. */ said?: number }
 
@@ -49,7 +49,7 @@ function fewOf(news: Line[]): Line[] {
 /** "16 Dec". The year only when it is another one. */
 const thisYear = (date: string) => shortDate(date).replace(` ${new Date().getUTCFullYear()}`, "");
 
-/** What the projects put out, newest first. Trips to join stand on their own under it. */
+/** What the projects put out, newest first. Their trips are among the events beside it. */
 export function StoriesNews(filter: Pick<Filter, "board" | "teams" | "busy">) {
   const [all, setAll] = useState(false);
   const { items, hasNextPage, fetchNextPage, isFetchingNextPage } = useStream({ ...filter, place: "news" });
@@ -63,44 +63,30 @@ export function StoriesNews(filter: Pick<Filter, "board" | "teams" | "busy">) {
   });
   const lines = heard.length ? heard : known;
   const news = lines.filter(({ subject }) => subject.kind === "news");
-  const trips = lines.filter(({ subject }) => subject.kind === "trip");
-  if (!news.length && !trips.length) return null;
+  if (!news.length) return null;
 
-  const list = (some: Line[]) => (
-    <ul className="news-lines">
-      {some.map((line) => (
-        <NewsLine key={line.subject.key} {...line} />
-      ))}
-    </ul>
-  );
   return (
-    <div className="stories-news">
-      {news.length > 0 && (
-        <section>
-          <h2>News</h2>
-          {list(all ? news : fewOf(news))}
-          {(all ? hasNextPage : news.length > FEW) && (
-            <Button
-              type="button"
-              variant="plain"
-              size="sm"
-              disabled={isFetchingNextPage}
-              onClick={() => {
-                if (all) void fetchNextPage();
-                setAll(true);
-              }}
-            >
-              Show more
-            </Button>
-          )}
-        </section>
+    <section className="stories-news">
+      <h2>News from the projects</h2>
+      <ul className="news-lines">
+        {(all ? news : fewOf(news)).map((line) => (
+          <NewsLine key={line.subject.key} {...line} />
+        ))}
+      </ul>
+      {(all ? hasNextPage : news.length > FEW) && (
+        <Button
+          type="button"
+          variant="plain"
+          size="sm"
+          disabled={isFetchingNextPage}
+          onClick={() => {
+            if (all) void fetchNextPage();
+            setAll(true);
+          }}
+        >
+          Show more
+        </Button>
       )}
-      {trips.length > 0 && (
-        <section>
-          <h2>Trips to join</h2>
-          {list(trips)}
-        </section>
-      )}
-    </div>
+    </section>
   );
 }

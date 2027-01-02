@@ -89,7 +89,7 @@ export default async function OrganisationPage({ params }: Props) {
             <>
               <section className="profile-sheet org-work">
                 <h2>What they work on</h2>
-                <StoryRow story={story} plain />
+                <StoryRow story={story} />
                 {stats.length > 0 && (
                   <div className="org-stats">
                     {stats.map((x) => <a key={x.unit} href={x.src} target="_blank" rel="noopener noreferrer"><StoryNumber story={x} /></a>)}

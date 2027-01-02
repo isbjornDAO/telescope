@@ -11,6 +11,9 @@ export const sceneUrl = (id: string): string | undefined =>
 export const seriesOf = (id: string): { date: string; url: string }[] =>
   (PLACES.series[id] ?? []).map((date) => ({ date, url: `/sat/series/${id}-${date}.webp` }));
 
+/** The stories that have a timelapse. */
+export const WITH_SERIES = Object.keys(PLACES.series);
+
 /** Metres between the lowest and highest ground in the 32 km around a story. */
 export const reliefOf = (id: string): number => PLACES.relief[id] ?? 0;
 export const LANDSCAPE_KM = 32;
