@@ -29,7 +29,7 @@ Nothing is copied into this repo except one still picture from each film (`publi
 | Yellowstone | [A grizzly in the snow](https://www.nps.gov/yell/learn/photosmultimedia/vl_00451mts.htm) | Yellowstone, Winter | US National Park Service | Public domain, as its page says |
 | Yellowstone | [An elk calls](https://www.nps.gov/yell/learn/photosmultimedia/vl_elkbugling.htm) | Yellowstone, Autumn | US National Park Service | Public domain, as its page says |
 | Yellowstone | [The wolves move on](https://www.nps.gov/yell/learn/photosmultimedia/vl_wolfpack.htm) | Soda Butte Creek, Yellowstone, Winter | US National Park Service | Public domain, as its page says |
-| Earth today | [The Pacific, the last twelve hours](https://www.star.nesdis.noaa.gov/goes/fulldisk.php?sat=G18) | GOES-18 satellite, Today | NOAA | US government picture. Credit NOAA. A new one every 10 minutes |
+| Earth today | [The Pacific, the last twelve hours](https://www.star.nesdis.noaa.gov/goes/fulldisk.php?sat=G18) | GOES-18 satellite, today | NOAA | US government picture. Credit NOAA. A new one every 10 minutes |
 
 ## Good to know
 

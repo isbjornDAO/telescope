@@ -6,7 +6,8 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CHANNELS, onAir, stillOf } from "@/lib/tv";
 
-const CLOCK = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+/** The same hours as the clock at the top of every page. */
+const CLOCK = new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" });
 const DAY = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 interface Props { playing: number; onPick: (channel: number) => void; onClose: () => void }
@@ -33,7 +34,7 @@ export function TvGuide({ playing, onPick, onClose }: Props) {
         const all = channel.films.length === 1;
         return (
           <button key={channel.id} type="button" aria-current={i === playing || undefined} onClick={() => onPick(i)}>
-            <img src={stillOf(film)} alt="" />
+            <img src={stillOf(film)} alt="" style={{ objectPosition: film.look }} />
             <span className="guide-name"><i>{i + 1}</i> {channel.title}</span>
             <span className="guide-film">
               <b>{film.title}</b>
