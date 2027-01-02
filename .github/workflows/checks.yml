@@ -1,0 +1,95 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces its older run. Runs on main always finish.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  site-build:
+    name: Site build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # No environment values on purpose: nothing is required to build the site.
+      - run: npm run build
+
+  site-tests:
+    name: Site type check and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+        if: ${{ !cancelled() }}
+
+  engine-tests:
+    name: Engine tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Rust comes with the runner, and the engine uses no outside crates.
+      - run: cargo test --locked
+
+  # Reports only: known vulnerabilities show as a warning and never fail the check.
+  dependency-report:
+    name: Dependency report (does not block)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Report known vulnerabilities
+        run: |
+          npm audit --package-lock-only --json > audit.json || true
+          counts=$(jq -er '.metadata.vulnerabilities | "\(.critical) critical, \(.high) high, \(.moderate) moderate, \(.low) low"' audit.json) || {
+            echo "::warning title=Dependency report::npm audit could not produce a report"
+            exit 0
+          }
+          echo "::warning title=Known vulnerabilities::$counts"
+          {
+            echo "## Known vulnerabilities: $counts"
+            echo
+            echo "| Package | Severity | Fix available |"
+            echo "| --- | --- | --- |"
+            jq -r '.vulnerabilities[] | select(.severity == "critical" or .severity == "high") | "| \(.name) | \(.severity) | \(if .fixAvailable then "yes" else "no" end) |"' audit.json
+            echo
+            echo "Only critical and high are listed. Run \`npm audit\` for the rest."
+          } >> "$GITHUB_STEP_SUMMARY"
