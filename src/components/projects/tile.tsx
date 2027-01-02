@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Cpu, Wrench } from "lucide-react";
 import { Mark } from "@/components/mark";
@@ -8,6 +9,7 @@ import { COUNTRIES, isCountry } from "@/lib/countries";
 import { amount, findImpact, nowAt, type EntryView } from "@/lib/impact";
 import { OPEN_PROJECTS, TEAM_PROJECTS, type Fact, type Home, type OpenProject } from "@/lib/open-projects";
 import { logoOwnerOf } from "@/lib/organisations";
+import { dollars, PAID } from "@/lib/project-votes";
 import { findStory } from "@/lib/stories";
 import { COLUMN_LABELS, KIND_LABELS, type BoardProject, type BuilderKind, type BuilderTopic } from "@/lib/world/builder-board";
 
@@ -61,23 +63,30 @@ interface Props {
   project: AnyProject;
   onOpen: () => void;
   note?: string;
+  /** Its vote button, where people can vote. */
+  vote?: ReactNode;
 }
 
-export function ProjectTile({ project: p, onOpen, note }: Props) {
+/** The name opens it, and that tap reaches over the whole tile. The vote sits on top, so it is a tap of its own. */
+export function ProjectTile({ project: p, onOpen, note, vote }: Props) {
   const Kind = p.kind === "hardware" ? Wrench : Cpu;
-  const inside = (
-    <>
+  const paid = PAID[p.id];
+  return (
+    <div className="tile">
       <ProjectMark project={p} />
-      <b>{p.title}</b>
+      {p.href ? <Link href={p.href} className="tile-open"><b>{p.title}</b></Link> : <button type="button" className="tile-open" onClick={onOpen}><b>{p.title}</b></button>}
       <span>{p.line}</span>
-      <small>
-        {p.kind && <><Kind aria-hidden="true" /> {KIND_LABELS[p.kind]}</>}
-        {p.home && <i>{p.home.country}</i>}
-        {p.ours && <i>{p.stage}</i>}
-      </small>
+      <div className="tile-foot">
+        <small>
+          {p.kind && <><Kind aria-hidden="true" /> {KIND_LABELS[p.kind]}</>}
+          {p.home && <i>{p.home.country}</i>}
+          {p.ours && <i>{p.stage}</i>}
+        </small>
+        {vote}
+      </div>
+      {paid > 0 && <strong><b>{dollars(paid)}</b> through Telescope</strong>}
       {p.fact && <strong><b>{p.fact.num}</b> {p.fact.unit}</strong>}
       {note && <em>{note}</em>}
-    </>
+    </div>
   );
-  return p.href ? <Link href={p.href} className="tile">{inside}</Link> : <button type="button" className="tile" onClick={onOpen}>{inside}</button>;
 }

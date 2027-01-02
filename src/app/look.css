@@ -1307,11 +1307,21 @@ body, .retro-box { transition: background-color 1.2s; }
 
 /* ── Projects: an app shelf for the climate, in colour, by category ── */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
-.tile { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-content: start; column-gap: 14px; padding: 16px; border-radius: var(--round-m); background: var(--panel); text-align: left; }
-.tile .mark-face { grid-row: 1 / span 4; width: 48px; aspect-ratio: 1; border-radius: var(--round-mark); }
+.tile { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); align-content: start; column-gap: 14px; padding: 16px; border-radius: var(--round-m); background: var(--panel); text-align: left; }
+.tile > * { grid-column: 2; }
+.tile .mark-face { grid-column: 1; grid-row: 1 / span 4; width: 48px; aspect-ratio: 1; border-radius: var(--round-mark); }
+/* The name opens it, and that tap covers the tile. The vote stands on top of it. */
+.tile-open { justify-self: start; max-width: 100%; text-align: left; }
+.tile-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--round-m); cursor: pointer; }
+.tile-open:focus-visible { outline: none; }
+.tile-open:focus-visible::after { outline: 3px solid var(--sun); outline-offset: 2px; }
+.tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; margin-top: 6px; }
+.tile .tile-foot small { margin-top: 0; }
+.tile .vote { position: relative; z-index: 1; flex: none; min-height: var(--control-s); margin: -5px -8px -5px 0; }
+.vote:disabled { opacity: .55; cursor: default; }
 .tile .mark-face i { font-size: var(--type-4); }
 .tile .mark-face img { width: 78%; box-shadow: none; }
-.tile > b { font-size: var(--type-2); font-weight: 600; line-height: 1.35; }
+.tile-open b { font-size: var(--type-2); font-weight: 600; line-height: 1.35; }
 .tile > span:not(.mark-face) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--type-1); line-height: 1.45; color: var(--quiet); }
 .tile em { justify-self: start; margin-top: 6px; padding: 1px 9px; border-radius: var(--round-full); background: var(--sun); color: #13224a; font-size: var(--type-1); font-style: normal; font-weight: 600; }
 .tile:hover { background: var(--sunk); }
@@ -1701,7 +1711,7 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 
 .world { position: relative; overflow: hidden; margin-bottom: 28px; padding: clamp(14px, 1.7vw, 20px); border-radius: var(--round-l); background: radial-gradient(120% 90% at 32% 62%, #24407f, #152755 60%, #0f1c42); color: #fff; }
 .world-find { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.world-find > *, .world-list button { border-radius: var(--round-m); background: rgb(255 255 255 / .1); }
+.world-find > *, .world-row { border-radius: var(--round-m); background: rgb(255 255 255 / .1); }
 .find-box { display: flex; flex: 1 0 100%; align-items: center; gap: 10px; min-width: 0; min-height: var(--control); padding: 0 16px; }
 .find-box:focus-within { background: rgb(255 255 255 / .18); }
 .find-box svg { flex: none; width: 18px; height: 18px; opacity: .8; }
@@ -1745,13 +1755,15 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
   .line-name { padding-right: 8px; }
 }
 
-.world-body { display: grid; align-items: start; gap: 0 clamp(16px, 3vw, 44px); }
+.world-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0 clamp(16px, 3vw, 44px); }
 .world-side { margin-top: 18px; }
 .world-ball { max-width: 620px; margin: 0 auto -22px; }
 .world-ball .earth-canvas { cursor: grab; }
 .world-ball .earth-canvas:active { cursor: grabbing; }
 .spots { position: absolute; inset: 0; pointer-events: none; }
 .spot { position: absolute; left: 0; top: 0; display: grid; place-items: center; pointer-events: auto; will-change: transform; }
+/* Under a finger the Earth itself is the button: a tap picks the nearest circle (world-map.tsx). */
+@media (pointer: coarse) { .spot { pointer-events: none; } }
 .spot:before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
 .spot-circle { display: grid; place-items: center; width: calc(var(--d) * var(--k, 1) * 1px); aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: var(--tone); box-shadow: 0 0 0 2px #13224a, 0 0 0 3.5px var(--tone); transition: width .4s cubic-bezier(.2, .8, .2, 1), transform .25s cubic-bezier(.3, 1.5, .5, 1), opacity .2s; }
 .spot-circle .mark-face { width: 100%; aspect-ratio: 1; border-radius: 50%; background-color: #fff; }
@@ -1774,17 +1786,27 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .world-list h2, .world-one h2 { font-size: var(--type-4); }
 .world-list > p { color: #c3d3ee; }
 .world-list ol { display: grid; gap: 6px; margin: 14px 0; }
-.world-list button { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; width: 100%; padding: 8px 14px 8px 8px; text-align: left; transition: transform .2s cubic-bezier(.3, 1.4, .5, 1), background-color .15s; }
-.world-list button:hover, .world-list button:focus-visible { transform: translateX(6px); background: rgb(255 255 255 / .2); }
+.world-list li { display: flex; align-items: center; gap: 8px; }
+.world-row { display: grid; flex: 1; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; min-width: 0; padding: 8px 14px 8px 8px; text-align: left; transition: transform .2s cubic-bezier(.3, 1.4, .5, 1), background-color .15s; }
+.world-row:hover, .world-row:focus-visible { transform: translateX(6px); background: rgb(255 255 255 / .2); }
+/* A vote on the dark card: pale until it is yours. */
+.world .vote { flex: none; color: #c3d3ee; }
+.world .vote:hover, .world .vote[aria-pressed="true"] { color: #fff; }
+.world .vote:hover { background: rgb(255 255 255 / .14); }
+/* Once a row has a count, every arrow keeps its place and the counts stand in one column. */
+.world-list:has(.vote b) .vote { min-width: 60px; justify-content: flex-start; }
 .world-list .mark-face { grid-row: 1 / span 2; width: 40px; aspect-ratio: 1; border-radius: var(--round-mark); }
 .world-list b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-1); font-weight: 500; line-height: 1.4; }
-.world-list button span:not(.mark-face) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-1); line-height: 1.4; color: #c3d3ee; }
+.world-row span:not(.mark-face) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-1); line-height: 1.4; color: #c3d3ee; }
 .world-list strong { font-size: var(--type-2); font-weight: 700; color: #fff; }
 .world-key { display: flex; align-items: center; gap: 5px; font-size: var(--type-1); }
 .world-key i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--sun); }
 .world-key i:nth-child(2) { width: 11px; height: 11px; }
 .world-key i:nth-child(3) { width: 17px; height: 17px; margin-right: 5px; }
 .world-who { display: flex; align-items: center; gap: 14px; }
+/* A name that is one long word breaks, before it pushes the panel wider than a small phone. */
+.world-who > div { min-width: 0; }
+.world-who h2 { overflow-wrap: anywhere; }
 .world-who .mark-face { flex: none; width: 60px; aspect-ratio: 1; border-radius: var(--round-mark); }
 .world .world-one h2 { margin: 0; }
 .world-who p { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: var(--type-1); color: #c3d3ee; }
@@ -1795,6 +1817,8 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .world-one > p { max-width: 44ch; }
 .world-who + p:not(.world-number) { margin-top: 16px; }
 .world .sighting-actions { margin: 20px 0 0; }
+/* First in its row, the arrow stands on the edge the words stand on. */
+.sighting-actions > .vote:first-child, .story-actions > .vote:first-child { margin-left: -10px; }
 @media (min-width: 860px) { .world-body { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); min-height: 540px; } }
 @media (max-width: 859px) { .world-ball { margin: 4px auto -14px; } }
 @media (max-width: 480px) { .world-kinds button { padding: 0 10px; font-size: var(--type-1); } .world-find select { padding: 0 8px 0 12px; font-size: var(--type-1); } }
@@ -1931,11 +1955,14 @@ a.climbers::after { content: ""; position: absolute; inset: -6px; }
 .window-number { font-weight: 500; }
 .window-number b { font-size: var(--type-4); font-weight: 700; }
 .window-number a { margin-left: 6px; font-size: var(--type-1); color: var(--quiet); text-decoration: underline; text-underline-offset: 3px; }
+/* On a narrow screen "coming soon" hangs under Research, so the three names still stand on one line. */
+@media (max-width: 600px) {
+  .build .page-tabs { margin-bottom: -6px; padding-bottom: 6px; }
+  .page-tabs > [data-locked] { display: grid; grid-template-columns: repeat(3, auto); align-content: center; align-items: center; gap: 0 6px; line-height: 1.15; }
+  .page-tabs > [data-locked] small { grid-column: 2 / -1; order: 1; margin-bottom: -1.15em; font-weight: 400; }
+}
 @media (max-width: 480px) {
   .page-tabs { gap: 4px; }
-  /* Two short lines, so the last tab fits the screen. */
-  .page-tabs > [data-locked] { display: grid; grid-template-columns: repeat(3, auto); align-content: center; gap: 0 6px; line-height: 1.15; }
-  .page-tabs > [data-locked] small { grid-column: 2 / -1; order: 1; }
   .page-tabs a, .page-tabs button, .page-tabs > span { gap: 6px; padding: 0 11px; font-size: var(--type-1); }
   .page-tabs svg { width: 16px; height: 16px; }
 }
