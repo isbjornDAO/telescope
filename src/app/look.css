@@ -339,31 +339,90 @@ html { scrollbar-gutter: auto; }
 .views button:hover { background: var(--sunk); }
 .views button[aria-pressed="true"] { background: var(--ink); color: var(--ice); }
 
-/* One white list on the left. Beside it the news, or the project you opened. */
+/* Cards on the left: one wide, then two to a row. Beside them things to see and do, or the project you opened. */
 .stories-both { display: grid; gap: 16px; }
 .stories-both > * { min-width: 0; }
-.stories-list { border-radius: var(--round-l); background: var(--panel); overflow: hidden; }
-/* No card and no news while nobody here has agreed to be public. The list takes the room, and beside a story the talk does. */
-.stories-both > aside:empty, .story-both > aside:empty { display: none; }
+.story-both > aside:empty { display: none; }
 @media (min-width: 1080px) {
-  .stories-both { grid-template: auto 1fr / minmax(0, 1fr) 368px; gap: 0 24px; }
-  .stories-both > aside { grid-area: 1 / 2 / 3 / 3; }
-  .stories-both:has(> aside:empty) { grid-template-columns: minmax(0, 1fr); }
-  .stories-list:has(~ .stories-list) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-  .stories-list ~ .stories-list { border-top: 1px solid var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
+  .stories-both { grid-template: auto 1fr / minmax(0, 1fr) 340px; gap: 16px 24px; }
+  .stories-both > aside { grid-area: 1 / 2 / 3 / 3; display: grid; align-content: start; }
+  .stories-both > .story-cards { grid-column: 1; }
+}
+.story-cards { display: grid; gap: 16px; align-content: start; }
+@media (min-width: 640px) { .story-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .story-cards > [data-lead] { grid-column: 1 / -1; } }
+
+/* One story: the photo with its number on it, the headline, and whose it is in one line. */
+.story-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--round-l); background: var(--panel); }
+.story-card[data-open] { box-shadow: 0 0 0 3px var(--link); }
+.story-card-photo { position: relative; aspect-ratio: 16 / 10; overflow: hidden; color: #fff; background: #1a2d5e; }
+.story-card-photo > .story-photo { position: absolute; inset: 0; }
+.story-card-photo > .story-photo img { transition: transform .5s; }
+.story-card:hover .story-card-photo > .story-photo img { transform: scale(1.03); }
+.story-card-photo::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgb(8 18 50 / .55) 50%, rgb(8 18 50 / .88)); pointer-events: none; }
+.story-card-photo > .story-topic { position: absolute; z-index: 1; left: 12px; top: 12px; padding: 4px 12px 4px 4px; border-radius: var(--round-full); background: rgb(13 24 56 / .78); }
+.story-card-photo > .story-number { position: absolute; z-index: 1; left: 16px; right: 56px; bottom: 14px; }
+.story-card-photo > .story-number, .story-card-photo > .story-number span { color: #fff; }
+.story-card-words { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 12px; }
+.story-card-words > p:not(.story-why) { max-width: 62ch; font-size: var(--type-2); line-height: 1.45; color: var(--quiet); }
+.story-card-words > .by-project { margin-top: auto; min-height: var(--control-s); }
+.story-card .by-project .mark-face { width: 24px; }
+.story-card .by-project > .by-name { gap: 8px; font-size: var(--type-1); }
+.story-card .by-project > .by-name b { font-weight: 600; }
+.story-card:hover .story-title { color: var(--link); }
+.story-card[data-lead] .story-title { font-size: var(--type-4); line-height: 1.2; }
+.story-card[data-lead] .story-number b { font-size: var(--type-5); }
+@media (min-width: 640px) { .story-card[data-lead] .story-card-photo { aspect-ratio: 21 / 10; } }
+.story-card[data-waiting] { min-height: 320px; opacity: .55; }
+.story-why { display: flex; align-items: center; gap: 6px; font-size: var(--type-1); font-weight: 600; line-height: 1.35; color: var(--link); }
+.story-why svg { flex: none; width: 15px; height: 15px; }
+.story-title { font-size: var(--type-3); font-weight: 700; letter-spacing: var(--tight); line-height: 1.25; text-wrap: balance; }
+.story-open::after { content: ""; position: absolute; inset: 0; }
+/* On a phone every story after the first is a photo beside its words, and every fifth one is big again. */
+@media (max-width: 639px) {
+  .story-cards { gap: 12px; }
+  .stories-both .story-card:not([data-lead]):not(:nth-child(5n)) { display: grid; grid-template-columns: 128px minmax(0, 1fr); }
+  .stories-both .story-card:not([data-lead]):not(:nth-child(5n)) .story-card-photo { aspect-ratio: auto; min-height: 136px; }
+  .stories-both .story-card:not([data-lead]):not(:nth-child(5n)) :is(.story-topic, .picture-by, .story-number span) { display: none; }
+  .stories-both .story-card:not([data-lead]):not(:nth-child(5n)) .story-number { left: 10px; right: 6px; bottom: 10px; }
+  .stories-both .story-card:not([data-lead]):not(:nth-child(5n)) .story-number b { font-size: var(--type-3); }
+  .stories-both .story-card:not([data-lead]):not(:nth-child(5n)) .story-card-words { gap: 6px; padding: 10px 12px 6px; }
+  .stories-both .story-card:not([data-lead]):not(:nth-child(5n)) .story-title { font-size: var(--type-2); }
 }
 
-/* Who, what they did, the number, and the people. */
-.story-row { position: relative; display: grid; grid-template: "tile who" auto "tile title" auto "tile team" 1fr / 168px minmax(0, 1fr); gap: 8px 22px; padding: 18px 20px; }
-.story-row + .story-row { border-top: 1px solid var(--line); }
-.story-row[data-open] { background: var(--sunk); box-shadow: inset 4px 0 var(--link); }
-.story-row > .by-project { grid-area: who; }
+/* Who took the photo: a small mark on it, or one list under the page. */
+.picture-by { position: absolute; z-index: 2; right: 8px; bottom: 8px; display: flex; flex-direction: row-reverse; align-items: end; gap: 6px; max-width: calc(100% - 16px); color: #fff; }
+.picture-by summary { display: grid; place-items: center; flex: none; width: var(--control-s); height: var(--control-s); border-radius: 50%; background: rgb(13 24 56 / .6); font-size: var(--type-2); list-style: none; cursor: pointer; }
+.picture-by summary::-webkit-details-marker { display: none; }
+.picture-by summary:hover { background: rgb(13 24 56 / .9); }
+.picture-by small { display: block; padding: 10px 12px; border-radius: var(--round-m); background: #0d1838; font-size: var(--type-1); line-height: 1.4; }
+.picture-by a, .picture-credits a { text-decoration: underline; text-underline-offset: 2px; }
+.picture-credits { margin-top: 20px; font-size: var(--type-1); color: var(--quiet); }
+.picture-credits summary { display: inline-flex; align-items: center; min-height: var(--control-s); font-weight: 600; cursor: pointer; }
+.picture-credits li { padding: 3px 0; line-height: 1.45; overflow-wrap: anywhere; }
+.story-figure { margin-top: 20px; }
+.story-figure .story-photo { aspect-ratio: 16 / 9; border-radius: var(--round-l); }
+.story-figure figcaption { margin-top: 8px; }
+.story-figure a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* What to follow: a photo for each topic. */
+.topic-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.topic-picker button { position: relative; display: flex; align-items: flex-end; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--round-m); background: #13224a; color: #fff; text-align: left; }
+.topic-picker .story-photo { position: absolute; inset: 0; }
+.topic-picker button > span:last-child { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 32px 10px 10px 14px; background: linear-gradient(transparent, rgb(8 18 50 / .86)); font-size: var(--type-2); }
+.topic-picker svg { width: 28px; height: 28px; padding: 5px; border-radius: 50%; background: rgb(255 255 255 / .24); }
+.topic-picker [aria-pressed="true"] { box-shadow: 0 0 0 3px var(--sun); }
+.topic-picker [aria-pressed="true"] svg { background: var(--sun); color: #13224a; }
+@media (max-width: 767px) {
+  .topic-picker { display: flex; gap: 10px; margin: 0 -16px 16px; padding: 3px 16px; overflow-x: auto; scrollbar-width: none; }
+  .topic-picker button { flex: none; width: 140px; }
+}
+
+/* A story on its project's own page: the number, the headline and the first lines. */
+.story-row { position: relative; display: grid; grid-template: "tile title" auto "tile team" 1fr / 168px minmax(0, 1fr); gap: 8px 22px; }
 .story-row > .story-big { grid-area: tile; }
-.story-row > .by-team, .story-row > p { grid-area: team; }
-.story-row > p { max-width: 62ch; font-size: var(--type-2); line-height: 1.45; color: var(--quiet); }
-.story-title { grid-area: title; font-size: var(--type-3); font-weight: 700; letter-spacing: var(--tight); line-height: 1.25; text-wrap: balance; }
+.story-row > p { grid-area: team; max-width: 62ch; font-size: var(--type-2); line-height: 1.45; color: var(--quiet); }
+.story-row > .story-title { grid-area: title; }
 .story-row:hover .story-title { color: var(--link); }
-.story-open::after { content: ""; position: absolute; inset: 0; }
 .story-big { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 116px; padding: 12px 14px; border-radius: var(--round-m); background: linear-gradient(150deg, var(--tone), color-mix(in srgb, var(--tone) 72%, #fff)); color: #13224a; }
 .story-topic { display: flex; align-items: center; gap: 7px; font-size: var(--type-1); font-weight: 600; line-height: 1.2; }
 .story-topic .community-icon { width: 22px; height: 22px; }
@@ -371,30 +430,50 @@ html { scrollbar-gutter: auto; }
 .story-big .story-number, .story-big .story-number span { color: inherit; }
 .story-big .story-number span { line-height: 1.25; font-weight: 500; }
 
-/* Whose it is, one tap to keep up with them, and their people. The row's own link lies under these. */
-.by-project, .by-team { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-width: 0; pointer-events: none; }
-.by-project > *, .by-team > * { pointer-events: auto; }
+/* Beside the stories. On a wide screen it waits at its own end while the stories go on. On a phone it is a row to swipe. */
+.stories-side { display: flex; gap: 12px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 16px; }
+.stories-side > section { flex: none; width: min(300px, 84vw); min-width: 0; padding: 16px; border-radius: var(--round-l); background: var(--panel); scroll-snap-align: start; }
+@media (min-width: 1080px) {
+  /* It moves with the page until its own end shows, then waits there. */
+  .stories-both > aside:has(.stories-side) { align-content: stretch; }
+  .stories-side { flex-direction: column; margin: 0; padding: 0; overflow: visible; position: sticky; bottom: 14px; align-self: end; min-height: calc(100vh - 28px); }
+  .stories-side > section { width: auto; }
+}
+.stories-side h2 { display: block; margin-bottom: 10px; font-size: var(--type-2); font-weight: 700; line-height: 1.3; }
+.stories-side small { display: block; font-size: var(--type-1); line-height: 1.4; color: var(--quiet); }
+.stories-side a:hover b { text-decoration: underline; text-underline-offset: 2px; }
+.stories-side .side-people small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.from-space > a { display: inline-block; font-size: var(--type-2); }
+.from-space-photo { position: relative; aspect-ratio: 16 / 11; overflow: hidden; border-radius: var(--round-m); background: #1a2d5e; }
+.from-space-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.from-space-photo img[data-on] { opacity: 1; }
+.from-space-photo b { position: absolute; left: 10px; bottom: 10px; padding: 3px 10px; border-radius: var(--round-full); background: rgb(13 24 56 / .78); color: #fff; font-size: var(--type-1); font-variant-numeric: tabular-nums; }
+.from-space input { display: block; width: 100%; height: var(--control); margin: 2px 0; accent-color: #1d6ea8; cursor: ew-resize; }
+.dark .from-space input { accent-color: var(--sun); }
+.on-tv { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--round-m); background: #13224a; color: #fff; }
+.on-tv img { width: 100%; height: 100%; object-fit: cover; }
+.on-tv > svg { position: absolute; left: 50%; top: 42%; width: 48px; height: 48px; margin: -24px; padding: 14px 12px 14px 15px; border-radius: 50%; background: var(--sun); color: #13224a; fill: currentColor; }
+.on-tv > span { position: absolute; inset: auto 0 0; padding: 36px 12px 10px; background: linear-gradient(transparent, rgb(8 18 50 / .88)); line-height: 1.35; }
+.on-tv small { color: #dbe7f7; }
+
+/* Whose it is, and one tap to keep up with them. The card's own link lies under these. */
+.by-project { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-width: 0; pointer-events: none; }
+.by-project > * { pointer-events: auto; }
 .by-project > .by-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: var(--type-2); line-height: 1.3; }
 .by-project > .by-name > :not(.mark-face) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; min-width: 0; }
 .by-project > .by-name b { overflow: hidden; font-weight: 700; text-overflow: ellipsis; }
 .by-project > .by-name small { flex: none; margin-left: 4px; font-size: var(--type-1); color: var(--quiet); }
-.by-project > a:hover b, .by-team > a:hover { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.by-project > a:hover b { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 .by-project .mark-face { flex: none; width: 36px; }
 .by-project .follow { flex: none; margin-left: auto; }
 .by-project.big .mark-face { width: 46px; }
 .by-project.big > a small { flex: 1 0 100%; margin-left: 0; }
 .by-project .mark-face, .team-mark .mark-face { aspect-ratio: 1; border-radius: var(--round-mark); }
 .by-project .mark-face img, .team-mark .mark-face img { width: 78%; box-shadow: none; }
-.by-team { justify-content: space-between; align-self: end; margin-right: -8px; }
-.by-team > a { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: var(--control-s); overflow: hidden; font-size: var(--type-1); font-weight: 500; color: var(--quiet); white-space: nowrap; }
-.by-team > a > span { display: flex; flex: none; }
-.by-team > a > b { overflow: hidden; font-weight: inherit; text-overflow: ellipsis; }
-.by-team > .socials, .project-card .socials { flex: none; flex-wrap: nowrap; }
-.by-team > .socials { margin-left: auto; }
-.by-team .socials a, .team-list .socials a { width: var(--control-s); height: var(--control-s); }
-.by-team .socials svg, .team-list .socials svg { width: 17px; height: 17px; }
-.by-team .socials a:not(:hover), .team-list .socials a:not(:hover) { color: var(--quiet); } /* colour is for the one you point at */
-.story-row[data-open] .socials a:hover { background: var(--panel); }
+.project-card .socials { flex: none; flex-wrap: nowrap; }
+.team-list .socials a { width: var(--control-s); height: var(--control-s); }
+.team-list .socials svg { width: 17px; height: 17px; }
+.team-list .socials a:not(:hover) { color: var(--quiet); } /* colour is for the one you point at */
 .face { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border: 2px solid var(--panel); border-radius: 50%; background: var(--tint, #ffdf97); color: #13224a; font-size: 11px; font-weight: 700; font-style: normal; letter-spacing: 0; } /* fits its box */
 .face + .face { --tint: #a5def7; margin-left: -6px; }
 .face + .face + .face { --tint: #aee6bd; }
@@ -407,10 +486,7 @@ html { scrollbar-gutter: auto; }
 .pick-projects li { padding: 10px 0; border-top: 1px solid var(--line); }
 
 /* What they put out: a line each. */
-.stories-news { display: grid; gap: 16px; }
-.stories-news section { padding: 16px 20px 10px; border-radius: var(--round-l); background: var(--panel); }
-.stories-news h2 { margin-bottom: 4px; font-size: var(--type-3); font-weight: 700; line-height: 1.3; }
-.stories-news .button { width: 100%; margin: 6px 0 10px; }
+.stories-news .button { width: 100%; margin-top: 6px; }
 .news-lines li + li { border-top: 1px solid var(--line); }
 .news-lines a { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; }
 .news-lines a > span:last-child { min-width: 0; }
@@ -444,23 +520,20 @@ html { scrollbar-gutter: auto; }
 .project-card .news-lines a > span { flex: 1; display: flex; justify-content: space-between; gap: 14px; }
 .project-card .news-lines small { flex: none; }
 .project-card .news-lines li + li { border-top: 0; }
-@media (min-width: 1080px) { .stories-both > aside > .project-card { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: thin; } }
+@media (min-width: 1080px) { .stories-both > aside > .project-card { align-self: start; position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: thin; } }
 .project-sheet { max-height: 90dvh; border: 0; border-radius: var(--round-l); border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: var(--panel); }
 .project-sheet > .project-card { overflow-y: auto; border-radius: 0; }
 
 @media (max-width: 639px) {
-  .story-row { grid-template: "who" "title" "tile" "team" / minmax(0, 1fr); gap: 10px; padding: 16px 14px 10px; }
-  .story-row .by-project > .by-name > :not(.mark-face), .by-project.big > .by-name > :not(.mark-face) { display: grid; grid-template-columns: auto minmax(0, 1fr); }
-  .story-row .by-project > .by-name small, .by-project.big > .by-name small { grid-column: 1 / -1; margin-left: 0; }
-  .story-row .by-project > .by-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* a long name takes a second line instead */
+  .story-row { grid-template: "title" "tile" "team" / minmax(0, 1fr); gap: 10px; }
+  .by-project.big > .by-name > :not(.mark-face) { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .by-project.big > .by-name small { grid-column: 1 / -1; margin-left: 0; }
   .story-row .story-big { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 0; padding: 10px 12px; }
   .story-row .story-topic { gap: 0; font-size: 0; } /* fits its box */
   .story-row .story-big .story-number { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
   .story-row .story-big .story-number span { flex: 1 1 96px; margin-top: 0; } /* beside the number where it has room, under it where it would be squeezed */
-  .story-row .socials li:nth-child(n + 4) { display: none; }
-  .pick-projects, .stories-news section, .project-card { padding-inline: 14px; }
+  .pick-projects, .project-card { padding-inline: 14px; }
 }
-@media (max-width: 374px) { .by-team > a > b { display: none; } }
 
 /* ── One story: the photo opens like a lens ────────────── */
 
@@ -487,6 +560,7 @@ html { scrollbar-gutter: auto; }
 .story-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .story-both .talk-here { margin-top: 0; }
 .story-more { margin-top: 44px; }
+.story-more > .story-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 .story-more > h2 { margin-bottom: 12px; font-size: var(--type-4); font-weight: 700; letter-spacing: var(--tight); }
 @media (min-width: 1080px) {
   .story-both { grid-template: auto 1fr / minmax(0, 1fr) 368px; gap: 32px 40px; }
@@ -2370,7 +2444,6 @@ details.profile-panel { display: block; font-size: var(--type-1); line-height: 1
 .org-work { display: grid; gap: 12px; padding: 16px 20px; }
 .org-work > * + * { border: 0; }
 .org-work h2:not(.story-title) { font-size: var(--type-2); font-weight: 600; }
-.org-work .story-row { padding: 0; }
 .org-work .more-link svg, .profile-panel .fine svg { display: inline; width: 14px; height: 14px; vertical-align: -2px; }
 .org-stats { display: flex; flex-wrap: wrap; gap: 12px 32px; }
 .org-stats a:hover b { color: var(--link); }

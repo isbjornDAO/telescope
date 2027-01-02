@@ -33,3 +33,17 @@ export function findStories(query: string, topic = "All"): { stories: Story[]; g
   const stories = searchStories("", topic).filter((s) => matches.every((ids) => ids.has(s.id)));
   return { stories, guessed: stories.length > 0 };
 }
+
+/** Stories that stand together on the timeline: one month, or a year for those that name no month. */
+export interface Stop { year: string; /** "Sep", or nothing when only the year is known. */ month?: string; stories: Story[] }
+
+/** Oldest first. Within a year, the ones that only name the year come first. */
+export function timelineOf(stories: Story[]): Stop[] {
+  const stops = new Map<string, Stop>();
+  for (const story of [...stories].sort((a, b) => order(a) - order(b))) {
+    const stop = stops.get(story.when) ?? { year: story.when.slice(-4), month: story.when.length > 4 ? story.when.slice(0, 3) : undefined, stories: [] };
+    stops.set(story.when, { ...stop, stories: [...stop.stories, story] });
+  }
+  return Array.from(stops.values());
+}
+const order = ({ when }: Story) => Number(when.slice(-4)) * 13 + (when.length > 4 ? MONTHS.indexOf(when.slice(0, 3)) + 1 : 0);

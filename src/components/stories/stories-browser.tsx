@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { FeedTabs } from "@/components/feed-tabs";
@@ -8,11 +8,14 @@ import { CommunityIcon } from "@/components/community/communities";
 import { StoryViewPanel, ViewSwitcher } from "@/components/explore/view-switcher";
 import { PickProjects } from "@/components/stories/by-project";
 import { ProjectCard } from "@/components/stories/project-card";
-import { StoriesNews } from "@/components/stories/stories-news";
-import { StoryRow } from "@/components/stories/story-row";
+import { StoriesSide } from "@/components/stories/stories-side";
+import { StoryCard } from "@/components/stories/story-card";
+import { PictureCredits } from "@/components/stories/story-picture";
+import { TopicPicker } from "@/components/stories/topic-picker";
 import { buttonVariants } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { usePublicTeams, useTalkPerTeam } from "@/hooks/use-forum";
+import { useReads, useTopics } from "@/hooks/use-stories";
 import { findStories } from "@/lib/explore/stories";
 import { toStoryView } from "@/lib/explore/views";
 import { useFollowing } from "@/lib/follow";
@@ -20,8 +23,8 @@ import { STORY_TOPICS, findStory, newestFirst, storyBoard, type Story } from "@/
 import { trendingStories, type Trending } from "@/lib/trending";
 
 const FEEDS = ["latest", "trending", "following"] as const;
-/** On a phone the news comes after this many. */
-const FIRST = 3;
+/** On a phone what stands beside the list comes after this many. The first one is twice as wide, so the rest fill whole rows. */
+const FIRST = 5;
 
 /** Wide enough for a project to open beside the list. Below that it slides up over it. */
 const WIDE = "(min-width: 1080px)";
@@ -31,7 +34,7 @@ const onWide = (tell: () => void) => {
   return () => query.removeEventListener("change", tell);
 };
 
-/** Everything the projects have done, all of it checked: stories on the left, their own news beside them. What you look at is in the address, so Back and a shared link both work. */
+/** Everything the projects have done, all of it checked: stories on the left, things to see and do beside them. What you look at is in the address, so Back and a shared link both work. */
 export function StoriesBrowser() {
   const params = useSearchParams();
   const query = (params.get("q") ?? "").trim();
@@ -42,6 +45,9 @@ export function StoriesBrowser() {
   const who = findStory(publicTeams.find((id) => id === params.get("who")) ?? "");
 
   const { following } = useFollowing();
+  const { topics } = useTopics();
+  const followed = topics.length + following.length;
+  const { reads, waiting } = useReads(feed === "trending");
   const talk = useTalkPerTeam();
   const wide = useSyncExternalStore(onWide, () => matchMedia(WIDE).matches, () => true);
   const card = useRef<HTMLElement>(null);
@@ -76,23 +82,27 @@ export function StoriesBrowser() {
   }, [who, wide]);
 
   const { stories, guessed } = useMemo(() => findStories(query, topic), [query, topic]);
-  const shown = useMemo((): (Partial<Trending> & Pick<Trending, "story">)[] => {
-    const hot = feed === "trending" ? trendingStories(stories, talk, publicTeams) : [];
-    // When nothing is trending here, the latest stand in.
-    return hot.length ? hot : stories.filter((s) => feed !== "following" || following.includes(s.id)).sort(newestFirst).map((story) => ({ story }));
-  }, [stories, talk, feed, following, publicTeams]);
+  /** Following nothing yet shows the newest from each topic, so there is always something to read and to pick from. */
+  const shown = useMemo((): Trending[] => {
+    if (feed === "trending") return trendingStories(stories, talk, reads);
+    const newest = [...stories].sort(newestFirst);
+    const mine = feed === "latest" ? newest : followed ? newest.filter((s) => following.includes(s.id) || topics.includes(storyBoard(s))) : newest.filter((s, i) => newest.findIndex((n) => storyBoard(n) === storyBoard(s)) === i);
+    return mine.map((story) => ({ story }));
+  }, [stories, talk, reads, feed, followed, following, topics]);
   /** The views draw again when this changes, so it only does when it must. */
   const inView = useMemo(() => shown.map((s) => s.story), [shown]);
-  const row = (s: (typeof shown)[number]) => <StoryRow key={s.story.id} {...s} open={who?.id === s.story.id} onOpen={openProject} />;
+  const cardOf = (s: Trending, i: number) => <StoryCard key={s.story.id} {...s} lead={i === 0} open={who?.id === s.story.id} onOpen={openProject} />;
 
   const place = [query && `“${query}”`, topic !== "All" && topic].filter(Boolean).join(" in ");
   const note = !shown.length
     ? feed === "following" && stories.length > 0
-      ? "Nothing here from the projects you follow."
+      ? "Nothing here from what you follow."
       : `No stories match ${place}.`
     : guessed
       ? `Nothing says “${query}”. These are the closest.`
-      : feed === "trending" && !shown[0].why && `Nothing is trending in ${place} right now. These are the latest.`;
+      : feed === "trending"
+        ? reads && Object.keys(reads).length > 0 && "What people talk about here, then what more people look up on Wikipedia this week."
+        : feed === "following" && !followed && "Until you pick, here is the newest from each.";
 
   return (
     <div className="stories">
@@ -103,7 +113,7 @@ export function StoriesBrowser() {
           tabs={[
             { id: "latest", label: "Latest" },
             { id: "trending", label: "Trending" },
-            { id: "following", label: "Following", count: following.length },
+            { id: "following", label: "Following", count: followed },
           ]}
           value={feed}
           onChange={(next) => go({ feed: next === "latest" ? null : next })}
@@ -123,47 +133,52 @@ export function StoriesBrowser() {
           ))}
         </div>
       </div>
-      {note && (feed !== "following" || following.length > 0) && (
-        <p className="stories-note" role="status">
-          {note}
-        </p>
-      )}
+      {feed === "following" && <TopicPicker />}
+      {note && <p className="stories-note" role="status">{note}</p>}
 
       <div data-tour="stories">
-        {feed === "following" && !shown.length ? (
-          <PickProjects />
+        {waiting ? (
+          <Waiting />
         ) : view !== "list" ? (
           shown.length > 0 && (
-            <div className="stories-panel">
+            <div className="stories-panel" data-view={view}>
               <StoryViewPanel view={view} stories={inView} />
             </div>
           )
         ) : (
-          shown.length > 0 && (
-            <div className="stories-both">
-              <div className="stories-list">{shown.slice(0, FIRST).map(row)}</div>
-              <aside>
-                {who && wide ? (
-                  <ProjectCard ref={card} story={who} onClose={close} />
-                ) : (
-                  <StoriesNews
-                    key={`${feed}${topic}${query}`}
-                    board={topic === "All" ? undefined : storyBoard(stories[0])}
-                    teams={query || feed === "following" ? shown.map((s) => s.story.id) : undefined}
-                    busy={feed === "trending"}
-                  />
-                )}
-              </aside>
-              {shown.length > FIRST && <div className="stories-list">{shown.slice(FIRST).map(row)}</div>}
-            </div>
-          )
+          <div className="stories-both">
+            {shown.length > 0 && <Cards>{shown.slice(0, FIRST).map(cardOf)}</Cards>}
+            <aside>
+              {who && wide ? (
+                <ProjectCard ref={card} story={who} onClose={close} />
+              ) : (
+                <StoriesSide
+                  key={`${feed}${topic}${query}`}
+                  board={topic === "All" ? undefined : topic.toLowerCase()}
+                  teams={query || (feed === "following" && followed) ? shown.map((s) => s.story.id) : undefined}
+                  busy={feed === "trending"}
+                />
+              )}
+            </aside>
+            {shown.length > FIRST && <Cards>{shown.slice(FIRST).map((s, i) => cardOf(s, i + FIRST))}</Cards>}
+          </div>
         )}
-        {feed === "following" && shown.length > 0 && view === "list" && <PickProjects />}
+        {shown.length > 0 && !waiting && (view === "list" || view === "timeline") && <PictureCredits stories={inView} />}
+        {feed === "following" && view === "list" && publicTeams.length > 1 && <PickProjects />}
       </div>
       <ProjectSheet story={wide ? undefined : who} onClose={close} />
     </div>
   );
 }
+
+const Cards = ({ children }: { children: ReactNode }) => <div className="story-cards">{children}</div>;
+
+/** The shape of what is coming, so nothing jumps when it does. */
+const Waiting = () => (
+  <div className="stories-both" role="status" aria-label="Loading">
+    <Cards>{Array.from({ length: FIRST }, (_, i) => <div key={i} className="story-card" data-lead={i === 0 || undefined} data-waiting="" />)}</Cards>
+  </div>
+);
 
 /** The same project card, slid up from the bottom of a small screen. */
 function ProjectSheet({ story, onClose }: { story?: Story; onClose: () => void }) {

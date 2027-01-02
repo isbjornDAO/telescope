@@ -31,6 +31,8 @@ sourced numbers. Drawn world outside, real world inside the lens.
 | "community and organizations should be talking ... together" | One stream. Teams and people differ by a small mark, not a separate page. |
 | "i want real photos" | Real, dated, credited photos carry a page. |
 | "utilize the good tech ... rather than just the slop" | Use a proven open-source part before writing one by hand. |
+| "I want to see like real images ... feel really engaged" | A story is a real photo with its number on it, then the headline, then whose it is in one line. |
+| "I don't like how the profile takes an entire section on the card" | Who it is from takes one small line. |
 | "it's inconsistent and it's unorderly ... refine" | Fix what is there before adding. One size, one edge, one kind of button. |
 | "do we need to have this much text?" | One line where there were three. |
 | "I really don't like this wide font" | Normal width only. |

@@ -6,7 +6,9 @@ import { StorySticker } from "@/components/explore/story-sticker";
 import { ByProject } from "@/components/stories/by-project";
 import { ProjectCard } from "@/components/stories/project-card";
 import { StoryLens } from "@/components/stories/story-lens";
-import { StoryMeta, StoryRow, StoryTile } from "@/components/stories/story-row";
+import { StoryCard } from "@/components/stories/story-card";
+import { PictureCredit, StoryPicture } from "@/components/stories/story-picture";
+import { StoryMeta, StoryTile } from "@/components/stories/story-row";
 import { teamOf } from "@/lib/organisations";
 import { satUrl } from "@/lib/sightings";
 import { STORIES, findStory, newestFirst } from "@/lib/stories";
@@ -44,6 +46,10 @@ export default function StoryPage({ params }: Props) {
             <h1>{story.head}</h1>
             <StoryMeta story={story} />
           </header>
+          <figure className="story-figure">
+            <StoryPicture story={story} sizes="(max-width: 1079px) 100vw, 760px" />
+            <figcaption className="photo-credit"><PictureCredit id={story.id} /></figcaption>
+          </figure>
           <StoryTile story={story} />
           <div className="story-body">
             {story.body.map((p) => (
@@ -69,9 +75,9 @@ export default function StoryPage({ params }: Props) {
       </div>
       <section className="story-more" aria-labelledby="more">
         <h2 id="more">More stories</h2>
-        <div className="stories-list">
+        <div className="story-cards">
           {more.map((s) => (
-            <StoryRow key={s.id} story={s} />
+            <StoryCard key={s.id} story={s} />
           ))}
         </div>
       </section>

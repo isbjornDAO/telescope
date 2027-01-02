@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "next-view-transitions";
 import { CommunityIcon } from "@/components/community/communities";
-import { ByProject, ByTeam, type OpenProject } from "@/components/stories/by-project";
 import { TOPIC_COLOR } from "@/lib/topic-color";
 import { storyBoard, type Story } from "@/lib/stories";
 
@@ -23,27 +22,15 @@ export function StoryNumber({ story }: { story: Pick<Story, "num" | "unit"> }) {
   );
 }
 
-interface Props {
-  story: Story;
-  /** Why it is trending. */
-  why?: string;
-  /** On the project's own page, which already says whose it is. */
-  plain?: boolean;
-  /** This project is open beside the list. */
-  open?: boolean;
-  onOpen?: OpenProject;
-}
-
-/** Who, what they did, the number, and the people. The headline's link covers the whole row, and the project's own links sit above it. */
-export function StoryRow({ story, why, plain, open, onOpen }: Props) {
+/** A story on the project's own page, which already says whose it is. */
+export function StoryRow({ story }: { story: Story }) {
   return (
-    <article className={plain ? "story-row plain" : "story-row"} data-open={open ? "" : undefined}>
-      {!plain && <ByProject story={story} note={why ?? story.when} onOpen={onOpen} />}
+    <article className="story-row">
       <h2 className="story-title">
         <Link href={`/stories/${story.id}`} className="story-open">{story.head}</Link>
       </h2>
       <StoryTile story={story} />
-      {plain ? <p>{story.dek}</p> : <ByTeam story={story} onOpen={onOpen} />}
+      <p>{story.dek}</p>
     </article>
   );
 }

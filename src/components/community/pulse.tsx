@@ -82,7 +82,7 @@ export function PulseFold() {
 }
 
 /** Like prices on a money site, but for the planet. Each line opens the place it was measured. */
-function Vitals() {
+export function Vitals() {
   const { list } = useVitals();
   const year = list.find((v) => v.year)?.year;
   return (

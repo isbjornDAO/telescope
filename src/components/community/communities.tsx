@@ -36,10 +36,11 @@ export function CommunityIcon({ name }: { name: string }) {
   return <i className="community-icon" style={{ background: `linear-gradient(145deg, ${from}, ${to})` }} aria-hidden="true"><Icon /></i>;
 }
 
-const KEY = ["forum", "communities"];
+/** Where the answer is kept, for whoever changes what you follow. */
+export const COMMUNITIES = ["forum", "communities"];
 function useAnswer() {
   const { address } = useActor();
-  return useQuery({ queryKey: [...KEY, address ?? null], queryFn: () => worldFetch<{ communities: CommunityView[]; ops?: Helper[] }>("/api/forum/communities"), staleTime: 60_000, retry: false }).data;
+  return useQuery({ queryKey: [...COMMUNITIES, address ?? null], queryFn: () => worldFetch<{ communities: CommunityView[]; ops?: Helper[] }>("/api/forum/communities"), staleTime: 60_000, retry: false }).data;
 }
 export const useCommunities = () => useAnswer()?.communities ?? [];
 
@@ -68,7 +69,7 @@ function useAct() {
       if (!(await ready())) return;
       setBusy(true);
       await worldFetch("/api/forum/communities", { method, body });
-      await qc.invalidateQueries({ queryKey: KEY });
+      await qc.invalidateQueries({ queryKey: COMMUNITIES });
     } catch (e) {
       toast({ title: e instanceof Error ? e.message : "That did not go through.", variant: "destructive" });
     } finally {
