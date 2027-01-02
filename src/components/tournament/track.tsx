@@ -49,7 +49,7 @@ export function Track({ event, runners = [], now, children }: Props) {
               <button type="button" aria-expanded={open === lane.id} onClick={() => setOpen(lane.id)}><Icon aria-hidden="true" /> {lane.name}</button>
               <div className="race-brief">
                 <p><b>{lane.brief}</b> {lane.proof}</p>
-                <p><small>Made-up example</small> {lane.example}</p>
+                <p><small>{event.example ? "You could build" : "Made-up example"}</small> {lane.example}</p>
               </div>
               {here.map((r, i) => (
                 <a key={r.id} href={`#entry-${r.id}`} className="racer" data-won={r.won || undefined} style={{ "--at": r.done / last, "--i": here.slice(0, i).filter((o) => o.done === r.done).length } as CSSProperties} title={r.title} aria-label={r.title}>
