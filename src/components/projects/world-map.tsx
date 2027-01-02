@@ -145,7 +145,7 @@ export function WorldMap({ all, shown, narrowed, land, picked, lit, onPick }: Pr
       <canvas ref={canvas} className="earth-canvas" aria-hidden="true" />
       {failed && <div className="earth-flat" aria-hidden="true" />}
       <div className="earth-lens" aria-hidden="true" />
-      <a className="earth-credit" href="https://visibleearth.nasa.gov/collection/1484/blue-marble" target="_blank" rel="noreferrer">NASA Blue Marble</a>
+      <a className="earth-credit" href="https://science.nasa.gov/earth/earth-observatory/collections/blue-marble/" target="_blank" rel="noreferrer">NASA Blue Marble</a>
       {/* The list beside it says the same to people who use the keyboard or a screen reader. */}
       {awake && !failed && (
         <div className="spots" aria-hidden="true">
