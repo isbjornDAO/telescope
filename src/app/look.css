@@ -256,9 +256,9 @@ html { scrollbar-gutter: auto; }
 .hero-bear { position: absolute; z-index: 4; left: calc(var(--gutter) - 6px); bottom: clamp(26px, 4vw, 54px); width: min(31vw, 45svh, 78svh - 284px, 560px); height: auto; pointer-events: none; transition: left .7s cubic-bezier(.2, .7, .2, 1); }
 .hero[data-zoomed] .hero-bear { left: max(24vw, calc(50vw - 380px)); }
 .snow-edge { display: block; position: absolute; left: 0; bottom: -1px; z-index: 5; width: 100%; height: clamp(54px, 8vw, 110px); fill: var(--ice); pointer-events: none; transition: fill 1.2s; }
-/* Tall and narrow: words, then the Earth in what is left, with the bear at its foot. */
+/* Tall and narrow: words, then the Earth in what is left, with the bear at its foot. The title is sized to stand on two lines. */
 @media (max-width: 859px) and (min-height: 521px) {
-  .hero { --big: clamp(2.2rem, min(12.4vw, 7.4svh), 4.6rem); --under: calc(216px + 1.86 * var(--big)); --globe: min(100vw, 620px, 100svh - var(--foot) - var(--under) - 24px); }
+  .hero { --big: clamp(1.9rem, min((100vw - 2 * var(--gutter)) / 7.9, 7.4svh), 4.6rem); --under: calc(216px + 1.86 * var(--big)); --globe: min(100vw, 620px, 100svh - var(--foot) - var(--under) - 24px); }
   .hero-words { left: var(--gutter); right: var(--gutter); top: 88px; width: auto; }
   .hero-words h1 { font-size: var(--big); } /* fits its box */
   .hero-words > p { margin-top: 12px; }
