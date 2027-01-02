@@ -419,9 +419,6 @@ export function ParallaxBanner({ mountainVariant = "seamless", children, lowLand
         )}
       </div>
 
-      {/* Low sun on the hills at dawn and dusk */}
-      <div className="sky-warm absolute inset-x-0 bottom-0 pointer-events-none" />
-
       {/* Atmospheric depth vignetting & dark mode polar night tint */}
       <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#0b1a3d]/35 via-transparent to-transparent dark:from-[#050c20]/70 dark:via-[#050c20]/35 dark:to-[#050c20]/30" />
     </div>
