@@ -43,7 +43,7 @@ function ConnectButtonSkeleton({ isReconnecting = false }: { isReconnecting?: bo
       aria-hidden="true"
     >
       <LogIn className="w-4 h-4 shrink-0 opacity-80" />
-      <span className="opacity-90">Connect</span>
+      <span className="opacity-90">Sign in</span>
     </div>
   );
 }
@@ -85,7 +85,7 @@ export const ConnectButton = () => {
     return (
       <Button onClick={open} type="button">
         <LogIn className="w-4 h-4 shrink-0" />
-        <span>Connect</span>
+        <span>Sign in</span>
       </Button>
     );
   }
