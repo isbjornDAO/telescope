@@ -36,13 +36,18 @@ const START = 300;
 export const riseOf = ({ week, before }: Reads) => (week + START) / (before + START);
 
 const WEEK = 7;
-/** Wikipedia's answer: one line for each day, oldest first. */
-export function readsFrom(answer: unknown): Reads {
-  const days = (answer as { items?: { views?: unknown }[] }).items ?? [];
-  const views = days.map((d) => Number(d.views)).filter(Number.isFinite).slice(-2 * WEEK);
-  if (views.length < 2 * WEEK) throw new Error("Two whole weeks are needed");
+interface Page { title: string; pageviews?: Record<string, number | null> }
+
+/** Wikipedia's answer, by story: reads of each article by day. Days not counted yet are empty, and a story without two whole weeks is left out. */
+export function readsFrom(answer: unknown): Record<string, Reads> {
+  const pages = (answer as { query?: { pages?: Page[] } }).query?.pages ?? [];
   const sum = (list: number[]) => list.reduce((all, n) => all + n, 0);
-  const [before, week] = [sum(views.slice(0, WEEK)), sum(views.slice(WEEK))];
-  if (!before) throw new Error("Nobody read it");
-  return { week, before };
+  return Object.fromEntries(
+    Object.entries(ARTICLES).flatMap(([id, title]) => {
+      const days = Object.entries(pages.find((p) => p.title === title)?.pageviews ?? {}).sort(([a], [b]) => a.localeCompare(b));
+      const views = days.flatMap(([, n]) => n ?? []).slice(-2 * WEEK);
+      const [before, week] = [sum(views.slice(0, WEEK)), sum(views.slice(WEEK))];
+      return views.length === 2 * WEEK && before ? [[id, { week, before }]] : [];
+    })
+  );
 }

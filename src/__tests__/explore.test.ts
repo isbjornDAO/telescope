@@ -73,10 +73,10 @@ describe("trending", () => {
   });
 
   it("reads Wikipedia's answer, and wants two whole weeks", () => {
-    const days = (n: number) => ({ items: Array.from({ length: n }, (_, i) => ({ views: i < n - 7 ? 10 : 20 })) });
-    expect(readsFrom(days(16))).toEqual({ week: 140, before: 70 });
-    expect(() => readsFrom(days(9))).toThrow();
-    expect(() => readsFrom({})).toThrow();
+    const days = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`2026-12-${10 + i}`, i < n - 8 ? 10 : i === n - 1 ? null : 20]));
+    const pages = [{ title: ARTICLES.coral, pageviews: days(17) }, { title: ARTICLES.lynx, pageviews: days(9) }, { title: ARTICLES.map }];
+    expect(readsFrom({ query: { pages } })).toEqual({ coral: { week: 140, before: 70 } });
+    expect(readsFrom({})).toEqual({});
     expect(Object.keys(ARTICLES).sort()).toEqual(STORIES.map((s) => s.id).sort());
   });
 });
