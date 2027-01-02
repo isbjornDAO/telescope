@@ -8,7 +8,7 @@ jest.mock("@/env", () => ({ env: {}, serverFeatures: () => ({ discordLogin: fals
 jest.mock("@/lib/prisma", () => ({ prisma: db }));
 process.env.WORLD_ENCRYPTION_KEY = "test-key-for-badge-tests-only";
 
-import { hereBadge } from "@/lib/badge-claims";
+import { avalancheYear, hereBadge } from "@/lib/badge-claims";
 import { setSession } from "@/lib/world/session";
 import { POST } from "@/app/api/world/me/badges/route";
 
@@ -41,6 +41,9 @@ it("takes the wallet's year from the chain, not from the person", async () => {
   chain({ status: "1", message: "OK", result: [{ timeStamp: "1632000000" }] });
   expect((await claim({ claim: "avalanche", year: 2020 })).status).toBe(200);
   expect(names()).toEqual(["Avalanche since 2021"]);
+  // A profile reads the year out of it for "Here since".
+  expect(avalancheYear(names())).toBe("2021");
+  expect(avalancheYear([hereBadge().name])).toBeUndefined();
   expect(db.userBadge.rows[0].reason).toBe("First transaction 18 September 2021");
   await claim({ claim: "avalanche" });
   expect(global.fetch).toHaveBeenCalledTimes(1);

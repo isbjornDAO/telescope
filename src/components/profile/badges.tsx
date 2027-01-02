@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { Flag, MapPin, Mountain, Sprout, type LucideIcon } from "lucide-react";
+import { Flag, MapPin, Sprout, type LucideIcon } from "lucide-react";
 import { Panel } from "@/components/profile/layout";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -14,7 +14,6 @@ export interface ProfileBadge { id: string; title: string; desc: string; icon: s
 /** Our own badges have a drawn mark and a colour. Ones an admin made keep the emoji they were given. */
 function drawn(title: string): { Icon?: LucideIcon; colours: [string, string] } {
   if (isHere(title)) return { Icon: MapPin, colours: ["#3fc1b0", "#0f766e"] };
-  if (isAvalanche(title) || title === "Avalanche wallet age") return { Icon: Mountain, colours: ["#ff7a7a", "#c81e3a"] };
   if (title === "Competitor") return { Icon: Flag, colours: ["#ffb648", "#c2620a"] };
   if (title === "Still building") return { Icon: Sprout, colours: ["#6fcf6a", "#227a3b"] };
   return { colours: ["#8b9cf7", "#4650c4"] };
@@ -61,12 +60,12 @@ function ToClaim({ claim, title, icon, onClaimed }: { claim: Claim; title: strin
 }
 
 /** Everything somebody has earned: a tap says what it was for. On your own page, also what you can claim now. */
-export function Badges({ badges, canClaim, onClaimed }: { badges: ProfileBadge[]; canClaim: boolean; onClaimed: () => void }) {
+export function Badges({ badges: all, canClaim, onClaimed }: { badges: ProfileBadge[]; canClaim: boolean; onClaimed: () => void }) {
   const here = hereBadge();
-  const aged = badges.some((b) => isAvalanche(b.title));
+  // The wallet's first year stands beside the name as "Here since", not here.
+  const badges = all.filter((b) => !isAvalanche(b.title));
   const hereOpen = canClaim && !badges.some((b) => b.title === here.name);
-  const ageOpen = canClaim && !aged;
-  if (!badges.length && !hereOpen && !ageOpen) return null;
+  if (!badges.length && !hereOpen) return null;
   return (
     <Panel title="Badges">
       <ul className="badges">
@@ -85,9 +84,7 @@ export function Badges({ badges, canClaim, onClaimed }: { badges: ProfileBadge[]
           </li>
         ))}
         {hereOpen && <ToClaim claim="here" title={here.name} icon={here.icon} onClaimed={onClaimed} />}
-        {ageOpen && <ToClaim claim="avalanche" title="Avalanche wallet age" icon="🔺" onClaimed={onClaimed} />}
       </ul>
-      {(ageOpen || aged) && <p className="fine">Wallet age: <a href="https://routescan.io" target="_blank" rel="noopener noreferrer">Powered by Routescan.io APIs</a></p>}
     </Panel>
   );
 }

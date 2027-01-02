@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, Stamp } from "lucide-react";
+import { ArrowLeft, Search, Stamp } from "lucide-react";
 import { useAccount } from "wagmi";
 import { Button } from "@/components/ui/button";
 import { BuildPageShell } from "@/components/build/build-page-shell";
@@ -12,7 +12,8 @@ import { ProjectWindow } from "@/components/projects/project-window";
 import { RegisterWindow } from "@/components/projects/register-window";
 import { fromOurs, KNOWN_PROJECTS, ProjectTile, type AnyProject } from "@/components/projects/tile";
 import { TopicCards } from "@/components/projects/topic-cards";
-import { TopicLine } from "@/components/projects/topic-line";
+import { TopicLine, TopicLink } from "@/components/projects/topic-line";
+import { TOPIC_LOOK } from "@/components/projects/topics";
 import { VoteButton } from "@/components/projects/vote-button";
 import { isPlaced, WorldMap } from "@/components/projects/world-map";
 import { WorldSide } from "@/components/projects/world-side";
@@ -111,7 +112,7 @@ export default function ProjectsPage() {
   const pickTopic = (to: BuilderTopic | null) => {
     pick(null);
     go({ topic: to });
-    // A card further down opens the map above it.
+    // A card further down opens its topic from the top.
     if ((world.current?.getBoundingClientRect().top ?? 0) < 0) world.current?.scrollIntoView({ block: "start" });
   };
   const pickCountry = (to: string) => {
@@ -142,6 +143,37 @@ export default function ProjectsPage() {
   const voteFor = (p: AnyProject, word?: boolean) => <VoteButton title={p.title} votes={votes[p.id]} own={isMine(p)} word={word} onVote={() => void vote(p.id)} />;
   const noteOf = (id: string) => (entries.some((e) => e.project.id === id) ? "In the tournament" : undefined);
 
+  const TopicIcon = topic ? TOPIC_LOOK[topic].Icon : null;
+  const finder = (
+    <div className="world-find">
+      <label className="find-box">
+        <Search aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            go({ q: e.target.value || null }, "replaceState");
+          }}
+          placeholder={topic ? `Search ${TOPIC_LABELS[topic]}` : `Search ${all.length} projects`}
+          aria-label="Search projects"
+        />
+      </label>
+      <select value={country} onChange={(e) => pickCountry(e.target.value)} aria-label="Country">
+        <option value="">Every country</option>
+        <optgroup label="With projects">
+          {countries.some.map(([name, n]) => <option key={name} value={name}>{name}, {n === 1 ? "1 project" : `${n} projects`}</option>)}
+        </optgroup>
+        <optgroup label="None yet">
+          {countries.none.map((name) => <option key={name} value={name}>{name}</option>)}
+        </optgroup>
+      </select>
+      <div className="world-kinds" role="group" aria-label="Software or hardware">
+        {KINDS.map(({ id, label }) => <button key={label} type="button" aria-pressed={kind === id} onClick={() => go({ kind: id }, "replaceState")}>{label}</button>)}
+      </div>
+    </div>
+  );
+
   return (
     <BuildPageShell
       title="Projects"
@@ -152,39 +184,23 @@ export default function ProjectsPage() {
       }
     >
       {opened && !open && (data || isError) && <p className="find-none" role="status">That project is not here any more.</p>}
-      <section ref={world} className="world" aria-label="Map of projects">
+      <section ref={world} className="world" aria-label={topic ? TOPIC_LABELS[topic] : "Map of projects"}>
         <p className="world-sum" aria-hidden="true"><b>{found.length}</b> {found.length === 1 ? "project" : "projects"}{country ? ` in ${country}` : ""}, by topic</p>
         <TopicLine tiles={tiles} topic={topic} onPick={pickTopic} onLit={setLit} />
+        {topic && TopicIcon ? (
+          // One topic: the map makes way, and its own projects follow straight under its name.
+          <div className="topic-head" style={{ "--tone": TOPIC_LOOK[topic].tone } as CSSProperties}>
+            <div>
+              <TopicLink to={null} onPick={pickTopic} className="topic-back"><ArrowLeft aria-hidden="true" /> All topics</TopicLink>
+              <h2><TopicIcon aria-hidden="true" /> <span>{TOPIC_LABELS[topic]}{country && ` in ${country}`} <small>{shown.length === 1 ? "1 project" : `${shown.length} projects`}</small></span></h2>
+            </div>
+            {finder}
+          </div>
+        ) : (
         <div className="world-body">
           <WorldMap all={placed} shown={onMap} narrowed={narrowed} land={isCountry(country) ? COUNTRIES[country] : undefined} picked={one} lit={lit} onPick={pick} />
           <div className="world-side">
-            <div className="world-find">
-              <label className="find-box">
-                <Search aria-hidden="true" />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    go({ q: e.target.value || null }, "replaceState");
-                  }}
-                  placeholder={`Search ${all.length} projects`}
-                  aria-label="Search projects"
-                />
-              </label>
-              <select value={country} onChange={(e) => pickCountry(e.target.value)} aria-label="Country">
-                <option value="">Every country</option>
-                <optgroup label="With projects">
-                  {countries.some.map(([name, n]) => <option key={name} value={name}>{name}, {n === 1 ? "1 project" : `${n} projects`}</option>)}
-                </optgroup>
-                <optgroup label="None yet">
-                  {countries.none.map((name) => <option key={name} value={name}>{name}</option>)}
-                </optgroup>
-              </select>
-              <div className="world-kinds" role="group" aria-label="Software or hardware">
-                {KINDS.map(({ id, label }) => <button key={label} type="button" aria-pressed={kind === id} onClick={() => go({ kind: id }, "replaceState")}>{label}</button>)}
-              </div>
-            </div>
+            {finder}
             <WorldSide
               title={topic ? `${TOPIC_LABELS[topic]}${country && ` in ${country}`}` : country || (query.trim() ? "Found" : `Impact ${YEAR}`)}
               all={all}
@@ -201,6 +217,7 @@ export default function ProjectsPage() {
             />
           </div>
         </div>
+        )}
       </section>
       {voteError && <p role="alert" className="said-error">{voteError}</p>}
       {isError && <p className="fine">Projects from people here did not load. <Button type="button" variant="link" onClick={() => void refetch()}>Try again</Button></p>}
@@ -219,7 +236,7 @@ export default function ProjectsPage() {
           {!shown.length && <p className="find-none">{country ? `Nothing in ${country} yet.` : "Nothing here yet."} <Button type="button" variant="link" onClick={() => show({ add: "" })}>Register the first one</Button></p>}
         </>
       ) : (
-        <TopicCards tiles={tiles} onPick={pickTopic} onOpen={openIt} />
+        <TopicCards tiles={tiles} onPick={pickTopic} />
       )}
 
       {open && !open.href && (

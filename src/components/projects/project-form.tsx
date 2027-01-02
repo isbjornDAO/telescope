@@ -88,7 +88,7 @@ export function ProjectForm({ project, country, onDraft, onDone }: Props) {
           <label key={k}><input type="radio" name="kind" value={k} required defaultChecked={(was.kind || project?.kind || "software") === k} /><span>{KIND_LABELS[k]}</span></label>
         ))}
       </fieldset>
-      <label>Category<select name="topic" defaultValue={was.topic ?? project?.topic ?? "energy"}>{BUILDER_TOPICS.map((t) => <option key={t} value={t}>{TOPIC_LABELS[t]}</option>)}</select></label>
+      <label>Category<select name="topic" defaultValue={was.topic ?? project?.topic ?? "energy"}>{BUILDER_TOPICS.filter((t) => t !== "other" || project?.topic === "other").map((t) => <option key={t} value={t}>{TOPIC_LABELS[t]}</option>)}</select></label>
       <label>
         Country
         <select name="country" defaultValue={was.country ?? project?.country ?? country ?? ""}>

@@ -28,11 +28,20 @@ describe("the sky", () => {
 
   it("joins up at midnight", () => expect(skyAt(24)).toEqual(skyAt(0)));
 
-  it("keeps white words readable on the top of the sky all day", () => {
+  it("keeps white words readable on the top and the middle of the sky all day", () => {
     for (let h = 0; h < 24; h += 0.25)
-      expect(1.05 / (brightness(skyAt(h)["--sky-top"]) + 0.05)).toBeGreaterThan(4.5);
+      for (const band of ["--sky-top", "--sky-middle"] as const)
+        expect(1.05 / (brightness(skyAt(h)[band]) + 0.05)).toBeGreaterThan(4.5);
     for (const h of [6.25, 7.25, 17.5, 18.75])
       expect(1.05 / (brightness(skyAt(h)["--sky-low"]) + 0.05)).toBeGreaterThan(4.3);
+  });
+
+  it("never turns grey on the way between blue and orange", () => {
+    for (let h = 0; h < 24; h += 0.25)
+      for (const band of ["--sky-top", "--sky-middle", "--sky-low"] as const) {
+        const parts = skyAt(h)[band].match(/\d+/g)!.map(Number);
+        expect((Math.max(...parts) - Math.min(...parts)) / Math.max(...parts)).toBeGreaterThan(0.25);
+      }
   });
 });
 
