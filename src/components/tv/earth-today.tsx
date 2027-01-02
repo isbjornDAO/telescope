@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { earthToday } from "@/lib/tv";
 
-const CLOCK = new Intl.DateTimeFormat("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+const CLOCK = new Intl.DateTimeFormat([], { weekday: "short", hour: "numeric", minute: "2-digit" });
 /** Every picture shows this long, and the newest one longer. */
 const BEAT = 180;
 const REST = 4_000;

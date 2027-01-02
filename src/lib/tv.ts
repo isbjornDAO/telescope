@@ -20,6 +20,8 @@ export interface Film {
   lasts: number;
   /** Its picture, in public/tv. */
   still: string;
+  /** Where to look in the still when the guide crops it to a window: from the left. */
+  look?: string;
   /** Filmed beside an aircraft engine, so it plays softly. */
   loud?: boolean;
 }
