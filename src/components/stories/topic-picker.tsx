@@ -18,7 +18,7 @@ export function TopicPicker() {
         const on = topics.includes(board);
         const Icon = on ? Check : Plus;
         return (
-          <button key={board} type="button" aria-pressed={on} onClick={() => void toggle(board)}>
+          <button key={board} type="button" aria-label={name} aria-pressed={on} onClick={() => void toggle(board)}>
             <StoryPicture story={findStory(FACE[board]) ?? STORIES.find((s) => storyBoard(s) === board)!} sizes="240px" />
             <span><b>{name}</b> <Icon aria-hidden="true" /></span>
           </button>
