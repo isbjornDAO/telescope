@@ -7,6 +7,7 @@ import { Mark } from "@/components/mark";
 import { lookOf } from "@/components/projects/topics";
 import { COUNTRIES, isCountry } from "@/lib/countries";
 import { amount, findImpact, nowAt, type EntryView } from "@/lib/impact";
+import { MEASURE_OF_IMPACT } from "@/lib/impact-score";
 import { OPEN_PROJECTS, TEAM_PROJECTS, type Fact, type Home, type OpenProject } from "@/lib/open-projects";
 import { logoOwnerOf } from "@/lib/organisations";
 import { dollars, PAID } from "@/lib/project-votes";
@@ -33,6 +34,14 @@ export interface AnyProject {
   ours?: BoardProject;
   open?: OpenProject;
 }
+/** A checked result in the tournament, as a number like the others. */
+function factOf(e: EntryView): Fact | undefined {
+  const of = MEASURE_OF_IMPACT[e.impact];
+  if (e.check !== "in" || !of) return undefined;
+  const last = e.updates[e.updates.length - 1] ?? { proof: e.proof, at: e.provenAt };
+  return { n: nowAt(e), num: amount(nowAt(e)), of, unit: findImpact(e.impact)?.unit ?? "", year: new Date(last.at).getUTCFullYear(), src: last.proof };
+}
+
 /** One that somebody here listed. A checked result in the tournament is its number, so its circle grows with it. */
 export const fromOurs = (p: BoardProject, entry?: EntryView): AnyProject => ({
   id: p.id,
@@ -43,7 +52,7 @@ export const fromOurs = (p: BoardProject, entry?: EntryView): AnyProject => ({
   sub: "From people here",
   stage: COLUMN_LABELS[p.column],
   home: isCountry(p.country) ? { country: p.country, at: COUNTRIES[p.country] } : undefined,
-  fact: entry?.check === "in" ? { n: nowAt(entry), num: amount(nowAt(entry)), unit: findImpact(entry.impact)?.unit ?? "", src: entry.updates[entry.updates.length - 1]?.proof ?? entry.proof } : undefined,
+  fact: entry && factOf(entry),
   ours: p,
 });
 const fromOpen = (p: OpenProject): AnyProject => ({ id: p.id, title: p.title, line: p.line, topic: p.topic, sub: p.sub, kind: p.kind, home: p.home, fact: p.fact, logo: p.logo, owner: p.owner, open: p });

@@ -1,57 +1,37 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Clock } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { BuildPageShell } from "@/components/build/build-page-shell";
-import { Climb } from "@/components/tournament/climb";
 import { EntryCard } from "@/components/tournament/entry-card";
 import { EnterWindow, HelpWindow, UpdateWindow } from "@/components/tournament/forms";
-import { HowItWorks, ImpactGuide } from "@/components/tournament/impact-guide";
+import { EventFacts, Track, type Runner } from "@/components/tournament/track";
 import { useEntries } from "@/hooks/use-entries";
 import { useActor } from "@/hooks/use-forum";
 import { toast } from "@/hooks/use-toast";
 import { worldFetch } from "@/hooks/use-world";
-import { dayOf, opensIn, stageOf, TOURNAMENT as T, weekOf, type EntryView, type Stage } from "@/lib/impact";
+import { HACKATHON_EXAMPLE, impactEvent, type ClimateEvent } from "@/lib/climate-events";
+import { campsOf, stageOf, TOURNAMENT as T, weekOf, type EntryView, type Stage } from "@/lib/impact";
+import { isLiveSite } from "@/lib/live-site";
 import { HELP, TOURNAMENT_HELP, type Help } from "@/lib/tournament-signups";
 
-const WHEN: Record<Stage, () => string> = {
-  soon: () => opensIn(T.opens),
-  open: () => (T.starts ? `Starts ${dayOf(T.starts)}` : "Entries are open"),
-  running: () => `Week ${weekOf(T)} of ${T.weeks}`,
-  over: () => `Ended ${dayOf(T.ends!)}`,
-};
-
-/** The same words in every stage. Only the button and the clock change. */
-function Words({ stage, children }: { stage: Stage; children?: ReactNode }) {
-  return (
-    <>
-      <h2>{T.weeks} weeks to the top</h2>
-      <p>For projects already making a difference.</p>
-      <div>
-        {children}
-        <p><Clock aria-hidden="true" /> {WHEN[stage]()}</p>
-      </div>
-    </>
-  );
-}
+/** Where each project stands on the track. */
+const runnersOf = (entries: EntryView[], won: (id: string) => boolean): Runner[] =>
+  entries.filter((e) => e.check === "in").map((e) => ({ id: e.id, lane: e.impact, done: campsOf(e.updates, T.starts, T.weeks), title: e.project.title, topic: e.project.topic, emoji: e.project.emoji, won: won(e.id) }));
 
 /** Closed: nothing to enter and nobody to vote for yet, only what to get ready. */
-function Soon() {
-  const add = "/projects?add=1";
+function Soon({ event }: { event: ClimateEvent }) {
   return (
     <>
-      <Climb tournament={T} entries={[]} you={<Link href={add} aria-label="You? Add your project" className={buttonVariants({ size: "sm" })}>You?</Link>}>
-        <Words stage="soon"><Link href={add} className={buttonVariants()}>Add your project</Link></Words>
-      </Climb>
-      <HowItWorks />
+      <Track event={event}><Link href="/projects?add=1" className={buttonVariants()}>Register your project</Link></Track>
+      <EventFacts event={event} />
     </>
   );
 }
 
-function Live({ stage, wanted }: { stage: Exclude<Stage, "soon">; wanted: string | null }) {
+function Live({ event, stage, wanted }: { event: ClimateEvent; stage: Exclude<Stage, "soon">; wanted: string | null }) {
   const router = useRouter();
   const { address, me, ready } = useActor();
   const { entries, vote, refetch, isError } = useEntries();
@@ -80,9 +60,9 @@ function Live({ stage, wanted }: { stage: Exclude<Stage, "soon">; wanted: string
 
   return (
     <>
-      <Climb tournament={T} entries={entries} won={won} you={enter && <Button type="button" size="sm" aria-label="You? Enter your project" onClick={enter}>You?</Button>}>
-        <Words stage={stage}>{enter && <Button type="button" onClick={enter}>Enter your project</Button>}</Words>
-      </Climb>
+      <Track event={event} runners={runnersOf(entries, won)} now={stage === "running" ? weekOf(T) : undefined}>
+        {enter && <Button type="button" onClick={enter}>Enter your project</Button>}
+      </Track>
 
       {isError && <p className="entries fine">The projects did not load. <Button type="button" variant="link" onClick={() => void refetch()}>Try again</Button></p>}
       {entries.length > 0 && (
@@ -109,7 +89,7 @@ function Live({ stage, wanted }: { stage: Exclude<Stage, "soon">; wanted: string
           </div>
         </section>
       )}
-      {enter && <HowItWorks />}
+      {enter && <EventFacts event={event} />}
 
       {(entering || (wanted && enter)) && <EnterWindow projectId={wanted} entered={entries.filter((e) => e.check === "in").map((e) => e.project.id)} onClose={done} onDone={done} />}
       {updating && <UpdateWindow entry={updating} onClose={() => setUpdating(null)} onDone={done} />}
@@ -133,17 +113,42 @@ function HelpOut() {
 }
 
 /** Reading the address makes the browser draw the page, so the days always count from today and not from when the site was built. */
-function Dated() {
-  const wanted = useSearchParams().get("enter");
+function Events() {
+  const params = useSearchParams();
   const stage = stageOf(T);
-  return stage === "soon" ? <Soon /> : <Live stage={stage} wanted={wanted} />;
+  const impact = impactEvent();
+  // The hackathon is a made-up example, so like the others it fills a preview only.
+  const events = isLiveSite() ? [impact] : [impact, HACKATHON_EXAMPLE];
+  const event = events.find((e) => e.id === params.get("event")) ?? impact;
+  return (
+    <>
+      {events.length > 1 && (
+        <nav className="page-tabs race-tabs" aria-label="Competitions">
+          {events.map((e) => (
+            <Link key={e.id} href={e === impact ? "/tournaments" : `/tournaments?event=${e.id}`} scroll={false} aria-current={e === event ? "page" : undefined}>
+              {e.name} {e.example && <small>Example</small>}
+            </Link>
+          ))}
+        </nav>
+      )}
+      {event.example ? (
+        <>
+          <Track key={event.id} event={event} />
+          <EventFacts event={event} />
+        </>
+      ) : stage === "soon" ? (
+        <Soon event={event} />
+      ) : (
+        <Live event={event} stage={stage} wanted={params.get("enter")} />
+      )}
+    </>
+  );
 }
 
 export default function TournamentsPage() {
   return (
     <BuildPageShell title="Tournaments">
-      {T.opens ? <Dated /> : <Soon />}
-      <ImpactGuide />
+      <Events />
       <HelpOut />
     </BuildPageShell>
   );

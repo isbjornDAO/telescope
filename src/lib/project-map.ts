@@ -10,11 +10,10 @@ export const CLOSE = 3.2;
 /** And at most, for one small country. Its circles need the room, or they end up in the next one. */
 const CLOSEST = 4.6;
 
-/** Ten times the number is one step wider. Without a number it is a dot. `many` is for when every topic is on the map. */
-export function widthOf(n: number | undefined, many: boolean): number {
-  if (!n) return many ? 7 : 13;
-  const steps = Math.log10(Math.max(1, n));
-  return Math.round(many ? 5 + 2.5 * steps : 9 + 5.4 * steps);
+/** A higher score is a wider circle. Without a number it is the smallest. The fewer there are, the more room each gets, until all show their face. */
+export function widthOf(score: number | undefined, howMany: number): number {
+  const [least, most] = howMany > 40 ? [7, 28] : howMany > 12 ? [14, 50] : [34, 66];
+  return score ? Math.round(least + 1 + ((most - least - 1) * score) / 100) : least;
 }
 
 const ball = ([lat, lon]: Point) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
@@ -74,8 +73,9 @@ function faceTo(spots: Spot[]): Point {
   return best;
 }
 
-/** How to look at these: close in on one country, or the best side of the whole Earth. */
-export function frame(spots: Spot[]): { at: Point; zoom: number } {
+/** How to look at these: close in on one country, or the best side of the whole Earth. With nothing to show it goes to `land`, the middle of the country that was asked for. */
+export function frame(spots: Spot[], land?: Point): { at: Point; zoom: number } {
+  if (!spots.length && land) return { at: land, zoom: CLOSE };
   const sum = spots.map((s) => ball(s.at)).reduce((a, b) => a.map((n, k) => n + b[k]), [0, 0, 0]);
   const long = length(sum) || 1;
   const middle: Point = [Math.asin(sum[2] / long) / RAD, Math.atan2(sum[1], sum[0]) / RAD];

@@ -19,7 +19,7 @@ export function BuildTabs() {
           <span key={href} data-locked="">
             {Icon && <Icon aria-hidden="true" />} {label}
             <Lock aria-hidden="true" />
-            <small>coming soon</small>
+            <span className="sr-only">, not open yet</span>
           </span>
         ) : (
           <Link key={href} href={href} data-quiet={quiet || undefined} aria-current={[href, ...(ALSO[href] ?? [])].some((p) => pathname.startsWith(p)) ? "page" : undefined}>
