@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     images: "/opengraph-image",
-    creator: "@gabrielrvita",
+    creator: "@IsbjornDAO",
   },
   icons: {
     icon: "/favicon.ico",
