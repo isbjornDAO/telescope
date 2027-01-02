@@ -70,7 +70,7 @@
 }
 
 /* The other look: one big photo over every year at once. */
-.stage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; }
 .stage-photo { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--round-m); }
 .stage-photo > .story-photo { position: absolute; inset: 0; }
 .stage-words { display: grid; gap: 12px; justify-items: start; }
@@ -79,8 +79,10 @@
 .stage-words .story-number, .stage-words .story-number span { color: #fff; }
 .stage-words .story-number b { color: var(--sun); font-size: var(--type-5); }
 .stage-words > p { color: #dcebfb; font-size: var(--type-1); }
-.stage-line { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; min-height: 250px; margin: 0 calc(var(--edge) * -1); padding: 12px var(--edge) 30px; overflow-x: auto; scrollbar-width: none; }
+.stage-line { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; min-height: 196px; margin: 0 calc(var(--edge) * -1); padding: 12px var(--edge) 30px; overflow-x: auto; scrollbar-width: none; }
 .stage-line li { position: relative; display: grid; gap: 5px; justify-items: center; flex: none; }
+.stage-line li[data-tall] { grid-template-columns: repeat(2, auto); }
+.stage-line li[data-tall] time { grid-column: 1 / -1; }
 .stage-line li::before { content: ""; position: absolute; left: -4px; right: -4px; bottom: 22px; height: 2px; background: #ffffff59; }
 .stage-line button { position: relative; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; }
 .stage-line button .story-photo { position: absolute; inset: 0; }

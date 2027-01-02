@@ -8,6 +8,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { timelineOf } from "@/lib/explore/stories";
 import type { Story } from "@/lib/stories";
 
+/** More than this in one month and they stand two by two. */
+const TALL = 3;
+
 /** All the years at once: a small photo for every story, piled up by month, and the one you point at large above them. */
 export function TimelineStage({ stories }: { stories: Story[] }) {
   const stops = useMemo(() => timelineOf(stories), [stories]);
@@ -44,7 +47,7 @@ export function TimelineStage({ stories }: { stories: Story[] }) {
       </article>
       <ol ref={line} className="stage-line" onKeyDown={keys}>
         {stops.map(({ year, month, stories: some }, i) => (
-          <li key={`${month ?? ""}${year}`} data-year={year !== stops[i - 1]?.year ? year : undefined}>
+          <li key={`${month ?? ""}${year}`} data-year={year !== stops[i - 1]?.year ? year : undefined} data-tall={some.length > TALL || undefined}>
             {some.map((s) => (
               <button key={s.id} type="button" data-story={s.id} aria-pressed={s.id === on.id} aria-label={`${s.head}, ${s.when}`} onClick={() => setId(s.id)} onMouseEnter={() => setId(s.id)}>
                 <StoryPicture story={s} sizes="48px" />
