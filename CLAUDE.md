@@ -10,8 +10,9 @@ Community (`/community`) is one page and the heart of the site: people's posts a
 teams' news and trips share one stream, and everything opens, reacts and gets
 answered in place. `?board=`, `?team=` and `?about=` filter it. News never sends
 people away: it is talked about here, with the source as a small link. Each topic is a
-community you join, with mods, rules and pinned posts. Verified people look
+**category**: you pick one to post and tap one to filter. Verified people look
 clearly different from everyone else.
+`/community?view=events` is every event, trip and world day, by month.
 `/community/vote` holds the open question and the treasury’s books.
 
 Build is the engine. Build’s submenu is Projects · Tournaments ·
@@ -22,7 +23,7 @@ an admin checks it, then people vote. No judges’ points.
 When asked to refine, fix and cut. Do not add.
 
 Home is one screen: the bear, the Earth, two buttons and the footer, with nothing to scroll to on a phone or a computer (`.home-screen` in `look.css` measures everything from the height). Nothing goes below it. Community is where you land to talk — no
-onboarding, no preamble before posting. If a change adds a step before someone
+onboarding, no preamble before posting. Picking a category is the one step, and Bear asked for it. If a change adds a step before someone
 can post or enter, it is the wrong change.
 
 Read `docs/design-brief.md` before you change how anything looks or reads, and
@@ -47,11 +48,11 @@ scoring or voting; you do not need it for anything else.
 - `src/lib/forum/official.ts` — what is official (organisations' news and trips, and what verified people sign) and who may reply to it: verified people, under their own name. Stories and live events stay open. An organisation gets its tick once somebody who works there is verified.
 - `src/lib/forum/examples.ts` — made-up posts that fill an empty preview. Never on the live site, never beside a real post, never saved.
 - `src/lib/forum/example-people.ts` — real climate people and one piece each published, which the made-up bears share by title and link. Nobody there was asked: no account, no tick, no words of theirs.
-- `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — joining, mods, pins. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
+- `src/lib/forum/communities.ts`, `src/components/community/communities.tsx` — the categories: following, mods, pins. The code still says board and community. Admins choose mods. Members are counted, never named. A mod reads no more than anyone else.
 - `src/lib/impact.ts`, `src/lib/impact-entries.ts`, `src/app/api/impact/` — the impact tournament: dates, prizes, proof, one vote per account, totals hidden until the end.
 - `src/app/tv/`, `src/components/tv/`, `src/lib/tv.{ts,json}` — TV: one television, and nothing else on the page. Press the picture and the guide opens on it. Every film is footage Telescope may show, played in our own player from the archive that holds it: no YouTube, no frames, no film in this repo. `docs/tv.md` has each source and its licence; add a line there before you add a film. What is on comes from the clock alone (`onAir`), so everybody sees the same. The player lives in the root layout (`tv-everywhere.tsx`), so a picture that is popped out stays on across pages.
 - `src/lib/live.ts` — live events that play on the Events page. Only known sites go in a frame (`streamFrom`): films from YouTube, Twitch and Vimeo, and one post from X or LinkedIn. `src/components/player.tsx` shows them, and nothing loads from the other site before a press. In Community a post opens under its card (`media.tsx`, `src/lib/post-media.ts`).
-- `src/lib/shop.ts` — what the shop always sells. `src/lib/socials.ts` — links on profiles.
+- `src/lib/shop.ts` — what coins buy today. `src/lib/socials.ts` — links on profiles.
 - `src/components/search/`, `src/lib/search.ts`, `src/app/api/search/` — one search for everything. It never names a closed conversation.
 - `src/lib/stories.json` — the stories. Every number needs a source. `src/app/stories/` shows them.
 - `src/components/explore/`, `src/lib/explore/` — other ways to see the stories (web, timeline, magazine), stickers and faces. The Earth with everyone on it is in `src/app/projects/`. Each library loads only when its view opens.
@@ -80,7 +81,9 @@ scoring or voting; you do not need it for anything else.
 - `src/app/calendar/`, `src/components/calendar/` — Events, day by day, with the month on the left. Not a tab: Community leads here. A live event opens on top with live chat beside it. Old links still open: `?event=`, and `?video=` for a video somebody shared, which is an ordinary Community post (`src/lib/forum/videos.ts`). YouTube's still pictures come through `/api/videos/picture`.
 - `src/lib/forum/chat.ts` — the live chat. The same answer for everyone, kept for a week; an anonymous line never carries its writer's address.
 - `src/lib/happenings.ts`, `src/lib/climate-days.json`, `src/lib/ics.ts` — live events, trips, world days and Discord events as one list. It still works when Discord does not answer.
-- `src/app/shop/`, `src/components/shop/`, `src/lib/collections/` — the shop: the Puppets, two things for coins earned in Community, and collections that projects make themselves (`/shop/new`). An admin says yes on the collection's own page before others see it. Made-up examples fill a preview only.
+- `src/app/shop/`, `src/components/shop/`, `src/lib/collections/` — the shop: merch first (below), then to collect: the Puppets, two things for coins earned in Community, and collections that projects make themselves (`/shop/new`). An admin says yes on the collection's own page before others see it. Made-up examples fill a preview only.
+- `src/lib/merch.ts`, `src/components/shop/merch.tsx`, `merch-coins.tsx` — Iggy merch. Designs only: nothing is made, sold or redeemed until Bear says so. “I want one” is a vote on `merch:<id>` (`/api/shop/wants`), kept like a vote for a project. Coins are earned here, never bought, sold or cashed out.
+- `src/lib/conservationists.ts`, `src/components/shop/their-shops.tsx` — people we admire and their own official shops. Nobody there was asked: no photo, logo, quote or hint that they back Telescope. Open each shop again before you change `SHOPS_CHECKED`.
 - `src/lib/market/`, `src/app/api/market/` — the Puppets' real past sales, and trading them for AVAX between people's own wallets (Seaport). Trading is off unless `MARKET_OPEN` is exactly `true`: only Bear says when.
 - `src/lib/world/config.ts` — every tunable number for tournaments. Change numbers here only.
 - `src/lib/world/{trust,voting,retention,scout,research}.ts` — scoring / succession engines, pure functions with tests.

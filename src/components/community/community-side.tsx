@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CommunityAbout, shortName, useOps } from "@/components/community/communities";
+import { HouseRules, shortName, useOps, WhoLooksAfter } from "@/components/community/communities";
 import { Pulse } from "@/components/community/pulse";
 import { SideCalendar } from "@/components/community/side-calendar";
 import { OrgTick } from "@/components/organisation/confirmed";
@@ -22,16 +22,17 @@ export function CommunitySide({ board }: { board?: string }) {
   const talk = useTalkPerTeam();
   return (
     <aside className="community-side" aria-label="Today">
-      {board && <CommunityAbout board={board} />}
+      {board && <WhoLooksAfter board={board} />}
       <SideCalendar />
       <Pulse />
       <TopStories talk={talk} board={board} />
       <Results board={board} />
       {!board && <Ops />}
+      <HouseRules />
       <nav aria-label="More">
         <Link href="/stories">Stories</Link>
         <Link href="/projects">Projects</Link>
-        <Link href="/calendar">Events</Link>
+        <Link href="/community?view=events">Events</Link>
         <Link href="/shop">Shop</Link>
         <Link href="/community/vote">Vote</Link>
       </nav>

@@ -217,6 +217,7 @@
       "watch": "https://www.youtube.com/user/RfcxOrg",
       "visit": {
         "title": "Nine days in the Dominican Republic",
+        "place": "Dominican Republic",
         "from": "2027-01-31",
         "to": "2027-02-08",
         "what": "Travel with the founder, build and test a forest listening device, and swim at Bahía de las Águilas.",
@@ -259,6 +260,8 @@
       "does": "Arctic conservation, and makers of Telescope",
       "visit": {
         "title": "Three weeks at the Churchill Northern Studies Centre",
+        "place": "Churchill, Canada",
+        "picture": "churchill",
         "host": "Churchill Northern Studies Centre",
         "from": "2027-10-12",
         "to": "2027-11-02",
@@ -481,6 +484,7 @@
       ],
       "visit": {
         "title": "Half a day as a fish farmer in Yuen Long",
+        "place": "Yuen Long, Hong Kong",
         "from": "2027-01-23",
         "to": "2027-01-24",
         "what": "Tour a fishpond and its birds, then try five of a fish farmer's jobs. Adults on Saturday 23 January, families with a child aged 7 to 14 on Sunday 24 January. The page is in Chinese.",

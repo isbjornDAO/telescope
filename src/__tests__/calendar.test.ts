@@ -1,7 +1,9 @@
-import { comingUp, dayByDay, fromDiscord, onDay, trips, worldDays, type DiscordEvent } from "@/lib/happenings";
+import { byMonth, comingUp, dayByDay, fromDiscord, onDay, trips, worldDays, type DiscordEvent } from "@/lib/happenings";
 import { STORIES } from "@/lib/stories";
 import { SIGHTINGS } from "@/lib/sightings";
 import meetings from "@/lib/climate-days.json";
+import photos from "@/lib/event-photos.json";
+import { upcomingVisits } from "@/lib/organisations";
 import { ics } from "@/lib/ics";
 
 const event = (over: Partial<DiscordEvent> = {}): DiscordEvent => ({
@@ -83,6 +85,29 @@ describe("what is coming up", () => {
   it("knows the place and the date of every photo it shows, so each window can carry its credit", () => {
     for (const d of [...meetings.once, ...meetings.everyYear]) if (d.photo) expect([d.title, Boolean(SIGHTINGS[d.photo])]).toEqual([d.title, true]);
     for (const d of worldDays(2027)) expect([d.title, Boolean(SIGHTINGS[d.photo!])]).toEqual([d.title, true]);
+  });
+});
+
+describe("the events page in Community", () => {
+  it("goes month by month, and what already runs stands in this month", () => {
+    const long = { id: "long", kind: "day" as const, title: "A long one", starts: "2027-01-30", ends: "2027-02-03", by: "" };
+    const all = [long, fromDiscord(event({ id: "soon" }), now), fromDiscord(event({ id: "march", scheduledStartTime: "2027-03-02T10:00:00Z" }), now)];
+    expect(byMonth(all, now).map((m) => [m.month, m.list.map((h) => h.id)])).toEqual([["2027-02", ["long", "soon"]], ["2027-03", ["march"]]]);
+  });
+
+  it("says who runs every one of them", () => {
+    for (const d of worldDays(2027)) expect([d.title, d.by]).toEqual([d.title, expect.stringMatching(/\w/)]);
+  });
+
+  it("shows only photos we may use, each with its maker, its licence and its page", () => {
+    const named = [...meetings.once, ...meetings.everyYear, ...upcomingVisits("")].flatMap((d) => ("picture" in d && d.picture ? [d.picture as string] : []));
+    expect(named.length).toBeGreaterThan(0);
+    for (const name of named) expect(Object.keys(photos)).toContain(name);
+    for (const [name, p] of Object.entries(photos)) {
+      if (name === "_") continue;
+      expect([name, p]).toEqual([name, expect.objectContaining({ what: expect.stringMatching(/\w/), by: expect.stringMatching(/\w/), licence: expect.stringMatching(/^(CC|Public domain)/), page: expect.stringMatching(/^https:\/\/commons\.wikimedia\.org\//) })]);
+      expect(new URL((p as { src: string }).src).hostname).toMatch(/^(upload|thumb)\.wikimedia\.org$/);
+    }
   });
 });
 

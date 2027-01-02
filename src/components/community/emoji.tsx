@@ -54,7 +54,7 @@ export function EmojiButton({ label, onPick, quick }: { label: string; onPick: (
 }
 
 /** An upvote, whatever stands beside it, and the emoji. Tap one that is there to join in, or pick your own. */
-export function Reactions({ target, from, children }: { target: string; from: Reaction[]; children?: ReactNode }) {
+export function Reactions({ target, from, children, end }: { target: string; from: Reaction[]; children?: ReactNode; /** At the far end of the row. */ end?: ReactNode }) {
   const { list, toggle, error } = useReactions(target, from);
   const up = list.find((r) => r.emoji === UP);
   // Your own first, so one you just picked is always seen.
@@ -75,6 +75,7 @@ export function Reactions({ target, from, children }: { target: string; from: Re
           ))}
         </span>
       )}
+      {end && <span className="said-end">{end}</span>}
       {error && (
         <span role="alert" className="said-error">
           {error}

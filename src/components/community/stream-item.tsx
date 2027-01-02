@@ -3,6 +3,7 @@
 import { Children, Fragment, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Lock, MessageCircle, Share, Trophy } from "lucide-react";
+import { EventFacts, EventPicture } from "@/components/community/event-card";
 import { Button } from "@/components/ui/button";
 import { TeamMark } from "@/components/mark";
 import { PostMedia } from "@/components/forum/post-media";
@@ -23,6 +24,7 @@ import { toast } from "@/hooks/use-toast";
 import { ago } from "@/lib/ago";
 import { isShared, subjectOfItem, type Subject } from "@/lib/forum/about";
 import type { PostView, StreamItem as Item, ThreadView, WithheldView } from "@/lib/forum/types";
+import { tripOf } from "@/lib/happenings";
 import { until } from "@/lib/live";
 import { mediaFrom, mediaIn } from "@/lib/post-media";
 import { SIGHTINGS, sightingDate } from "@/lib/sightings";
@@ -64,12 +66,17 @@ export function StreamItem({ item, posts, open: startOpen = false }: { item: Ite
         {team ? <News subject={team} /> : thread && first && <Body post={first} title={thread.subject} event={thread.event} whole={startOpen} />}
         {(team || first) && (
           <div className="said-actions">
-            <Reactions target={team ? team.key : first!.id} from={team ? item.reactions : first!.reactions}>
+            <Reactions
+              target={team ? team.key : first!.id}
+              from={team ? item.reactions : first!.reactions}
+              end={
+                <Button type="button" variant="quiet" aria-label="Share" title="Share" onClick={() => share(link)}>
+                  <Share aria-hidden="true" />
+                </Button>
+              }
+            >
               <Button type="button" variant="quiet" onClick={show} title={may ? "Reply" : "Comments"} aria-expanded={may ? undefined : open} aria-label={`${answers > 0 ? `${answers} ${answers === 1 ? "comment" : "comments"}. ` : ""}${may ? "Write one" : item.example ? "Read them" : "Verified people reply here"}`}>
                 <MessageCircle aria-hidden="true" /> {answers > 0 && answers} {!may && !item.example && <Lock className="tool-lock" aria-hidden="true" />}
-              </Button>
-              <Button type="button" variant="quiet" aria-label="Share" title="Share" onClick={() => share(link)}>
-                <Share aria-hidden="true" />
               </Button>
             </Reactions>
           </div>
@@ -137,27 +144,25 @@ async function share(path: string) {
 /** A time or a date stays on one line. */
 const whole = (words: string) => words.replace(/ /g, "\u00a0");
 
-/** Who it is from, the same on every post, reply and piece of news: the name and its tick, then the rest in small grey. */
+/** Who it is from, on one line: the face, the name and its tick, then the rest in small grey. What does not fit ends in dots. */
 function Head({ face, name, href, tick, rank, menu, opens, children }: { face: ReactNode; name: string; href?: string | null; tick?: ReactNode; /** After the name and its tick. */ rank?: ReactNode; menu?: ReactNode; /** Puts the name inside whatever opens on it. */ opens?: (name: ReactElement) => ReactNode; children: ReactNode }) {
   const named = href ? <Link href={href}>{name}</Link> : <span>{name}</span>;
   return (
     <header className="said-head">
       {face}
-      <div>
-        <p className="said-name">
-          {opens ? opens(named) : named}
-          {tick}
-          {rank}
-        </p>
-        <p className="said-facts">
-          {Children.toArray(children).map((fact, i) => (
-            <Fragment key={i}>
-              {i > 0 && "\u00a0· "}
-              {fact}
-            </Fragment>
-          ))}
-        </p>
-      </div>
+      <p className="said-name">
+        {opens ? opens(named) : named}
+        {tick}
+      </p>
+      {rank}
+      <p className="said-facts">
+        {Children.toArray(children).map((fact, i) => (
+          <Fragment key={i}>
+            {i > 0 && "\u00a0· "}
+            {fact}
+          </Fragment>
+        ))}
+      </p>
       {menu}
     </header>
   );
@@ -192,13 +197,13 @@ function PersonHead({ post, closed = post.audienceLabel, menu, size, children }:
       rank={won && <PersonCard post={post}>{profile ? <Link href={profile} className="said-rank" data-ring={best} tabIndex={-1}>{won}</Link> : <span className="said-rank" data-ring={best}>{won}</span>}</PersonCard>}
       menu={menu}
     >
-      {verified && <OrgLink id={verified.team}>{verified.role ? `${verified.role}, ${verified.name}` : verified.name}</OrgLink>}
-      {children}
       {closed && (
         <span className="said-closed">
           <Lock aria-hidden="true" /> {closed}
         </span>
       )}
+      {children}
+      {verified && <OrgLink id={verified.team}>{verified.role ? `${verified.role}, ${verified.name}` : verified.name}</OrgLink>}
     </Head>
   );
 }
@@ -209,7 +214,7 @@ function PostHead({ thread, about }: { thread: ThreadView; about?: Subject }) {
   const { first, board, pinned, kind } = thread;
   if (!first) return <p className="answer-closed">{thread.gone ?? "The first post here was taken down or deleted."}</p>;
   return (
-    <PersonHead post={first} closed={thread.audienceLabel} size={40} menu={!thread.example && <PostMenu postId={first.id} mine={first.mine} thread={{ id: thread.id, pinned, board: board.name }} />}>
+    <PersonHead post={first} closed={thread.audienceLabel} size={28} menu={!thread.example && <PostMenu postId={first.id} mine={first.mine} thread={{ id: thread.id, pinned, board: board.name }} />}>
       {pinned && "Pinned"}
       {kind && KINDS[kind]}
       {about ? <Link href={`/community?team=${about.team.id}`}>{about.team.by}</Link> : <Link href={`/community?board=${board.name}`}>{shortName(board.name)}</Link>}
@@ -223,7 +228,6 @@ function TeamHead({ subject: { team: about, kind, date, board } }: { subject: Su
   // Isbjorn writes the stories. One about an organisation that has not agreed to be here is not shown as if they said it.
   const agreed = usePublicTeams().includes(about.id);
   const team = kind === "story" && !agreed ? ISBJORN : about;
-  const visit = kind === "trip" ? teamOf(team.id).visit : undefined;
   const page = `/organisations/${team.id}`;
   return (
     <Head
@@ -232,9 +236,8 @@ function TeamHead({ subject: { team: about, kind, date, board } }: { subject: Su
       href={page}
       tick={<OrgTick id={team.id} />}
     >
-      {visit?.host && `Run by ${visit.host}`}
-      {!visit && <Link href={`/community?board=${board}`}>{shortName(board)}</Link>}
-      {visit ? `${whole(shortDate(visit.from))} to ${whole(shortDate(visit.to))}` : kind === "news" ? whole(shortDate(date)) : team === about ? "Story" : `Story about ${about.by}`}
+      <Link href={`/community?board=${board}`}>{shortName(board)}</Link>
+      {kind === "trip" ? "Trip" : kind === "news" ? whole(shortDate(date)) : team === about ? "Story" : `Story about ${about.by}`}
     </Head>
   );
 }
@@ -242,12 +245,14 @@ function TeamHead({ subject: { team: about, kind, date, board } }: { subject: Su
 function News({ subject: { team, kind, title, line, url, by, photo } }: { subject: Subject }) {
   const media = url ? mediaFrom(url) : null;
   const visit = kind === "trip" ? teamOf(team.id).visit : undefined;
+  const trip = visit && tripOf({ ...visit, story: team });
   return (
     <>
       <h2>{title}</h2>
       {line && <p>{line}</p>}
-      {visit && <p>{visit.price}.</p>}
-      {(kind === "story" || visit) && SIGHTINGS[photo] && (
+      {trip && <EventFacts h={trip} />}
+      {trip && <EventPicture h={trip} wide />}
+      {kind === "story" && SIGHTINGS[photo] && (
         <figure className="said-place">
           <StoryPhoto story={{ ...team, id: photo }} sizes="(max-width: 767px) 100vw, 560px" />
           <figcaption>{SIGHTINGS[photo].what}, {sightingDate(SIGHTINGS[photo])}. Contains modified Copernicus Sentinel data.</figcaption>
@@ -316,7 +321,7 @@ function Answer({ post, threadId, signed }: { post: PostView; /** Only when this
   const [answering, setAnswering] = useState(false);
   return (
     <div className="answer">
-      <PersonHead post={post} size={32} menu={!post.id.startsWith("example-") && <PostMenu postId={post.id} mine={post.mine} />}>
+      <PersonHead post={post} size={24} menu={!post.id.startsWith("example-") && <PostMenu postId={post.id} mine={post.mine} />}>
         {post.starter && whole("Started this")}
         <time dateTime={post.createdAt}>{whole(ago(post.createdAt))}</time>
       </PersonHead>
