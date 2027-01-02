@@ -152,7 +152,7 @@ html { scrollbar-gutter: auto; }
 .account-name { max-width: 7rem; }
 @media (min-width: 1440px) { .account-name { max-width: 12rem; } }
 /* Short of room, the clock keeps its sun and the name stays. */
-@media (min-width: 1024px) and (max-width: 1199px) { .account-name { max-width: 5rem; } .top-bar-tools:has(.account-name) .top-clock { min-width: 0; font-size: 0; } } /* fits its box */
+@media (min-width: 1024px) and (max-width: 1199px) { .account-name { max-width: 5.6rem; } .top-bar-tools:has(.account-name) .top-clock { min-width: 0; font-size: 0; } } /* fits its box */
 @media (min-width: 1024px) and (max-width: 1439px) { .top-bar { gap: 10px; } .top-nav .retro-subnav-item { padding: 0 10px; } }
 @media (min-width: 1024px) { .top-bar-tools > .top-bar-menu { display: none; } }
 @media (min-width: 1024px) and (max-width: 1199px) { .top-nav .retro-subnav-item > svg:first-child, .top-nav .retro-subnav-item > span > svg:first-child { display: none; } }

@@ -111,7 +111,7 @@ export const ConnectButton = () => {
   const halfway = !!world.me && !world.isSignedIn;
   // The name they chose here comes first, then what they are called elsewhere.
   const chosen = world.me?.named === false ? null : world.me?.handle;
-  const name = typed || (halfway ? "Finish sign-in" : chosen || userStats?.username || (unnamed ? "Pick a name" : label || `${address.slice(0, 6)}…${address.slice(-4)}`));
+  const name = typed || (halfway ? "Sign in" : chosen || userStats?.username || (unnamed ? "Pick a name" : label || `${address.slice(0, 6)}…${address.slice(-4)}`));
 
   const closeCard = () => {
     if (unnamed) keep(LATER, unnamed);
